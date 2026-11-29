@@ -217,12 +217,41 @@ export function SimPlayer() {
         <span className="tiv-sim__name">{name}</span>
         <span className="tiv-sim__progress">{progress}</span>
       </div>
-      <progress
-        className={`tiv-sim__bar is-${badge.tone}`}
-        aria-label="Fortschritt"
-        max={steps.length}
-        value={sim.status === "done" ? steps.length : sim.step + 1}
-      />
+      <ol className="tiv-sim__steps" aria-label="Schritte">
+        {steps.map((s, i) => {
+          const state =
+            sim.status === "done" || i < sim.step
+              ? "erledigt"
+              : s.problem
+                ? "gestört"
+                : i === sim.step
+                  ? sim.status === "cancelled"
+                    ? "abgebrochen"
+                    : "aktuell"
+                  : "offen";
+          const Icon =
+            state === "erledigt"
+              ? Check
+              : state === "gestört" || state === "abgebrochen"
+                ? X
+                : null;
+          return (
+            <li
+              key={i}
+              className={`tiv-sim__step is-${state === "gestört" || state === "abgebrochen" ? "error" : state}`}
+              aria-current={state === "aktuell" ? "step" : undefined}
+            >
+              <span className="tiv-sim__dot">
+                {Icon ? <Icon size={16} aria-hidden="true" /> : i + 1}
+              </span>
+              <span className="tiv-sim__step-label" title={s.label}>
+                {i + 1} {s.label}
+              </span>
+              <span className="tiv-sr-only">{state}</span>
+            </li>
+          );
+        })}
+      </ol>
       <div className="tiv-sim__body">
         <div className="tiv-sim__controls">
           <Button

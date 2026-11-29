@@ -612,6 +612,8 @@
 }
 .tiv-sim__dot {
   position: relative;
+  /* über der Linie des Nachfolgers, die später im DOM steht */
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 32px;

@@ -576,35 +576,107 @@
   --tone-bd: var(--tiv-error-bd);
   --tone-bg: var(--tiv-error-bg);
 }
-.tiv-sim__bar {
-  appearance: none;
-  width: 100%;
-  height: 7px;
-  border: 0;
+.tiv-sim__steps {
+  display: flex;
+  margin: 0;
+  padding: 8px 0 4px; /* oben Platz für den Ring des aktuellen Knotens */
+  list-style: none;
+  overflow-x: auto;
+}
+.tiv-sim__step {
+  position: relative;
+  display: grid;
+  flex: 1 0 96px;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+/* Linie zum Vorgänger, hinter dem Kreis */
+.tiv-sim__step + .tiv-sim__step::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  right: 50%;
+  left: -50%;
+  height: 2px;
+  background: var(--color-neutral-300);
+}
+.tiv-sim__step.is-erledigt::before,
+.tiv-sim__step.is-aktuell::before {
+  background: var(--color-accent);
+}
+.tiv-sim__step.is-error::before {
+  background: var(--tiv-error-bd);
+}
+.tiv-sim__dot {
+  position: relative;
+  /* über der Linie des Nachfolgers, die später im DOM steht */
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--color-neutral-300);
+  padding: 0;
   border-radius: 999px;
+  /* deckend, damit die Linie nicht durchscheint */
+  background: var(--color-bg);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.tiv-sim__dot:disabled {
+  cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tiv-sim__dot {
+    transition:
+      transform 0.12s,
+      box-shadow 0.12s;
+  }
+}
+.tiv-sim__dot:hover:not(:disabled) {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 4px var(--color-accent-200);
+}
+.tiv-sim__dot:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.is-reduced-motion .tiv-sim__dot {
+  transition: none;
+}
+.tiv-sim__step.is-erledigt .tiv-sim__dot {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+.tiv-sim__step.is-aktuell .tiv-sim__dot {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-neutral-300);
+}
+.tiv-sim__step.is-error .tiv-sim__dot {
+  border-color: var(--tiv-error-bd);
+  background:
+    linear-gradient(var(--tiv-error-bg), var(--tiv-error-bg)), var(--color-bg);
+  color: var(--tiv-error-fg);
+}
+.tiv-sim__step.is-aktuell {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.tiv-sim__step-label {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 6px;
   overflow: hidden;
-  background: var(--color-neutral-300);
-}
-.tiv-sim__bar::-webkit-progress-bar {
-  background: var(--color-neutral-300);
-}
-.tiv-sim__bar::-webkit-progress-value {
-  background: var(--color-accent);
-}
-.tiv-sim__bar::-moz-progress-bar {
-  background: var(--color-accent);
-}
-.tiv-sim__bar.is-ok::-webkit-progress-value {
-  background: var(--tiv-ok-bd);
-}
-.tiv-sim__bar.is-ok::-moz-progress-bar {
-  background: var(--tiv-ok-bd);
-}
-.tiv-sim__bar.is-error::-webkit-progress-value {
-  background: var(--tiv-error-bd);
-}
-.tiv-sim__bar.is-error::-moz-progress-bar {
-  background: var(--tiv-error-bd);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tiv-sim__body {
   display: flex;

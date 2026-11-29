@@ -1,5 +1,5 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { act } from "react";
@@ -432,6 +432,64 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     render(<Canvas />, { wrapper });
     start();
     expect(live().textContent).toContain("ausgefallen");
+  });
+
+  const timeline = () =>
+    within(screen.getByRole("list", { name: "Schritte" })).getAllByRole(
+      "listitem",
+    );
+  // Zustandstext je Knoten, exakt (sr-only-Span)
+  const states = () =>
+    timeline().map((li) => li.querySelector(".tiv-sr-only")?.textContent);
+
+  it("zeigt die Schritte als Timeline mit Zustand als Text (#260)", async () => {
+    const user = userEvent.setup();
+    render(<Canvas />, { wrapper });
+    start();
+    expect(timeline()).toHaveLength(6);
+    expect(timeline()[0]).toHaveAttribute("aria-current", "step");
+    expect(states().slice(0, 2)).toEqual(["aktuell", "offen"]);
+    await user.keyboard("{ArrowRight}");
+    expect(states().slice(0, 3)).toEqual(["erledigt", "aktuell", "offen"]);
+    expect(timeline()[1]).toHaveAttribute("aria-current", "step");
+    await user.keyboard("{ArrowLeft}");
+    expect(states().slice(0, 2)).toEqual(["aktuell", "offen"]);
+    await user.keyboard("{ArrowRight}{Escape}");
+    expect(states()[1]).toBe("abgebrochen");
+  });
+
+  it("Klick auf einen Knoten springt zum Schritt (#260)", async () => {
+    const user = userEvent.setup();
+    render(<Canvas />, { wrapper });
+    start();
+    await user.click(screen.getByRole("button", { name: "Zu Schritt 4" }));
+    expect(states().slice(2, 5)).toEqual(["erledigt", "aktuell", "offen"]);
+    expect(timeline()[3]).toHaveAttribute("aria-current", "step");
+    await user.click(screen.getByRole("button", { name: "Zu Schritt 1" }));
+    expect(states().slice(0, 2)).toEqual(["aktuell", "offen"]);
+  });
+
+  it("Timeline: am Ende alle erledigt, ohne aktuellen Knoten (#260)", () => {
+    render(<Canvas />, { wrapper });
+    start();
+    for (let i = 0; i < 20 && useSim.getState().sim.status !== "done"; i++)
+      act(() => {
+        useSim.getState().send("next");
+      });
+    expect(useSim.getState().sim.status).toBe("done");
+    expect(new Set(states())).toEqual(new Set(["erledigt"]));
+    for (const li of timeline()) expect(li).not.toHaveAttribute("aria-current");
+  });
+
+  it("Timeline: gestörter Schritt erst ab Erreichen „gestört“ (#260)", () => {
+    act(() => {
+      useTopology.getState().toggleFault("sw");
+    });
+    render(<Canvas />, { wrapper });
+    start();
+    expect(states()[0]).toBe("gestört");
+    expect(timeline()[0]).toHaveAttribute("aria-current", "step");
+    expect(states()[1]).toBe("offen");
   });
 
   it("setzt die Einstellung „Bewegung reduzieren“ auf die Canvas um", () => {

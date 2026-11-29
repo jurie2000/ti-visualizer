@@ -289,6 +289,25 @@ describe("Zustandsautomat (FR-9, FR-10)", () => {
     });
   });
 
+  it("Sprung auf einen Schritt (#260): Status bleibt, aus done Pause, begrenzt", () => {
+    expect(run("start", { goto: 2 })).toMatchObject({
+      status: "running",
+      step: 2,
+    });
+    expect(run("start", "pause", { goto: 1 })).toMatchObject({
+      status: "paused",
+      step: 1,
+    });
+    expect(run("start", "next", "next", "next", { goto: 0 })).toMatchObject({
+      status: "paused",
+      step: 0,
+    });
+    expect(run("start", { goto: 9 }).step).toBe(2);
+    expect(run("start", { goto: -1 }).step).toBe(0);
+    expect(run({ goto: 1 }).status).toBe("idle");
+    expect(run("start", "cancel", { goto: 1 }).status).toBe("cancelled");
+  });
+
   it("Schritt zurück bleibt bei 0 und öffnet done wieder", () => {
     expect(run("start", "prev")).toMatchObject({ step: 0 });
     expect(run("start", "next", "prev")).toMatchObject({ step: 0 });

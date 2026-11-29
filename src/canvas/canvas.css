@@ -59,6 +59,9 @@
     var(--cat) 6px 12px
   );
 }
+.tiv-node__cube {
+  display: none;
+}
 .tiv-node__body {
   flex: 1;
   display: flex;
@@ -461,6 +464,7 @@
   }
 }
 .tiv-packet {
+  transform: var(--tiv-unrot);
   position: absolute;
   top: 0;
   left: 0;
@@ -812,4 +816,95 @@
 /* Isometrische Ansicht (I-2): Verschiebung und Zoom bleiben vorn, die Projektion folgt (iso.tsx) */
 .react-flow.is-iso .react-flow__viewport {
   transform: var(--tiv-vp) var(--tiv-iso) !important;
+}
+
+/* Isometrische Ansicht (I-7, I-8): Gerät als Quader über der Kachel, Beschriftung aufrecht darunter */
+.react-flow.is-iso .react-flow__node .tiv-node {
+  --tiv-cube: 28px;
+  position: relative;
+  background: none;
+  clip-path: none;
+}
+.react-flow.is-iso .tiv-node__cube {
+  display: block;
+  position: absolute;
+  inset: 0;
+  transform: translate(calc(-1 * var(--tiv-cube)), calc(-1 * var(--tiv-cube)));
+}
+/* Seitenflächen: Kasten (w+d)×(h+d), zugeschnitten auf die beiden sichtbaren Flanken */
+.react-flow.is-iso .tiv-node__cube::before,
+.react-flow.is-iso .tiv-node__cube::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% + var(--tiv-cube));
+  height: calc(100% + var(--tiv-cube));
+}
+.react-flow.is-iso .tiv-node__cube::before {
+  background: color-mix(in srgb, var(--cat) 60%, black);
+  clip-path: polygon(
+    calc(100% - var(--tiv-cube)) 0,
+    100% var(--tiv-cube),
+    100% 100%,
+    calc(100% - var(--tiv-cube)) calc(100% - var(--tiv-cube))
+  );
+}
+.react-flow.is-iso .tiv-node__cube::after {
+  background: color-mix(in srgb, var(--cat) 78%, black);
+  clip-path: polygon(
+    0 calc(100% - var(--tiv-cube)),
+    calc(100% - var(--tiv-cube)) calc(100% - var(--tiv-cube)),
+    100% 100%,
+    var(--tiv-cube) 100%
+  );
+}
+.react-flow.is-iso .tiv-node__top {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: var(--cat);
+  border-radius: var(--radius);
+  clip-path: var(--shape);
+  color: var(--color-surface);
+}
+.react-flow.is-iso .react-flow__node .tiv-node.is-selected .tiv-node__top,
+.react-flow.is-iso .react-flow__node.is-sim .tiv-node__top {
+  background: var(--tiv-focus);
+}
+.react-flow.is-iso .react-flow__node .tiv-node.is-fault .tiv-node__top {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--tiv-error-bd) 0 6px,
+    var(--cat) 6px 12px
+  );
+}
+.react-flow.is-iso .react-flow__node .tiv-node .tiv-node__body {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 148px;
+  margin: 0;
+  overflow: visible;
+  clip-path: none;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  transform-origin: 0 0;
+  transform: var(--tiv-unrot) translate(-50%, 42px);
+}
+.react-flow.is-iso .tiv-node__bar,
+.react-flow.is-iso .tiv-node__abbr > svg:first-child {
+  display: none;
+}
+.react-flow.is-iso .react-flow__node.is-sim .tiv-node::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  white-space: nowrap;
+  border-radius: 4px;
+  background: var(--tiv-focus);
+  transform-origin: 0 0;
+  transform: var(--tiv-unrot) translate(-50%, -76px);
 }

@@ -13,6 +13,15 @@ import { simLocked, useSettings, useSim, useTopology, useUi } from "../store";
 export const tilt = (t: number) =>
   `scaleY(${String(1 - t / 2)}) rotate(${String(45 * t)}deg)`;
 
+/** Gegenstück zu `tilt`: hebt die Projektion für Beschriftungen auf, sie stehen aufrecht (I-8). */
+export const untilt = (t: number) =>
+  `rotate(${String(-45 * t)}deg) scaleY(${String(1 / (1 - t / 2))})`;
+
+const setTilt = (dom: HTMLElement, t: number) => {
+  dom.style.setProperty("--tiv-iso", tilt(t));
+  dom.style.setProperty("--tiv-unrot", untilt(t));
+};
+
 /** Isometrie (I-2): um 45° drehen, dann die Höhe halbieren. Gilt für die ganze Ebene. */
 export const ISO = tilt(1);
 
@@ -93,7 +102,7 @@ export function IsoViewport({ iso }: { iso: boolean }) {
         `translate(${String(x)}px, ${String(y)}px) scale(${String(k)})`,
       );
     };
-    dom.style.setProperty("--tiv-iso", tilt(current.current));
+    setTilt(dom, current.current);
     write(store.getState().transform);
     const off = store.subscribe((s, prev) => {
       if (s.transform !== prev.transform) write(s.transform);
@@ -101,6 +110,7 @@ export function IsoViewport({ iso }: { iso: boolean }) {
     return () => {
       off();
       dom.style.removeProperty("--tiv-iso");
+      dom.style.removeProperty("--tiv-unrot");
       dom.style.removeProperty("--tiv-vp");
     };
   }, [store]);
@@ -120,7 +130,7 @@ export function IsoViewport({ iso }: { iso: boolean }) {
     if (from !== to) fit({ duration: ms, ease, interpolate: "linear" });
     const finish = () => {
       current.current = to;
-      dom.style.setProperty("--tiv-iso", tilt(to));
+      setTilt(dom, to);
       if (to > 0) return;
       useUi.getState().setTilted(false);
       // Die Handle-Lagen wurden in der Projektion gemessen
@@ -141,7 +151,7 @@ export function IsoViewport({ iso }: { iso: boolean }) {
         return;
       }
       current.current = from + (to - from) * ease(p);
-      dom.style.setProperty("--tiv-iso", tilt(current.current));
+      setTilt(dom, current.current);
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);

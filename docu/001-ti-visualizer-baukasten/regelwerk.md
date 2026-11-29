@@ -1243,5 +1243,9 @@ Neu 2026-11-29. Ein Schalter zeigt die ganze Fläche isometrisch (Grundriss um 4
 | I-4 | In der Ansicht ist die lageabhängige Bedienung gesperrt: Verschieben von Geräten und Zonen, Zonengröße ändern, Zone zeichnen, Gelenkpunkte, Verbinden per Ziehen, Taste V und Port-Liste, Ablegen aus der Palette, Aufziehen eines Bereichs, „Sortieren“. Detailpanel, Löschen, Rückgängig und die Simulation bleiben bedienbar. |
 | I-5 | Die Minimap entfällt in der Ansicht. Das Punkteraster bleibt flach. |
 | I-6 | Die Ebene kippt animiert (etwa 400 ms) und wird dabei eingepasst (I-3). Bei reduzierter Bewegung (App-Einstellung oder System) geschieht der Wechsel sofort. I-4 gilt, bis die Ebene wieder flach liegt. Erneutes Umschalten im Übergang kehrt ihn von der aktuellen Lage aus um. Die Simulation läuft weiter. |
+| I-7 | Ein Gerät erscheint als Quader über seiner Kachel. Die Grundfläche ist die Kachel, dort docken die Kanten an. Die Deckfläche trägt Kategoriefarbe und Kategorieform (`--shape`, `--radius`) und darauf das Icon, die Seitenflächen sind dunkler getönt. Flach bleibt die Darstellung unverändert. |
+| I-8 | Beschriftungen stehen aufrecht, nicht in die Ebene gekippt: Kurzname, Name und Marken (Auswahl, Störung, Karten, Ports, „Aktueller Schritt“) unter bzw. über dem Quader, der Zonenname an der oberen Ecke der Zone, Kantenlabels und das Simulationspaket. |
 
 Auslegung (2026-11-29, Issue #262): „Fließend“ heißt eine animierte Kippung der Ebene, nicht ein Überblenden (von Justin im Issue bestätigt). Die Würfel-Optik der Geräte folgt in Issue #263.
+
+Auslegung (2026-11-29, Issue #263): Zylinder für Speicher, Größe nach Rolle und Nachrichtenkästen aus der Vorlage gehören nicht zu #263. Alle Geräte sind gleich große Quader, die Form der Deckfläche folgt der Kategorie.

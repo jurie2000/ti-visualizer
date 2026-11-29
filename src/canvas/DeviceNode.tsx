@@ -15,7 +15,7 @@ import type { DeviceFlowNode } from "./toFlow";
 
 /**
  * Gerät auf der Canvas: Kategorie-Leiste (Farbe) und Form (nie nur Farbe),
- * Icon, Kurzname, Name.
+ * Icon, Kurzname, Name. In der isometrischen Ansicht (I-7) wird daraus ein Quader.
  *
  * Erweiterungspunkte:
  * - Handles (T-204): Die Kanten laufen schwebend (siehe `ConnectionEdge`), die
@@ -42,6 +42,11 @@ export function DeviceNode({
       className={`tiv-node tiv-shape-${shape}${selected ? " is-selected" : ""}${node.fault ? " is-fault" : ""}`}
       style={{ "--cat": categoryColor(device.category) } as CSSProperties}
     >
+      <span className="tiv-node__cube" aria-hidden="true">
+        <span className="tiv-node__top">
+          <DeviceIcon id={device.icon} size={24} />
+        </span>
+      </span>
       <div className="tiv-node__body">
         <span className="tiv-node__bar" aria-hidden="true" />
         <div className="tiv-node__text">
@@ -107,7 +112,7 @@ export function DeviceNode({
   );
 }
 
-function DeviceIcon({ id }: { id: string }) {
+function DeviceIcon({ id, size = 16 }: { id: string; size?: number }) {
   const Icon = ICONS[id] ?? FALLBACK_ICON;
-  return <Icon size={16} aria-hidden="true" />;
+  return <Icon size={size} aria-hidden="true" />;
 }

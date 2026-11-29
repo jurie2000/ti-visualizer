@@ -142,12 +142,34 @@ describe("I-1 bis I-5 Isometrische Ansicht", () => {
     expect(flow?.style.getPropertyValue("--tiv-iso")).toContain(
       "rotate(45deg)",
     );
+    expect(flow?.style.getPropertyValue("--tiv-unrot")).toContain(
+      "rotate(-45deg)",
+    );
     expect(screen.queryByLabelText("Übersichtskarte")).toBeNull();
     setView({ iso: false });
     expect(flow).not.toHaveClass("is-iso");
     expect(flow?.style.getPropertyValue("--tiv-vp")).toBe("");
+    expect(flow?.style.getPropertyValue("--tiv-unrot")).toBe("");
     await waitFor(() => {
       expect(screen.getByLabelText("Übersichtskarte")).toBeInTheDocument();
+    });
+  });
+
+  it("I-8 Kantenlabels stehen nur in der isometrischen Ansicht aufrecht", async () => {
+    render(<Canvas />, { wrapper });
+    const label = () =>
+      document.querySelector<HTMLElement>(".tiv-edge-label")?.style.transform;
+    await waitFor(() => {
+      expect(label()).toBeTruthy();
+    });
+    expect(label()).not.toContain("--tiv-unrot");
+    setView({ iso: true });
+    await waitFor(() => {
+      expect(label()).toContain("var(--tiv-unrot)");
+    });
+    setView({ iso: false });
+    await waitFor(() => {
+      expect(label()).not.toContain("--tiv-unrot");
     });
   });
 

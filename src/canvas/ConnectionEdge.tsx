@@ -245,7 +245,7 @@ export function ConnectionEdge({
           <div
             className={`tiv-edge-label nodrag nopan${data.fault ? " is-fault" : ""}${selected ? " is-selected" : ""}`}
             style={{
-              transform: `translate(-50%, -50%) translate(${String(x)}px, ${String(selected ? y - LABEL_LIFT : y)}px)`,
+              transform: `translate(-50%, -50%) translate(${String(x)}px, ${String(selected ? y - LABEL_LIFT : y)}px)${iso ? " var(--tiv-unrot)" : ""}`,
             }}
           >
             {data.label}

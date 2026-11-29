@@ -136,4 +136,52 @@ test.describe("iso", { tag: "@iso" }, () => {
     const bewegt = await abstand(page);
     expect(bewegt).not.toEqual(flach);
   });
+
+  test("I-7, I-8: Gerät als Quader, Etikett aufrecht und treffbar, Kachel flach unverändert, Simulation läuft", async ({
+    page,
+  }) => {
+    const pc = gerät(page, "pc1");
+    const kachel = pc.locator(".tiv-node");
+    const maß = () =>
+      kachel.evaluate((el) => ({
+        w: (el as HTMLElement).offsetWidth,
+        h: (el as HTMLElement).offsetHeight,
+      }));
+    await expect(pc.locator(".tiv-node__cube")).toBeHidden();
+    const flach = await maß();
+
+    await schalteIso(page);
+    await warteAufKippung(page, "45");
+    await expect(pc.locator(".tiv-node__cube")).toBeVisible();
+    const etikett = pc.locator(".tiv-node__body");
+    const box = await etikett.boundingBox();
+    const größe = await etikett.evaluate((el) => ({
+      w: (el as HTMLElement).offsetWidth,
+      h: (el as HTMLElement).offsetHeight,
+    }));
+    if (!box) throw new Error("Etikett fehlt");
+    // Aufrecht: Das Seitenverhältnis der Hülle bleibt das des Etiketts (gedreht und gestaucht wäre es breiter)
+    expect(box.width / box.height).toBeCloseTo(größe.w / größe.h, 1);
+    const trifft = await page.evaluate(
+      ([x, y]) =>
+        document
+          .elementFromPoint(x ?? 0, y ?? 0)
+          ?.closest(".tiv-node__body") !== null,
+      [box.x + box.width / 2, box.y + box.height / 2],
+    );
+    expect(trifft).toBe(true);
+
+    await gerät(page, "pc1").click({ button: "right" });
+    await page
+      .getByRole("menuitem", { name: /^Medikationsplan auslesen/ })
+      .click();
+    await expect(page.locator(".tiv-packet")).toHaveCount(0, {
+      timeout: 60_000,
+    });
+
+    await schalteIso(page);
+    await warteAufKippung(page, "flach");
+    await expect(pc.locator(".tiv-node__cube")).toBeHidden();
+    expect(await maß()).toEqual(flach);
+  });
 });

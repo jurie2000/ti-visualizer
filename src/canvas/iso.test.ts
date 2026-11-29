@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ISO, isoBounds, tilt } from "./iso";
+import { ISO, isoBounds, tilt, untilt } from "./iso";
 
 describe("I-3 isoBounds", () => {
   it("projiziert ein Quadrat zur Raute: doppelt so breit wie hoch", () => {
@@ -23,5 +23,10 @@ describe("I-6 tilt", () => {
     expect(tilt(0)).toBe("scaleY(1) rotate(0deg)");
     expect(tilt(1)).toBe(ISO);
     expect(tilt(0.5)).toBe("scaleY(0.75) rotate(22.5deg)");
+  });
+
+  it("untilt kehrt tilt um (I-8)", () => {
+    expect(untilt(0)).toBe("rotate(0deg) scaleY(1)");
+    expect(untilt(1)).toBe("rotate(-45deg) scaleY(2)");
   });
 });

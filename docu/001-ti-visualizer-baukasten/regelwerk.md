@@ -893,6 +893,12 @@ anzeigen.
 pausiert, ist die Topologie gesperrt. Öffnen einer Datei, Moduswechsel,
 Störungen und jede Änderung der Topologie brechen die Simulation ab.
 
+Auslegung (2026-11-29, Issue #260): Die Timeline im Player zeigt je Schritt
+einen Knoten. Ein Klick darauf springt zu diesem Schritt: Läuft der Ablauf,
+läuft er dort weiter, ist er pausiert, bleibt er pausiert, aus „Abgeschlossen“
+wird er wie bei „Zurück“ pausiert. Ein abgebrochener Ablauf springt nicht.
+Das Token entsteht weiter nur, wenn der Ablauf ohne Problem abgeschlossen ist.
+
 **Kein fachlicher Zustand (Vereinfachung):** Das Modell merkt sich nicht,
 ob ein Rezept ausgestellt oder ein Medikationsplan geschrieben wurde.
 „eRezept einlösen“ funktioniert deshalb auch ohne vorheriges Ausstellen.

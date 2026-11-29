@@ -26,7 +26,7 @@ import { useToast } from "../ui/Toast";
 import { ExclusionDialog } from "../dialogs/ExclusionDialog";
 import { PortPicker } from "../dialogs/PortPicker";
 import { ConnectionEdge } from "./ConnectionEdge";
-import { DeviceNode } from "./DeviceNode";
+import { DeviceNode, IsoLabel } from "./DeviceNode";
 import { UndoTools } from "./UndoTools";
 import { ZoneTools } from "./ZoneTools";
 import { ZoneNode } from "./ZoneNode";
@@ -42,12 +42,16 @@ import {
   type ConnectionFlowEdge,
   type ZoneFlowNode,
 } from "./toFlow";
-import { IsoViewport } from "./iso";
+import { IsoViewport, isoNodes } from "./iso";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
 
-const nodeTypes: NodeTypes = { device: DeviceNode, zone: ZoneNode };
+const nodeTypes: NodeTypes = {
+  device: DeviceNode,
+  zone: ZoneNode,
+  isoLabel: IsoLabel,
+};
 const edgeTypes: EdgeTypes = {
   connection: ConnectionEdge,
 };
@@ -280,7 +284,7 @@ export function Canvas() {
   };
 
   // Quelle einer Verbindung per Tastatur: gestrichelter Rahmen (CSS `.is-source`)
-  const shown = nodes.map((n) =>
+  const marked = nodes.map((n) =>
     litNodes.has(n.id)
       ? {
           ...n,
@@ -291,6 +295,7 @@ export function Canvas() {
         ? { ...n, className: "is-source" }
         : n,
   );
+  const shown = iso ? isoNodes(marked) : marked;
 
   // Drop aus der Palette: Mauszeiger ist die Mitte des neuen Geräts
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -357,7 +362,12 @@ export function Canvas() {
         onConnectEnd={connecting.onConnectEnd}
         onClickConnectStart={connecting.onClickConnectStart}
         onClickConnectEnd={connecting.onClickConnectEnd}
-        onNodeClick={connecting.onNodeClick}
+        onNodeClick={(e, n) => {
+          // Klick auf ein Etikett der isometrischen Ansicht wählt sein Gerät
+          if ((n.type as string) === "isoLabel")
+            select({ kind: "node", id: (n as DeviceFlowNode).data.node.id });
+          else connecting.onNodeClick(e, n);
+        }}
         isValidConnection={connecting.isValidConnection}
         onKeyDown={(e) => {
           if (!locked && !iso) connecting.onKeyDown(e);

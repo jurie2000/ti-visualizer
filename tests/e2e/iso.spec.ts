@@ -153,7 +153,9 @@ test.describe("iso", { tag: "@iso" }, () => {
     await schalteIso(page);
     await warteAufKippung(page, "45");
     await expect(pc.locator(".tiv-node__cube")).toBeVisible();
-    const etikett = pc.locator(".tiv-node__body");
+    const etikett = page.locator(
+      '.react-flow__node[data-id="pc1~label"] .tiv-node__body',
+    );
     const box = await etikett.boundingBox();
     const größe = await etikett.evaluate((el) => ({
       w: (el as HTMLElement).offsetWidth,
@@ -182,6 +184,39 @@ test.describe("iso", { tag: "@iso" }, () => {
     await schalteIso(page);
     await warteAufKippung(page, "flach");
     await expect(pc.locator(".tiv-node__cube")).toBeHidden();
+    await expect(page.locator(".react-flow__node-isoLabel")).toHaveCount(0);
     expect(await maß()).toEqual(flach);
+  });
+
+  test("I-7, I-8: kein Etikett wird vom Quader eines anderen Geräts verdeckt", async ({
+    page,
+  }) => {
+    await schalteIso(page);
+    await warteAufKippung(page, "45");
+    const ids = await page
+      .locator(".react-flow__node-device")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("data-id") ?? ""));
+    expect(ids.length).toBeGreaterThan(10);
+    const verdeckt = await page.evaluate((alle) => {
+      const out: string[] = [];
+      for (const id of alle) {
+        const body = document.querySelector(
+          `.react-flow__node[data-id="${id}~label"] .tiv-node__body`,
+        );
+        if (!body) {
+          out.push(`${id}: Etikett fehlt`);
+          continue;
+        }
+        const r = body.getBoundingClientRect();
+        // Mitte des Namens: oben im Etikett, dort steht immer Text
+        const hit = document.elementFromPoint(
+          r.x + r.width / 2,
+          r.y + Math.min(r.height / 2, 12),
+        );
+        if (hit?.closest(".tiv-node__body") !== body) out.push(id);
+      }
+      return out;
+    }, ids);
+    expect(verdeckt).toEqual([]);
   });
 });

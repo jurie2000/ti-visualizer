@@ -3,6 +3,7 @@ import {
   useReactFlow,
   useStoreApi,
   useUpdateNodeInternals,
+  type Node,
   type Rect,
   type ViewportHelperFunctionOptions,
 } from "@xyflow/react";
@@ -24,6 +25,41 @@ const setTilt = (dom: HTMLElement, t: number) => {
 
 /** Isometrie (I-2): um 45° drehen, dann die Höhe halbieren. Gilt für die ganze Ebene. */
 export const ISO = tilt(1);
+
+/** Etiketten liegen über allen Quadern (die Tiefe der Quader zählt von 0 aufwärts, Zonen darunter). */
+const LABEL_Z = 10_000;
+
+/**
+ * Tiefensortierung (I-7): Geräte mit größerem x+y liegen näher am Betrachter und
+ * werden darüber gezeichnet. Jedes Gerät bekommt zusätzlich einen Etikettknoten
+ * (I-8) über allen Quadern. Zonen behalten ihren zIndex.
+ */
+export function isoNodes<N extends Node>(nodes: N[]): N[] {
+  const depth = (n: N) => n.position.x + n.position.y;
+  const rank = new Map(
+    nodes
+      .filter((n) => n.type === "device")
+      .sort((a, b) => depth(a) - depth(b))
+      .map((n, i) => [n.id, i]),
+  );
+  return nodes.flatMap((n) => {
+    const z = rank.get(n.id);
+    if (z === undefined) return [n];
+    const label = {
+      ...n,
+      id: `${n.id}~label`,
+      type: "isoLabel",
+      zIndex: LABEL_Z + z,
+      selectable: false,
+      draggable: false,
+      connectable: false,
+      focusable: false,
+      ariaLabel: undefined,
+      domAttributes: undefined,
+    };
+    return [{ ...n, zIndex: z }, label];
+  });
+}
 
 const TILT_MS = 400;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);

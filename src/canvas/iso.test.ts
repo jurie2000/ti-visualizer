@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ISO, isoBounds, tilt, untilt } from "./iso";
+import type { Node } from "@xyflow/react";
+import { ISO, isoBounds, isoNodes, tilt, untilt } from "./iso";
 
 describe("I-3 isoBounds", () => {
   it("projiziert ein Quadrat zur Raute: doppelt so breit wie hoch", () => {
@@ -28,5 +29,39 @@ describe("I-6 tilt", () => {
   it("untilt kehrt tilt um (I-8)", () => {
     expect(untilt(0)).toBe("rotate(0deg) scaleY(1)");
     expect(untilt(1)).toBe("rotate(-45deg) scaleY(2)");
+  });
+});
+
+describe("I-7, I-8 isoNodes", () => {
+  const node = (id: string, x: number, y: number, type = "device"): Node => ({
+    id,
+    type,
+    position: { x, y },
+    data: {},
+  });
+
+  it("sortiert nach x+y: näher am Betrachter liegt weiter oben, Zonen bleiben unberührt", () => {
+    const out = isoNodes([
+      { ...node("zone", 0, 0, "zone"), zIndex: -2000 },
+      node("vorn", 300, 200),
+      node("hinten", 0, 0),
+    ]);
+    const z = (id: string) => out.find((n) => n.id === id)?.zIndex ?? NaN;
+    expect(z("zone")).toBe(-2000);
+    expect(z("hinten")).toBeLessThan(z("vorn"));
+    expect(z("vorn")).toBeGreaterThanOrEqual(0);
+  });
+
+  it("legt je Gerät einen nicht wählbaren Etikettknoten über alle Quader", () => {
+    const out = isoNodes([node("a", 0, 0), node("b", 500, 500)]);
+    const labels = out.filter((n) => n.type === "isoLabel");
+    expect(labels.map((n) => n.id)).toEqual(["a~label", "b~label"]);
+    const cubes = out.filter((n) => n.type === "device");
+    for (const l of labels) {
+      expect(l.selectable).toBe(false);
+      expect(l.zIndex).toBeGreaterThan(
+        Math.max(...cubes.map((c) => c.zIndex ?? 0)),
+      );
+    }
   });
 });

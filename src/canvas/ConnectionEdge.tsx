@@ -86,8 +86,10 @@ export function ConnectionEdge({
   }, [focus, id]);
   if (!from || !to || !data) return null;
 
-  const a = boxOf(from);
-  const b = boxOf(to);
+  // Der Quader der isometrischen Ansicht ist quadratisch (I-7): dort docken die Kanten an
+  const square = (box: Box): Box => (iso ? { ...box, hw: box.hh } : box);
+  const a = square(boxOf(from));
+  const b = square(boxOf(to));
   const base = data.waypoints;
   // Beim Ziehen zeigt die Linie den Zwischenstand, gespeichert wird beim Loslassen
   const pts = drag ? withPoint(base, drag.add, drag.i, drag.p) : base;

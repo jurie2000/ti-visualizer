@@ -818,9 +818,11 @@
   transform: var(--tiv-vp) var(--tiv-iso) !important;
 }
 
-/* Isometrische Ansicht (I-7, I-8): Gerät als Quader über der Kachel, Beschriftung aufrecht darunter */
+/* Isometrische Ansicht (I-7, I-8): Gerät als Würfel über der Kachelmitte, Beschriftung aufrecht
+   in einem eigenen Knoten darüber (iso.tsx, IsoLabel) */
 .react-flow.is-iso .react-flow__node .tiv-node {
-  --tiv-cube: 28px;
+  --tiv-side: 64px;
+  --tiv-cube: 56px;
   position: relative;
   background: none;
   clip-path: none;
@@ -828,7 +830,10 @@
 .react-flow.is-iso .tiv-node__cube {
   display: block;
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: calc(50% - var(--tiv-side) / 2);
+  width: var(--tiv-side);
+  height: var(--tiv-side);
   transform: translate(calc(-1 * var(--tiv-cube)), calc(-1 * var(--tiv-cube)));
 }
 /* Seitenflächen: Kasten (w+d)×(h+d), zugeschnitten auf die beiden sichtbaren Flanken */
@@ -881,7 +886,17 @@
     var(--cat) 6px 12px
   );
 }
-.react-flow.is-iso .react-flow__node .tiv-node .tiv-node__body {
+.react-flow.is-iso .react-flow__node .tiv-node > .tiv-node__body,
+.react-flow.is-iso .tiv-handle {
+  display: none;
+}
+.react-flow__node-isoLabel {
+  width: 148px;
+  height: 64px;
+  /* Nur die Beschriftung selbst fängt Klicks, nicht die Kachelfläche darunter */
+  pointer-events: none !important;
+}
+.tiv-isolabel .tiv-node__body {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -891,11 +906,13 @@
   clip-path: none;
   border-radius: 6px;
   background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  pointer-events: auto;
   transform-origin: 0 0;
-  transform: var(--tiv-unrot) translate(-50%, 42px);
+  transform: var(--tiv-unrot) translate(-50%, 28px);
 }
-.react-flow.is-iso .tiv-node__bar,
-.react-flow.is-iso .tiv-node__abbr > svg:first-child {
+.tiv-isolabel .tiv-ports-row,
+.tiv-isolabel .tiv-node__bar,
+.tiv-isolabel .tiv-node__abbr > svg:first-child {
   display: none;
 }
 .react-flow.is-iso .react-flow__node.is-sim .tiv-node::after {
@@ -906,5 +923,5 @@
   border-radius: 4px;
   background: var(--tiv-focus);
   transform-origin: 0 0;
-  transform: var(--tiv-unrot) translate(-50%, -76px);
+  transform: var(--tiv-unrot) translate(-50%, -92px);
 }

@@ -13,7 +13,7 @@ import {
   type PointerEvent,
 } from "react";
 import { LIMITS, type Point } from "../schema";
-import { useTopology, useUi } from "../store";
+import { isoActive, useTopology, useUi } from "../store";
 import { NODE_SIZE } from "./deviceStyle";
 import { nearestSegment, polyline, routePath, type Box } from "./route";
 import type { ConnectionFlowEdge } from "./toFlow";
@@ -62,7 +62,7 @@ export function ConnectionEdge({
   const to = useInternalNode(target);
   const route = useUi((s) => s.view.route);
   const labels = useUi((s) => s.view.labels);
-  const iso = useUi((s) => s.view.iso || s.tilted);
+  const iso = useUi(isoActive);
   const setWaypoints = useTopology((s) => s.setWaypoints);
   const { screenToFlowPosition } = useReactFlow();
   const [press, setPress] = useState<{

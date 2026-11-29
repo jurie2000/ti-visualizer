@@ -4,6 +4,7 @@ import { TerminalDialog } from "../dialogs/TerminalDialog";
 import { availableActions } from "../engine/actions";
 import { useCatalog, useSettings, useTopology, useUi } from "../store";
 import { useToast } from "../ui/Toast";
+import { labelOwner } from "./iso";
 import { ContextMenu, type MenuEntry } from "./ContextMenu";
 
 type Target = { kind: "node" | "edge"; id: string; x: number; y: number };
@@ -121,8 +122,10 @@ export function useContextMenu() {
   const onMouse =
     (kind: Target["kind"]) => (e: MouseEvent, item: FlowNode | FlowEdge) => {
       e.preventDefault();
-      if (e.button === 2) open(kind, item.id, e.clientX, e.clientY);
-      else openAt(e.currentTarget, kind, item.id);
+      // Das Etikett der isometrischen Ansicht öffnet das Menü seines Geräts
+      const id = labelOwner(item.id) ?? item.id;
+      if (e.button === 2) open(kind, id, e.clientX, e.clientY);
+      else openAt(e.currentTarget, kind, id);
     };
 
   const onKeyDown = (e: KeyboardEvent) => {

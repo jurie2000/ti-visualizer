@@ -13,6 +13,7 @@ import "@xyflow/react/dist/style.css";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import type { Point } from "../schema";
 import {
+  isoActive,
   openDropped,
   simLocked,
   useCatalog,
@@ -42,7 +43,7 @@ import {
   type ConnectionFlowEdge,
   type ZoneFlowNode,
 } from "./toFlow";
-import { IsoViewport, isoNodes } from "./iso";
+import { IsoViewport, isoNodes, labelOwner } from "./iso";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
@@ -137,8 +138,7 @@ export function Canvas() {
   const locked = simLocked(sim);
   const select = useUi((s) => s.select);
   const view = useUi((s) => s.view);
-  const tilted = useUi((s) => s.tilted);
-  const iso = view.iso || tilted;
+  const iso = useUi(isoActive);
   // Positionen während des Ziehens: erst beim Loslassen geht ein Schritt in den Verlauf
   const [drag, setDrag] = useState<Record<string, Point>>({});
   // Gemessene Größen von React Flow. Ohne sie verlieren neu gebaute Knoten ihre
@@ -172,10 +172,6 @@ export function Canvas() {
     sim.status === "idle" || sim.status === "cancelled"
       ? undefined
       : simSteps[sim.step];
-  const litNodes = new Set([
-    ...(lit?.nodes ?? []),
-    ...(lit?.anchor ? [lit.anchor] : []),
-  ]);
   const edges = useMemo(
     () =>
       flow.edges.map((e) =>
@@ -263,7 +259,7 @@ export function Canvas() {
           }
         } else if (c.dragging) setDrag((d) => ({ ...d, [c.id]: position }));
         else dropped[c.id] = position;
-      } else if (c.type === "dimensions" && c.dimensions) {
+      } else if (c.type === "dimensions" && c.dimensions && !labelOwner(c.id)) {
         const size = c.dimensions;
         setSizes((m) => ({ ...m, [c.id]: size }));
       }
@@ -284,18 +280,24 @@ export function Canvas() {
   };
 
   // Quelle einer Verbindung per Tastatur: gestrichelter Rahmen (CSS `.is-source`)
-  const marked = nodes.map((n) =>
-    litNodes.has(n.id)
-      ? {
-          ...n,
-          className: "is-sim",
-          ariaLabel: `${n.ariaLabel ?? ""}, aktueller Schritt`,
-        }
-      : n.id === connecting.source
-        ? { ...n, className: "is-source" }
-        : n,
-  );
-  const shown = iso ? isoNodes(marked) : marked;
+  const shown = useMemo(() => {
+    const litNodes = new Set([
+      ...(lit?.nodes ?? []),
+      ...(lit?.anchor ? [lit.anchor] : []),
+    ]);
+    const marked = nodes.map((n) =>
+      litNodes.has(n.id)
+        ? {
+            ...n,
+            className: "is-sim",
+            ariaLabel: `${n.ariaLabel ?? ""}, aktueller Schritt`,
+          }
+        : n.id === connecting.source
+          ? { ...n, className: "is-source" }
+          : n,
+    );
+    return iso ? isoNodes(marked) : marked;
+  }, [nodes, lit, connecting.source, iso]);
 
   // Drop aus der Palette: Mauszeiger ist die Mitte des neuen Geräts
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -364,8 +366,8 @@ export function Canvas() {
         onClickConnectEnd={connecting.onClickConnectEnd}
         onNodeClick={(e, n) => {
           // Klick auf ein Etikett der isometrischen Ansicht wählt sein Gerät
-          if ((n.type as string) === "isoLabel")
-            select({ kind: "node", id: (n as DeviceFlowNode).data.node.id });
+          const owner = labelOwner(n.id);
+          if (owner) select({ kind: "node", id: owner });
           else connecting.onNodeClick(e, n);
         }}
         isValidConnection={connecting.isValidConnection}

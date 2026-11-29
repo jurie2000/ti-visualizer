@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCatalog } from "../schema";
 import { DEFAULT_VIEW, useSettings, useTopology, useUi } from "../store";
@@ -138,7 +139,12 @@ describe("I-1 bis I-5 Isometrische Ansicht", () => {
     expect(flow).not.toHaveClass("is-iso");
     setView({ iso: true });
     expect(flow).toHaveClass("is-iso");
-    expect(flow?.style.getPropertyValue("--tiv-vp")).toMatch(/^translate\(/);
+    const viewport = document.querySelector<HTMLElement>(
+      ".react-flow__viewport",
+    );
+    expect(viewport?.style.getPropertyValue("--tiv-vp")).toMatch(
+      /^translate\(/,
+    );
     expect(flow?.style.getPropertyValue("--tiv-iso")).toContain(
       "rotate(45deg)",
     );
@@ -148,7 +154,7 @@ describe("I-1 bis I-5 Isometrische Ansicht", () => {
     expect(screen.queryByLabelText("Übersichtskarte")).toBeNull();
     setView({ iso: false });
     expect(flow).not.toHaveClass("is-iso");
-    expect(flow?.style.getPropertyValue("--tiv-vp")).toBe("");
+    expect(viewport?.style.getPropertyValue("--tiv-vp")).toBe("");
     expect(flow?.style.getPropertyValue("--tiv-unrot")).toBe("");
     await waitFor(() => {
       expect(screen.getByLabelText("Übersichtskarte")).toBeInTheDocument();
@@ -211,6 +217,106 @@ describe("I-1 bis I-5 Isometrische Ansicht", () => {
     });
     expect(useTopology.getState().topology.nodes).toHaveLength(before);
     await screen.findByText(/isometrischen Ansicht/);
+  });
+
+  it("I-4 sperrt Gelenkpunkte und Zonen-Anfasser, das Zonenwerkzeug fällt zurück", async () => {
+    const edgeId = praxis.edges[0]?.id ?? "";
+    useTopology.getState().addZone({ x: 0, y: 0, w: 300, h: 200 });
+    const zoneId = useTopology.getState().topology.zones.at(-1)?.id ?? "";
+    const points = () =>
+      screen.queryAllByRole("button", { name: /^Gelenkpunkt / }).length;
+    const resizers = () =>
+      document.querySelectorAll(
+        ".react-flow__node-zone .react-flow__resize-control",
+      ).length;
+    render(<Canvas />, { wrapper });
+    act(() => {
+      useUi.getState().select({ kind: "edge", id: edgeId });
+    });
+    await waitFor(() => {
+      expect(points()).toBeGreaterThan(0);
+    });
+    act(() => {
+      useUi.getState().select({ kind: "zone", id: zoneId });
+    });
+    expect(resizers()).toBeGreaterThan(0);
+
+    act(() => {
+      useUi.getState().select({ kind: "edge", id: edgeId });
+    });
+    setView({ iso: true });
+    expect(points()).toBe(0);
+    act(() => {
+      useUi.getState().select({ kind: "zone", id: zoneId });
+    });
+    expect(resizers()).toBe(0);
+
+    setView({ iso: false });
+    act(() => {
+      useUi.getState().setZoneTool("rect");
+    });
+    expect(useUi.getState().zoneTool).toBe("rect");
+    setView({ iso: true });
+    await waitFor(() => {
+      expect(useUi.getState().zoneTool).toBeUndefined();
+    });
+  });
+
+  it("verwirft ein begonnenes Verbinden per Klick beim Umschalten", async () => {
+    const user = userEvent.setup();
+    render(<Canvas />, { wrapper });
+    const target = () =>
+      document.querySelector(
+        '.react-flow__node[data-id="rt1"] .tiv-handle--target',
+      );
+    const source = document.querySelector<HTMLElement>(
+      '.react-flow__node[data-id="sw1"] .tiv-handle--source',
+    );
+    if (!source) throw new Error("Punkt fehlt");
+    await user.click(source);
+    expect(target()).toHaveClass("is-active");
+    setView({ iso: true });
+    await waitFor(() => {
+      expect(target()).not.toHaveClass("is-active");
+    });
+  });
+
+  it("I-8 Klick auf das Etikett wählt das Gerät, Rechtsklick öffnet sein Menü", async () => {
+    render(<Canvas />, { wrapper });
+    setView({ iso: true });
+    const label = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>(
+        '.react-flow__node-isoLabel[data-id="pc1~label"]',
+      );
+      if (!el) throw new Error("Etikett fehlt");
+      return el;
+    });
+    fireEvent.click(label);
+    expect(useUi.getState().selection).toEqual({ kind: "node", id: "pc1" });
+    fireEvent.contextMenu(label, { button: 2 });
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+  });
+
+  it("bleibt beim Ersetzen der Topologie isometrisch, Geräte und Etiketten erscheinen", async () => {
+    render(<Canvas />, { wrapper });
+    setView({ iso: true });
+    const other = loadCatalog().presets.find((p) => p.id !== "praxis");
+    if (!other) throw new Error("zweites Preset fehlt");
+    act(() => {
+      useTopology.getState().replace(other.topology);
+    });
+    const devices = other.topology.nodes.length;
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(".react-flow__node-device"),
+      ).toHaveLength(devices);
+    });
+    expect(
+      document.querySelectorAll(".react-flow__node-isoLabel"),
+    ).toHaveLength(devices);
+    expect(document.querySelector(".react-flow")).toHaveClass("is-iso");
+    setView({ iso: false });
+    expect(useUi.getState().tilted).toBe(false);
   });
 });
 
@@ -278,5 +384,31 @@ describe("I-6 Kippen der Ebene", () => {
     await waitFor(() => {
       expect(dragging()).toBeGreaterThan(0);
     });
+  });
+
+  it("Umkehr mitten in der Kippung sinkt von der aktuellen Lage und endet flach", () => {
+    render(<Canvas />, { wrapper });
+    const flow = document.querySelector<HTMLElement>(".react-flow");
+    useSettings.setState({ reduceMotion: false });
+    vi.useFakeTimers({
+      toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"],
+    });
+    setView({ iso: true });
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    const mid = angle(flow);
+    setView({ iso: false });
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    const down = angle(flow);
+    expect(down).toBeLessThan(mid);
+    expect(down).toBeGreaterThan(0);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(flow?.style.getPropertyValue("--tiv-iso")).toBe("");
+    expect(useUi.getState().tilted).toBe(false);
   });
 });

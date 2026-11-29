@@ -114,3 +114,7 @@ export const useUi = create<{
     set((s) => ({ played: [...new Set([...s.played, actionId])] }));
   },
 }));
+
+/** Ebene ist isometrisch oder kippt noch zurück: die Lage bleibt gesperrt (I-4, I-6). */
+export const isoActive = (s: { view: { iso: boolean }; tilted: boolean }) =>
+  s.view.iso || s.tilted;

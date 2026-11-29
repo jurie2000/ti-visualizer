@@ -8,7 +8,14 @@ import {
   type ViewportHelperFunctionOptions,
 } from "@xyflow/react";
 import { useCallback, useLayoutEffect, useRef } from "react";
-import { simLocked, useSettings, useSim, useTopology, useUi } from "../store";
+import {
+  isoActive,
+  simLocked,
+  useSettings,
+  useSim,
+  useTopology,
+  useUi,
+} from "../store";
 
 /** Kippung `t` von 0 (flach) bis 1 (isometrisch, I-2): Höhe stauchen, um 45° drehen. */
 export const tilt = (t: number) =>
@@ -23,11 +30,9 @@ const setTilt = (dom: HTMLElement, t: number) => {
   dom.style.setProperty("--tiv-unrot", untilt(t));
 };
 
-/** Isometrie (I-2): um 45° drehen, dann die Höhe halbieren. Gilt für die ganze Ebene. */
-export const ISO = tilt(1);
-
 /** Etiketten liegen über allen Quadern (die Tiefe der Quader zählt von 0 aufwärts, Zonen darunter). */
 const LABEL_Z = 10_000;
+const LABEL_SUFFIX = "~label";
 
 /**
  * Tiefensortierung (I-7): Geräte mit größerem x+y liegen näher am Betrachter und
@@ -47,7 +52,7 @@ export function isoNodes<N extends Node>(nodes: N[]): N[] {
     if (z === undefined) return [n];
     const label = {
       ...n,
-      id: `${n.id}~label`,
+      id: `${n.id}${LABEL_SUFFIX}`,
       type: "isoLabel",
       zIndex: LABEL_Z + z,
       selectable: false,
@@ -61,12 +66,16 @@ export function isoNodes<N extends Node>(nodes: N[]): N[] {
   });
 }
 
+/** Gerät, zu dem ein Etikettknoten gehört (`undefined` bei jedem anderen Knoten). */
+export const labelOwner = (id: string) =>
+  id.endsWith(LABEL_SUFFIX) ? id.slice(0, -LABEL_SUFFIX.length) : undefined;
+
 const TILT_MS = 400;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 const COS = Math.SQRT1_2;
 
-/** Begrenzungsrechteck von `r` nach der Projektion `ISO` (ohne Verschiebung und Zoom). */
+/** Begrenzungsrechteck von `r` nach der Projektion `tilt(1)` (ohne Verschiebung und Zoom). */
 export function isoBounds(r: Rect): Rect {
   const pts = [
     [r.x, r.y],
@@ -130,10 +139,11 @@ export function IsoViewport({ iso }: { iso: boolean }) {
   const current = useRef(useUi.getState().tilted ? 1 : 0);
   useLayoutEffect(() => {
     const dom = store.getState().domNode;
-    if (!dom) return;
+    const viewport = dom?.querySelector<HTMLElement>(".react-flow__viewport");
+    if (!dom || !viewport) return;
     const write = (t: number[]) => {
       const [x = 0, y = 0, k = 1] = t;
-      dom.style.setProperty(
+      viewport.style.setProperty(
         "--tiv-vp",
         `translate(${String(x)}px, ${String(y)}px) scale(${String(k)})`,
       );
@@ -147,7 +157,9 @@ export function IsoViewport({ iso }: { iso: boolean }) {
       off();
       dom.style.removeProperty("--tiv-iso");
       dom.style.removeProperty("--tiv-unrot");
-      dom.style.removeProperty("--tiv-vp");
+      viewport.style.removeProperty("--tiv-vp");
+      // Kein hängender Zustand, wenn die Ebene mitten in der Kippung verschwindet
+      useUi.getState().setTilted(false);
     };
   }, [store]);
 
@@ -202,6 +214,6 @@ export function IsoViewport({ iso }: { iso: boolean }) {
 /** Lage ist gesperrt: während der Simulation und in der isometrischen Ansicht (I-4). */
 export function useEditLocked() {
   const sim = useSim((s) => s.sim);
-  const iso = useUi((s) => s.view.iso || s.tilted);
+  const iso = useUi(isoActive);
   return simLocked(sim) || iso;
 }

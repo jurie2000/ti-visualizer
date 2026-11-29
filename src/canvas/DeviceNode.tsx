@@ -9,7 +9,7 @@ import { AlertTriangle, CircleCheck } from "lucide-react";
 import type { CSSProperties } from "react";
 import { FALLBACK_ICON, ICONS, categoryColor } from "./deviceStyle";
 import { isFree } from "../engine/rules";
-import { useSettings, useTopology } from "../store";
+import { isoActive, useSettings, useTopology, useUi } from "../store";
 import { CardMark } from "./CardChip";
 import type { DeviceFlowNode } from "./toFlow";
 
@@ -35,17 +35,21 @@ export function DeviceNode({
   const dragging = useConnection().inProgress;
   const clicked = useStore((s) => s.connectionClickStartHandle !== null);
   const connecting = dragging || clicked;
+  const iso = useUi(isoActive);
   return (
     <div
       className={`tiv-node tiv-shape-${shape}${selected ? " is-selected" : ""}${node.fault ? " is-fault" : ""}`}
       style={{ "--cat": categoryColor(device.category) } as CSSProperties}
     >
-      <span className="tiv-node__cube" aria-hidden="true">
-        <span className="tiv-node__top">
-          <DeviceIcon id={device.icon} size={24} />
+      {iso ? (
+        <span className="tiv-node__cube" aria-hidden="true">
+          <span className="tiv-node__top">
+            <DeviceIcon id={device.icon} size={24} />
+          </span>
         </span>
-      </span>
-      <NodeBody data={data} selected={selected} />
+      ) : (
+        <NodeBody data={data} selected={selected} />
+      )}
       <Handle
         type="target"
         position={Position.Top}

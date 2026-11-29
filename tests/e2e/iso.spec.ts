@@ -29,6 +29,38 @@ async function abstand(page: Page) {
   return { x: b.x - a.x, y: b.y - a.y };
 }
 
+/** Zieht ein Rechteck als Zone auf (das Preset hat keine). */
+async function zeichneZone(page: Page) {
+  await page.getByRole("button", { name: "Zone zeichnen" }).click();
+  await page
+    .getByRole("button", { name: "Rechteck als Zone aufziehen" })
+    .click();
+  const f = await fläche(page).boundingBox();
+  if (!f) throw new Error("Fläche fehlt");
+  await page.mouse.move(f.x + f.width * 0.3, f.y + f.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(f.x + f.width * 0.6, f.y + f.height * 0.6, {
+    steps: 6,
+  });
+  await page.mouse.up();
+  await expect(page.locator(".react-flow__node-zone")).toHaveCount(1);
+  // Die gewählte Zone würde im Detailpanel das Ansicht-Panel verdrängen
+  await page.mouse.click(f.x + 10, f.y + 10);
+}
+
+/** Schaltet die laufende Simulation Schritt für Schritt bis „Ablauf beendet.“ (statt 4 s je Schritt zu warten). */
+async function laufeBisEnde(page: Page) {
+  const spieler = page.getByRole("group", { name: /^Simulation/ });
+  const schritt = page.getByRole("button", { name: "Schritt", exact: true });
+  // Angehalten sind die Knöpfe stabil, sonst wartet der Klick auf den laufenden Takt
+  await page.getByRole("button", { name: "Pause" }).click();
+  for (let i = 0; i < 40; i++) {
+    if ((await spieler.innerText()).includes("Ablauf beendet.")) break;
+    await schritt.click();
+  }
+  await expect(spieler).toContainText("Ablauf beendet.");
+}
+
 async function ziehe(page: Page, id: string) {
   const von = await gerät(page, id).boundingBox();
   if (!von) throw new Error("Gerät nicht sichtbar");
@@ -54,6 +86,7 @@ test.describe("iso", { tag: "@iso" }, () => {
         .locator(".react-flow__viewport")
         .evaluate((el) => getComputedStyle(el).transform);
     const flach = await matrix();
+    await zeichneZone(page);
     await schalteIso(page);
     await expect(fläche(page)).toHaveClass(/is-iso/);
     await warteAufKippung(page, "45");
@@ -66,7 +99,7 @@ test.describe("iso", { tag: "@iso" }, () => {
     const rahmen = await fläche(page).boundingBox();
     if (!rahmen) throw new Error("Fläche fehlt");
     for (const box of await page
-      .locator(".react-flow__node-device")
+      .locator(".react-flow__node-device, .react-flow__node-zone")
       .evaluateAll((els) =>
         els.map((e) => {
           const r = e.getBoundingClientRect();
@@ -111,10 +144,8 @@ test.describe("iso", { tag: "@iso" }, () => {
     expect(p.x + p.width).toBeLessThanOrEqual(rahmen.x + rahmen.width + 1);
     expect(p.y).toBeGreaterThanOrEqual(rahmen.y - 1);
     expect(p.y + p.height).toBeLessThanOrEqual(rahmen.y + rahmen.height + 1);
-    // Die Simulation läuft bis zum Ende, das Paket verschwindet
-    await expect(page.locator(".tiv-packet")).toHaveCount(0, {
-      timeout: 60_000,
-    });
+    // Die Simulation läuft in der Ansicht Schritt für Schritt bis zum Ende
+    await laufeBisEnde(page);
   });
 
   test("I-4: Ziehen verschiebt kein Gerät, Zurückschalten gibt es frei", async ({
@@ -177,9 +208,8 @@ test.describe("iso", { tag: "@iso" }, () => {
     await page
       .getByRole("menuitem", { name: /^Medikationsplan auslesen/ })
       .click();
-    await expect(page.locator(".tiv-packet")).toHaveCount(0, {
-      timeout: 60_000,
-    });
+    await laufeBisEnde(page);
+    await page.getByRole("button", { name: "Schließen" }).click();
 
     await schalteIso(page);
     await warteAufKippung(page, "flach");

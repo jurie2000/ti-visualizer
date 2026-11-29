@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import {
   copyNodes,
+  isoActive,
   pasteClip,
   simLocked,
   useCatalog,
@@ -37,6 +38,10 @@ export function EditShortcuts() {
   const paste = () => {
     const c = clip.current;
     if (!c) return;
+    if (isoActive(useUi.getState())) {
+      toast.show("In der isometrischen Ansicht lässt sich nichts ablegen.");
+      return;
+    }
     run(() => {
       const r = pasteClip(
         useTopology.getState().topology,

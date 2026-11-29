@@ -59,9 +59,6 @@
     var(--cat) 6px 12px
   );
 }
-.tiv-node__cube {
-  display: none;
-}
 .tiv-node__body {
   flex: 1;
   display: flex;
@@ -813,6 +810,12 @@
   outline-offset: 2px;
 }
 
+/* Nur am Viewport gesetzt, nicht an die Knoten vererbt (spart Stilneuberechnung beim Schwenken) */
+@property --tiv-vp {
+  syntax: "*";
+  inherits: false;
+}
+
 /* Isometrische Ansicht (I-2): Verschiebung und Zoom bleiben vorn, die Projektion folgt (iso.tsx) */
 .react-flow.is-iso .react-flow__viewport {
   transform: var(--tiv-vp) var(--tiv-iso) !important;
@@ -828,7 +831,6 @@
   clip-path: none;
 }
 .react-flow.is-iso .tiv-node__cube {
-  display: block;
   position: absolute;
   top: 0;
   left: calc(50% - var(--tiv-side) / 2);
@@ -886,7 +888,6 @@
     var(--cat) 6px 12px
   );
 }
-.react-flow.is-iso .react-flow__node .tiv-node > .tiv-node__body,
 .react-flow.is-iso .tiv-handle {
   display: none;
 }

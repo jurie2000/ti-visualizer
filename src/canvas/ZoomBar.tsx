@@ -33,7 +33,12 @@ export function ZoomBar() {
         >
           <Plus size={16} aria-hidden="true" />
         </Button>
-        <Button className="tiv-zoom__fit" onClick={fit}>
+        <Button
+          className="tiv-zoom__fit"
+          onClick={() => {
+            fit();
+          }}
+        >
           Übersicht
         </Button>
         <Button

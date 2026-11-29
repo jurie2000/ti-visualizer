@@ -11,6 +11,14 @@ async function schalteIso(page: Page) {
   await räumePanelsAuf(page);
 }
 
+/** Wartet, bis die Kippung (I-6) beendet ist; flach heißt, die Projektion ist ausgehängt. */
+const warteAufKippung = (page: Page, winkel: "45" | "flach") =>
+  expect
+    .poll(() =>
+      fläche(page).evaluate((el) => el.style.getPropertyValue("--tiv-iso")),
+    )
+    .toBe(winkel === "flach" ? "" : "scaleY(0.5) rotate(45deg)");
+
 /** Abstand PC zu Switch: bleibt gleich, wenn nur die Ansicht wandert und kein Gerät. */
 async function abstand(page: Page) {
   const [a, b] = await Promise.all([
@@ -48,6 +56,7 @@ test.describe("iso", { tag: "@iso" }, () => {
     const flach = await matrix();
     await schalteIso(page);
     await expect(fläche(page)).toHaveClass(/is-iso/);
+    await warteAufKippung(page, "45");
     // Gedreht: b und c der Matrix sind nicht mehr null
     await expect.poll(matrix).not.toBe(flach);
     const m = (await matrix()).match(/-?[\d.]+(e-?\d+)?/g)?.map(Number) ?? [];
@@ -84,10 +93,35 @@ test.describe("iso", { tag: "@iso" }, () => {
     expect(p.y + p.height).toBeLessThanOrEqual(rahmen.y + rahmen.height + 1);
   });
 
+  test("I-6: Umschalten mitten in der Simulation, Paket bleibt im Bild und die Simulation läuft zu Ende", async ({
+    page,
+  }) => {
+    await gerät(page, "pc1").click({ button: "right" });
+    await page
+      .getByRole("menuitem", { name: /^Medikationsplan auslesen/ })
+      .click();
+    await expect(page.locator(".tiv-packet")).toBeVisible();
+    await schalteIso(page);
+    await expect(fläche(page)).toHaveClass(/is-iso/);
+    await warteAufKippung(page, "45");
+    const rahmen = await fläche(page).boundingBox();
+    const p = await page.locator(".tiv-packet").boundingBox();
+    if (!rahmen || !p) throw new Error("Fläche oder Paket fehlt");
+    expect(p.x).toBeGreaterThanOrEqual(rahmen.x - 1);
+    expect(p.x + p.width).toBeLessThanOrEqual(rahmen.x + rahmen.width + 1);
+    expect(p.y).toBeGreaterThanOrEqual(rahmen.y - 1);
+    expect(p.y + p.height).toBeLessThanOrEqual(rahmen.y + rahmen.height + 1);
+    // Die Simulation läuft bis zum Ende, das Paket verschwindet
+    await expect(page.locator(".tiv-packet")).toHaveCount(0, {
+      timeout: 60_000,
+    });
+  });
+
   test("I-4: Ziehen verschiebt kein Gerät, Zurückschalten gibt es frei", async ({
     page,
   }) => {
     await schalteIso(page);
+    await warteAufKippung(page, "45");
     const vorher = await abstand(page);
     await ziehe(page, "pc1");
     const nachher = await abstand(page);
@@ -96,6 +130,7 @@ test.describe("iso", { tag: "@iso" }, () => {
 
     await schalteIso(page);
     await expect(fläche(page)).not.toHaveClass(/is-iso/);
+    await warteAufKippung(page, "flach");
     const flach = await abstand(page);
     await ziehe(page, "pc1");
     const bewegt = await abstand(page);

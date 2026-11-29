@@ -32,7 +32,7 @@ export function PalettePanel({
       toast.show("Während der Simulation ist die Topologie gesperrt.");
       return;
     }
-    if (useUi.getState().view.iso) {
+    if (useUi.getState().view.iso || useUi.getState().tilted) {
       toast.show("In der isometrischen Ansicht lässt sich nichts ablegen.");
       return;
     }

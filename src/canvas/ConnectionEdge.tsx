@@ -62,7 +62,7 @@ export function ConnectionEdge({
   const to = useInternalNode(target);
   const route = useUi((s) => s.view.route);
   const labels = useUi((s) => s.view.labels);
-  const iso = useUi((s) => s.view.iso);
+  const iso = useUi((s) => s.view.iso || s.tilted);
   const setWaypoints = useTopology((s) => s.setWaypoints);
   const { screenToFlowPosition } = useReactFlow();
   const [press, setPress] = useState<{

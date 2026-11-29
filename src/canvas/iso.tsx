@@ -2,13 +2,22 @@ import {
   getViewportForBounds,
   useReactFlow,
   useStoreApi,
+  useUpdateNodeInternals,
   type Rect,
+  type ViewportHelperFunctionOptions,
 } from "@xyflow/react";
-import { useCallback, useLayoutEffect } from "react";
-import { simLocked, useSim, useUi } from "../store";
+import { useCallback, useLayoutEffect, useRef } from "react";
+import { simLocked, useSettings, useSim, useTopology, useUi } from "../store";
+
+/** Kippung `t` von 0 (flach) bis 1 (isometrisch, I-2): Höhe stauchen, um 45° drehen. */
+export const tilt = (t: number) =>
+  `scaleY(${String(1 - t / 2)}) rotate(${String(45 * t)}deg)`;
 
 /** Isometrie (I-2): um 45° drehen, dann die Höhe halbieren. Gilt für die ganze Ebene. */
-export const ISO = "scaleY(0.5) rotate(45deg)";
+export const ISO = tilt(1);
+
+const TILT_MS = 400;
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 const COS = Math.SQRT1_2;
 
@@ -39,33 +48,41 @@ export function isoBounds(r: Rect): Rect {
 export function useFit() {
   const { fitView, getNodes, getNodesBounds, setViewport } = useReactFlow();
   const store = useStoreApi();
-  return useCallback(() => {
-    if (!useUi.getState().view.iso) {
-      void fitView();
-      return;
-    }
-    const shown = getNodes().filter((n) => !n.hidden);
-    if (shown.length === 0) return;
-    const { width, height } = store.getState();
-    void setViewport(
-      getViewportForBounds(
-        isoBounds(getNodesBounds(shown)),
-        width,
-        height,
-        0.2,
-        2,
-        0.1,
-      ),
-    );
-  }, [fitView, getNodes, getNodesBounds, setViewport, store]);
+  return useCallback(
+    (options?: ViewportHelperFunctionOptions) => {
+      if (!useUi.getState().view.iso) {
+        void fitView(options);
+        return;
+      }
+      const shown = getNodes().filter((n) => !n.hidden);
+      if (shown.length === 0) return;
+      const { width, height } = store.getState();
+      void setViewport(
+        getViewportForBounds(
+          isoBounds(getNodesBounds(shown)),
+          width,
+          height,
+          0.2,
+          2,
+          0.1,
+        ),
+        options,
+      );
+    },
+    [fitView, getNodes, getNodesBounds, setViewport, store],
+  );
 }
 
 /**
  * Hängt Verschiebung und Zoom von React Flow vor die Projektion (CSS `.is-iso`).
  * Per Store-Abo statt Render, damit Schwenken ohne React-Arbeit läuft.
  */
-export function IsoViewport() {
+export function IsoViewport({ iso }: { iso: boolean }) {
   const store = useStoreApi();
+  const fit = useFit();
+  const updateNodeInternals = useUpdateNodeInternals();
+  // Aktuelle Kippung, damit ein Umschalten mitten im Übergang von dort aus umkehrt (I-6)
+  const current = useRef(useUi.getState().tilted ? 1 : 0);
   useLayoutEffect(() => {
     const dom = store.getState().domNode;
     if (!dom) return;
@@ -76,7 +93,7 @@ export function IsoViewport() {
         `translate(${String(x)}px, ${String(y)}px) scale(${String(k)})`,
       );
     };
-    dom.style.setProperty("--tiv-iso", ISO);
+    dom.style.setProperty("--tiv-iso", tilt(current.current));
     write(store.getState().transform);
     const off = store.subscribe((s, prev) => {
       if (s.transform !== prev.transform) write(s.transform);
@@ -87,12 +104,58 @@ export function IsoViewport() {
       dom.style.removeProperty("--tiv-vp");
     };
   }, [store]);
+
+  // Kippt die Ebene und passt sie dabei ein (I-3, I-6)
+  useLayoutEffect(() => {
+    const dom = store.getState().domNode;
+    if (!dom) return;
+    const from = current.current;
+    const to = iso ? 1 : 0;
+    const ui = useUi.getState();
+    if (iso) ui.setTilted(true);
+    const reduced =
+      useSettings.getState().reduceMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ms = reduced ? 0 : TILT_MS * Math.abs(to - from);
+    if (from !== to) fit({ duration: ms, ease, interpolate: "linear" });
+    const finish = () => {
+      current.current = to;
+      dom.style.setProperty("--tiv-iso", tilt(to));
+      if (to > 0) return;
+      useUi.getState().setTilted(false);
+      // Die Handle-Lagen wurden in der Projektion gemessen
+      updateNodeInternals(
+        useTopology.getState().topology.nodes.map((n) => n.id),
+      );
+    };
+    if (ms === 0) {
+      finish();
+      return;
+    }
+    const start = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const p = Math.min((now - start) / ms, 1);
+      if (p >= 1) {
+        finish();
+        return;
+      }
+      current.current = from + (to - from) * ease(p);
+      dom.style.setProperty("--tiv-iso", tilt(current.current));
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(raf);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur der Wechsel zählt
+  }, [iso]);
   return null;
 }
 
 /** Lage ist gesperrt: während der Simulation und in der isometrischen Ansicht (I-4). */
 export function useEditLocked() {
   const sim = useSim((s) => s.sim);
-  const iso = useUi((s) => s.view.iso);
+  const iso = useUi((s) => s.view.iso || s.tilted);
   return simLocked(sim) || iso;
 }

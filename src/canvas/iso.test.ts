@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isoBounds } from "./iso";
+import { ISO, isoBounds, tilt } from "./iso";
 
 describe("I-3 isoBounds", () => {
   it("projiziert ein Quadrat zur Raute: doppelt so breit wie hoch", () => {
@@ -15,5 +15,13 @@ describe("I-3 isoBounds", () => {
     expect(b.y + b.height).toBeCloseTo(((240 + 40) * Math.SQRT1_2) / 2);
     expect(b.x).toBeCloseTo((40 - 40) * Math.SQRT1_2);
     expect(b.x + b.width).toBeCloseTo((240 + 20) * Math.SQRT1_2);
+  });
+});
+
+describe("I-6 tilt", () => {
+  it("0 liegt flach, 1 ist die isometrische Projektion", () => {
+    expect(tilt(0)).toBe("scaleY(1) rotate(0deg)");
+    expect(tilt(1)).toBe(ISO);
+    expect(tilt(0.5)).toBe("scaleY(0.75) rotate(22.5deg)");
   });
 });

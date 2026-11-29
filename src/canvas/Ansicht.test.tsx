@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCatalog } from "../schema";
 import { DEFAULT_VIEW, useSettings, useTopology, useUi } from "../store";
 import { ToastProvider } from "../ui/Toast";
@@ -34,8 +34,9 @@ const setView = (
 };
 
 beforeEach(() => {
-  useSettings.setState({ mode: "advanced" });
+  useSettings.setState({ mode: "advanced", reduceMotion: false });
   useUi.setState({
+    tilted: false,
     selection: undefined,
     view: DEFAULT_VIEW,
   });
@@ -126,6 +127,11 @@ describe("T-713a Ansicht-Schalter wirken auf die Fläche", () => {
 });
 
 describe("I-1 bis I-5 Isometrische Ansicht", () => {
+  // Sofortiger Wechsel (I-6 bei reduzierter Bewegung)
+  beforeEach(() => {
+    useSettings.setState({ reduceMotion: true });
+  });
+
   it("setzt Klasse und Projektion, nimmt die Minimap weg und hebt alles beim Zurückschalten auf", async () => {
     render(<Canvas />, { wrapper });
     const flow = document.querySelector<HTMLElement>(".react-flow");
@@ -183,5 +189,72 @@ describe("I-1 bis I-5 Isometrische Ansicht", () => {
     });
     expect(useTopology.getState().topology.nodes).toHaveLength(before);
     await screen.findByText(/isometrischen Ansicht/);
+  });
+});
+
+describe("I-6 Kippen der Ebene", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  const angle = (flow: HTMLElement | null) =>
+    parseFloat(
+      /rotate\(([\d.]+)deg\)/.exec(
+        flow?.style.getPropertyValue("--tiv-iso") ?? "",
+      )?.[1] ?? "NaN",
+    );
+
+  it("Systemeinstellung „reduzierte Bewegung“ schaltet sofort", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    render(<Canvas />, { wrapper });
+    const flow = document.querySelector<HTMLElement>(".react-flow");
+    setView({ iso: true });
+    expect(angle(flow)).toBe(45);
+    expect(useUi.getState().tilted).toBe(true);
+    setView({ iso: false });
+    expect(flow).not.toHaveClass("is-iso");
+    expect(useUi.getState().tilted).toBe(false);
+  });
+
+  it("kippt animiert, bleibt beim Zurückschalten gesperrt und gibt am Ende frei", async () => {
+    render(<Canvas />, { wrapper });
+    const flow = document.querySelector<HTMLElement>(".react-flow");
+    const dragging = () =>
+      document.querySelectorAll(".react-flow__node-device.draggable").length;
+    await waitFor(() => {
+      expect(dragging()).toBeGreaterThan(0);
+    });
+    useSettings.setState({ reduceMotion: false });
+    vi.useFakeTimers({
+      toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"],
+    });
+    setView({ iso: true });
+    expect(angle(flow)).toBe(0);
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    const mid = angle(flow);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(45);
+    setView({ iso: false });
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+    expect(flow).toHaveClass("is-iso");
+    expect(dragging()).toBe(0);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(flow).not.toHaveClass("is-iso");
+    expect(useUi.getState().tilted).toBe(false);
+    vi.useRealTimers();
+    await waitFor(() => {
+      expect(dragging()).toBeGreaterThan(0);
+    });
   });
 });

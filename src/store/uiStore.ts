@@ -59,6 +59,9 @@ export const useUi = create<{
   setZoneResize: (
     r: { id: string; x: number; y: number; w: number; h: number } | undefined,
   ) => void;
+  /** Ebene ist nicht flach, auch während sie zurückkippt (I-6). */
+  tilted: boolean;
+  setTilted: (tilted: boolean) => void;
   view: ViewSettings;
   setView: (patch: Partial<ViewSettings>) => void;
   select: (selection: Selection) => void;
@@ -78,6 +81,10 @@ export const useUi = create<{
   connectPort: undefined,
   zoneTool: undefined,
   zoneResize: undefined,
+  tilted: false,
+  setTilted: (tilted) => {
+    set({ tilted });
+  },
   view: DEFAULT_VIEW,
   setView: (patch) => {
     set((s) => ({ view: { ...s.view, ...patch } }));

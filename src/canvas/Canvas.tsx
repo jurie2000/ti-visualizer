@@ -4,7 +4,6 @@ import {
   ReactFlow,
   SelectionMode,
   useReactFlow,
-  useUpdateNodeInternals,
   type EdgeTypes,
   type NodeChange,
   type EdgeChange,
@@ -43,7 +42,7 @@ import {
   type ConnectionFlowEdge,
   type ZoneFlowNode,
 } from "./toFlow";
-import { IsoViewport, useFit } from "./iso";
+import { IsoViewport } from "./iso";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
@@ -134,9 +133,8 @@ export function Canvas() {
   const locked = simLocked(sim);
   const select = useUi((s) => s.select);
   const view = useUi((s) => s.view);
-  const iso = view.iso;
-  const fit = useFit();
-  const updateNodeInternals = useUpdateNodeInternals();
+  const tilted = useUi((s) => s.tilted);
+  const iso = view.iso || tilted;
   // Positionen während des Ziehens: erst beim Loslassen geht ein Schritt in den Verlauf
   const [drag, setDrag] = useState<Record<string, Point>>({});
   // Gemessene Größen von React Flow. Ohne sie verlieren neu gebaute Knoten ihre
@@ -153,20 +151,13 @@ export function Canvas() {
   const connecting = useConnecting();
   const menu = useContextMenu();
 
-  // Nur beim Wechsel einpassen, nicht beim Einhängen (I-3)
-  const wasIso = useRef(iso);
+  const wasIso = useRef(view.iso);
   useEffect(() => {
-    if (wasIso.current === iso) return;
-    wasIso.current = iso;
+    if (wasIso.current === view.iso) return;
+    wasIso.current = view.iso;
     connecting.cancelClick();
-    fit();
-    // Die Handle-Lagen wurden in der Projektion gemessen
-    if (!iso)
-      updateNodeInternals(
-        useTopology.getState().topology.nodes.map((n) => n.id),
-      );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nur der Wechsel zählt
-  }, [iso]);
+  }, [view.iso]);
 
   const flow = useMemo(
     () => toFlow(topology, catalog, selection, drag),
@@ -393,7 +384,7 @@ export function Canvas() {
         ariaLabelConfig={ariaLabelConfig}
       >
         <Background />
-        {iso && <IsoViewport />}
+        {iso && <IsoViewport iso={view.iso} />}
         {!reduceMotion && <SimPacket hop={hop} onHop={setHop} />}
         <ZoneTools />
         <UndoTools />

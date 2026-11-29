@@ -579,7 +579,7 @@
 .tiv-sim__steps {
   display: flex;
   margin: 0;
-  padding: 0 0 4px;
+  padding: 8px 0 4px; /* oben Platz für den Ring des aktuellen Knotens */
   list-style: none;
   overflow-x: auto;
 }
@@ -597,7 +597,7 @@
 .tiv-sim__step + .tiv-sim__step::before {
   content: "";
   position: absolute;
-  top: 15px;
+  top: 17px;
   right: 50%;
   left: -50%;
   height: 2px;
@@ -617,10 +617,36 @@
   width: 32px;
   height: 32px;
   border: 2px solid var(--color-neutral-300);
+  padding: 0;
   border-radius: 999px;
-  background: var(--color-neutral-100);
+  /* deckend, damit die Linie nicht durchscheint */
+  background: var(--color-bg);
+  color: inherit;
+  font: inherit;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.tiv-sim__dot:disabled {
+  cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tiv-sim__dot {
+    transition:
+      transform 0.12s,
+      box-shadow 0.12s;
+  }
+}
+.tiv-sim__dot:hover:not(:disabled) {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 4px var(--color-accent-200);
+}
+.tiv-sim__dot:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.is-reduced-motion .tiv-sim__dot {
+  transition: none;
 }
 .tiv-sim__step.is-erledigt .tiv-sim__dot {
   border-color: var(--color-accent);
@@ -634,7 +660,8 @@
 }
 .tiv-sim__step.is-error .tiv-sim__dot {
   border-color: var(--tiv-error-bd);
-  background: var(--tiv-error-bg);
+  background:
+    linear-gradient(var(--tiv-error-bg), var(--tiv-error-bg)), var(--color-bg);
   color: var(--tiv-error-fg);
 }
 .tiv-sim__step.is-aktuell {
@@ -642,7 +669,9 @@
   font-weight: 700;
 }
 .tiv-sim__step-label {
+  box-sizing: border-box;
   max-width: 100%;
+  padding: 0 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

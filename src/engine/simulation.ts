@@ -290,7 +290,14 @@ export interface Sim {
   tempo: Tempo;
 }
 export type SimEvent =
-  "start" | "pause" | "resume" | "next" | "prev" | "cancel" | { tempo: Tempo };
+  | "start"
+  | "pause"
+  | "resume"
+  | "next"
+  | "prev"
+  | "cancel"
+  | { tempo: Tempo }
+  | { goto: number };
 
 export const IDLE: Sim = { status: "idle", step: 0, tempo: TEMPO_MAX };
 
@@ -299,8 +306,18 @@ export const stepDelayMs = (tempo: Tempo) => 2000 / tempo;
 
 /** `idle → running(n) ⇄ paused → done | cancelled`; Abbrechen gilt aus jedem Zustand. */
 export function simStep(sim: Sim, ev: SimEvent, total: number): Sim {
-  if (typeof ev === "object") return { ...sim, tempo: ev.tempo };
   const { status } = sim;
+  if (typeof ev === "object") {
+    if ("tempo" in ev) return { ...sim, tempo: ev.tempo };
+    // wie „prev“: aus done Pause auf dem Zielschritt, sonst bleibt der Status
+    if (status !== "running" && status !== "paused" && status !== "done")
+      return sim;
+    return {
+      ...sim,
+      status: status === "done" ? "paused" : status,
+      step: Math.min(Math.max(0, ev.goto), total - 1),
+    };
+  }
   if (ev === "cancel") return { ...sim, status: "cancelled" };
   if (status === "cancelled") return sim;
   switch (ev) {

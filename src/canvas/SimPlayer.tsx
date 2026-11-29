@@ -239,9 +239,17 @@ export function SimPlayer() {
               className={`tiv-sim__step is-${isError ? "error" : state}`}
               aria-current={current ? "step" : undefined}
             >
-              <span className="tiv-sim__dot" aria-hidden="true">
-                {Icon ? <Icon size={16} /> : i + 1}
-              </span>
+              <button
+                type="button"
+                className="tiv-sim__dot"
+                aria-label={`Zu Schritt ${String(i + 1)}`}
+                disabled={sim.status === "cancelled"}
+                onClick={() => {
+                  send({ goto: i });
+                }}
+              >
+                {Icon ? <Icon size={16} aria-hidden="true" /> : i + 1}
+              </button>
               <span className="tiv-sim__step-label" title={s.label}>
                 {i + 1} {s.label}
               </span>

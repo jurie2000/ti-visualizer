@@ -458,6 +458,17 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     expect(states()[1]).toBe("abgebrochen");
   });
 
+  it("Klick auf einen Knoten springt zum Schritt (#260)", async () => {
+    const user = userEvent.setup();
+    render(<Canvas />, { wrapper });
+    start();
+    await user.click(screen.getByRole("button", { name: "Zu Schritt 4" }));
+    expect(states().slice(2, 5)).toEqual(["erledigt", "aktuell", "offen"]);
+    expect(timeline()[3]).toHaveAttribute("aria-current", "step");
+    await user.click(screen.getByRole("button", { name: "Zu Schritt 1" }));
+    expect(states().slice(0, 2)).toEqual(["aktuell", "offen"]);
+  });
+
   it("Timeline: am Ende alle erledigt, ohne aktuellen Knoten (#260)", () => {
     render(<Canvas />, { wrapper });
     start();

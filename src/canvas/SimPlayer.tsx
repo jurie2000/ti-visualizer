@@ -240,7 +240,7 @@ export function SimPlayer() {
               aria-current={current ? "step" : undefined}
             >
               <span className="tiv-sim__dot" aria-hidden="true">
-                {Icon ? <Icon size={16} aria-hidden="true" /> : i + 1}
+                {Icon ? <Icon size={16} /> : i + 1}
               </span>
               <span className="tiv-sim__step-label" title={s.label}>
                 {i + 1} {s.label}

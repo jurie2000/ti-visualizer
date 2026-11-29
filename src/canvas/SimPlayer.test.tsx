@@ -461,10 +461,11 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
   it("Timeline: am Ende alle erledigt, ohne aktuellen Knoten (#260)", () => {
     render(<Canvas />, { wrapper });
     start();
-    while (useSim.getState().sim.status !== "done")
+    for (let i = 0; i < 20 && useSim.getState().sim.status !== "done"; i++)
       act(() => {
         useSim.getState().send("next");
       });
+    expect(useSim.getState().sim.status).toBe("done");
     expect(new Set(states())).toEqual(new Set(["erledigt"]));
     for (const li of timeline()) expect(li).not.toHaveAttribute("aria-current");
   });

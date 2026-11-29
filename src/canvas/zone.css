@@ -144,3 +144,18 @@
 .react-flow__resize-control.line.tiv-zone__line {
   border-color: var(--color-accent);
 }
+
+/* Isometrische Ansicht (I-8): Name aufrecht an der oberen Ecke der Zone */
+.react-flow.is-iso .tiv-zone__name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: 240px;
+  transform-origin: 0 0;
+  transform: var(--tiv-unrot) translate(-50%, 6px);
+}
+.react-flow.is-iso .tiv-zone.is-ellipse .tiv-zone__name {
+  left: 50%;
+  padding-top: 4px;
+}

@@ -10,7 +10,8 @@ import {
 } from "lucide-react";
 import { isFree } from "../engine/rules";
 import type { Catalog, Edge, Node, Topology } from "../schema";
-import { simLocked, useSim, useUi } from "../store";
+import { useUi } from "../store";
+import { useEditLocked } from "../canvas/iso";
 
 const ICON: Record<string, LucideIcon> = {
   eth: EthernetPort,
@@ -37,7 +38,7 @@ export function PortList({
   topology: Topology;
   catalog: Catalog;
 }) {
-  const locked = simLocked(useSim((s) => s.sim));
+  const locked = useEditLocked();
   const ports = catalog.deviceTypes.find((d) => d.id === node.type)?.ports;
   if (!ports?.length) return null;
   const free = ports.filter((p) => isFree(topology, node.id, p)).length;

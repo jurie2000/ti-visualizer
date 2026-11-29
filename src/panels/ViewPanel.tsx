@@ -1,12 +1,13 @@
 import { useCatalog, useUi, type ViewSettings } from "../store";
 
-type Switch = "edges" | "zones" | "handles" | "minimap";
+type Switch = "edges" | "zones" | "handles" | "minimap" | "iso";
 
 const TOGGLES: [Switch, string][] = [
   ["edges", "Verbindungen anzeigen"],
   ["zones", "Zonen anzeigen"],
   ["handles", "Anschlusspunkte anzeigen"],
   ["minimap", "Minimap anzeigen"],
+  ["iso", "Isometrische Ansicht"],
 ];
 
 const ROUTES: [ViewSettings["route"], string][] = [

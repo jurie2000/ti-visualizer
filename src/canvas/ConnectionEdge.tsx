@@ -13,7 +13,7 @@ import {
   type PointerEvent,
 } from "react";
 import { LIMITS, type Point } from "../schema";
-import { useTopology, useUi } from "../store";
+import { isoActive, useTopology, useUi } from "../store";
 import { NODE_SIZE } from "./deviceStyle";
 import { nearestSegment, polyline, routePath, type Box } from "./route";
 import type { ConnectionFlowEdge } from "./toFlow";
@@ -62,6 +62,7 @@ export function ConnectionEdge({
   const to = useInternalNode(target);
   const route = useUi((s) => s.view.route);
   const labels = useUi((s) => s.view.labels);
+  const iso = useUi(isoActive);
   const setWaypoints = useTopology((s) => s.setWaypoints);
   const { screenToFlowPosition } = useReactFlow();
   const [press, setPress] = useState<{
@@ -85,8 +86,10 @@ export function ConnectionEdge({
   }, [focus, id]);
   if (!from || !to || !data) return null;
 
-  const a = boxOf(from);
-  const b = boxOf(to);
+  // Der Quader der isometrischen Ansicht ist quadratisch (I-7): dort docken die Kanten an
+  const square = (box: Box): Box => (iso ? { ...box, hw: box.hh } : box);
+  const a = square(boxOf(from));
+  const b = square(boxOf(to));
   const base = data.waypoints;
   // Beim Ziehen zeigt die Linie den Zwischenstand, gespeichert wird beim Loslassen
   const pts = drag ? withPoint(base, drag.add, drag.i, drag.p) : base;
@@ -186,7 +189,7 @@ export function ConnectionEdge({
           strokeDasharray: `var(--tiv-edge-${data.kind}-dash)`,
         }}
       />
-      {selected && (
+      {selected && !iso && (
         // Ziehen an der Linie selbst fügt im nächsten Abschnitt einen Punkt ein
         <path
           d={path}
@@ -201,6 +204,7 @@ export function ConnectionEdge({
         />
       )}
       {selected &&
+        !iso &&
         handles.map((h) => {
           const key = `${h.add ? "a" : "p"}${String(h.i)}`;
           const dragged = drag?.add === h.add && drag.i === h.i;
@@ -243,7 +247,7 @@ export function ConnectionEdge({
           <div
             className={`tiv-edge-label nodrag nopan${data.fault ? " is-fault" : ""}${selected ? " is-selected" : ""}`}
             style={{
-              transform: `translate(-50%, -50%) translate(${String(x)}px, ${String(selected ? y - LABEL_LIFT : y)}px)`,
+              transform: `translate(-50%, -50%) translate(${String(x)}px, ${String(selected ? y - LABEL_LIFT : y)}px)${iso ? " var(--tiv-unrot)" : ""}`,
             }}
           >
             {data.label}

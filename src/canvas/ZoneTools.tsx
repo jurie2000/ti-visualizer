@@ -2,8 +2,9 @@ import { Panel, useReactFlow } from "@xyflow/react";
 import { Circle, Square } from "lucide-react";
 import { useEffect, useState, type PointerEvent } from "react";
 import type { ZoneShape } from "../schema";
-import { simLocked, useSim, useTopology, useUi } from "../store";
+import { useTopology, useUi } from "../store";
 import { useToast } from "../ui/Toast";
+import { useEditLocked } from "./iso";
 
 /** Mindestgröße einer aufgezogenen Zone in Flusskoordinaten (Mockup `zdraw`: 40 × 30). */
 export const MIN_ZONE = { w: 40, h: 30 };
@@ -26,7 +27,7 @@ interface Drag {
  */
 export function ZoneTools() {
   const tool = useUi((s) => s.zoneTool);
-  const locked = simLocked(useSim((s) => s.sim));
+  const locked = useEditLocked();
   const active = tool !== undefined && !locked;
   const { screenToFlowPosition } = useReactFlow();
   const addZone = useTopology((s) => s.addZone);
@@ -35,7 +36,7 @@ export function ZoneTools() {
   // Klick/Tippen klappt auf, wo es kein Hover gibt (Touch, Tastatur)
   const [open, setOpen] = useState(false);
 
-  // Startet die Simulation, ist die Fläche gesperrt: das Werkzeug fällt zurück
+  // Startet die Simulation oder die isometrische Ansicht, ist die Fläche gesperrt (I-4): das Werkzeug fällt zurück
   useEffect(() => {
     if (locked && tool) useUi.getState().setZoneTool(undefined);
   }, [locked, tool]);

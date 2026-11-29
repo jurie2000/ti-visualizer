@@ -10,9 +10,10 @@ import {
   type NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useMemo, useRef, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import type { Point } from "../schema";
 import {
+  isoActive,
   openDropped,
   simLocked,
   useCatalog,
@@ -26,7 +27,7 @@ import { useToast } from "../ui/Toast";
 import { ExclusionDialog } from "../dialogs/ExclusionDialog";
 import { PortPicker } from "../dialogs/PortPicker";
 import { ConnectionEdge } from "./ConnectionEdge";
-import { DeviceNode } from "./DeviceNode";
+import { DeviceNode, IsoLabel } from "./DeviceNode";
 import { UndoTools } from "./UndoTools";
 import { ZoneTools } from "./ZoneTools";
 import { ZoneNode } from "./ZoneNode";
@@ -42,11 +43,16 @@ import {
   type ConnectionFlowEdge,
   type ZoneFlowNode,
 } from "./toFlow";
+import { IsoViewport, isoNodes, labelOwner } from "./iso";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
 
-const nodeTypes: NodeTypes = { device: DeviceNode, zone: ZoneNode };
+const nodeTypes: NodeTypes = {
+  device: DeviceNode,
+  zone: ZoneNode,
+  isoLabel: IsoLabel,
+};
 const edgeTypes: EdgeTypes = {
   connection: ConnectionEdge,
 };
@@ -132,6 +138,7 @@ export function Canvas() {
   const locked = simLocked(sim);
   const select = useUi((s) => s.select);
   const view = useUi((s) => s.view);
+  const iso = useUi(isoActive);
   // Positionen während des Ziehens: erst beim Loslassen geht ein Schritt in den Verlauf
   const [drag, setDrag] = useState<Record<string, Point>>({});
   // Gemessene Größen von React Flow. Ohne sie verlieren neu gebaute Knoten ihre
@@ -148,6 +155,14 @@ export function Canvas() {
   const connecting = useConnecting();
   const menu = useContextMenu();
 
+  const wasIso = useRef(view.iso);
+  useEffect(() => {
+    if (wasIso.current === view.iso) return;
+    wasIso.current = view.iso;
+    connecting.cancelClick();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur der Wechsel zählt
+  }, [view.iso]);
+
   const flow = useMemo(
     () => toFlow(topology, catalog, selection, drag),
     [topology, catalog, selection, drag],
@@ -157,10 +172,6 @@ export function Canvas() {
     sim.status === "idle" || sim.status === "cancelled"
       ? undefined
       : simSteps[sim.step];
-  const litNodes = new Set([
-    ...(lit?.nodes ?? []),
-    ...(lit?.anchor ? [lit.anchor] : []),
-  ]);
   const edges = useMemo(
     () =>
       flow.edges.map((e) =>
@@ -248,7 +259,7 @@ export function Canvas() {
           }
         } else if (c.dragging) setDrag((d) => ({ ...d, [c.id]: position }));
         else dropped[c.id] = position;
-      } else if (c.type === "dimensions" && c.dimensions) {
+      } else if (c.type === "dimensions" && c.dimensions && !labelOwner(c.id)) {
         const size = c.dimensions;
         setSizes((m) => ({ ...m, [c.id]: size }));
       }
@@ -269,17 +280,24 @@ export function Canvas() {
   };
 
   // Quelle einer Verbindung per Tastatur: gestrichelter Rahmen (CSS `.is-source`)
-  const shown = nodes.map((n) =>
-    litNodes.has(n.id)
-      ? {
-          ...n,
-          className: "is-sim",
-          ariaLabel: `${n.ariaLabel ?? ""}, aktueller Schritt`,
-        }
-      : n.id === connecting.source
-        ? { ...n, className: "is-source" }
-        : n,
-  );
+  const shown = useMemo(() => {
+    const litNodes = new Set([
+      ...(lit?.nodes ?? []),
+      ...(lit?.anchor ? [lit.anchor] : []),
+    ]);
+    const marked = nodes.map((n) =>
+      litNodes.has(n.id)
+        ? {
+            ...n,
+            className: "is-sim",
+            ariaLabel: `${n.ariaLabel ?? ""}, aktueller Schritt`,
+          }
+        : n.id === connecting.source
+          ? { ...n, className: "is-source" }
+          : n,
+    );
+    return iso ? isoNodes(marked) : marked;
+  }, [nodes, lit, connecting.source, iso]);
 
   // Drop aus der Palette: Mauszeiger ist die Mitte des neuen Geräts
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -295,8 +313,12 @@ export function Canvas() {
       return;
     }
     e.preventDefault();
-    if (locked) {
-      toast.show("Während der Simulation ist die Topologie gesperrt.");
+    if (locked || iso) {
+      toast.show(
+        locked
+          ? "Während der Simulation ist die Topologie gesperrt."
+          : "In der isometrischen Ansicht lässt sich nichts ablegen.",
+      );
       return;
     }
     const p = screenToFlowPosition({ x: e.clientX, y: e.clientY });
@@ -320,11 +342,13 @@ export function Canvas() {
           [
             reduceMotion && "is-reduced-motion",
             !view.handles && "is-no-handles",
+            iso && "is-iso",
           ]
             .filter(Boolean)
             .join(" ") || undefined
         }
         selectionMode={SelectionMode.Partial}
+        selectionKeyCode={iso ? null : "Shift"}
         // Bereich aufziehen: Umschalt+Ziehen (React-Flow-Standard); Ziehen allein verschiebt die Ansicht
         // Neuer Bereich beginnt ohne die alte Auswahl
         onSelectionStart={() => {
@@ -334,16 +358,21 @@ export function Canvas() {
         onSelectionEnd={() => {
           marquee.current = false;
         }}
-        nodesDraggable={!locked}
-        nodesConnectable={!locked}
+        nodesDraggable={!locked && !iso}
+        nodesConnectable={!locked && !iso}
         onConnect={connecting.onConnect}
         onConnectEnd={connecting.onConnectEnd}
         onClickConnectStart={connecting.onClickConnectStart}
         onClickConnectEnd={connecting.onClickConnectEnd}
-        onNodeClick={connecting.onNodeClick}
+        onNodeClick={(e, n) => {
+          // Klick auf ein Etikett der isometrischen Ansicht wählt sein Gerät
+          const owner = labelOwner(n.id);
+          if (owner) select({ kind: "node", id: owner });
+          else connecting.onNodeClick(e, n);
+        }}
         isValidConnection={connecting.isValidConnection}
         onKeyDown={(e) => {
-          if (!locked) connecting.onKeyDown(e);
+          if (!locked && !iso) connecting.onKeyDown(e);
           menu.onKeyDown(e);
         }}
         onNodeContextMenu={menu.onNodeContextMenu}
@@ -367,12 +396,13 @@ export function Canvas() {
         ariaLabelConfig={ariaLabelConfig}
       >
         <Background />
+        {iso && <IsoViewport iso={view.iso} />}
         {!reduceMotion && <SimPacket hop={hop} onHop={setHop} />}
         <ZoneTools />
         <UndoTools />
         <ZoomBar />
         <SecurityBadge />
-        {view.minimap && (
+        {view.minimap && !iso && (
           <MiniMap
             pannable
             zoomable

@@ -53,3 +53,19 @@ Object.defineProperties(HTMLElement.prototype, {
     },
   },
 });
+
+// jsdom kennt matchMedia nicht; ohne Systemwunsch nach reduzierter Bewegung.
+Object.defineProperty(window, "matchMedia", {
+  configurable: true,
+  writable: true,
+  value: (query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+    onchange: null,
+  }),
+});

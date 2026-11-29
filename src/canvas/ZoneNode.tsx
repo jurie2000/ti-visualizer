@@ -1,14 +1,15 @@
 import { NodeResizer, type NodeProps } from "@xyflow/react";
 import { CircleCheck } from "lucide-react";
-import { simLocked, useSim, useTopology, useUi } from "../store";
+import { useTopology, useUi } from "../store";
 import { MIN_ZONE } from "./ZoneTools";
 import type { ZoneFlowNode } from "./toFlow";
 import "./zone.css";
+import { useEditLocked } from "./iso";
 
 /** Zone auf der Canvas (FR-15): Rahmen, Name; Auswahl zeigt Häkchen und dickeren Rahmen, nicht nur Farbe. Name als Text, nie als HTML (D10). */
 export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
   const { zone } = data;
-  const locked = simLocked(useSim((s) => s.sim));
+  const locked = useEditLocked();
   const setZone = useTopology((s) => s.setZone);
   const live = (p: {
     x: number;

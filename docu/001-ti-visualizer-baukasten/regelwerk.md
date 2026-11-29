@@ -1230,3 +1230,24 @@ Neu 2026-11-15. Die Schritte-Historie (D25) hat ein eigenes Bedienfeld.
 | U-2 | Gibt es keinen Schritt zurück bzw. vor, ist der jeweilige Knopf deaktiviert. Während die Simulation die Fläche sperrt, sind beide deaktiviert. |
 
 Auslegung (2026-11-15): Kein neues Tastenkürzel (siehe Auslegung zu L-10).
+
+## 16. Isometrische Ansicht (Issue #259)
+
+Neu 2026-11-29. Ein Schalter zeigt die ganze Fläche isometrisch (Grundriss um 45° gedreht, Höhe halbiert). React Flow bleibt, Geräte, Zonen, Verbindungen, Gelenkpunkte, Beschriftungen und das Simulationspaket liegen in derselben Ebene und werden gemeinsam projiziert.
+
+| ID | Regel |
+|---|---|
+| I-1 | Der Schalter „Isometrische Ansicht“ steht im Ansicht-Panel, ist flüchtig wie die übrigen Ansicht-Schalter (T-713a), steht nicht in der Datei und ist beim Start aus. |
+| I-2 | Die Projektion ändert nur die Darstellung. Die Koordinaten in der Datei und im Speicher bleiben unverändert. |
+| I-3 | Beim Wechsel und bei „Übersicht“ wird die projizierte Fläche eingepasst, sodass nichts außerhalb liegt. |
+| I-4 | In der Ansicht ist die lageabhängige Bedienung gesperrt: Verschieben von Geräten und Zonen, Zonengröße ändern, Zone zeichnen, Gelenkpunkte, Verbinden per Ziehen, Taste V und Port-Liste, Ablegen aus der Palette, Einfügen (Strg+V), Aufziehen eines Bereichs, „Sortieren“. Detailpanel, Löschen, Rückgängig und die Simulation bleiben bedienbar. |
+| I-5 | Die Minimap entfällt in der Ansicht. Das Punkteraster bleibt flach. |
+| I-6 | Die Ebene kippt animiert (etwa 400 ms) und wird dabei eingepasst (I-3). Bei reduzierter Bewegung (App-Einstellung oder System) geschieht der Wechsel sofort. I-4 gilt, bis die Ebene wieder flach liegt. Erneutes Umschalten im Übergang kehrt ihn von der aktuellen Lage aus um. Wird die Topologie in der Ansicht ersetzt (anderes Beispiel, Datei öffnen), bleibt die Ansicht isometrisch, die Geräte erscheinen mit ihren Etiketten. Die Simulation läuft weiter. |
+| I-7 | Ein Gerät erscheint als Quader über seiner Kachel. Die Grundfläche ist ein Quadrat in der Mitte der Kachel (Würfel, kein flacher Quader), dort docken die Kanten an. Die Deckfläche trägt Kategoriefarbe und Kategorieform (`--shape`, `--radius`) und darauf das Icon, die Seitenflächen sind dunkler getönt. Flach bleibt die Darstellung unverändert. Die Quader werden nach Tiefe sortiert: Geräte mit größerem x+y liegen näher am Betrachter und darüber, Zonen bleiben dahinter. |
+| I-8 | Beschriftungen stehen aufrecht, nicht in die Ebene gekippt: Kurzname, Name und Marken (Auswahl, Störung, Karten, Ports, „Aktueller Schritt“) unter bzw. über dem Quader, der Zonenname an der oberen Ecke der Zone, Kantenlabels und das Simulationspaket. Die Beschriftung eines Geräts liegt als eigene Ebene über allen Quadern, kein Quader verdeckt sie. Die Port-Liste entfällt in dieser Ansicht (Platz), die Ports stehen weiter in der flachen Ansicht und im Detailbereich. |
+
+Auslegung (2026-11-29, Issue #262): „Fließend“ heißt eine animierte Kippung der Ebene, nicht ein Überblenden (von Justin im Issue bestätigt). Die Würfel-Optik der Geräte folgt in Issue #263.
+
+Auslegung (2026-11-29, Issue #263): Zylinder für Speicher, Größe nach Rolle und Nachrichtenkästen aus der Vorlage gehören nicht zu #263. Alle Geräte sind gleich große Quader, die Form der Deckfläche folgt der Kategorie.
+
+Auslegung (2026-11-29, Issue #263, Nachbesserung): Das Kriterium „ohne dass Elemente verdeckt sind“ (#259) gilt auch für Beschriftungen. Tiefensortierung allein reicht nicht, weil ein näherer Quader über dem Etikett des weiter hinten stehenden Geräts liegen kann; darum eigene Etikettebene und ohne Port-Liste.

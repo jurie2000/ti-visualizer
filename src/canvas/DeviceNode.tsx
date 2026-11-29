@@ -24,7 +24,11 @@ import type { DeviceFlowNode } from "./toFlow";
  *   damit das Verschieben des Geräts unberührt bleibt.
  * - Kartenmarken (T-205, T-718): `.tiv-node__slot` unter dem Namen, `data.node.cards`.
  */
-export function DeviceNode({ data, selected }: NodeProps<DeviceFlowNode>) {
+export function DeviceNode({
+  data,
+  selected,
+  isConnectable,
+}: NodeProps<DeviceFlowNode>) {
   const { node, device, category } = data;
   const shape = category?.shape ?? "box";
   // Ziel annehmen beim Ziehen und beim Verbinden per Klick (Punkt, dann Ziel)
@@ -87,12 +91,16 @@ export function DeviceNode({ data, selected }: NodeProps<DeviceFlowNode>) {
       <Handle
         type="target"
         position={Position.Top}
+        isConnectable={isConnectable}
         isConnectableStart={false}
         className={`tiv-handle tiv-handle--target${connecting ? " is-active" : ""}`}
       />
       <Handle
         type="source"
         position={Position.Right}
+        // Gesperrte Fläche (Simulation, isometrische Ansicht): kein Verbinden per Ziehen
+        isConnectable={isConnectable}
+        isConnectableStart={isConnectable}
         className="tiv-handle tiv-handle--source"
       />
     </div>

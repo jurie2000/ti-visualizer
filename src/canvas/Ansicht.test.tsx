@@ -1,11 +1,18 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../schema";
 import { DEFAULT_VIEW, useSettings, useTopology, useUi } from "../store";
 import { ToastProvider } from "../ui/Toast";
 import { Canvas } from "./Canvas";
+import { DRAG_TYPE } from "./deviceStyle";
 
 const praxis = (() => {
   const preset = loadCatalog().presets.find((p) => p.id === "praxis");
@@ -115,5 +122,66 @@ describe("T-713a Ansicht-Schalter wirken auf die Fläche", () => {
     await waitFor(() => {
       expect(count()).toBe(0);
     });
+  });
+});
+
+describe("I-1 bis I-5 Isometrische Ansicht", () => {
+  it("setzt Klasse und Projektion, nimmt die Minimap weg und hebt alles beim Zurückschalten auf", async () => {
+    render(<Canvas />, { wrapper });
+    const flow = document.querySelector<HTMLElement>(".react-flow");
+    expect(flow).not.toHaveClass("is-iso");
+    setView({ iso: true });
+    expect(flow).toHaveClass("is-iso");
+    expect(flow?.style.getPropertyValue("--tiv-vp")).toMatch(/^translate\(/);
+    expect(flow?.style.getPropertyValue("--tiv-iso")).toContain(
+      "rotate(45deg)",
+    );
+    expect(screen.queryByLabelText("Übersichtskarte")).toBeNull();
+    setView({ iso: false });
+    expect(flow).not.toHaveClass("is-iso");
+    expect(flow?.style.getPropertyValue("--tiv-vp")).toBe("");
+    await waitFor(() => {
+      expect(screen.getByLabelText("Übersichtskarte")).toBeInTheDocument();
+    });
+  });
+
+  it("sperrt Ziehen und Verbinden, Rückschalten gibt beides frei", async () => {
+    render(<Canvas />, { wrapper });
+    const dragging = () =>
+      document.querySelectorAll(".react-flow__node-device.draggable").length;
+    const connectable = () =>
+      document.querySelectorAll(".react-flow__handle.connectable").length;
+    await waitFor(() => {
+      expect(dragging()).toBeGreaterThan(0);
+    });
+    expect(connectable()).toBeGreaterThan(0);
+    setView({ iso: true });
+    await waitFor(() => {
+      expect(dragging()).toBe(0);
+      expect(connectable()).toBe(0);
+    });
+    setView({ iso: false });
+    await waitFor(() => {
+      expect(dragging()).toBeGreaterThan(0);
+    });
+    expect(connectable()).toBeGreaterThan(0);
+  });
+
+  it("legt beim Ablegen aus der Palette nichts an", async () => {
+    render(<Canvas />, { wrapper });
+    setView({ iso: true });
+    const before = useTopology.getState().topology.nodes.length;
+    const type = loadCatalog().deviceTypes[0]?.id ?? "";
+    const flow = document.querySelector(".react-flow") as HTMLElement;
+    fireEvent.drop(flow, {
+      dataTransfer: {
+        getData: (t: string) => (t === DRAG_TYPE ? type : ""),
+        files: { item: () => null },
+        items: [],
+        types: [DRAG_TYPE],
+      },
+    });
+    expect(useTopology.getState().topology.nodes).toHaveLength(before);
+    await screen.findByText(/isometrischen Ansicht/);
   });
 });

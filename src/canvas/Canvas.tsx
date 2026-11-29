@@ -4,13 +4,14 @@ import {
   ReactFlow,
   SelectionMode,
   useReactFlow,
+  useUpdateNodeInternals,
   type EdgeTypes,
   type NodeChange,
   type EdgeChange,
   type NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useMemo, useRef, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import type { Point } from "../schema";
 import {
   openDropped,
@@ -42,6 +43,7 @@ import {
   type ConnectionFlowEdge,
   type ZoneFlowNode,
 } from "./toFlow";
+import { IsoViewport, useFit } from "./iso";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
@@ -132,6 +134,9 @@ export function Canvas() {
   const locked = simLocked(sim);
   const select = useUi((s) => s.select);
   const view = useUi((s) => s.view);
+  const iso = view.iso;
+  const fit = useFit();
+  const updateNodeInternals = useUpdateNodeInternals();
   // Positionen während des Ziehens: erst beim Loslassen geht ein Schritt in den Verlauf
   const [drag, setDrag] = useState<Record<string, Point>>({});
   // Gemessene Größen von React Flow. Ohne sie verlieren neu gebaute Knoten ihre
@@ -147,6 +152,21 @@ export function Canvas() {
 
   const connecting = useConnecting();
   const menu = useContextMenu();
+
+  // Nur beim Wechsel einpassen, nicht beim Einhängen (I-3)
+  const wasIso = useRef(iso);
+  useEffect(() => {
+    if (wasIso.current === iso) return;
+    wasIso.current = iso;
+    connecting.cancelClick();
+    fit();
+    // Die Handle-Lagen wurden in der Projektion gemessen
+    if (!iso)
+      updateNodeInternals(
+        useTopology.getState().topology.nodes.map((n) => n.id),
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur der Wechsel zählt
+  }, [iso]);
 
   const flow = useMemo(
     () => toFlow(topology, catalog, selection, drag),
@@ -295,8 +315,12 @@ export function Canvas() {
       return;
     }
     e.preventDefault();
-    if (locked) {
-      toast.show("Während der Simulation ist die Topologie gesperrt.");
+    if (locked || iso) {
+      toast.show(
+        locked
+          ? "Während der Simulation ist die Topologie gesperrt."
+          : "In der isometrischen Ansicht lässt sich nichts ablegen.",
+      );
       return;
     }
     const p = screenToFlowPosition({ x: e.clientX, y: e.clientY });
@@ -320,11 +344,13 @@ export function Canvas() {
           [
             reduceMotion && "is-reduced-motion",
             !view.handles && "is-no-handles",
+            iso && "is-iso",
           ]
             .filter(Boolean)
             .join(" ") || undefined
         }
         selectionMode={SelectionMode.Partial}
+        selectionKeyCode={iso ? null : "Shift"}
         // Bereich aufziehen: Umschalt+Ziehen (React-Flow-Standard); Ziehen allein verschiebt die Ansicht
         // Neuer Bereich beginnt ohne die alte Auswahl
         onSelectionStart={() => {
@@ -334,8 +360,8 @@ export function Canvas() {
         onSelectionEnd={() => {
           marquee.current = false;
         }}
-        nodesDraggable={!locked}
-        nodesConnectable={!locked}
+        nodesDraggable={!locked && !iso}
+        nodesConnectable={!locked && !iso}
         onConnect={connecting.onConnect}
         onConnectEnd={connecting.onConnectEnd}
         onClickConnectStart={connecting.onClickConnectStart}
@@ -343,7 +369,7 @@ export function Canvas() {
         onNodeClick={connecting.onNodeClick}
         isValidConnection={connecting.isValidConnection}
         onKeyDown={(e) => {
-          if (!locked) connecting.onKeyDown(e);
+          if (!locked && !iso) connecting.onKeyDown(e);
           menu.onKeyDown(e);
         }}
         onNodeContextMenu={menu.onNodeContextMenu}
@@ -367,12 +393,13 @@ export function Canvas() {
         ariaLabelConfig={ariaLabelConfig}
       >
         <Background />
+        {iso && <IsoViewport />}
         {!reduceMotion && <SimPacket hop={hop} onHop={setHop} />}
         <ZoneTools />
         <UndoTools />
         <ZoomBar />
         <SecurityBadge />
-        {view.minimap && (
+        {view.minimap && !iso && (
           <MiniMap
             pannable
             zoomable

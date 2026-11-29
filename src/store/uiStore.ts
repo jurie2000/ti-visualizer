@@ -21,6 +21,8 @@ export interface ViewSettings {
   zones: boolean;
   handles: boolean;
   minimap: boolean;
+  /** Isometrische Ansicht (I-1): nur Darstellung, sperrt die Lagebearbeitung. */
+  iso: boolean;
   /** Kantenführung (T-713b). */
   route: "curve" | "ortho";
   /** Protokoll-Labels an den Kanten (T-713b). */
@@ -32,6 +34,7 @@ export const DEFAULT_VIEW: ViewSettings = {
   zones: true,
   handles: true,
   minimap: true,
+  iso: false,
   route: "curve",
   labels: "all",
 };

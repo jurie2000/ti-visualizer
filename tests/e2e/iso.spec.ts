@@ -1,0 +1,104 @@
+import { expect, test, type Page } from "@playwright/test";
+import { öffneDetails, räumePanelsAuf } from "./leisten";
+
+const gerät = (page: Page, id: string) =>
+  page.locator(`.react-flow__node[data-id="${id}"]`);
+const fläche = (page: Page) => page.locator(".react-flow");
+
+async function schalteIso(page: Page) {
+  await öffneDetails(page);
+  await page.getByRole("button", { name: "Isometrische Ansicht" }).click();
+  await räumePanelsAuf(page);
+}
+
+/** Abstand PC zu Switch: bleibt gleich, wenn nur die Ansicht wandert und kein Gerät. */
+async function abstand(page: Page) {
+  const [a, b] = await Promise.all([
+    gerät(page, "pc1").boundingBox(),
+    gerät(page, "sw1").boundingBox(),
+  ]);
+  if (!a || !b) throw new Error("Geräte nicht sichtbar");
+  return { x: b.x - a.x, y: b.y - a.y };
+}
+
+async function ziehe(page: Page, id: string) {
+  const von = await gerät(page, id).boundingBox();
+  if (!von) throw new Error("Gerät nicht sichtbar");
+  await page.mouse.move(von.x + 20, von.y + von.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(von.x + 90, von.y + 60, { steps: 8 });
+  await page.mouse.up();
+}
+
+test.describe("iso", { tag: "@iso" }, () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("./");
+    await page.getByRole("button", { name: /^Arztpraxis Dr/ }).click();
+    await expect(page.locator(".react-flow__node").first()).toBeVisible();
+    await page.getByRole("button", { name: "Erweitert" }).click();
+  });
+
+  test("I-2, I-3: Projektion gedreht, alle Geräte im Bild, Simulationspaket sichtbar", async ({
+    page,
+  }) => {
+    const matrix = () =>
+      page
+        .locator(".react-flow__viewport")
+        .evaluate((el) => getComputedStyle(el).transform);
+    const flach = await matrix();
+    await schalteIso(page);
+    await expect(fläche(page)).toHaveClass(/is-iso/);
+    // Gedreht: b und c der Matrix sind nicht mehr null
+    await expect.poll(matrix).not.toBe(flach);
+    const m = (await matrix()).match(/-?[\d.]+(e-?\d+)?/g)?.map(Number) ?? [];
+    expect(Math.abs(m[1] ?? 0)).toBeGreaterThan(0.01);
+    expect(Math.abs(m[2] ?? 0)).toBeGreaterThan(0.01);
+
+    const rahmen = await fläche(page).boundingBox();
+    if (!rahmen) throw new Error("Fläche fehlt");
+    for (const box of await page
+      .locator(".react-flow__node-device")
+      .evaluateAll((els) =>
+        els.map((e) => {
+          const r = e.getBoundingClientRect();
+          return { x: r.x, y: r.y, w: r.width, h: r.height };
+        }),
+      )) {
+      expect(box.x).toBeGreaterThanOrEqual(rahmen.x - 1);
+      expect(box.y).toBeGreaterThanOrEqual(rahmen.y - 1);
+      expect(box.x + box.w).toBeLessThanOrEqual(rahmen.x + rahmen.width + 1);
+      expect(box.y + box.h).toBeLessThanOrEqual(rahmen.y + rahmen.height + 1);
+    }
+
+    await gerät(page, "pc1").click({ button: "right" });
+    await page
+      .getByRole("menuitem", { name: /^Medikationsplan auslesen/ })
+      .click();
+    const paket = page.locator(".tiv-packet");
+    await expect(paket).toBeVisible();
+    const p = await paket.boundingBox();
+    if (!p) throw new Error("Paket fehlt");
+    expect(p.x).toBeGreaterThanOrEqual(rahmen.x - 1);
+    expect(p.x + p.width).toBeLessThanOrEqual(rahmen.x + rahmen.width + 1);
+    expect(p.y).toBeGreaterThanOrEqual(rahmen.y - 1);
+    expect(p.y + p.height).toBeLessThanOrEqual(rahmen.y + rahmen.height + 1);
+  });
+
+  test("I-4: Ziehen verschiebt kein Gerät, Zurückschalten gibt es frei", async ({
+    page,
+  }) => {
+    await schalteIso(page);
+    const vorher = await abstand(page);
+    await ziehe(page, "pc1");
+    const nachher = await abstand(page);
+    expect(nachher.x).toBeCloseTo(vorher.x, 1);
+    expect(nachher.y).toBeCloseTo(vorher.y, 1);
+
+    await schalteIso(page);
+    await expect(fläche(page)).not.toHaveClass(/is-iso/);
+    const flach = await abstand(page);
+    await ziehe(page, "pc1");
+    const bewegt = await abstand(page);
+    expect(bewegt).not.toEqual(flach);
+  });
+});

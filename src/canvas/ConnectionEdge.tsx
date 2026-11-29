@@ -62,6 +62,7 @@ export function ConnectionEdge({
   const to = useInternalNode(target);
   const route = useUi((s) => s.view.route);
   const labels = useUi((s) => s.view.labels);
+  const iso = useUi((s) => s.view.iso);
   const setWaypoints = useTopology((s) => s.setWaypoints);
   const { screenToFlowPosition } = useReactFlow();
   const [press, setPress] = useState<{
@@ -186,7 +187,7 @@ export function ConnectionEdge({
           strokeDasharray: `var(--tiv-edge-${data.kind}-dash)`,
         }}
       />
-      {selected && (
+      {selected && !iso && (
         // Ziehen an der Linie selbst fügt im nächsten Abschnitt einen Punkt ein
         <path
           d={path}
@@ -201,6 +202,7 @@ export function ConnectionEdge({
         />
       )}
       {selected &&
+        !iso &&
         handles.map((h) => {
           const key = `${h.add ? "a" : "p"}${String(h.i)}`;
           const dragged = drag?.add === h.add && drag.i === h.i;

@@ -808,3 +808,8 @@
   outline: var(--tiv-focus-width) solid var(--tiv-focus);
   outline-offset: 2px;
 }
+
+/* Isometrische Ansicht (I-2): Verschiebung und Zoom bleiben vorn, die Projektion folgt (iso.tsx) */
+.react-flow.is-iso .react-flow__viewport {
+  transform: var(--tiv-vp) var(--tiv-iso) !important;
+}

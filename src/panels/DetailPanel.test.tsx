@@ -119,6 +119,18 @@ describe("T-406 Detailpanel (FR-11)", () => {
     }
   });
 
+  it("I-1: Schalter Isometrische Ansicht ist standardmäßig aus und schaltet um", async () => {
+    const user = userEvent.setup();
+    render(<DetailPanel />);
+    const toggle = screen.getByRole("button", {
+      name: "Isometrische Ansicht",
+    });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await user.click(toggle);
+    expect(useUi.getState().view.iso).toBe(true);
+    useUi.getState().setView({ iso: false });
+  });
+
   it("zeigt für eine Kante Protokoll, Netzport, TLS und die Quelle mit Link", () => {
     render(<DetailPanel />);
     select("edge", "e1");

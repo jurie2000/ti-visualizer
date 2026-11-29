@@ -5,7 +5,7 @@ import {
   NODE_SIZE,
   categoryColor,
 } from "../canvas/deviceStyle";
-import { simLocked, useCatalog, useSim, useTopology } from "../store";
+import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import type { RailItem } from "../app/SidePanel";
 import { useToast } from "../ui/Toast";
 import { Palette } from "./Palette";
@@ -30,6 +30,10 @@ export function PalettePanel({
   const add = (type: string) => {
     if (simLocked(useSim.getState().sim)) {
       toast.show("Während der Simulation ist die Topologie gesperrt.");
+      return;
+    }
+    if (useUi.getState().view.iso) {
+      toast.show("In der isometrischen Ansicht lässt sich nichts ablegen.");
       return;
     }
     const canvas = document.querySelector(".react-flow");

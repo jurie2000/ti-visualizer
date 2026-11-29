@@ -1230,3 +1230,17 @@ Neu 2026-11-15. Die Schritte-Historie (D25) hat ein eigenes Bedienfeld.
 | U-2 | Gibt es keinen Schritt zurück bzw. vor, ist der jeweilige Knopf deaktiviert. Während die Simulation die Fläche sperrt, sind beide deaktiviert. |
 
 Auslegung (2026-11-15): Kein neues Tastenkürzel (siehe Auslegung zu L-10).
+
+## 16. Isometrische Ansicht (Issue #259)
+
+Neu 2026-11-29. Ein Schalter zeigt die ganze Fläche isometrisch (Grundriss um 45° gedreht, Höhe halbiert). React Flow bleibt, Geräte, Zonen, Verbindungen, Gelenkpunkte, Beschriftungen und das Simulationspaket liegen in derselben Ebene und werden gemeinsam projiziert.
+
+| ID | Regel |
+|---|---|
+| I-1 | Der Schalter „Isometrische Ansicht“ steht im Ansicht-Panel, ist flüchtig wie die übrigen Ansicht-Schalter (T-713a), steht nicht in der Datei und ist beim Start aus. |
+| I-2 | Die Projektion ändert nur die Darstellung. Die Koordinaten in der Datei und im Speicher bleiben unverändert. |
+| I-3 | Beim Wechsel und bei „Übersicht“ wird die projizierte Fläche eingepasst, sodass nichts außerhalb liegt. |
+| I-4 | In der Ansicht ist die lageabhängige Bedienung gesperrt: Verschieben von Geräten und Zonen, Zonengröße ändern, Zone zeichnen, Gelenkpunkte, Verbinden per Ziehen, Taste V und Port-Liste, Ablegen aus der Palette, Aufziehen eines Bereichs, „Sortieren“. Detailpanel, Löschen, Rückgängig und die Simulation bleiben bedienbar. |
+| I-5 | Die Minimap entfällt in der Ansicht. Das Punkteraster bleibt flach. |
+
+Auslegung (2026-11-29, Issue #259): Der Wechsel geschieht sofort. Ein Übergang folgt in Issue #262, die Würfel-Optik der Geräte in Issue #263.

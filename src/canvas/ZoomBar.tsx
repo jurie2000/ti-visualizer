@@ -1,16 +1,18 @@
 import { Panel, useReactFlow, useStore } from "@xyflow/react";
 import { LayoutGrid, Minus, Plus } from "lucide-react";
 import { arrange } from "../engine/layout";
-import { simLocked, useCatalog, useSim, useTopology } from "../store";
+import { useCatalog, useTopology } from "../store";
 import { Button } from "../ui/Button";
 import { NODE_SIZE } from "./deviceStyle";
+import { useEditLocked, useFit } from "./iso";
 
 /** Zoomleiste wie im Mockup: Verkleinern, Prozent, Vergrößern, Übersicht, dazu Sortieren. */
 export function ZoomBar() {
-  const { zoomIn, zoomOut, fitView, getNodes } = useReactFlow();
+  const { zoomIn, zoomOut, getNodes } = useReactFlow();
   const catalog = useCatalog((s) => s.catalog);
   const zoom = useStore((s) => s.transform[2]);
-  const locked = simLocked(useSim((s) => s.sim));
+  const locked = useEditLocked();
+  const fit = useFit();
   return (
     <Panel position="bottom-left" className="tiv-zoom">
       <div role="group" aria-label="Ansicht" className="tiv-zoom__bar">
@@ -31,7 +33,7 @@ export function ZoomBar() {
         >
           <Plus size={16} aria-hidden="true" />
         </Button>
-        <Button className="tiv-zoom__fit" onClick={() => void fitView()}>
+        <Button className="tiv-zoom__fit" onClick={fit}>
           Übersicht
         </Button>
         <Button
@@ -54,7 +56,7 @@ export function ZoomBar() {
             );
             t.replace(arrange(t.topology, catalog, NODE_SIZE, measured));
             // erst nach dem Neuzeichnen, sonst passt fitView auf die alten Positionen
-            setTimeout(() => void fitView(), 30);
+            setTimeout(fit, 30);
           }}
         >
           <LayoutGrid size={15} aria-hidden="true" />

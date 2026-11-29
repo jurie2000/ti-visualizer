@@ -625,7 +625,7 @@
 .tiv-sim__step.is-erledigt .tiv-sim__dot {
   border-color: var(--color-accent);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-bg);
 }
 .tiv-sim__step.is-aktuell .tiv-sim__dot {
   border-color: var(--color-accent);
@@ -640,9 +640,6 @@
 .tiv-sim__step.is-aktuell {
   color: var(--color-accent);
   font-weight: 700;
-}
-.tiv-sim__step.is-erledigt {
-  color: inherit;
 }
 .tiv-sim__step-label {
   max-width: 100%;

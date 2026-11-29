@@ -219,29 +219,27 @@ export function SimPlayer() {
       </div>
       <ol className="tiv-sim__steps" aria-label="Schritte">
         {steps.map((s, i) => {
+          const done = sim.status === "done";
+          const current = i === sim.step && !done;
           const state =
-            sim.status === "done" || i < sim.step
-              ? "erledigt"
-              : s.problem
-                ? "gestört"
-                : i === sim.step
-                  ? sim.status === "cancelled"
-                    ? "abgebrochen"
-                    : "aktuell"
-                  : "offen";
-          const Icon =
-            state === "erledigt"
-              ? Check
-              : state === "gestört" || state === "abgebrochen"
-                ? X
-                : null;
+            !done && i > sim.step
+              ? "offen"
+              : current && sim.status === "cancelled"
+                ? "abgebrochen"
+                : s.problem
+                  ? "gestört"
+                  : current
+                    ? "aktuell"
+                    : "erledigt";
+          const isError = state === "gestört" || state === "abgebrochen";
+          const Icon = isError ? X : state === "erledigt" ? Check : null;
           return (
             <li
               key={i}
-              className={`tiv-sim__step is-${state === "gestört" || state === "abgebrochen" ? "error" : state}`}
-              aria-current={state === "aktuell" ? "step" : undefined}
+              className={`tiv-sim__step is-${isError ? "error" : state}`}
+              aria-current={current ? "step" : undefined}
             >
-              <span className="tiv-sim__dot">
+              <span className="tiv-sim__dot" aria-hidden="true">
                 {Icon ? <Icon size={16} aria-hidden="true" /> : i + 1}
               </span>
               <span className="tiv-sim__step-label" title={s.label}>

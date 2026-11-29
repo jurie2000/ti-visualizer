@@ -434,45 +434,50 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     expect(live().textContent).toContain("ausgefallen");
   });
 
+  const timeline = () =>
+    within(screen.getByRole("list", { name: "Schritte" })).getAllByRole(
+      "listitem",
+    );
+  // Zustandstext je Knoten, exakt (sr-only-Span)
+  const states = () =>
+    timeline().map((li) => li.querySelector(".tiv-sr-only")?.textContent);
+
   it("zeigt die Schritte als Timeline mit Zustand als Text (#260)", async () => {
     const user = userEvent.setup();
     render(<Canvas />, { wrapper });
     start();
-    const items = () =>
-      within(screen.getByRole("list", { name: "Schritte" })).getAllByRole(
-        "listitem",
-      );
-    expect(items()).toHaveLength(6);
-    expect(items()[0]).toHaveAttribute("aria-current", "step");
+    expect(timeline()).toHaveLength(6);
+    expect(timeline()[0]).toHaveAttribute("aria-current", "step");
+    expect(states().slice(0, 2)).toEqual(["aktuell", "offen"]);
     await user.keyboard("{ArrowRight}");
-    expect(items()[0]).toHaveTextContent("erledigt");
-    expect(items()[1]).toHaveAttribute("aria-current", "step");
-    expect(items()[2]).not.toHaveAttribute("aria-current");
-    await user.keyboard("{Escape}");
-    expect(items()[1]).toHaveTextContent("abgebrochen");
+    expect(states().slice(0, 3)).toEqual(["erledigt", "aktuell", "offen"]);
+    expect(timeline()[1]).toHaveAttribute("aria-current", "step");
+    await user.keyboard("{ArrowLeft}");
+    expect(states().slice(0, 2)).toEqual(["aktuell", "offen"]);
+    await user.keyboard("{ArrowRight}{Escape}");
+    expect(states()[1]).toBe("abgebrochen");
   });
 
-  it("Timeline: am Ende alle erledigt, gestörter Schritt als „gestört“ (#260)", () => {
+  it("Timeline: am Ende alle erledigt, ohne aktuellen Knoten (#260)", () => {
     render(<Canvas />, { wrapper });
     start();
-    for (let i = 0; i < 7; i++)
+    while (useSim.getState().sim.status !== "done")
       act(() => {
         useSim.getState().send("next");
       });
-    const items = within(
-      screen.getByRole("list", { name: "Schritte" }),
-    ).getAllByRole("listitem");
-    for (const li of items) expect(li).toHaveTextContent("erledigt");
+    expect(new Set(states())).toEqual(new Set(["erledigt"]));
+    for (const li of timeline()) expect(li).not.toHaveAttribute("aria-current");
+  });
+
+  it("Timeline: gestörter Schritt erst ab Erreichen „gestört“ (#260)", () => {
     act(() => {
-      useSim.getState().close();
       useTopology.getState().toggleFault("sw");
     });
+    render(<Canvas />, { wrapper });
     start();
-    expect(
-      within(screen.getByRole("list", { name: "Schritte" })).getAllByRole(
-        "listitem",
-      )[0],
-    ).toHaveTextContent("gestört");
+    expect(states()[0]).toBe("gestört");
+    expect(timeline()[0]).toHaveAttribute("aria-current", "step");
+    expect(states()[1]).toBe("offen");
   });
 
   it("setzt die Einstellung „Bewegung reduzieren“ auf die Canvas um", () => {

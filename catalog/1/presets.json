@@ -2625,6 +2625,15 @@
             "y": 520
           },
           "fault": false
+        },
+        {
+          "id": "idp-1",
+          "type": "idp",
+          "position": {
+            "x": 960,
+            "y": 340
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -2723,6 +2732,20 @@
             {
               "node": "epa-1",
               "port": "ti"
+            }
+          ]
+        },
+        {
+          "id": "e-8",
+          "fault": false,
+          "ends": [
+            {
+              "node": "idp-1",
+              "port": "net"
+            },
+            {
+              "node": "internet-1",
+              "port": "netz"
             }
           ]
         }

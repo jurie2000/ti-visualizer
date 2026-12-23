@@ -665,9 +665,9 @@ Status: Vereinfachung.
 | **Prüfungsnachweis** | VSDM-Prüfung mit eGK und SMC-B über die TI ist möglich, der VSDM-Fachdienst ist erreichbar | gemSysL_VSDM, FP eHealth-CardLink |
 | **KIM-Nachricht** | Auf dem KIM-Fachdienst liegt eine Nachricht, deren Absender keine Software des Auslösers ist. Stand in der Topologie: `tokens.kim` (Absender-IDs, je Absender höchstens eine Nachricht) | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE (plausibel) |
 | **Gerät vorhanden** | Ein Gerät des Typs existiert in der Topologie, ohne Prüfung auf Verbindung oder Zugang (Vereinfachung; betrifft Aktionen mit KIM-Clientmodul, CardLink und Primärsystem am mobilen KT) | Arch |
-| **ZETA-Token** | Ein Access Token wurde am `simDate` ausgestellt. Er gilt bis Tagesende von `simDate` und ist nach dem Tageswechsel nicht mehr erfüllt. Stand in der Topologie: `tokens.zeta` (Ausstellungstag) | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel, Laufzeit in den Quellen nicht belegt) |
+| **ZETA-Token** | Ein Access Token wurde am `simDate` ausgestellt. Er gilt bis Tagesende von `simDate` und ist nach dem Tageswechsel nicht mehr erfüllt. Stand in der Topologie: `tokens.zeta` (Ausstellungstag) | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (Vereinfachung: gemSpec_VSDM_2 A_26746 nennt für VSDM 2.0 standardmäßig 5 Minuten, gemSpec_ZETA A_28527 keine feste Dauer) |
 | **PoPP-Token** | Für eine eGK im Terminal des Zugangs oder im Auslöser wurde ein PoPP-Token ausgestellt (Vereinfachung: irgendeine dieser eGK genügt). Er gilt für den Behandlungsfall dieser eGK und hängt an ihrer `id`. Stand in der Topologie: `tokens.popp` (eGK-IDs), eine eGK ohne `id` trägt erst nach der Ausstellung einen Token (Auslegung TI-2.0-Aktionen, 6.2) | gemSpec_PoPP_Service, gemSpec_VSDM_2 (plausibel) |
-| **Befugnis (ePA)** | Prüfungsnachweis oder PoPP-Token. Dauer: 90 Tage in Praxis und Krankenhaus, 3 Tage in der Apotheke | gemSpec_Aktensystem_ePAfueralle, gematik ePA für alle Praxen, gematik ePA für alle Apotheken (plausibel, Stand 2026 prüfen) |
+| **Befugnis (ePA)** | Prüfungsnachweis oder PoPP-Token. Dauer: 90 Tage in Praxis und Krankenhaus, 3 Tage in der Apotheke | gemSpec_Aktensystem_ePAfueralle, gematik ePA für alle Praxen, gematik ePA für alle Apotheken (bestätigt, A_23941-01) |
 
 Die erste nicht erfüllte Bedingung liefert die Begründung im
 ausgegrauten Menüeintrag.
@@ -715,7 +715,7 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 | eArztbrief per KIM senden | Zugang, TI, HBA (QES), SMC-B, KIM-Clientmodul\*, KIM | `kim` | gemSpec_CM_KOMLE, KIM-DK |
 | KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM. Legt die Nachricht ab (6.1 „KIM-Nachricht“) | `kim` | gemSpec_CM_KOMLE, gemF_TI-Gateway |
 | KIM-Nachricht abholen | wie Senden, dazu KIM-Nachricht eines anderen Absenders. Löscht sie auf dem Fachdienst | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
-| eAU-Kopie in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, ePA | `epa` | gemILF_PS_ePA, KBV (nur auf Wunsch) |
+| eAU-Kopie in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, ePA | `epa` | gemILF_PS_ePA (Kap. 6.1.6), KBV (nur auf Wunsch) |
 | Befund in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, ePA | `epa` | gemILF_PS_ePA |
 | ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis, ePA | `epa` | gemSpec_Aktensystem_ePAfueralle |
 | Notfalldatensatz schreiben | Zugang, eGK, HBA (QES) | `notfalldaten` | gemSpec_FM_NFDM, KH |
@@ -728,7 +728,7 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 | PoPP-Token beantragen (eGK) | eGK, PoPP-Service erreichbar. Stellt den PoPP-Token für die eGK aus | `popp` | gemSpec_PoPP_Service, Info_VSDM2_ZETA_PoPP (plausibel) |
 | VSDM-2.0-Prüfung | ZETA-Token, PoPP-Token, VSDM 2.0 erreichbar | `vsdm2` | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel) |
 | ZETA-Anmeldung (HSM-B) | HSM-B, ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zetaHsmb` | gemF_TI-Gateway, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel) |
-| ePA-Zugriff über TI-Gateway (PoPP) | HSM-B, Zugang, TI, PoPP-Token, ePA erreichbar | `epaGateway` | gemSpec_Aktensystem_ePAfueralle, gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
+| ePA-Zugriff über TI-Gateway (PoPP) | HSM-B, Zugang, TI, PoPP-Token, IDP und ePA erreichbar | `epaGateway` | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA, gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
 
 **Auslegung (2026-11-26, Issue #254):** Mobiler Zugriff einer Hebamme. Das
 Dienst-Smartphone bietet die Aktionen der PS-App an. Reihenfolge:
@@ -801,7 +801,7 @@ KH).
 |---|---|---|---|---|
 | eHealth-KT, mobiles KT | Karte stecken / ziehen | K-1, K-2 | Dialog | gemSpec_KT |
 | TI-Gateway | HSM-B stecken / ziehen | K-2, K-10 | Dialog | gemF_TI-Gateway |
-| Mobiles KT | eGK offline einlesen | eGK, dazu HBA oder SMC-B im mobilen KT | `mobkt` | gemSpec_MobKT (plausibel, Kapitel zur Authentisierung nachlesen) |
+| Mobiles KT | eGK offline einlesen | eGK, dazu HBA oder SMC-B im mobilen KT | `mobkt` | gemSpec_MobKT (bestätigt, Kap. 2.1.1 und 2.1.2) |
 | Mobiles KT | Daten ans Primärsystem übergeben | USB-Verbindung zum Primärsystem | `mobkt` | gemSpec_MobKT |
 | CardLink | eGK per Smartphone prüfen (VSDM) | eGK per NFC, CardLink am Zugang, SMC-B, VSDM | `cardlinkVsdm` | gemSpec_eHealth-CardLink |
 | TI-Messenger-Client | TIM-Nachricht senden | TI-Messenger-FD erreichbar (direkt oder über das Internet). Die Organisation gilt als per SMC-B registriert (Vereinfachung) | `tim` | gemSpec_TI-M_Basis, FP TI-Messenger |
@@ -844,7 +844,7 @@ Schritt stehen im Mockup und werden in den Katalog übernommen.
 | `zeta` | P→T Authentisierung mit der SMC-B anfordern (im Praxisnetz über das LAN, aus der Cloud über Cloud-Server und Internet) · T→P SMC-B bestätigt · P→IDP Signatur der SMC-B, Identity-Token holen (über das Internet) · IDP→P Identity-/Refresh-Token · P→ZETA Guard Token vorlegen (über das Internet) · ZETA Guard→P Access Token | plausibel | gemSpec_ZETA, gemSpec_IDP_FD, Info_VSDM2_ZETA_PoPP |
 | `popp` | T→P eGK-Daten (je nach Auslöser: Kartenterminal im Praxisnetz über das LAN, aus der Cloud über Router, Internet und Cloud-Server, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch) · P→PoPP-Service Token anfordern (über das Internet) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service, Info_VSDM2_ZETA_PoPP |
 | `zetaHsmb` | P→K Signatur mit dem HSM-B anfordern (über das Internet) · K→P Signatur · P→ZETA Guard Anmelden (über das Internet) · ZETA Guard→P Access Token | plausibel | gemF_TI-Gateway, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
-| `epaGateway` | P→K Authentisierung mit dem HSM-B (über das Internet) · P→ePA Zugriff mit PoPP-Token (über das Internet zum TI-Gateway, dann durch den VPN-Tunnel seines Zugangsmoduls zur ePA) · ePA→P Akteninhalt | plausibel | gemSpec_Aktensystem_ePAfueralle, gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
+| `epaGateway` | P→K Authentisierung mit dem HSM-B (über das Internet) · P→IDP Anmeldung (über das Internet) · IDP→P Token · P→ePA PoPP-Token als Befugnis einstellen · P→ePA Zugriff (über das Internet zum TI-Gateway, dann durch den VPN-Tunnel seines Zugangsmoduls zur ePA) · ePA→P Akteninhalt | plausibel | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA (Kap. 3.9, 6.1.1, A_27631), gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
 | `vsdm2` | P→ZETA Guard Zugriff mit Access Token und PoPP-Token (über das Internet) · ZETA Guard→VSDM 2.0 Abfrage · VSDM 2.0→P Versichertenstammdaten | plausibel | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
 | `notfalldaten` | P→K Fachmodul NFDM (SOAP) · K→T Schreib-/Leseauftrag (SICCT) · T→K eGK bestätigt · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSpec_FM_NFDM |
 | `emp` | P→K Fachmodul AMTS (ReadMP/WriteMP) · K→T C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN · T→K · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSysL_AMTS_A, gemILF_PS_AMTS |
@@ -852,7 +852,7 @@ Schritt stehen im Mockup und werden in den Katalog übernommen.
 | `kim` | wie `eau`, Empfänger aus dem VZD. HBA-Signatur nur beim eArztbrief. Verschlüsselung mit der SMC-B (bei der KIM-Nachricht auch mit dem HSM-B), Versand durch den VPN-Tunnel des Zugangs (beim TI-Gateway das integrierte Zugangsmodul) | plausibel | gemSpec_CM_KOMLE, gemSpec_VZD_FHIR_Directory |
 | `kimAbholen` | P→CM Abruf (POP3) · KIM→CM Nachricht durch den VPN-Tunnel, der Fachdienst löscht sie · CM→K Entschlüsseln mit SMC-B oder HSM-B · CM→P Übergabe | plausibel | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 | `epa` | P→K Authentisierung mit der SMC-B · Befugnis prüfen (Prüfungsnachweis oder PoPP) · P→ePA Dokument bzw. Abfrage (VAU, FHIR, über K→V) · ePA→P | Vereinfachung | gemILF_PS_ePA, gemSpec_Aktensystem_ePAfueralle |
-| `tim` | Client→TI-Messenger-FD (Matrix, Internet) · FD→FD des Empfängers (Föderation über VZD) · Zustellung | plausibel | gemSpec_TI-M_Basis |
+| `tim` | Client→TI-Messenger-FD (Matrix, Internet) · FD→FD des Empfängers (Föderationsliste, regelmäßig vom VZD bezogen: AF_10064-02, A_25637-01) · Zustellung | plausibel | gemSpec_TI-M_Basis |
 | `erezeptEinloesen` | eGK-Weg: P→K ReadVSD mit eGK · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Abruf mit Prüfungsnachweis (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink |
 | `erezeptEinloesenCode` | Rezeptcode-Weg: wie `erezeptEinloesen` ohne eGK und ohne VSDM, also ab P→K Authentisierung mit der SMC-B | Vereinfachung | FP E-Rezept Apotheken |
 | `cardlinkErp` | eGK→Smartphone (NFC, CAN) · Smartphone→CardLink (Internet) · CardLink→K wie ein Kartenterminal · P→K ReadVSD · K→V→VSDM Prüfungsnachweis · P→E-Rezept-FD Abruf (über K→V) · E-Rezept-FD→P | bestätigt | FP eHealth-CardLink, gemSpec_eHealth-CardLink |
@@ -876,6 +876,10 @@ den Identity-Token beim IDP. Die Signatur macht im Modell die SMC-B im
 Kartenterminal der Praxis (das HSM-B im TI-Gateway ist für diese Aktion nicht modelliert; `zetaHsmb` (Issue #254) nutzt es).
 Alte Dateien mit einer Kante am entfallenen Anschluss `ti` laden weiter, die
 Kante entfällt mit Hinweis. Status: plausibel (gemSpec_IDP_FD, gemSpec_ZETA).
+
+Auslegung (2026-12-23, Issue #275): `epaGateway` läuft in der TI 2.0 und meldet
+sich deshalb beim IDP an, die Aktion verlangt ihn. Das Preset „Hebamme mobil“
+enthält ihn. `epa` (TI 1.0) bleibt nach Issue #238 ohne IDP-Schritt.
 
 Rollenbindung: Knoten werden über den Pfad nach 6.0 bestimmt, nicht
 über „erstes passendes Gerät der Topologie“ wie im Mockup. Gibt es mehrere
@@ -1142,6 +1146,13 @@ Prüfregeln P-29 und P-34 bleiben nur Erweitert.
   Primärsystem (gemILF_PS_eRp, Prüfbericht 2026-11-04).
 - [x] Prüfungsnachweis als Voraussetzung für Apotheke und ePA ergänzt.
 - [x] Modus ändert nie die Topologie, beide Modi zeigen alle Geräte (11).
+- [x] CardLink und Konnektor stehen im selben lokalen Netz oder sind gesichert
+  angebunden, etwa per VPN. Einen direkten Zugriff aus dem Internet gibt es
+  nicht (gemSpec_eHealth-CardLink, A_24852, A_24604, A_24769).
+- [x] Befugnisdauer der ePA: 90 Tage in Praxis und Krankenhaus, 3 Tage in der
+  Apotheke (gemSpec_Aktensystem_ePAfueralle, A_23941-01).
+- [x] Geschützte Versichertendaten am mobilen KT brauchen HBA oder SMC-B
+  (gemSpec_MobKT, Kap. 2.1.1 und 2.1.2).
 
 **Noch offen**
 
@@ -1150,12 +1161,8 @@ ihren Status aus den Tabellen (plausibel, Vereinfachung bzw. bestätigt) und
 gehen so in den Katalog (abgeschlossen am 2026-11-05). Die Punkte
 bleiben hier sichtbar, bis ein Beleg vorliegt.
 
-- [ ] Netzweg von CardLink zum Konnektor in gemSpec_eHealth-CardLink
-  Kapitel 6.3 nachlesen.
 - [ ] Belege für V-17, V-20 und die Anschlusszahlen der LAN-Geräte.
 - [ ] Gültigkeit der eAU-Dienstkennungen ab 2026 prüfen (KIM-DK).
-- [ ] Befugnisdauer der ePA (90 bzw. 3 Tage) gegen den Stand 2026 prüfen.
-- [ ] Authentisierung am mobilen KT in gemSpec_MobKT nachlesen.
 - [ ] Ablauf `epa` gegen gemILF_PS_ePA im Detail prüfen.
 - [ ] Netzports mit „offen“ in Abschnitt 3 belegen.
 
@@ -1175,7 +1182,7 @@ Grundlage ist das Mockup, Abweichungen sind markiert.
 | Krankenhaus | Kreiskrankenhaus Nord, TI 2.0 | 1 Server mit 1 KIS, 2 Arbeitsplatz-PCs (AP-1, AP-2), 2 eHealth-KT (je ein Arbeitsplatz), 2 Switches, **1 Router**, 1 TI-Gateway, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA | KT 1: eGK, SMC-B, HBA. KT 2: HBA, eGK, SMC-B | ein Router statt zwei (V-20). TI-Gateway am Router (LAN) ohne VPN-Zugangsdienst, direkt an den Diensten (#241). TI-Messenger-Client ergänzt. Zeigt das TI-Gateway statt Konnektor (X-1). Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213) |
 | Klinikum | Klinikum St. Anna | 3 Server (je einer für KIS, RIS und LIS), 6 Arbeitsplatz-PCs, 1 Visite-Tablet (AP-1 bis AP-7), 7 eHealth-KT (eines je Arbeitsplatz), 6 Switches, 1 Access Point, 1 Router, 1 TI-Gateway, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA. Zonen: Notaufnahme, Station Innere (WLAN), Radiologie, Labor | je KT eGK, HBA, SMC-B | Das TI-Gateway hängt per LAN am Router und direkt an den Diensten, ohne VPN-Zugangsdienst (#241). TI-Messenger-Client ergänzt. Je Arbeitsplatz ein KT ergänzt (4 neue) und Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213) |
 | Praxis TI 2.0 | Praxis, TI 2.0 im Parallelbetrieb | 1 PC (AP-1) mit 1 PVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway (LAN an Router und Cloud), Cloud. Dienste: VSDM (TI 1.0), IDP, ZETA, PoPP, VSDM 2 (TI 2.0). Vier Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset, im Editor gebaut (#244). `simDate` und ZETA-Token auf 2026-11-01 gesetzt |
-| Hebamme mobil | Hebamme, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 PVS, Internet, 1 TI-Gateway (nur WAN, HSM-B für das PVS), ePA (am TI-Gateway), ZETA Guard, PoPP-Service, VSDM 2.0. Drei Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#254). Ohne Token, `simDate` 2026-11-01 |
+| Hebamme mobil | Hebamme, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 PVS, Internet, 1 TI-Gateway (nur WAN, HSM-B für das PVS), ePA (am TI-Gateway), IDP, ZETA Guard, PoPP-Service, VSDM 2.0. Drei Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#254). Ohne Token, `simDate` 2026-11-01 |
 | KIM Hebamme–Krankenhaus | KIM: Hebamme und Krankenhaus | Hebamme: 1 Dienst-Smartphone mit 1 PVS, 1 KIM-Clientmodul (am PVS), Internet. Rechenzentrum: 1 TI-Gateway (WAN am Internet, HSM-B für das PVS). Krankenhaus: 1 PC (AP-1), 1 KT (SMC-B), 1 Switch, 1 Router (WAN am Internet), 1 Server mit KIS, 1 KIM-Clientmodul (am KIS). TI: KIM-Fachdienst am TI-Gateway, Zentrales Netz mit VZD. Vier Zonen. Nur in der Bibliothek | SMC-B im KT, HSM-B im TI-Gateway, eGK im Smartphone (NFC) | kein Mockup-Preset (#256). Ohne Token und Nachricht, `simDate` 2026-11-01 |
 
 Auslegung (2026-11-21, #225), Startansicht und Bibliothek: Die Startansicht

@@ -323,8 +323,8 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
     expect(json).not.toContain('"hba"');
   });
 
-  it("Regelwerk 6.5: mobiles KT liest die eGK offline als plausibel", () => {
-    expect(action("mkt-egk-offline-einlesen")?.status).toBe("plausibel");
+  it("Regelwerk 6.5: mobiles KT liest die eGK offline, Authentisierung bestätigt", () => {
+    expect(action("mkt-egk-offline-einlesen")?.status).toBe("bestätigt");
   });
 
   it("Regelwerk 7: eAU-Quittung läuft KK→KIM→P", () => {

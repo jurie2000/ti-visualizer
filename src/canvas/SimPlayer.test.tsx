@@ -123,7 +123,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
       screen.getByRole("group", { name: /E-Rezept ausstellen/ }),
     ).toHaveFocus();
     expect(live()).toHaveAttribute("aria-live", "polite");
-    expect(live().textContent).toContain("Authentisierung mit der SMC-B");
+    expect(live().textContent).toContain("Einrichtung weist sich aus");
     expect(screen.getByText(/Schritt 1 von 7/)).toBeInTheDocument();
     expect(useUi.getState().pendingAction).toBeUndefined();
     expect(node("pvs")).toHaveClass("is-sim");
@@ -191,8 +191,9 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     };
     render(<Canvas />, { wrapper });
     start();
+    next(2);
     expect(tech()).toBeNull();
-    next(4);
+    next(2);
     expect(tech()).toHaveTextContent("Technik: QES, SICCT, ISO 7816");
     act(() => {
       useSim.getState().send("cancel");

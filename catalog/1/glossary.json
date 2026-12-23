@@ -384,6 +384,12 @@
     "status": "plausibel"
   },
   {
+    "term": "XDS",
+    "text": "Cross-Enterprise Document Sharing, Verfahren zum Austausch von Dokumenten, hier mit der ePA",
+    "source": ["gemSpec_Aktensystem_ePAfueralle"],
+    "status": "plausibel"
+  },
+  {
     "term": "ZETA",
     "text": "Zero Trust Access, Zugang zur TI 2.0 mit Prüfung jeder Anfrage",
     "source": ["gemSpec_ZETA"],

@@ -301,7 +301,7 @@ export function bindFlow(
     ...steps,
     {
       label: "Anzeige am Arbeitsplatz",
-      text: "Das Primärsystem im Rechenzentrum zeigt das Ergebnis am Arbeitsplatz an: über das Internet zum lokalen PC.",
+      text: "Das Primärsystem läuft im Rechenzentrum. Es zeigt das Ergebnis über das Internet am PC der Einrichtung an.",
       ...(r.ok
         ? { nodes: r.nodes, edges: r.edges }
         : { nodes: [], edges: [], problem: { kind: "kein-weg" as const } }),

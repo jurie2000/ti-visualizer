@@ -366,6 +366,24 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       for (const s of f.steps) expect(s.label, f.id).not.toMatch(/[()→]/);
   });
 
+  it("[#317] Titel höchstens 5 Wörter, Texte höchstens 2 Sätze und 30 Wörter", () => {
+    const words = (t: string) => t.split(/\s+/).length;
+    for (const f of catalog.flows)
+      for (const [i, s] of f.steps.entries()) {
+        const at = `${f.id} ${String(i + 1)}`;
+        expect(words(s.label), at).toBeLessThanOrEqual(5);
+        for (const t of [s.text, s.textNfc, s.textReader, s.textCloud]) {
+          if (!t) continue;
+          // Hinweise auf Vereinfachungen des Modells zählen nicht mit
+          const sentences = t
+            .split(/(?<=\.) (?=[A-ZÄÖÜ])/)
+            .filter((x) => !x.startsWith("Im Modell"));
+          expect(sentences.length, at).toBeLessThanOrEqual(2);
+          expect(words(sentences.join(" ")), at).toBeLessThanOrEqual(30);
+        }
+      }
+  });
+
   it("[#318] Modellhinweise im Lexikon stehen nur in `model`", () => {
     for (const { id, short, purpose, where, ...e } of catalog.lexicon)
       expect(

@@ -430,6 +430,84 @@
     "status": "Vereinfachung"
   },
   {
+    "id": "erezeptEinloesenPopp",
+    "name": "E-Rezept in der Apotheke einlösen (PoPP-Token)",
+    "steps": [
+      {
+        "from": "P",
+        "to": "K",
+        "label": "Authentisierung mit der SMC-B",
+        "text": "Die Apotheke weist sich mit der SMC-B aus."
+      },
+      {
+        "from": "P",
+        "to": "erp",
+        "label": "Abruf mit PoPP-Token (über K→V)",
+        "text": "Das AVS ruft die Verordnungen beim E-Rezept-Fachdienst ab. Der PoPP-Token belegt statt des Prüfungsnachweises, dass die eGK in der Apotheke vorliegt."
+      },
+      {
+        "from": "erp",
+        "to": "P",
+        "label": "Verordnung",
+        "text": "Der Fachdienst prüft den PoPP-Token und liefert die Verordnungen."
+      }
+    ],
+    "source": ["gemILF_PS_eRp"],
+    "status": "Vereinfachung"
+  },
+  {
+    "id": "erezeptQuittung",
+    "name": "Quittung zum E-Rezept abrufen",
+    "steps": [
+      {
+        "from": "P",
+        "to": "K",
+        "label": "Authentisierung mit der SMC-B",
+        "text": "Die Apotheke weist sich mit der SMC-B aus."
+      },
+      {
+        "from": "P",
+        "to": "erp",
+        "label": "Quittung anfordern (über K→V)",
+        "text": "Das AVS fragt nach der Abgabe die Quittung zum Rezept an."
+      },
+      {
+        "from": "erp",
+        "to": "P",
+        "label": "Quittung",
+        "text": "Der Fachdienst liefert die signierte Quittung. Sie belegt, dass die Apotheke das Rezept beliefert hat."
+      }
+    ],
+    "source": ["gemILF_PS_eRp"],
+    "status": "Vereinfachung"
+  },
+  {
+    "id": "erezeptZurueckgeben",
+    "name": "E-Rezept zurückgeben",
+    "steps": [
+      {
+        "from": "P",
+        "to": "K",
+        "label": "Authentisierung mit der SMC-B",
+        "text": "Die Apotheke weist sich mit der SMC-B aus."
+      },
+      {
+        "from": "P",
+        "to": "erp",
+        "label": "Rezept zurückgeben (über K→V)",
+        "text": "Das AVS gibt ein abgerufenes, noch nicht beliefertes Rezept an den Fachdienst zurück."
+      },
+      {
+        "from": "erp",
+        "to": "P",
+        "label": "Bestätigung",
+        "text": "Der Fachdienst gibt das Rezept wieder frei. Eine andere Apotheke kann es einlösen."
+      }
+    ],
+    "source": ["gemILF_PS_eRp"],
+    "status": "Vereinfachung"
+  },
+  {
     "id": "cardlinkErp",
     "name": "E-Rezept per CardLink einlösen (Fernversorgung)",
     "steps": [

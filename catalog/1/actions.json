@@ -262,6 +262,23 @@
     "status": "bestätigt"
   },
   {
+    "id": "medikationsplan-schreiben-avs",
+    "name": "Medikationsplan aktualisieren (AVS)",
+    "category": "Medikationsplan (eMP)",
+    "section": "lokal",
+    "offeredBy": { "types": ["avs"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "card": "egk", "pin": true },
+        { "card": "smcb", "unlocked": true }
+      ]
+    },
+    "flow": "emp",
+    "source": ["gemILF_PS_AMTS"],
+    "status": "bestätigt"
+  },
+  {
     "id": "medikationsplan-lesen-avs",
     "name": "Medikationsplan auslesen (AVS)",
     "category": "Medikationsplan (eMP)",
@@ -359,6 +376,61 @@
     },
     "flow": "cardlinkErp",
     "source": ["FP_eHealth-CardLink", "gemSpec_eHealth-CardLink"],
+    "status": "bestätigt"
+  },
+  {
+    "id": "erezept-popp-einloesen",
+    "name": "E-Rezept einlösen (PoPP-Token)",
+    "category": "E-Rezept einlösen",
+    "section": "online",
+    "offeredBy": { "types": ["avs"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "need": "ti" },
+        { "card": "smcb", "unlocked": true },
+        { "need": "poppToken" },
+        { "service": "erp" }
+      ]
+    },
+    "flow": "erezeptEinloesenPopp",
+    "source": ["gemILF_PS_eRp"],
+    "status": "bestätigt"
+  },
+  {
+    "id": "erezept-quittung-abrufen",
+    "name": "Quittung zum E-Rezept abrufen",
+    "category": "E-Rezept einlösen",
+    "section": "online",
+    "offeredBy": { "types": ["avs"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "need": "ti" },
+        { "card": "smcb", "unlocked": true },
+        { "service": "erp" }
+      ]
+    },
+    "flow": "erezeptQuittung",
+    "source": ["gemILF_PS_eRp"],
+    "status": "bestätigt"
+  },
+  {
+    "id": "erezept-zurueckgeben",
+    "name": "E-Rezept zurückgeben",
+    "category": "E-Rezept einlösen",
+    "section": "online",
+    "offeredBy": { "types": ["avs"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "need": "ti" },
+        { "card": "smcb", "unlocked": true },
+        { "service": "erp" }
+      ]
+    },
+    "flow": "erezeptZurueckgeben",
+    "source": ["gemILF_PS_eRp"],
     "status": "bestätigt"
   },
   {
@@ -509,7 +581,7 @@
     "name": "PoPP-Token beantragen (eGK)",
     "category": "TI 2.0",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": { "types": ["pvs", "kis", "avs"] },
     "requires": {
       "all": [
         { "card": "egk" },

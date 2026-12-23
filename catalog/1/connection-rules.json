@@ -65,6 +65,13 @@
     "status": "bestätigt"
   },
   {
+    "id": "erl-leser-pc",
+    "a": { "types": ["leser"] },
+    "b": { "types": ["pc"] },
+    "source": ["gemSpec_PoPP_Service", "gemSpec_VSDM_2"],
+    "status": "plausibel"
+  },
+  {
     "id": "erl-ps-zugang",
     "a": {
       "types": ["pvs", "kis", "avs", "pflege"]

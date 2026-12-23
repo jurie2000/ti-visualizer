@@ -13,7 +13,11 @@ export function CardSlots({ node, catalog }: { node: Node; catalog: Catalog }) {
   const caps = device?.capabilities ?? [];
   const nfc = caps.includes("nfcCard");
   const topology = useTopology((s) => s.topology);
-  if (!nfc && !caps.includes("cardSlots") && !caps.includes("hsmSlot"))
+  if (
+    !["nfcCard", "egkReader", "cardSlots", "hsmSlot"].some((c) =>
+      caps.includes(c),
+    )
+  )
     return null;
   const cards = node.cards ?? [];
   const software = (c: AnyCard) => {

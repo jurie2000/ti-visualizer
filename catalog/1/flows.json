@@ -763,7 +763,8 @@
         "label": "eGK-Daten",
         "text": "Das Kartenterminal liefert die Daten der eGK über den Konnektor oder das TI-Gateway an das Primärsystem.",
         "textCloud": "Das Kartenterminal liefert die Daten der eGK über Router, Internet und das TI-Gateway an das Primärsystem im Rechenzentrum.",
-        "textNfc": "Die PS-App liest die eGK per NFC am Smartphone und reicht die Kartenkommunikation an den PoPP-Service durch."
+        "textNfc": "Die PS-App liest die eGK per NFC am Smartphone und reicht die Kartenkommunikation an den PoPP-Service durch.",
+        "textReader": "Die Software liest die eGK im Standardkartenleser am Rechner und reicht die Kartenkommunikation an den PoPP-Service durch."
       },
       {
         "from": "P",

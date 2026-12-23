@@ -195,9 +195,20 @@ describe("Karten-Engine (T-106)", () => {
   it("[K-8] Karten nie an Konnektor, Primärsystem oder Fachdienst", () => {
     const t = topo(node("k", "kon"), node("p", "pvs"));
     const msg =
-      "Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät. An Konnektor, Primärsystem oder Fachdienst gehören sie nie.";
+      "Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät oder ein Standardkartenleser. An Konnektor, Primärsystem oder Fachdienst gehören sie nie.";
     expect(fail(t, "k", smcb)).toBe(msg);
     expect(fail(t, "p", egk)).toBe(msg);
+  });
+
+  it("[K-13] Standardkartenleser: nur die eGK, ohne Einwilligung zum Medikationsplan (#283)", () => {
+    const t = topo(node("l", "leser"));
+    expect(plugged(t, "l", egk).nodes[0]?.cards).toEqual([
+      { ...egk, pinActive: false },
+    ]);
+    const msg =
+      "Standardkartenleser liest nur die eGK. HBA und SMC-B gehören in ein eHealth-Kartenterminal.";
+    expect(fail(t, "l", smcb)).toBe(msg);
+    expect(fail(t, "l", hba)).toBe(msg);
   });
 
   it("[K-9] eine Karte steckt in genau einem Gerät", () => {

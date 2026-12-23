@@ -228,6 +228,18 @@
     "status": "plausibel"
   },
   {
+    "id": "leser",
+    "short": "Ein einfacher Kartenleser am Arbeitsplatz, nur für die eGK.",
+    "purpose": "Liest die eGK für den PoPP-Token, ohne eHealth-Kartenterminal und ohne Konnektor. Die Einrichtung weist sich weiter mit SMC-B oder HSM-B aus.",
+    "where": "Am Arbeitsplatz-PC, etwa am Empfang.",
+    "connected": "Arbeitsplatz-PC (USB).",
+    "fault": "HBA oder SMC-B stecken: beide gehören in ein eHealth-Kartenterminal. Für die VSDM-Prüfung über den Konnektor und den Medikationsplan genügt der Leser nicht.",
+    "confusion": "eHealth-Kartenterminal (im Netz, mit Pairing, nimmt auch HBA und SMC-B auf).",
+    "related": ["kt", "popp"],
+    "source": ["gemSpec_PoPP_Service", "gemSpec_VSDM_2"],
+    "status": "plausibel"
+  },
+  {
     "id": "cardlink",
     "short": "Ein Dienst im Internet, der die eGK über das Smartphone der versicherten Person liest.",
     "purpose": "Die versicherte Person hält ihre eGK an das Smartphone (NFC), der Dienst leitet die Karte an den Konnektor der Einrichtung weiter. So kann eine Versandapotheke ein E-Rezept einlösen oder eine VSDM-Prüfung anstoßen, ohne dass die Karte vor Ort ist. CardLink verhält sich gegenüber dem Konnektor wie ein Kartenterminal.",

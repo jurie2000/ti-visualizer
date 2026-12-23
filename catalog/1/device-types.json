@@ -511,6 +511,28 @@
     "status": "bestätigt"
   },
   {
+    "id": "leser",
+    "abbr": "Kartenleser",
+    "name": "Standardkartenleser",
+    "description": "Der Standardkartenleser hängt per USB am Rechner und liest nur die eGK. Er genügt für den PoPP-Token, ohne Konnektor und ohne Pairing.",
+    "category": "terminal",
+    "icon": "term",
+    "placeable": true,
+    "capabilities": ["egkReader"],
+    "ports": [
+      {
+        "id": "usb0",
+        "name": "USB0",
+        "kind": "usb",
+        "multi": false,
+        "source": ["gemSpec_PoPP_Service", "gemSpec_VSDM_2"],
+        "status": "plausibel"
+      }
+    ],
+    "source": ["gemSpec_PoPP_Service", "gemSpec_VSDM_2"],
+    "status": "bestätigt"
+  },
+  {
     "id": "cardlink",
     "abbr": "CardLink",
     "name": "eHealth-CardLink",

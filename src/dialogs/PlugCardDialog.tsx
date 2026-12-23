@@ -17,17 +17,17 @@ type DeviceType = Catalog["deviceTypes"][number];
 const ALL: CardKind[] = ["egk", "hba", "smcb"];
 const HSM: CardKind[] = ["hsmb"];
 
-/** Kartenarten, die ein Gerät noch aufnimmt (K-2). K-6: NFC-Geräte lesen nur die eGK, K-10: das TI-Gateway nur das HSM-B. */
+/** Kartenarten, die ein Gerät noch aufnimmt (K-2). K-6, K-13: NFC-Geräte und Kartenleser lesen nur die eGK, K-10: das TI-Gateway nur das HSM-B. */
 export function missingKinds(
   node: Node | undefined,
   device: DeviceType | undefined,
 ) {
   const hsm = device?.capabilities.includes("hsmSlot") ?? false;
-  const nfcOnly = !hsm && !device?.capabilities.includes("cardSlots");
-  const candidates = hsm ? HSM : nfcOnly ? ALL.slice(0, 1) : ALL;
+  const egkOnly = !hsm && !device?.capabilities.includes("cardSlots");
+  const candidates = hsm ? HSM : egkOnly ? ALL.slice(0, 1) : ALL;
   return {
     hsm,
-    nfcOnly,
+    egkOnly,
     candidates,
     free: candidates.filter((k) => !node?.cards?.some((c) => c.kind === k)),
   };
@@ -93,7 +93,7 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
   );
   // K-2: nur Arten anbieten, die noch fehlen; steckt alles, bleibt die Auswahl
   // voll und die Engine meldet die Belegung.
-  const { hsm, nfcOnly, candidates, free } = missingKinds(node, device);
+  const { hsm, egkOnly, candidates, free } = missingKinds(node, device);
   const kinds = free.length ? free : candidates;
   const deviceTypes = useCatalog((s) => s.catalog.deviceTypes);
   const names = new Map(deviceTypes.map((d) => [d.id, d.name]));
@@ -120,7 +120,7 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
     const base = { expires, ...(revoked && { revoked }) };
     const card: AnyCard =
       kind === "egk"
-        ? { kind, ...base, ...(!nfcOnly && { pinActive: pin }) }
+        ? { kind, ...base, ...(!egkOnly && { pinActive: pin }) }
         : kind === "hsmb"
           ? { kind, ...base, software: owner }
           : {
@@ -138,7 +138,7 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
   return (
     <form className="tiv-plug" onSubmit={submit}>
       <p className="tiv-plug__lead">
-        {nfcOnly || hsm
+        {egkOnly || hsm
           ? "Wähle die Karte, ihr Ablaufdatum und den Sperrstatus."
           : "Wähle die Karte, ihr Ablaufdatum, den PIN-Status und den Sperrstatus. Nach dem Stecken steckt die Karte im Terminal."}
       </p>
@@ -191,7 +191,7 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
           />
         </div>
       )}
-      {!nfcOnly && !hsm && (
+      {!egkOnly && !hsm && (
         <Option
           checked={pin && !(pinBlocked && kind !== "egk")}
           disabled={pinBlocked && kind !== "egk"}
@@ -200,7 +200,7 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
           {kind === "egk" ? "PIN aktiv" : "per PIN freigeschaltet"}
         </Option>
       )}
-      {!nfcOnly && !hsm && kind !== "egk" && (
+      {!egkOnly && !hsm && kind !== "egk" && (
         <Option bad checked={pinBlocked} onChange={setPinBlocked}>
           PIN gesperrt (drei Fehlversuche)
         </Option>

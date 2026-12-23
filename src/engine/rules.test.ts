@@ -132,6 +132,18 @@ describe("Regel-Engine: Grundprüfungen und Ausschlüsse (T-105)", () => {
     expect(go("usb0", "p2")).toMatchObject({ ok: false, ruleId: "G-3" });
   });
 
+  it("[K-13] Standardkartenleser hängt per USB am PC, nicht am Switch oder Konnektor (#283)", () => {
+    const t = topo([
+      ["l", "leser"],
+      ["p", "pc"],
+      ["s", "switch"],
+      ["k", "kon"],
+    ]);
+    expect(check(t, "l", "p").ok).toBe(true);
+    expect(check(t, "l", "s").ok).toBe(false);
+    expect(check(t, "l", "k").ok).toBe(false);
+  });
+
   it("[G-3] Anschlüsse mit „mehrfach“ bleiben trotz Kante frei", () => {
     const t = topo(
       [
@@ -330,6 +342,7 @@ describe("Regel-Engine: Begründungsregeln (T-105)", () => {
 
   it("[V-18] kt an mkt wird mit der Regelmeldung abgelehnt", () => {
     rejected("V-18", "kt", "mkt");
+    rejected("V-18", "leser", "kt");
   });
 
   it("[V-19] tim an vpn wird mit der Regelmeldung abgelehnt", () => {

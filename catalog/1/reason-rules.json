@@ -25,12 +25,8 @@
   },
   {
     "id": "V-5",
-    "a": {
-      "types": ["kt", "mkt", "cardlink"]
-    },
-    "b": {
-      "types": ["vsdm", "erp", "kim", "tim", "epa"]
-    },
+    "a": { "types": ["kt", "mkt", "leser", "cardlink"] },
+    "b": { "types": ["vsdm", "erp", "kim", "tim", "epa"] },
     "message": "Kartenterminals sprechen nie direkt mit einem Fachdienst. Dazwischen steht immer der Konnektor.",
     "source": ["gemSpec_KT", "Arch"],
     "status": "bestätigt"
@@ -236,8 +232,8 @@
   },
   {
     "id": "V-18",
-    "a": { "types": ["kt", "mkt", "cardlink"] },
-    "b": { "types": ["kt", "mkt", "cardlink"] },
+    "a": { "types": ["kt", "mkt", "leser", "cardlink"] },
+    "b": { "types": ["kt", "mkt", "leser", "cardlink"] },
     "message": "Kartenterminals werden nicht hintereinander geschaltet.",
     "source": ["gemSpec_KT"],
     "status": "plausibel"
@@ -282,6 +278,7 @@
         "lis",
         "kt",
         "mkt",
+        "leser",
         "cardlink",
         "switch",
         "router",
@@ -290,9 +287,7 @@
         "mobil"
       ]
     },
-    "b": {
-      "types": ["zeta", "popp", "vsdm2", "idp"]
-    },
+    "b": { "types": ["zeta", "popp", "vsdm2", "idp"] },
     "message": "Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet.",
     "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP", "gemSpec_PoPP_Service"],
     "status": "plausibel"

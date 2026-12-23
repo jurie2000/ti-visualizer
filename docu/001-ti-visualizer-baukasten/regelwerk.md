@@ -81,7 +81,7 @@ hängt. Status: plausibel.
 | `hsmb` | HSM-B (Institutionsausweis im TI-Gateway), neu | plausibel | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
 
 Smartcards sind **keine Knoten** auf der Fläche. Sie stecken in
-Geräten mit der Fähigkeit `cardSlots`, `nfcCard` oder `hsmSlot` (Abschnitt 5). Die
+Geräten mit der Fähigkeit `cardSlots`, `nfcCard`, `egkReader` oder `hsmSlot` (Abschnitt 5). Die
 Tabelle nennt die Kartenarten.
 
 Technische Karten sind ebenfalls keine Knoten, sondern Eigenschaften:
@@ -94,6 +94,7 @@ P-18). Quelle: Arch, gemSpec_KT.
 |---|---|---|---|
 | `kt` | eHealth-Kartenterminal | bestätigt | gemSpec_KT |
 | `mkt` | Mobiles Kartenterminal (offline) | bestätigt | gemSpec_MobKT |
+| `leser` | Standardkartenleser (USB am Rechner, nur eGK), neu | bestätigt | gemSpec_PoPP_Service, gemSpec_VSDM_2 |
 | `cardlink` | eHealth-CardLink (Dienst im Internet ohne Kartenslots, liest die eGK über das Smartphone der versicherten Person) | bestätigt | gemSpec_eHealth-CardLink, FP eHealth-CardLink |
 
 ### 1.4 Lokales Netz
@@ -167,6 +168,7 @@ Regel-Engine und das Dateischema prüfen dagegen.
 |---|---|---|
 | `cardSlots` | nimmt gesteckte Karten auf | `kt`, `mkt` |
 | `nfcCard` | liest die eGK kontaktlos | `cardlink`, `erpapp`, `epaapp`, `mobil` |
+| `egkReader` | liest die eGK am Rechner, nur für den PoPP-Token (K-13) | `leser` |
 | `netConfig:konnektor` | Einstellungen als KonnektorConfig | `kon`, `gateway` |
 | `netConfig:terminal` | Einstellungen als TerminalConfig | `kt`, `cardlink` |
 | `netConfig:client` | Einstellungen als ClientConfig (IP, Gateway, Route, VLAN gehören dem Rechner, nicht der Software) | `pc`, `server`, `tab`, `kimcm` |
@@ -233,6 +235,7 @@ Abschnitt 5.
 | TI-Messenger-Client | WAN (Internet) | plausibel | gemSpec_TI-M_Basis |
 | eHealth-KT | LAN0 | bestätigt | gemSpec_KT |
 | Mobiles KT | USB0 | bestätigt | gemSpec_MobKT |
+| Standardkartenleser | USB0 | plausibel | gemSpec_PoPP_Service, gemSpec_VSDM_2 |
 | eHealth-CardLink | WAN (Internet, mehrfach) | bestätigt (Dienst im Internet) | gemSpec_eHealth-CardLink, FP eHealth-CardLink |
 | Switch | Port 1 bis 8 | Mockup, Vereinfachung | DVO |
 | Router (IAG) | LAN1 bis LAN4, WLAN (mehrfach), WAN | Mockup, plausibel | Betriebsarten |
@@ -412,6 +415,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 | eHealth-CardLink | Internet | bestätigt (Dienst im Internet) | FP eHealth-CardLink, gemSpec_eHealth-CardLink (A_24600) |
 | Mobiles KT | PVS, KIS, AVS, Pflege (logisch `app`; Kurzweg im Modus Einfach, zur Datenübergabe) | bestätigt | gemSpec_MobKT |
 | Mobiles KT | PC (USB) | bestätigt | gemSpec_MobKT |
+| Standardkartenleser | PC (USB) | plausibel | gemSpec_PoPP_Service, gemSpec_VSDM_2 |
 
 **Primärsysteme und Clients**
 
@@ -494,7 +498,7 @@ und K-6 in Abschnitt 5.
 | ID | Fehlversuch | Meldung | Status | Quelle |
 |---|---|---|---|---|
 | V-4 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS) direkt an Fachdienst oder zentralen Dienst (TI-Messenger und sektoraler IDP: V-22) | Ein Primärsystem darf nicht direkt mit einem Fachdienst verbunden werden. Der Zugang zur TI läuft über Konnektor oder TI-Gateway. | bestätigt | Arch, gemILF_PS |
-| V-5 | Kartenterminal direkt an Fachdienst | Kartenterminals sprechen nie direkt mit einem Fachdienst. Dazwischen steht immer der Konnektor. | bestätigt | gemSpec_KT, Arch |
+| V-5 | Kartenterminal oder Standardkartenleser direkt an Fachdienst | Kartenterminals sprechen nie direkt mit einem Fachdienst. Dazwischen steht immer der Konnektor. | bestätigt | gemSpec_KT, Arch |
 | V-6 | Primärsysteme (auch Dienst-Smartphone) untereinander außerhalb der erlaubten Paare | Diese Systeme werden nicht direkt verkabelt. | plausibel | gemILF_PS, KH |
 | V-7 | Lokales Netz direkt an Fachdienst (TI-Messenger: V-22) | Das lokale Netz erreicht Fachdienste nur über Konnektor oder TI-Gateway. | bestätigt | Arch |
 | V-8 | Switch oder Access Point an VPN-Zugangsdienst oder Internet | Nur der Router führt ins Internet. Switch und Access Point bleiben im lokalen Netz. | plausibel | Betriebsarten |
@@ -505,10 +509,10 @@ und K-6 in Abschnitt 5.
 | V-15 | Versicherten-App an Zugang oder Primärsystem | Versicherte nutzen ihre Apps über das Internet, nicht über die Infrastruktur der Praxis. | bestätigt | gemSpec_eRp_FdV |
 | V-16 | Zentrale Dienste direkt ins lokale Netz | Zentrale Dienste der TI liegen im Zentralen Netz und sind nur über Konnektor oder TI-Gateway erreichbar. | bestätigt | Arch, gemSpec_Net |
 | V-17 | Zugang an Zugang | Eine Einrichtung nutzt ihre Konnektoren unabhängig voneinander. Sie werden nicht miteinander verbunden. | plausibel | gemSpec_Kon |
-| V-18 | Kartenterminal an Kartenterminal | Kartenterminals werden nicht hintereinander geschaltet. | plausibel (indirekt, TIP1-A_3067) | gemSpec_KT |
+| V-18 | Kartenterminal oder Standardkartenleser untereinander | Kartenterminals werden nicht hintereinander geschaltet. | plausibel (indirekt, TIP1-A_3067) | gemSpec_KT |
 | V-19 | TI-Messenger-FD an VPN-Zugangsdienst oder Zentrales Netz | Der TI-Messenger läuft über das Internet, nicht über den VPN-Zugangsdienst. | plausibel | gemSpec_TI-M_Basis |
 | V-20 | Router an Router | Eine Einrichtung hat in diesem Modell einen Internet-Router. Weitere Netzgeräte hängen am Switch. | Vereinfachung | DVO |
-| V-21 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS), Kartenterminal (auch mobil, CardLink) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an ZETA Guard, PoPP-Service, IDP oder VSDM 2.0 | Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service |
+| V-21 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS), Kartenterminal (auch mobil, CardLink, Standardkartenleser) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an ZETA Guard, PoPP-Service, IDP oder VSDM 2.0 | Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service |
 | V-22 | Primärsystem (wie V-4) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an TI-Messenger-Fachdienst oder sektoralen IDP | TI-Messenger-Fachdienst und sektoralen IDP erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | bestätigt | gemSpec_TI-Messenger-FD, gemSpec_IDP_Sek |
 
 ### 4.4 Ausschlüsse
@@ -533,11 +537,12 @@ Verbindungsregeln aus Abschnitt 4.
 | K-5 | Die SMC-B ist im Infomodell einem Mandanten zugeordnet und steckt dauerhaft | keine | bestätigt („steckt dauerhaft“ plausibel) | gemILF_PS, gemSpec_Kon |
 | K-6 | Geräte mit der Fähigkeit `nfcCard` (CardLink, Versicherten-Apps, Dienst-Smartphone) lesen nur die eGK, mit CAN. „Ohne PIN“ gilt für CardLink (A_24593), die E-Rezept-App nutzt für die Anmeldung eGK und PIN | ‹Gerät› liest per NFC nur die eGK (bei CardLink: „, ohne PIN“). HBA und SMC-B gehören in ein stationäres Kartenterminal. | bestätigt | gemSpec_eHealth-CardLink, gemSpec_eRp_FdV |
 | K-7 | Die eGK-PIN dient als Einwilligung für eMP/AMTS, sofern die versicherte Person sie nicht abgeschaltet hat (Feld `pinActive` an der eGK) | Für den Medikationsplan ist die PIN der eGK nötig. | bestätigt | gemILF_PS_AMTS, gemSpec_Kon |
-| K-8 | Karten gehören nie an Konnektor, Primärsystem oder Fachdienst; das HSM-B steckt im TI-Gateway (K-10) | Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät. An Konnektor, Primärsystem oder Fachdienst gehören sie nie. | bestätigt | Arch, gemSpec_Kon |
+| K-8 | Karten gehören nie an Konnektor, Primärsystem oder Fachdienst; das HSM-B steckt im TI-Gateway (K-10) | Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät oder ein Standardkartenleser. An Konnektor, Primärsystem oder Fachdienst gehören sie nie. | bestätigt | Arch, gemSpec_Kon |
 | K-9 | Eine Karte steckt in genau einem Gerät | Diese Karte steckt bereits in einem anderen Terminal. | bestätigt (physisch) | gemSpec_KT |
 | K-10 | Das HSM-B steckt nur in einem Gerät mit der Fähigkeit `hsmSlot` (TI-Gateway), dort steckt nur das HSM-B (andere Karten: „Im TI-Gateway steckt nur das HSM-B.“). Es hat keinen PIN-Zustand (K-4 gilt nicht), ein Aktivierungscode gibt es frei (gemF_Personalisierung_HSM-B A_23731). Es ist genau einer Software zugeordnet (Kartenfeld `software`, Vereinfachung: in Wirklichkeit einem Mandanten und einer oder mehreren Konnektor-Instanzen). Darstellung: „im TI-Gateway · für ‹Software›“ | Das HSM-B steckt nur im TI-Gateway. | plausibel | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
 | K-11 | Nach drei falschen Eingaben ist die PIN von HBA oder SMC-B gesperrt (Feld `pinBlocked`, geht `unlocked` vor). Die Karte bleibt gesteckt, PIN-pflichtige Aktionen schlagen fehl. Entsperrt wird mit der PUK | ‹Karte›: PIN nach drei Fehlversuchen gesperrt, Entsperren mit der PUK. | bestätigt | gemSpec_HBA_ObjSys_G2_1 (Card-G2-A_2069), gemSpec_SMC-B_ObjSys_G2_1 (Card-G2-A_2171), gemSpec_Kon (TIP1-A_4569-02) |
 | K-12 | Eine gesperrte Karte (Feld `revoked`) hat ein Zertifikat, das OCSP als gesperrt meldet. Sie zählt wie eine abgelaufene als nicht gesteckt, auch bei Aktionen ohne Netz (Vereinfachung) | ‹Karte› ist gesperrt, OCSP meldet das Zertifikat als ungültig. | bestätigt | gemF_Highspeed-Konnektor (A_23444), gemSpec_Kon (TIP1-A_4579-02) |
+| K-13 | Der Standardkartenleser (Fähigkeit `egkReader`) liest nur die eGK. Er zählt nur für den PoPP-Token und nur am Rechner, an dem er per USB hängt. SMC-B oder HSM-B bleibt nötig | ‹Gerät› liest nur die eGK. HBA und SMC-B gehören in ein eHealth-Kartenterminal. | bestätigt | gemSpec_PoPP_Service (Kap. 2.3.2.1), gemSpec_VSDM_2 (Kap. 2.1.7) |
 
 Auslegung (2026-12-23, Issue #285): Eine per NFC gelesene eGK trägt im Modell
 immer `pinActive` „nein“, auch in der E-Rezept-App. Das Feld steht nur für die
@@ -548,6 +553,11 @@ Auslegung (2026-12-23, Issue #286): Beide Zustände wählt man beim Stecken, in
 beiden Modi. Zum Entsperren oder Tauschen zieht man die Karte und steckt sie neu.
 Eine gesperrte PIN meldet P-22, eine gesperrte Karte nur die gesperrte Aktion.
 Die eGK hat im Modell keine gesperrte PIN, das HSM-B hat keine PIN (K-10).
+
+Auslegung (2026-12-23, Issue #283): Der Standardkartenleser hängt nur am
+Arbeitsplatz-PC. Das Protokoll am USB-Anschluss nennen die Quellen nicht, daher
+fehlt er in der Tabelle „Protokolle je Verbindung“. Eine eGK im Leser genügt nicht für die
+VSDM-Prüfung über den Konnektor. Stecken eGK in Leser und Terminal, fragt die App.
 
 Darstellung: Eine gesteckte Karte erscheint als Chip im Terminal mit der
 Beschriftung „gesteckt · ISO 7816“, eine per NFC gelesene eGK mit
@@ -683,7 +693,7 @@ Status: Vereinfachung.
 |---|---|---|
 | **Zugang** | Ein Zugang ist vom Auslöser aus nach 6.0 erreichbar und nicht ausgefallen | Arch |
 | **TI** | Der Zugang hat einen Weg zum VPN-Zugangsdienst (direkt oder über Router und Internet). Beim TI-Gateway entfällt die Bedingung (Issue #241) | Arch |
-| **Karte X** | Karte steckt in einem Terminal dieses Zugangs, ist zum `simDate` gültig (K-3) und, bei HBA/SMC-B, freigeschaltet (K-4). Eine per NFC gelesene eGK steckt im Auslöser selbst und braucht keinen Zugang | gemSpec_KT, gemILF_PS |
+| **Karte X** | Karte steckt in einem Terminal dieses Zugangs, ist zum `simDate` gültig (K-3) und, bei HBA/SMC-B, freigeschaltet (K-4). Eine per NFC gelesene eGK steckt im Auslöser selbst und braucht keinen Zugang. Für den PoPP-Token zählt auch die eGK im Standardkartenleser am Auslöser (K-13) | gemSpec_KT, gemILF_PS |
 | **Dienst X** | Dienst X ist über einen TI-Pfad erreichbar | Arch |
 | **HSM-B** | Ein gültiges HSM-B (K-3) steckt in einem TI-Gateway, ist einer Software des Auslösers zugeordnet (K-10), und das Gateway ist als Zugang erreichbar (6.0, nicht ausgefallen) | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
 | **Prüfungsnachweis** | VSDM-Prüfung mit eGK und SMC-B über die TI ist möglich, der VSDM-Fachdienst ist erreichbar | gemSysL_VSDM, FP eHealth-CardLink |
@@ -752,7 +762,7 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 | Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), HBA oder SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A |
 | VSDM-Prüfung anstoßen | Zugang, TI, eGK, SMC-B oder HBA, VSDM | `vsdm` | gemSysL_VSDM, gemILF_PS |
 | ZETA-Anmeldung (SMC-B) | Zugang, SMC-B (freigeschaltet), IDP erreichbar, ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zeta` | gemSpec_ZETA, gemILF_PS, Info_VSDM2_ZETA_PoPP (plausibel) |
-| PoPP-Token beantragen (eGK) | eGK, SMC-B (freigeschaltet) oder HSM-B, PoPP-Service erreichbar. Stellt den PoPP-Token für die eGK aus | `popp` | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP (plausibel) |
+| PoPP-Token beantragen (eGK) | eGK (auch im Standardkartenleser am Rechner, K-13), SMC-B (freigeschaltet) oder HSM-B, PoPP-Service erreichbar. Stellt den PoPP-Token für die eGK aus | `popp` | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP (plausibel) |
 | VSDM-2.0-Prüfung | ZETA-Token, PoPP-Token, VSDM 2.0 erreichbar | `vsdm2` | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel) |
 | ZETA-Anmeldung (HSM-B) | HSM-B, ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zetaHsmb` | gemF_TI-Gateway, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel) |
 | ePA-Zugriff über TI-Gateway (PoPP) | HSM-B, Zugang, TI, PoPP-Token, IDP und ePA erreichbar | `epaGateway` | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA, gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
@@ -880,7 +890,7 @@ Schritt stehen im Mockup und werden in den Katalog übernommen.
 | `erezept` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Rezept anlegen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID · P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→E-Rezept-FD Rezept aktivieren · E-Rezept-FD→ePA Verordnungsdaten an die Medikationsliste (innerhalb der TI, entfällt ohne erreichbare ePA) | Vereinfachung | gemILF_PS_eRp (A_19274-01, A_19276, A_19273-01), gemSpec_FD_eRp (A_28691), gemSpec_KT, gemSpec_Aktensystem_ePAfueralle (A_24145) |
 | `vsdm` | P→K ReadVSD (SOAP) · K→T eGK lesen (SICCT) · T→K Kartendaten · K→V→VSDM Abgleich, Prüfziffer · K→P Daten und Prüfungsnachweis | bestätigt | gemSysL_VSDM, gemILF_PS |
 | `zeta` | P→K Signatur mit der SMC-B anfordern · K→T SMC-B ansprechen · T→K Signatur der SMC-B · K→P Signatur zurück · P→IDP Signatur der SMC-B, Identity-Token holen (über das Internet) · IDP→P Identity-/Refresh-Token · P→ZETA Guard Token vorlegen (über das Internet) · ZETA Guard→P Access Token | plausibel | gemSpec_ZETA, gemILF_PS, gemSpec_IDP_FD, Info_VSDM2_ZETA_PoPP |
-| `popp` | T→P eGK-Daten (je nach Auslöser: Kartenterminal über den Zugang K, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch) · P→PoPP-Service Token anfordern (über das Internet) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP |
+| `popp` | T→P eGK-Daten (je nach Auslöser: Kartenterminal über den Zugang K, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch, mit Standardkartenleser am Rechner ebenso) · P→PoPP-Service Token anfordern (über das Internet) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP |
 | `zetaHsmb` | P→K Signatur mit dem HSM-B anfordern (über das Internet) · K→P Signatur · P→ZETA Guard Anmelden (über das Internet) · ZETA Guard→P Access Token | plausibel | gemF_TI-Gateway, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
 | `epaGateway` | P→K Authentisierung mit dem HSM-B (über das Internet) · P→IDP Anmeldung (über das Internet) · IDP→P Token · P→ePA PoPP-Token als Befugnis einstellen · P→ePA Zugriff (über das Internet zum TI-Gateway, dann durch den VPN-Tunnel seines Zugangsmoduls zur ePA) · ePA→P Akteninhalt | plausibel | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA (Kap. 3.9, 6.1.1, A_27631), gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
 | `vsdm2` | P→ZETA Guard Zugriff mit Access Token und PoPP-Token (über das Internet) · ZETA Guard→VSDM 2.0 Abfrage · VSDM 2.0→P Versichertenstammdaten | plausibel | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |

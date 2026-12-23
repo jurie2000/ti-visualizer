@@ -36,6 +36,8 @@ interface Ctx {
   terminals: Node[];
   /** Je Karte die passenden Terminals; mehr als eins heißt: Nutzer wählen. */
   fits: string[][];
+  /** Geräte mit der eGK, wenn auch ein Kartenleser zählt: nur sie bestimmen T, nicht die SMC-B. */
+  egk?: string[];
   /** Modus Erweitert: Prüfregeln, die den Pfad unterbrechen, gelten mit. */
   advanced: boolean;
   /** Nicht gepairte Terminals des Zugangs: ihre Karten sind unsichtbar (P-30). */
@@ -97,6 +99,18 @@ const canHold = (ctx: Ctx) =>
     (c) => c === "cardSlots" || c === "nfcCard",
   );
 
+/** Standardkartenleser, die per USB direkt am Auslöser hängen (K-13). */
+const readersOf = (ctx: Ctx) =>
+  ctx.topology.nodes.filter(
+    (n) =>
+      caps(ctx.catalog, n).includes("egkReader") &&
+      ctx.topology.edges.some(
+        (e) =>
+          e.ends.some((x) => x.node === n.id) &&
+          e.ends.some((x) => x.node === ctx.trigger.id),
+      ),
+  );
+
 /** Ohne Zugang ist kein Kartenterminal nutzbar (#274): dann nennt die Begründung den Zugang. */
 const keinHalter = (ctx: Ctx) => (canHold(ctx) ? undefined : needZugang(ctx));
 
@@ -107,7 +121,8 @@ function needCard(
   e: Extract<Expr, { card: string }>,
 ): string | undefined {
   const kind = e.card as CardKind;
-  const holders = [ctx.trigger, ...ctx.terminals].map((node) => ({
+  const readers = e.reader ? readersOf(ctx) : [];
+  const holders = [ctx.trigger, ...ctx.terminals, ...readers].map((node) => ({
     node,
     state: cardState(ctx.topology, node.id, kind),
   }));
@@ -120,6 +135,7 @@ function needCard(
     );
     if (hidden)
       return `${nameOf(ctx, hidden.id)} ist nicht gepairt, die ${CARD_NAMES[kind]} ist unsichtbar (P-30).`;
+    if (readers.length > 0) return `Keine ${CARD_NAMES[kind]} gesteckt.`;
     return (
       keinHalter(ctx) ??
       (canHold(ctx)
@@ -134,8 +150,11 @@ function needCard(
   );
   const [first] = fits;
   if (!first) return plugged[0]?.state.message ?? plugged[0]?.state.empMessage;
-  if (!fits.some((h) => h.node === ctx.trigger))
-    ctx.fits.push(fits.map((h) => h.node.id));
+  if (!fits.some((h) => h.node === ctx.trigger)) {
+    const ids = fits.map((h) => h.node.id);
+    ctx.fits.push(ids);
+    if (e.reader) ctx.egk = ids;
+  }
   return undefined;
 }
 
@@ -209,9 +228,9 @@ function unmet(ctx: Ctx, e: Expr): string | undefined {
           ? undefined
           : "Kein gültiger ZETA-Token für diesen Simulationstag.";
       case "poppToken": {
-        // Regelwerk 6.1: irgendeine eGK am Auslöser oder Terminal genügt
+        // Regelwerk 6.1: irgendeine eGK am Auslöser, Terminal oder Kartenleser genügt
         const issued = ctx.topology.tokens?.popp ?? [];
-        return [ctx.trigger, ...ctx.terminals].some((n) =>
+        return [ctx.trigger, ...ctx.terminals, ...readersOf(ctx)].some((n) =>
           n.cards?.some(
             (c) =>
               c.kind === "egk" && c.id !== undefined && issued.includes(c.id),
@@ -389,7 +408,8 @@ export function availableActions(
           advanced,
           unpaired,
         };
-        return { reason: unmet(ctx, a.requires), fits: ctx.fits };
+        const reason = unmet(ctx, a.requires);
+        return { reason, fits: ctx.egk ? [ctx.egk] : ctx.fits };
       });
       const ok = results.find((r) => !r.reason);
       if (!ok)

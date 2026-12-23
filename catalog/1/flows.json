@@ -133,7 +133,7 @@
         "from": "K",
         "to": "T",
         "label": "C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN (SICCT)",
-        "text": "Der Berufsausweis und die eGK authentisieren sich gegenseitig im Kartenterminal, die eGK-PIN wird geprüft."
+        "text": "Der Berufsausweis und die eGK authentisieren sich gegenseitig im Kartenterminal, die eGK-PIN wird geprüft. Versicherte können diese PIN abschalten."
       },
       {
         "from": "T",
@@ -309,7 +309,7 @@
         "from": "P",
         "to": "epa",
         "label": "Befugnis prüfen (Prüfungsnachweis oder PoPP)",
-        "text": "Die Befugnis wird über Prüfungsnachweis oder PoPP-Token nachgewiesen."
+        "text": "Die Befugnis wird über Prüfungsnachweis oder PoPP-Token nachgewiesen. Eine eAU-Kopie lädt die Praxis nur auf Wunsch der versicherten Person hoch."
       },
       {
         "from": "P",
@@ -340,8 +340,8 @@
       {
         "from": "tim",
         "to": "E",
-        "label": "Föderation über den VZD",
-        "text": "Der Fachdienst findet den Fachdienst des Empfängers über den Verzeichnisdienst und reicht weiter."
+        "label": "Föderation der TI-Messenger-Dienste",
+        "text": "Der Fachdienst prüft den Empfänger gegen die Föderationsliste, die er regelmäßig vom Verzeichnisdienst bezieht, und reicht die Nachricht weiter."
       },
       {
         "from": "E",
@@ -651,7 +651,7 @@
         "from": "zeta",
         "to": "P",
         "label": "Access Token",
-        "text": "Der ZETA Guard prüft den Token und stellt einen Access Token aus. Er gilt bis Tagesende."
+        "text": "Der ZETA Guard prüft den Token und stellt einen Access Token aus. Im Modell gilt er bis Tagesende (Vereinfachung)."
       }
     ],
     "source": ["gemSpec_ZETA", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
@@ -737,7 +737,7 @@
         "from": "zeta",
         "to": "P",
         "label": "Access Token",
-        "text": "Der ZETA Guard prüft die Signatur und stellt einen Access Token aus. Er gilt bis Tagesende."
+        "text": "Der ZETA Guard prüft die Signatur und stellt einen Access Token aus. Im Modell gilt er bis Tagesende (Vereinfachung)."
       }
     ],
     "source": ["gemF_TI-Gateway", "gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
@@ -755,9 +755,27 @@
       },
       {
         "from": "P",
+        "to": "idp",
+        "label": "Anmeldung beim IDP (über das Internet)",
+        "text": "Das Primärsystem meldet sich mit der Signatur des HSM-B beim IDP an."
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token des IDP",
+        "text": "Der IDP prüft die Betriebsstätte und stellt das Token für die ePA aus."
+      },
+      {
+        "from": "P",
         "to": "epa",
-        "label": "Zugriff mit PoPP-Token (über Internet und TI-Gateway)",
-        "text": "Das Primärsystem greift mit dem PoPP-Token auf die ePA zu: über das Internet zum TI-Gateway, von dort durch den VPN-Tunnel seines Zugangsmoduls zur ePA, wie bei jedem Fachdienst der TI 1.0."
+        "label": "PoPP-Token als Befugnis einstellen",
+        "text": "Das Primärsystem stellt den PoPP-Token in der ePA ein. Damit hat die Betriebsstätte die Befugnis für diese Akte."
+      },
+      {
+        "from": "P",
+        "to": "epa",
+        "label": "Zugriff auf die Akte (über Internet und TI-Gateway)",
+        "text": "Das Primärsystem greift auf die ePA zu: über das Internet zum TI-Gateway, von dort durch den VPN-Tunnel seines Zugangsmoduls zur ePA, wie bei jedem Fachdienst der TI 1.0."
       },
       {
         "from": "epa",
@@ -768,6 +786,7 @@
     ],
     "source": [
       "gemSpec_Aktensystem_ePAfueralle",
+      "gemILF_PS_ePA",
       "gemF_TI-Gateway",
       "Info_VSDM2_ZETA_PoPP"
     ],

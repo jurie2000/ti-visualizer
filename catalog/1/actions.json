@@ -399,7 +399,7 @@
     },
     "flow": "mobkt",
     "source": ["gemSpec_MobKT"],
-    "status": "plausibel"
+    "status": "bestätigt"
   },
   {
     "id": "mkt-daten-uebergeben",
@@ -563,12 +563,14 @@
         { "need": "zugang" },
         { "need": "ti" },
         { "need": "poppToken" },
+        { "service": "idp" },
         { "service": "epa" }
       ]
     },
     "flow": "epaGateway",
     "source": [
       "gemSpec_Aktensystem_ePAfueralle",
+      "gemILF_PS_ePA",
       "gemF_TI-Gateway",
       "Info_VSDM2_ZETA_PoPP"
     ],

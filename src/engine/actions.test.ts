@@ -186,6 +186,24 @@ const cases: [
   ],
   ["kim-senden", "pflege", (t) => faulty(t, "kim"), /ist ausgefallen/],
   [
+    "erezept-quittung-abrufen",
+    "avs",
+    (t) => without(t, "erp"),
+    /fehlt in der Topologie/,
+  ],
+  [
+    "erezept-zurueckgeben",
+    "avs",
+    (t) => drop(t, "kt", "smcb"),
+    "Keine SMC-B gesteckt.",
+  ],
+  [
+    "medikationsplan-schreiben-avs",
+    "avs",
+    (t) => drop(t, "kt", "egk"),
+    "Keine eGK gesteckt.",
+  ],
+  [
     "eau-epa-hochladen",
     "pvs",
     (t) => without(t, "epa"),
@@ -304,7 +322,7 @@ const cases: [
 
 describe("T-402 availableActions: je Aktion aktiv und ausgegraut", () => {
   it("deckt jede Katalogaktion ab", () => {
-    // `vsdm2-pruefen` braucht Token und hat eigene Tests unten; die Aktionen des Dienst-Smartphones stehen in mobil.test.ts, KIM abholen braucht eine Nachricht (kim.test.ts)
+    // `vsdm2-pruefen` und `erezept-popp-einloesen` brauchen Token und haben eigene Tests unten; die Aktionen des Dienst-Smartphones stehen in mobil.test.ts, KIM abholen braucht eine Nachricht (kim.test.ts)
     expect(cases.map((c) => c[0]).sort()).toEqual(
       catalog.actions
         .map((a) => a.id)
@@ -312,6 +330,7 @@ describe("T-402 availableActions: je Aktion aktiv und ausgegraut", () => {
           (id) =>
             ![
               "vsdm2-pruefen",
+              "erezept-popp-einloesen",
               "zeta-anmelden-hsmb",
               "epa-gateway",
               "kim-abholen",
@@ -809,6 +828,17 @@ describe("TI-2.0-Aktionen (#204)", () => {
       state({ ...t, simDate: "2026-11-02" }, "pvs", "vsdm2-pruefen")
         ?.disabledReason,
     ).toContain("ZETA-Token");
+  });
+
+  it("[#282] Apotheke: PoPP-Token beantragen, dann das E-Rezept damit einlösen", () => {
+    const t = noTokens(full());
+    const id = "erezept-popp-einloesen";
+    expect(state(t, "avs", id)?.disabledReason).toContain("PoPP-Token");
+    expect(state(t, "avs", "popp-token-beantragen")?.enabled).toBe(true);
+    const avs = t.nodes.find((n) => n.id === "avs") as Node;
+    const mitToken = issueToken("popp", avs, t, catalog);
+    expect(state(mitToken, "avs", id)?.enabled).toBe(true);
+    expect(state(without(mitToken, "erp"), "avs", id)?.enabled).toBe(false);
   });
 
   it("stellt Token aus: ZETA am simDate, PoPP mit freier eGK-id", () => {

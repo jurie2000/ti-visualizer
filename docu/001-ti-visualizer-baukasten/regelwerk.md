@@ -784,8 +784,18 @@ KH).
 | eRezept einlösen (eGK einlesen) | Zugang, TI, SMC-B, eGK, Prüfungsnachweis, E-Rezept | `erezeptEinloesen` | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink |
 | eRezept einlösen (Rezeptcode scannen) | Zugang, TI, SMC-B, E-Rezept | `erezeptEinloesenCode` | FP E-Rezept Apotheken |
 | eRezept per CardLink einlösen (Fernversorgung) | Zugang, TI, CardLink am Zugang, eGK per NFC, SMC-B, Prüfungsnachweis, E-Rezept | `cardlinkErp` | FP eHealth-CardLink, gemSpec_eHealth-CardLink |
+| E-Rezept einlösen (PoPP-Token) | Zugang, TI, SMC-B, PoPP-Token, E-Rezept | `erezeptEinloesenPopp` | gemILF_PS_eRp (A_22434-02, A_22437-02) |
+| Quittung zum E-Rezept abrufen | Zugang, TI, SMC-B, E-Rezept | `erezeptQuittung` | gemILF_PS_eRp (A_19287-02) |
+| E-Rezept zurückgeben | Zugang, TI, SMC-B, E-Rezept | `erezeptZurueckgeben` | gemILF_PS_eRp (A_19249) |
+| PoPP-Token beantragen (eGK) | wie in 6.2 | `popp` | gemSpec_PoPP_Service (plausibel) |
+| Medikationsplan aktualisieren | Zugang, eGK (mit PIN, K-7), SMC-B (freigeschaltet) | `emp` | gemILF_PS_AMTS (Kap. 4.1) |
 | Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A |
 | ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis (3 Tage), ePA | `epa` | gemSpec_Aktensystem_ePAfueralle, gematik ePA für alle Apotheken |
+
+Auslegung (2026-12-23, Issue #282): Damit die Apotheke mit dem PoPP-Token
+einlösen kann, beantragt auch das AVS den Token. Quittung und Rückgabe setzen in
+Wirklichkeit ein abgerufenes Rezept voraus, das Modell merkt sich das nicht
+(Abschnitt 7, „Kein fachlicher Zustand“).
 
 ### 6.4 Pflege-Software
 
@@ -855,6 +865,9 @@ Schritt stehen im Mockup und werden in den Katalog übernommen.
 | `tim` | Client→TI-Messenger-FD (Matrix, Internet) · FD→FD des Empfängers (Föderation über VZD) · Zustellung | plausibel | gemSpec_TI-M_Basis |
 | `erezeptEinloesen` | eGK-Weg: P→K ReadVSD mit eGK · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Abruf mit Prüfungsnachweis (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink |
 | `erezeptEinloesenCode` | Rezeptcode-Weg: wie `erezeptEinloesen` ohne eGK und ohne VSDM, also ab P→K Authentisierung mit der SMC-B | Vereinfachung | FP E-Rezept Apotheken |
+| `erezeptEinloesenPopp` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Abruf mit PoPP-Token (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemILF_PS_eRp (A_22434-02, A_22437-02) |
+| `erezeptQuittung` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Quittung anfordern (über K→V) · E-Rezept-FD→P Quittung | Vereinfachung | gemILF_PS_eRp (A_19287-02) |
+| `erezeptZurueckgeben` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Rezept zurückgeben (über K→V) · E-Rezept-FD→P Bestätigung | Vereinfachung | gemILF_PS_eRp (A_19249) |
 | `cardlinkErp` | eGK→Smartphone (NFC, CAN) · Smartphone→CardLink (Internet) · CardLink→K wie ein Kartenterminal · P→K ReadVSD · K→V→VSDM Prüfungsnachweis · P→E-Rezept-FD Abruf (über K→V) · E-Rezept-FD→P | bestätigt | FP eHealth-CardLink, gemSpec_eHealth-CardLink |
 | `cardlinkVsdm` | wie `cardlinkErp` bis zum Prüfungsnachweis | bestätigt | gemSpec_eHealth-CardLink |
 | `mobkt` | eGK→Mobiles KT (offline lesen, speichern) · später Mobiles KT→P per USB (CT-API) | bestätigt | gemSpec_MobKT |

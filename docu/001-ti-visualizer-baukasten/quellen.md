@@ -114,6 +114,7 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 
 | Quelle | Inhalt | Bezug |
 |---|---|---|
+| [Spezifikation Identity Provider-Dienst (gemSpec_IDP_Dienst)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_Dienst/latest/) | Zentraler IDP-Dienst, Weiterleitung an den sektoralen IDP | `idp`, `appErezept` |
 | [Spezifikation IDP für Fachdienste (gemSpec_IDP_FD)](https://gemspec.gematik.de/downloads/gemSpec/gemSpec_IDP_FD/gemSpec_IDP_FD_V2.1.0.pdf) | Fachdienst als Relying Party, ACCESS_TOKEN | `idp` |
 | [Produkttypsteckbrief IDP-Dienst](https://gemspec.gematik.de/docs/gemProdT/gemProdT_IDP-Dienst/latest/index.html) | verbindliche Dokumente des zentralen IDP | `idp` |
 | [Spezifikation Sektoraler IDP (gemSpec_IDP_Sek)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_Sek/latest/) | GesundheitsID der Versicherten | GesundheitsID (neu) |

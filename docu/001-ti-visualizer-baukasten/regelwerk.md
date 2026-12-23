@@ -710,6 +710,15 @@ im Modell aber an der eGK, steckt diese in einem Kartenterminal, muss der Zugang
 erreichbar sein (Vereinfachung). VSDM 1.0 mit dem Konnektor bleibt
 unberührt. Status: plausibel (gemILF_PS, gemSpec_ZETA, gemSpec_PoPP_Service).
 
+**Auslegung (2026-12-23, Issue #342):** Der PoPP-Token braucht zusätzlich den
+ZETA-Token, weil sich die Einrichtung zuerst per ZETA anmeldet und dann mit dem
+Access Token zum PoPP-Service verbindet (gemSpec_PoPP_Service Kap. 4.2, 4.3,
+AF_10402). Auch das AVS bietet deshalb die ZETA-Anmeldung an. In Wirklichkeit hat
+der PoPP-Service einen eigenen ZETA Guard, im Modell gilt ein ZETA-Token für alle
+Dienste der TI 2.0 (Vereinfachung). Bei den Apps der Versicherten bleibt der
+Austausch zwischen IDP-Dienst oder Aktensystem und dem sektoralen IDP im Text,
+weil er kein eigener Schritt der App ist.
+
 **Auslegung (2026-11-19, Token):** „Einmal am Tag“ wird zu „bis Tagesende
 von `simDate`“ vereinfacht; der ZETA-Token ist nur erfüllt, wenn
 `tokens.zeta` gleich `simDate` ist (auch ein zurückgestelltes Datum macht
@@ -757,7 +766,7 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 | Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), HBA oder SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A |
 | VSDM-Prüfung anstoßen | Zugang, TI, eGK, SMC-B oder HBA, VSDM | `vsdm` | gemSysL_VSDM, gemILF_PS |
 | ZETA-Anmeldung (SMC-B) | Zugang, SMC-B (freigeschaltet), ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zeta` | gemSpec_ZETA (Kap. 5.12.2.5, A_25645-01) |
-| PoPP-Token beantragen (eGK) | eGK (auch im Standardkartenleser am Rechner, K-13), SMC-B (freigeschaltet) oder HSM-B, PoPP-Service erreichbar. Stellt den PoPP-Token für die eGK aus | `popp` | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP (plausibel) |
+| PoPP-Token beantragen (eGK) | eGK (auch im Standardkartenleser am Rechner, K-13), SMC-B (freigeschaltet) oder HSM-B, ZETA-Token, PoPP-Service erreichbar. Stellt den PoPP-Token für die eGK aus | `popp` | gemSpec_PoPP_Service (Kap. 4.2, 4.3, AF_10402), gemILF_PS, Info_VSDM2_ZETA_PoPP (plausibel) |
 | VSDM-2.0-Prüfung | ZETA-Token, PoPP-Token, VSDM 2.0 erreichbar | `vsdm2` | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel) |
 | ZETA-Anmeldung (HSM-B) | HSM-B, ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zetaHsmb` | gemF_TI-Gateway, gemSpec_ZETA (Kap. 5.12.2.5), gemSpec_PoPP_Service (AF_10402) |
 | ePA-Zugriff über TI-Gateway (PoPP) | HSM-B, Zugang, TI, PoPP-Token, IDP und ePA erreichbar | `epaGateway` | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA, gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
@@ -819,6 +828,7 @@ KH).
 | E-Rezept einlösen (PoPP-Token) | Zugang, TI, SMC-B, PoPP-Token, IDP, E-Rezept | `erezeptEinloesenPopp` | gemILF_PS_eRp (A_22434-02, A_22437-02) |
 | Quittung zum E-Rezept abrufen | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptQuittung` | gemILF_PS_eRp (A_19287-02) |
 | E-Rezept zurückgeben | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptZurueckgeben` | gemILF_PS_eRp (A_19249) |
+| ZETA-Anmeldung (SMC-B oder HSM-B) | wie in 6.2 | `zeta`, `zetaHsmb` | gemSpec_ZETA (Kap. 5.12.2.5), gemSpec_PoPP_Service (AF_10402) |
 | PoPP-Token beantragen (eGK) | wie in 6.2 | `popp` | gemSpec_PoPP_Service (plausibel) |
 | Medikationsplan aktualisieren | Zugang, eGK (mit PIN, K-7), SMC-B (freigeschaltet) | `emp` | gemILF_PS_AMTS (Kap. 4.1) |
 | Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A |
@@ -856,9 +866,9 @@ nur Karte stecken / ziehen. Mobiles KT und CardLink sind nicht betroffen.
 
 | Aktion | Voraussetzungen | Ablauf | Quelle |
 |---|---|---|---|
-| E-Rezept-App: Rezepte mit GesundheitsID abrufen | E-Rezept-FD erreichbar (direkt oder über das Internet), GesundheitsID (sektoraler IDP\*) | `appErezept` | gemSpec_eRp_FdV, gemSpec_IDP_Sek |
+| E-Rezept-App: Rezepte mit GesundheitsID abrufen | E-Rezept-FD und IDP erreichbar (direkt oder über das Internet), GesundheitsID (sektoraler IDP\*) | `appErezept` | gemSpec_eRp_FdV (Kap. 3.2), gemSpec_IDP_Dienst (Kap. 2.1, 3.8.1), gemSpec_IDP_Sek |
 | E-Rezept-App: Rezepte mit eGK und PIN abrufen | E-Rezept-FD und IDP erreichbar (direkt oder über das Internet), eGK per NFC. Auslegung (2026-12-23, Issue #275): eigene Aktion, weil die Anmeldung einen anderen IDP nutzt | `appErezeptEgk` | gemSpec_eRp_FdV (Kap. 5.1.3.1) |
-| ePA-App: Akte ansehen, Befugnis verwalten | ePA erreichbar (direkt oder über das Internet), GesundheitsID (sektoraler IDP\*) | `app` | gemSpec_Aktensystem_ePAfueralle, gemSpec_IDP_Sek |
+| ePA-App: Akte ansehen, Befugnis verwalten | ePA erreichbar (direkt oder über das Internet), GesundheitsID (sektoraler IDP\*) | `appEpa` | gemSpec_Aktensystem_ePAfueralle (Kap. 3.16.1, A_25717-03), gemSpec_IDP_Sek |
 
 ### 6.7 Alle Geräte und Verbindungen
 
@@ -886,7 +896,7 @@ verständlich, Protokolle und Wege stehen im Feld `tech`.
 | `erezept` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Rezept anlegen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID · P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→E-Rezept-FD Rezept aktivieren · E-Rezept-FD→ePA Verordnungsdaten an die Medikationsliste (innerhalb der TI, entfällt ohne erreichbare ePA) | Vereinfachung | gemILF_PS_eRp (A_19274-01, A_19276, A_19273-01), gemSpec_FD_eRp (A_28691), gemSpec_KT, gemSpec_Aktensystem_ePAfueralle (A_24145) |
 | `vsdm` | P→K ReadVSD (SOAP) · K→T eGK lesen (SICCT) · T→K Kartendaten · K→V→VSDM Abgleich, Prüfziffer · K→P Daten und Prüfungsnachweis | bestätigt | gemSysL_VSDM, gemILF_PS |
 | `zeta` | P→K Signatur mit der SMC-B anfordern · K→T SMC-B ansprechen · T→K Signatur der SMC-B · K→P Signatur zurück · P→ZETA Guard signiertes Token vorlegen (Token Exchange, über das Internet) · ZETA Guard→P Access Token | Vereinfachung | gemSpec_ZETA (Kap. 3.3, 5.12.2.5, A_25645-01, A_25662), gemSpec_KT (A_22456) |
-| `popp` | T→P eGK-Daten (je nach Auslöser: Kartenterminal über den Zugang K, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch, mit Standardkartenleser am Rechner ebenso) · P→PoPP-Service Token anfordern (über das Internet) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP |
+| `popp` | P→PoPP-Service Verbindung mit dem Access Token der ZETA-Anmeldung (über das Internet) · T→P eGK-Daten (je nach Auslöser: Kartenterminal über den Zugang K, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch, mit Standardkartenleser am Rechner ebenso) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service (Kap. 4.2, 4.3), gemILF_PS, Info_VSDM2_ZETA_PoPP |
 | `zetaHsmb` | P→K Signatur mit dem HSM-B anfordern (über das Internet, durch den VPN-Tunnel zum TI-Gateway) · K→P Signatur · P→ZETA Guard signiertes Token vorlegen (Token Exchange, über das Internet) · ZETA Guard→P Access Token | Vereinfachung | gemF_TI-Gateway (A_23353-01, Kap. 6.3.2), gemSpec_ZETA (Kap. 5.12.2.5, A_25645-01, A_25662), gemSpec_PoPP_Service (AF_10402) |
 | `epaGateway` | P→K Authentisierung mit dem HSM-B (über das Internet) · P→IDP Anmeldung (über Internet und TI-Gateway) · IDP→P Token · P→ePA PoPP-Token als Befugnis einstellen · P→ePA Zugriff (über das Internet zum TI-Gateway, dann durch den VPN-Tunnel seines Zugangsmoduls zur ePA) · ePA→P Akteninhalt | plausibel | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA (Kap. 3.9, 6.1.1, A_27631), gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
 | `vsdm2` | P→ZETA Guard Zugriff mit Access Token und PoPP-Token (über das Internet) · ZETA Guard→VSDM 2.0 Abfrage · VSDM 2.0→P Versichertenstammdaten | plausibel | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
@@ -906,9 +916,9 @@ verständlich, Protokolle und Wege stehen im Feld `tech`.
 | `cardlinkErp` | eGK→Smartphone (NFC, CAN) · Smartphone→CardLink (Internet) · CardLink→K wie ein Kartenterminal · P→K ReadVSD · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Abruf (über K→V) · E-Rezept-FD→P | bestätigt | FP eHealth-CardLink, gemSpec_eHealth-CardLink, gemILF_PS_eRp (A_23449-02) |
 | `cardlinkVsdm` | wie `cardlinkErp` bis zum Prüfungsnachweis | bestätigt | gemSpec_eHealth-CardLink |
 | `mobkt` | HBA oder SMC-B schaltet die eGK im mobilen KT frei (Card-to-Card) · eGK→Mobiles KT (offline lesen, speichern) · später Mobiles KT→P per USB (CT-API) | bestätigt | gemSpec_MobKT (Kap. 2.1.2) |
-| `appErezept` | App→Internet→sektoraler IDP (GesundheitsID) · App→E-Rezept-FD | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek |
+| `appErezept` | App→IDP Anmeldung starten · App→sektoraler IDP (GesundheitsID) · IDP→App Token · App→E-Rezept-FD (alles über das Internet) | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Dienst (Kap. 3.8.1), gemSpec_IDP_Sek |
 | `appErezeptEgk` | eGK mit CAN und PIN am Smartphone (NFC) · App→Internet→IDP · IDP→App Token · App→E-Rezept-FD | bestätigt | gemSpec_eRp_FdV |
-| `appEpa` | App→Internet→sektoraler IDP (GesundheitsID) · App→ePA | bestätigt | gemSpec_Aktensystem_ePAfueralle, gemSpec_IDP_Sek |
+| `appEpa` | App→ePA Anmeldung starten · App→sektoraler IDP (GesundheitsID) · App→ePA Zugriff (alles über das Internet) | bestätigt | gemSpec_Aktensystem_ePAfueralle (Kap. 3.16.1, A_25717-03), gemSpec_IDP_Sek |
 
 Auslegung (2026-12-23, Issue #338, ersetzt #237 und #238): Einrichtungen melden
 sich vor jedem Zugriff auf E-Rezept und ePA beim IDP an. Die SMC-B signiert, der

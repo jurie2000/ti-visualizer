@@ -135,7 +135,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
   });
 
   it("[#254] PoPP-Ablauftext am Arbeitsplatz mit Kartenterminal nennt den Zugang, nicht NFC", () => {
-    const text = bind("popp", "pvs")[0]?.text;
+    const text = bind("popp", "pvs")[1]?.text;
     expect(text).toContain("Konnektor oder das TI-Gateway");
     expect(text).not.toContain("NFC");
   });
@@ -166,9 +166,8 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
   });
 
   it("Ablauf appEpa: ePA-App erreicht das Aktensystem", () => {
-    expect(bind("appEpa", "epaapp", build(["erpapp"]))[1]?.nodes.at(-1)).toBe(
-      "epa",
-    );
+    const steps = bind("appEpa", "epaapp", build(["erpapp"]));
+    expect(steps.map((s) => s.nodes.at(-1))).toEqual(["epa", "idpsek", "epa"]);
   });
 
   it("P→E-Rezept-FD läuft über Zugang und VPN-Zugangsdienst (6.0)", () => {

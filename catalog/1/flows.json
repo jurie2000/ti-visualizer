@@ -1080,20 +1080,62 @@
     "steps": [
       {
         "from": "P",
+        "to": "idp",
+        "label": "Anmeldung starten",
+        "text": "Die App beginnt die Anmeldung beim IDP-Dienst, dem zentralen Anmeldedienst der TI. Er verweist an den IDP der Krankenkasse, den die versicherte Person gewählt hat.",
+        "tech": "IDP-Dienst, über das Internet",
+        "refs": [
+          {
+            "source": "gemSpec_IDP_Dienst",
+            "at": "Kap. 2.1, 3.8.1"
+          },
+          {
+            "source": "gemSpec_eRp_FdV",
+            "at": "Kap. 3.2"
+          }
+        ]
+      },
+      {
+        "from": "P",
         "to": "idpsek",
         "label": "Mit GesundheitsID anmelden",
         "text": "Die versicherte Person meldet sich mit ihrer GesundheitsID an. Der IDP ihrer Krankenkasse bestätigt, wer sie ist.",
-        "tech": "sektoraler IDP, über das Internet"
+        "tech": "sektoraler IDP, über das Internet",
+        "refs": [
+          {
+            "source": "gemSpec_IDP_Dienst",
+            "at": "Kap. 3.8.1"
+          }
+        ]
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token erhalten",
+        "text": "Der IDP-Dienst übernimmt die Bestätigung der Krankenkasse und stellt ein Token aus. Es dient als Eintrittskarte für den E-Rezept-Fachdienst.",
+        "tech": "ID_TOKEN der Krankenkasse, Access Token",
+        "refs": [
+          {
+            "source": "gemSpec_IDP_Dienst",
+            "at": "Kap. 3.8.1"
+          }
+        ]
       },
       {
         "from": "P",
         "to": "erp",
         "label": "Rezepte abrufen",
         "text": "Die App ruft die Rezepte direkt beim E-Rezept-Fachdienst ab. Eine Praxis oder ein Konnektor ist nicht beteiligt.",
-        "tech": "über das Internet"
+        "tech": "über das Internet",
+        "refs": [
+          {
+            "source": "gemSpec_eRp_FdV",
+            "at": "Kap. 3.2"
+          }
+        ]
       }
     ],
-    "source": ["gemSpec_eRp_FdV", "gemSpec_IDP_Sek"],
+    "source": ["gemSpec_eRp_FdV", "gemSpec_IDP_Dienst", "gemSpec_IDP_Sek"],
     "status": "bestätigt"
   },
   {
@@ -1137,17 +1179,42 @@
     "steps": [
       {
         "from": "P",
+        "to": "epa",
+        "label": "Anmeldung starten",
+        "text": "Die App beginnt die Anmeldung beim Aktensystem der ePA. Es verweist an den IDP der Krankenkasse.",
+        "tech": "über das Internet",
+        "refs": [
+          {
+            "source": "gemSpec_Aktensystem_ePAfueralle",
+            "at": "Kap. 3.16.1, A_25717-03"
+          }
+        ]
+      },
+      {
+        "from": "P",
         "to": "idpsek",
         "label": "Mit GesundheitsID anmelden",
         "text": "Die versicherte Person meldet sich mit ihrer GesundheitsID an. Der IDP ihrer Krankenkasse bestätigt, wer sie ist.",
-        "tech": "sektoraler IDP, über das Internet"
+        "tech": "sektoraler IDP, über das Internet",
+        "refs": [
+          {
+            "source": "gemSpec_Aktensystem_ePAfueralle",
+            "at": "Kap. 3.16.1, A_25717-03"
+          }
+        ]
       },
       {
         "from": "P",
         "to": "epa",
         "label": "Akte öffnen",
-        "text": "Die App greift über das Internet auf die ePA zu. Im Modell entfällt die eigene Anmeldung am Aktensystem.",
-        "tech": "über das Internet"
+        "text": "Das Aktensystem holt sich die Bestätigung der Krankenkasse und lässt die App zu. Die versicherte Person sieht ihre Akte und verwaltet, wer darauf zugreifen darf.",
+        "tech": "ID_TOKEN der Krankenkasse, über das Internet",
+        "refs": [
+          {
+            "source": "gemSpec_Aktensystem_ePAfueralle",
+            "at": "Kap. 3.16.1, A_25717-03"
+          }
+        ]
       }
     ],
     "source": ["gemSpec_Aktensystem_ePAfueralle", "gemSpec_IDP_Sek"],
@@ -1241,27 +1308,45 @@
     "name": "PoPP-Token beantragen (eGK)",
     "steps": [
       {
+        "from": "P",
+        "to": "popp",
+        "label": "Mit dem PoPP-Service verbinden",
+        "text": "Die Software verbindet sich mit dem PoPP-Service. Sie legt das Access Token aus der ZETA-Anmeldung vor, damit der Dienst die Einrichtung kennt.",
+        "tech": "Access Token, über das Internet",
+        "refs": [
+          {
+            "source": "gemSpec_PoPP_Service",
+            "at": "Kap. 4.2, 4.3, AF_10402"
+          }
+        ]
+      },
+      {
         "from": "T",
         "to": "P",
         "label": "eGK nachweisen",
         "text": "Das Primärsystem verbindet die eGK im Kartenterminal über den Konnektor oder das TI-Gateway mit dem PoPP-Service. So prüft der Dienst, ob die Karte wirklich vorliegt.",
         "textCloud": "Das Primärsystem im Rechenzentrum erreicht die eGK im Kartenterminal über Internet und TI-Gateway. Es verbindet die Karte mit dem PoPP-Service.",
         "textNfc": "Die Praxis-App liest die eGK per NFC am Smartphone und verbindet sie mit dem PoPP-Service. So kann der Dienst prüfen, ob die Karte wirklich vorliegt.",
-        "textReader": "Die Software liest die eGK im Standardkartenleser am Rechner und verbindet sie mit dem PoPP-Service. So kann der Dienst prüfen, ob die Karte wirklich vorliegt."
-      },
-      {
-        "from": "P",
-        "to": "popp",
-        "label": "PoPP-Token beantragen",
-        "text": "Das Primärsystem beantragt den PoPP-Token beim PoPP-Service. Die Einrichtung weist sich mit SMC-B oder HSM-B aus.",
-        "tech": "über das Internet"
+        "textReader": "Die Software liest die eGK im Standardkartenleser am Rechner und verbindet sie mit dem PoPP-Service. So kann der Dienst prüfen, ob die Karte wirklich vorliegt.",
+        "refs": [
+          {
+            "source": "gemSpec_PoPP_Service",
+            "at": "Kap. 4.3, AF_10387, AF_10393"
+          }
+        ]
       },
       {
         "from": "popp",
         "to": "P",
         "label": "PoPP-Token erhalten",
-        "text": "Der PoPP-Service bestätigt, dass die versicherte Person in der Einrichtung ist, und stellt den PoPP-Token aus.",
-        "tech": "Proof of Patient Presence"
+        "text": "Der PoPP-Service prüft die Zertifikate der eGK. Er bestätigt, dass die versicherte Person in der Einrichtung ist, und stellt den PoPP-Token aus.",
+        "tech": "Proof of Patient Presence",
+        "refs": [
+          {
+            "source": "gemSpec_PoPP_Service",
+            "at": "Kap. 4.3, AF_10387, AF_10393"
+          }
+        ]
       }
     ],
     "source": ["gemSpec_PoPP_Service", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],

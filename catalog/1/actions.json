@@ -583,10 +583,28 @@
     "category": "E-Rezept",
     "section": "online",
     "offeredBy": { "types": ["erpapp"] },
-    "requires": { "all": [{ "service": "erp" }, { "service": "idpsek" }] },
+    "requires": {
+      "all": [
+        { "service": "erp" },
+        {
+          "service": "idp"
+        },
+        { "service": "idpsek" }
+      ]
+    },
     "flow": "appErezept",
-    "source": ["gemSpec_eRp_FdV", "gemSpec_IDP_Sek"],
-    "status": "bestätigt"
+    "source": ["gemSpec_eRp_FdV", "gemSpec_IDP_Dienst", "gemSpec_IDP_Sek"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_IDP_Dienst",
+        "at": "Kap. 2.1, 3.8.1"
+      },
+      {
+        "source": "gemSpec_eRp_FdV",
+        "at": "Kap. 3.2"
+      }
+    ]
   },
   {
     "id": "erezept-app-abrufen-egk",
@@ -610,14 +628,22 @@
     "requires": { "all": [{ "service": "epa" }, { "service": "idpsek" }] },
     "flow": "appEpa",
     "source": ["gemSpec_Aktensystem_ePAfueralle", "gemSpec_IDP_Sek"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Aktensystem_ePAfueralle",
+        "at": "Kap. 3.16.1, A_25717-03"
+      }
+    ]
   },
   {
     "id": "zeta-anmelden",
     "name": "ZETA-Anmeldung (SMC-B)",
     "category": "TI 2.0",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis", "avs"]
+    },
     "requires": {
       "all": [
         { "need": "zugang" },
@@ -646,13 +672,22 @@
       "all": [
         { "card": "egk", "reader": true },
         { "any": [{ "card": "smcb", "unlocked": true }, { "need": "hsmb" }] },
+        {
+          "need": "zetaToken"
+        },
         { "service": "popp" }
       ]
     },
     "flow": "popp",
     "issues": "popp",
     "source": ["gemSpec_PoPP_Service", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_PoPP_Service",
+        "at": "Kap. 4.2, 4.3, AF_10402"
+      }
+    ]
   },
   {
     "id": "vsdm2-pruefen",
@@ -676,7 +711,9 @@
     "name": "ZETA-Anmeldung (HSM-B)",
     "category": "TI 2.0",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis", "avs"]
+    },
     "requires": { "all": [{ "need": "hsmb" }, { "service": "zeta" }] },
     "flow": "zetaHsmb",
     "issues": "zeta",

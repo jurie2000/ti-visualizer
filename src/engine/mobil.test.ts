@@ -153,7 +153,7 @@ describe("Dienst-Smartphone (#254)", () => {
     expect(hsmb[0]?.nodes).toContain("gateway-1");
     const popp = bindFlow(flowOf("popp"), mobil, preset, catalog);
     expect(popp.every((s) => !s.problem && s.nodes.length > 0)).toBe(true);
-    expect(popp[0]?.nodes).toEqual(["mobil-1", "pvs-1"]);
+    expect(popp[1]?.nodes).toEqual(["mobil-1", "pvs-1"]);
   });
 
   it("Ablauf epaGateway: HSM-B im Gateway, dann über das Gateway zur ePA", () => {
@@ -389,7 +389,7 @@ describe("Dienst-Smartphone (#254)", () => {
       node(preset, "mobil-1"),
       preset,
       catalog,
-    )[0]?.text;
+    )[1]?.text;
     expect(text).toContain("per NFC");
     expect(text).not.toContain("Kartenterminal");
   });
@@ -559,13 +559,13 @@ describe("Dienst-Smartphone (#254)", () => {
         },
       ],
     };
-    const [first] = bindFlow(
+    const egkSchritt = bindFlow(
       flowOf("popp"),
       node(app, "erpapp-1"),
       app,
       catalog,
-    );
-    expect(first?.nodes).toEqual([]);
-    expect(first?.problem).toEqual({ kind: "fehlt" });
+    )[1];
+    expect(egkSchritt?.nodes).toEqual([]);
+    expect(egkSchritt?.problem).toEqual({ kind: "fehlt" });
   });
 });

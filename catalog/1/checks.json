@@ -175,7 +175,7 @@
     "name": "Zugang ohne Weg ins Internet",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Konnektor und TI-Gateway brauchen einen Weg ins Internet, sonst ist die TI nicht erreichbar. Verbinde das Gerät mit dem Router oder direkt mit dem VPN-Zugangsdienst.",
+    "explanation": "Konnektor und TI-Gateway brauchen einen Weg ins Internet, sonst ist die TI nicht erreichbar. Verbinde den Konnektor mit dem Router oder dem VPN-Zugangsdienst, das TI-Gateway mit dem Router oder dem Internet.",
     "source": ["Betriebsarten"],
     "status": "bestätigt"
   },
@@ -184,7 +184,7 @@
     "name": "Kritisches Update nicht eingespielt, deshalb kein VPN-Tunnel",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Fehlt ein kritisches Update nach Ablauf der Frist, bauen Konnektor oder TI-Gateway keinen VPN-Tunnel mehr auf. Kein Dienst der TI ist dann erreichbar. Spiele das Update ein.",
+    "explanation": "Fehlt ein kritisches Update nach Ablauf der Frist, ist über Konnektor oder TI-Gateway kein Dienst der TI mehr erreichbar. Schalte „Kritisches Update“ in den Geräteeinstellungen ein.",
     "source": ["Arch", "gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -193,7 +193,7 @@
     "name": "Zeitabweichung des Zugangs über 3600 s",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Weicht die Uhr des Zugangs (Konnektor oder TI-Gateway) um mehr als eine Stunde von der TI-Zeit ab, meldet er einen Fehler (NTP_MAX_TIMEDIFFERENCE). Gleiche die Uhr mit dem Zeitdienst ab. Die Regel gilt nur, wenn der Zugang online arbeitet.",
+    "explanation": "Weicht die Uhr des Zugangs (Konnektor oder TI-Gateway) um mehr als eine Stunde von der TI-Zeit ab, meldet er einen Fehler (NTP_MAX_TIMEDIFFERENCE). Setze die „Zeitabweichung“ in den Geräteeinstellungen auf höchstens 3600 Sekunden. Die Regel gilt nur, wenn der Zugang online arbeitet.",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -202,7 +202,7 @@
     "name": "Keine Zeitsynchronisation seit 30 Tagen",
     "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "30 Tage nach dem ersten erfolglosen Uhrabgleich warnt der Zugang (Konnektor oder TI-Gateway) (NTP_WARN_PERIOD), nach 50 Tagen ist es ein Fehler (NTP_GRACE_PERIOD). Prüfe, ob der Zeitdienst erreichbar ist. Die Regel gilt nur, wenn der Zugang online arbeitet.",
+    "explanation": "30 Tage nach dem ersten erfolglosen Uhrabgleich warnen Konnektor oder TI-Gateway (NTP_WARN_PERIOD), nach 50 Tagen ist es ein Fehler (NTP_GRACE_PERIOD). Trage bei „Letzte Zeitsynchronisation“ ein aktuelles Datum ein. Die Regel gilt nur, wenn der Zugang online arbeitet.",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -301,7 +301,7 @@
     "name": "Kartenterminal nicht gepairt, Karten darin sind unsichtbar",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Ohne Pairing vertrauen sich Konnektor und Kartenterminal nicht. Die Karten darin sind dann unsichtbar. Wähle beim Kartenterminal unter „Pairing mit“ den passenden Zugang (Konnektor oder TI-Gateway).",
+    "explanation": "Ohne Pairing vertrauen sich Konnektor und Kartenterminal nicht. Die Karten darin sind dann unsichtbar. Schalte in den Geräteeinstellungen des Kartenterminals „Pairing“ ein.",
     "source": ["gemSpec_KT"],
     "status": "bestätigt"
   },

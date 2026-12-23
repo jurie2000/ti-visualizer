@@ -149,7 +149,7 @@ export function cardState(
       state: "blocked",
       plugged: true,
       card,
-      message: `${CARD_NAMES[kind]}: Die PIN ist nach drei Fehlversuchen gesperrt. Entsperre sie mit der PUK.`,
+      message: `${CARD_NAMES[kind]}: Die PIN ist nach drei Fehlversuchen gesperrt. In Wirklichkeit entsperrt sie die PUK. Stecke hier die Karte neu, ohne „PIN gesperrt“ zu wählen.`,
     };
   if (card.kind !== "hsmb" && !card.unlocked)
     return {

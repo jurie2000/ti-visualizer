@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Topology, loadCatalog, type AnyCard } from "../schema";
 import { MESSAGES, cardState, plugCard, unplugCard } from "./cards";
@@ -33,6 +34,24 @@ const fail = (t: Topology, id: string, card: AnyCard) => {
   const r = plugCard(t, id, card, catalog);
   return r.ok ? "ok" : r.message;
 };
+
+describe("Kartenmeldungen", () => {
+  it("[K-2][K-7][K-8][K-9][K-10] stehen wortgleich im Regelwerk", () => {
+    const regelwerk = readFileSync(
+      "docu/001-ti-visualizer-baukasten/regelwerk.md",
+      "utf8",
+    );
+    for (const k of [
+      "full",
+      "emp",
+      "noSlot",
+      "elsewhere",
+      "hsmOnly",
+      "gatewayOnlyHsm",
+    ] as const)
+      expect(regelwerk, k).toContain(MESSAGES[k]);
+  });
+});
 
 describe("Karten-Engine (T-106)", () => {
   it("[K-1] Karten stecken nur in Geräten mit cardSlots, je Art eine", () => {
@@ -118,7 +137,7 @@ describe("Karten-Engine (T-106)", () => {
       state: "blocked",
       plugged: true,
       message:
-        "HBA: Die PIN ist nach drei Fehlversuchen gesperrt. Entsperre sie mit der PUK.",
+        "HBA: Die PIN ist nach drei Fehlversuchen gesperrt. In Wirklichkeit entsperrt sie die PUK. Stecke hier die Karte neu, ohne „PIN gesperrt“ zu wählen.",
     });
   });
 

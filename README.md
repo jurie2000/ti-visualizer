@@ -16,7 +16,7 @@ Der TI Visualizer ist ein Baukasten im Browser, mit dem du die deutsche **Telema
 
 ### Simulation
 
-![Simulation „E-Rezept ausstellen“, Schritt 5 von 8: Die Ärztin oder der Arzt unterschreibt das Rezept mit dem HBA im Kartenterminal](docu/bilder/simulation.png)
+![Simulation „E-Rezept ausstellen“, Schritt 7 von 10: Die Ärztin oder der Arzt unterschreibt das Rezept mit dem HBA im Kartenterminal](docu/bilder/simulation.png)
 
 ### Lexikon
 

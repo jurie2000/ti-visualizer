@@ -200,6 +200,11 @@
     "url": "https://www.ina.gematik.de/fileadmin/user_upload/gemSysL_VSDM_V1.5.0.pdf"
   },
   {
+    "id": "gemSpec_FM_VSDM",
+    "title": "Spezifikation Fachmodul VSDM (gemSpec_FM_VSDM)",
+    "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_FM_VSDM/latest/"
+  },
+  {
     "id": "gemSpec_SST_VSDM",
     "title": "Schnittstellenspezifikation Transport VSDM (gemSpec_SST_VSDM)",
     "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_SST_VSDM/latest/"

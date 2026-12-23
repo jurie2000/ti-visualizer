@@ -41,10 +41,10 @@ const KIND: Record<string, Kind> = {
 };
 
 const FORMAT: Record<string, string> = {
-  ip: "IPv4-Adresse, z. B. 192.168.10.2",
-  mask: "IPv4-Adresse, z. B. 255.255.255.0",
-  gateway: "IPv4-Adresse, z. B. 192.168.10.2",
-  dns: "IPv4-Adresse, z. B. 192.168.10.2",
+  ip: "IPv4-Adresse, zum Beispiel 192.168.10.2",
+  mask: "IPv4-Adresse, zum Beispiel 255.255.255.0",
+  gateway: "IPv4-Adresse, zum Beispiel 192.168.10.2",
+  dns: "IPv4-Adresse, zum Beispiel 192.168.10.2",
   vlan: "höchstens 32 Zeichen",
   timeOffset: "ganze Zahl in Sekunden",
   certExpires: "Datum, JJJJ-MM-TT",
@@ -261,7 +261,7 @@ function WorkplaceField({
             : []),
           ...places.map((p) => ({
             value: p.wp,
-            label: p.name.includes(p.wp) ? p.name : `${p.wp} – ${p.name}`,
+            label: p.name.includes(p.wp) ? p.name : `${p.wp}: ${p.name}`,
           })),
         ]}
       />

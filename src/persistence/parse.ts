@@ -74,7 +74,8 @@ export const MESSAGES = {
   json: "Die Datei ist kein gültiges JSON.",
   foreign: "Das ist keine Datei dieser App.",
   version: "Die Datei hat keine gültige Versionsangabe.",
-  newer: "Datei stammt aus einer neueren Version",
+  newer:
+    "Die Datei stammt aus einer neueren Version der App. Lade die Seite neu.",
   noTopology: "Die Datei enthält keine Topologie.",
 } as const;
 

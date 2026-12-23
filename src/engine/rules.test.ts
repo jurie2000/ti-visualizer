@@ -622,3 +622,27 @@ describe("TI 2.0: ZETA Guard, PoPP, VSDM 2.0 (#202)", () => {
     expect(cat("vsdm")).toBe("service");
   });
 });
+
+describe("Abhilfe in Ablehnungen (#320)", () => {
+  // Verbindungen, zu denen die Meldungen und Prüfregeln raten
+  it.each([
+    ["V-5, V-14", "mkt", "pc"],
+    ["V-5, V-18", "leser", "pc"],
+    ["V-6", "pc", "switch"],
+    ["V-6", "server", "switch"],
+    ["V-6", "tab", "ap"],
+    ["V-8", "switch", "router"],
+    ["V-8", "ap", "switch"],
+    ["V-12", "vpn", "kon"],
+    ["V-19", "tim", "internet"],
+    ["V-18", "kt", "switch"],
+    ["V-18", "cardlink", "internet"],
+    ["P-5", "kt", "kon"],
+    ["P-19", "fw", "router"],
+    ["P-33", "kon", "router"],
+    ["P-33", "gateway", "router"],
+    ["P-33", "gateway", "internet"],
+  ])("[%s] %s und %s sind erlaubt", (_, a, b) => {
+    expect(check(pair(a, b), "x", "y")).toMatchObject({ ok: true });
+  });
+});

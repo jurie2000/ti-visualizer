@@ -128,11 +128,11 @@ function routeFehlt(n: Node, t: Topology, c: Cat) {
 /** Grund, warum der Zugang keinen VPN-Tunnel aufbaut (P-16, P-17, P-17a ab 50 Tagen, P-21). */
 export function tunnelGrund(z: Node, t: Topology, c: Cat): string | undefined {
   if (z.config?.updateOk === false)
-    return "Kritisches Update fehlt, der Zugang baut keinen VPN-Tunnel auf (P-16).";
+    return "Ein kritisches Update fehlt. Der Zugang baut keinen VPN-Tunnel auf (P-16).";
   if (Math.abs(z.config?.timeOffset ?? 0) > NTP_MAX_TIMEDIFFERENCE)
-    return "Zeitabweichung des Zugangs über 3600 s (P-17).";
+    return "Die Uhr des Zugangs weicht um mehr als eine Stunde ab (P-17).";
   if (tageSeitSync(z, t) >= NTP_GRACE_PERIOD)
-    return "Keine Zeitsynchronisation seit 50 Tagen (P-17a).";
+    return "Die Uhr des Zugangs wurde seit 50 Tagen nicht abgeglichen (P-17a).";
   if (ipsecGesperrt(z, t, c).length > 0)
     return "Die Router-Firewall blockiert IPsec (P-21).";
   return undefined;

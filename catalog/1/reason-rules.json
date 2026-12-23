@@ -27,7 +27,7 @@
     "id": "V-5",
     "a": { "types": ["kt", "mkt", "leser", "cardlink"] },
     "b": { "types": ["vsdm", "erp", "kim", "tim", "epa"] },
-    "message": "Kartenterminals sprechen nie direkt mit einem Fachdienst. Verbinde sie mit Konnektor oder TI-Gateway.",
+    "message": "Kartenterminals sprechen nie direkt mit einem Fachdienst. Der Weg führt über Konnektor oder TI-Gateway. Mobiles Kartenterminal und Standardkartenleser gehören an den PC.",
     "source": ["gemSpec_KT", "Arch"],
     "status": "bestätigt"
   },
@@ -79,7 +79,7 @@
         }
       }
     ],
-    "message": "Diese Systeme werden nicht direkt verbunden. Verbinde ihre Rechner über den Switch.",
+    "message": "Diese Systeme werden nicht direkt verbunden. PC und Server verbindest du über den Switch, das Visite-Tablet über den Access Point.",
     "source": ["gemILF_PS", "KH"],
     "status": "plausibel"
   },
@@ -103,7 +103,7 @@
     "b": {
       "types": ["vpn", "internet"]
     },
-    "message": "Nur der Router führt ins Internet. Verbinde Switch und Access Point mit dem Router.",
+    "message": "Nur der Router führt ins Internet. Verbinde den Switch mit dem Router und den Access Point mit dem Switch.",
     "source": ["Betriebsarten"],
     "status": "plausibel"
   },
@@ -151,7 +151,7 @@
     "b": {
       "types": ["vpn"]
     },
-    "message": "Den VPN-Tunnel zum VPN-Zugangsdienst baut der Konnektor auf. Verbinde das Gerät mit dem Konnektor.",
+    "message": "Den VPN-Tunnel zum VPN-Zugangsdienst baut der Konnektor auf. Verbinde den VPN-Zugangsdienst mit dem Konnektor.",
     "source": ["Arch", "gemSpec_VPN_ZugD"],
     "status": "bestätigt"
   },
@@ -234,7 +234,7 @@
     "id": "V-18",
     "a": { "types": ["kt", "mkt", "leser", "cardlink"] },
     "b": { "types": ["kt", "mkt", "leser", "cardlink"] },
-    "message": "Kartenterminals werden nicht hintereinander geschaltet. Verbinde jedes einzeln mit dem Switch.",
+    "message": "Kartenterminals werden nicht hintereinander geschaltet. Verbinde das eHealth-Kartenterminal mit dem Switch, mobiles Kartenterminal und Standardkartenleser mit dem PC und CardLink mit dem Internet.",
     "source": ["gemSpec_KT"],
     "status": "plausibel"
   },

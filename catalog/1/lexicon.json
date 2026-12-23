@@ -136,7 +136,7 @@
   {
     "id": "tab",
     "short": "Der mobile Arbeitsplatz für die Visite im Krankenhaus.",
-    "purpose": "Es greift per WLAN auf das KIS zu und nutzt die TI über denselben Zugang wie die festen Arbeitsplätze. Eigene Software trägt es nicht.",
+    "purpose": "Es greift per WLAN auf das KIS zu und nutzt die TI über denselben Konnektor oder dasselbe TI-Gateway wie die festen Arbeitsplätze. Eigene Software trägt es nicht.",
     "where": "Auf der Station, bei Pflegekräften, Ärztinnen und Ärzten.",
     "connected": "WLAN Access Point oder Router (WLAN).",
     "fault": "Die Sicherheitsprüfung warnt, wenn das WLAN im selben Netzsegment liegt wie Kartenterminal oder Konnektor. Das Tablet gehört in ein eigenes Segment.",
@@ -188,7 +188,7 @@
   {
     "id": "smcb",
     "short": "Der Ausweis der Einrichtung.",
-    "purpose": "Mit ihr weist sich eine Praxis, Apotheke, Klinik oder Pflegeeinrichtung in der TI aus (SMC: Security Module Card). Ohne freigeschaltete SMC-B gibt es keine Anmeldung bei den Fachdiensten, keine Prüfung der Versichertendaten und keine KIM-Nachricht.",
+    "purpose": "Mit ihr weist sich eine Praxis, Apotheke, Klinik oder Pflegeeinrichtung in der TI aus (SMC: Security Module Card). Ohne freigeschaltete SMC-B gibt es keine Anmeldung bei den Fachdiensten, keine Prüfung der Versichertendaten und keine KIM-Nachricht. Beim TI-Gateway kann das HSM-B sie ersetzen.",
     "where": "Dauerhaft gesteckt im Kartenterminal der Einrichtung. Der Kartenherausgeber gibt sie aus, wenn die Berechtigung nachgewiesen ist.",
     "connected": "Kartenterminal oder mobiles Kartenterminal (stecken). CardLink liest sie nicht.",
     "fault": "Das Zertifikat ist abgelaufen oder die PIN ist nicht eingegeben. Die Karte muss rechtzeitig getauscht werden.",

@@ -436,13 +436,13 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     expect(egkOf("kt")?.id).toBeUndefined();
   });
 
-  it("zeigt „Terminal wählen“, wenn mehrere Terminals passen und keines gewählt ist", async () => {
+  it("zeigt „Kartenterminal wählen“, wenn mehrere Terminals passen und keines gewählt ist", async () => {
     const user = userEvent.setup();
     useTopology.getState().reset(praxis(["kt", "kt2"]));
     render(<Canvas />, { wrapper });
     start();
     await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}");
-    expect(live()).toHaveTextContent("Terminal wählen");
+    expect(live()).toHaveTextContent("Kartenterminal wählen");
   });
 
   it("bindet mit gewähltem Terminal ohne Problem", async () => {
@@ -451,7 +451,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     render(<Canvas />, { wrapper });
     start("kt2");
     await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}");
-    expect(live()).not.toHaveTextContent("Terminal wählen");
+    expect(live()).not.toHaveTextContent("Kartenterminal wählen");
     expect(node("kt2")).toHaveClass("is-sim");
   });
 

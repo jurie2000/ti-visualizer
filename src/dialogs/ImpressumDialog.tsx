@@ -25,11 +25,10 @@ export function ImpressumDialog({ open, onClose }: Props) {
       <p>
         Die App sendet keine Daten an einen Server. Es gibt keine Cookies, kein
         Tracking und keine Inhalte von Drittanbietern. Gespeicherte Topologien
-        liegen in Dateien, die Sie selbst speichern. Der Browser kann zusätzlich
-        den letzten Arbeitsstand lokal als Autosave halten, der das Gerät nicht
-        verlässt. Die Seite wird über GitHub Pages ausgeliefert, dabei
-        verarbeitet GitHub technisch notwendige Daten (zum Beispiel die
-        IP-Adresse).
+        liegen in Dateien, die du selbst speicherst. Der Browser kann zusätzlich
+        den letzten Arbeitsstand lokal sichern, er verlässt das Gerät nicht. Die
+        Seite wird über GitHub Pages ausgeliefert, dabei verarbeitet GitHub
+        technisch notwendige Daten (zum Beispiel die IP-Adresse).
       </p>
       <p>
         Der vollständige Text steht in der Datei IMPRESSUM.md im Repository.

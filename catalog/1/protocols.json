@@ -9,7 +9,7 @@
     {
       "id": "tcp",
       "name": "TCP/TLS",
-      "meaning": "im lokalen Netz bzw. in der TI",
+      "meaning": "im lokalen Netz oder in der TI",
       "lineStyle": "durchgezogen, dünn"
     },
     {
@@ -33,7 +33,7 @@
     {
       "id": "usb",
       "name": "USB",
-      "meaning": "lokale Kabelverbindung, z. B. Mobiles KT",
+      "meaning": "lokale Kabelverbindung, zum Beispiel am mobilen Kartenterminal",
       "lineStyle": "durchgezogen, dick"
     },
     {

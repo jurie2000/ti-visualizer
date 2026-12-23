@@ -16,7 +16,7 @@ import {
 } from "../schema";
 import { migrate, SCHEMA_VERSION } from "./migrate";
 
-/** Größte Datei, die `parse` liest (plan.md: 1 MB). */
+/** Größte Datei, die `parse` liest. */
 export const MAX_FILE_BYTES = 1_048_576;
 
 export type Severity = "Fehler" | "Warnung" | "Hinweis";
@@ -213,7 +213,7 @@ export function parseData(data: unknown, catalog: Catalog): ParseResult {
   if (!final.success)
     return fail("Die Topologie in der Datei ist inkonsistent.");
 
-  // Unsichtbare Zeichen in Texten entfernen (plan.md: „sichtbar markiert oder entfernt“)
+  // Unsichtbare Zeichen in Texten entfernen
   let stripped = false as boolean;
   const clean = (v: string, keepNewline = false) => {
     const c = strip(v, keepNewline);

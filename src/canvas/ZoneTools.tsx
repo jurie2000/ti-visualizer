@@ -23,7 +23,7 @@ interface Drag {
 /**
  * Zonen-Werkzeug (T-715, FR-15, Mockup `drawTools`/`zdraw`): Form wählen, dann die Zone auf der
  * Fläche aufziehen. Esc oder derselbe Knopf bricht ab, danach ist die Zone gewählt. Das Aufziehen
- * ist Mausbedienung, einen Tastaturweg gibt es nicht (D10-Ausnahme, Entscheidung Justin 2026-11-12, plan.md).
+ * ist Mausbedienung, einen Tastaturweg gibt es nicht (D10-Ausnahme, Entscheidung Justin 2026-11-12).
  */
 export function ZoneTools() {
   const tool = useUi((s) => s.zoneTool);

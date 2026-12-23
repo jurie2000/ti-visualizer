@@ -1,10 +1,11 @@
 # Quellen 001: TI Visualizer
 
-**Stand:** 2026-11-03
+**Stand:** 2026-12-23
 **Bezug:** [regelwerk.md](./regelwerk.md)
 
-Fachliche Quellen sind ausschließlich offizielle Veröffentlichungen der
-gematik (gematik.de, fachportal.gematik.de, gemspec.gematik.de). Links
+Fachliche Quellen sind offizielle Veröffentlichungen der gematik
+(gematik.de, fachportal.gematik.de, gemspec.gematik.de). Ausnahmen stehen in
+Abschnitt 7. Links
 auf `…/latest/` zeigen immer auf die aktuell freigegebene Fassung.
 
 > **Hinweis zu Versionen:** Die Versionsangaben stammen aus der Recherche
@@ -27,8 +28,9 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 | [Konzept TI-Föderation](https://gemspec.gematik.de/docs/gemKPT/gemKPT_TI-Foderation/latest/) | Föderierte Identitäten in der TI 2.0 | IDP, GesundheitsID |
 | [Zero-Trust-Architektur (gemKPT_Zero_Trust)](https://gemspec.gematik.de/docs/TI2.0/gemKPT_Zero_Trust/gemKPT_Zero_Trust_V1.0.0/) | Feinkonzept Zero Trust für die TI | TI-Gateway, TI 2.0 |
 | [Spezifikation ZETA (Entwurf V1.2.0_CC)](https://gemspec.gematik.de/downloads/prereleases/Draft_ZETA_25_3/gemSpec_ZETA_V1.2.0_CC.pdf) | Zero Trust Access, Einordnung in die TI 2.0 (öffentlicher Entwurf) | TI 2.0 |
+| [Spezifikation ZETA (gemSpec_ZETA)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_ZETA/latest/) | freigegebene Fassung zum Entwurf: Anmeldung am ZETA Guard, Access Token | `zeta`, Ablauf `zeta` |
 | [Whitepaper „Arena für digitale Medizin“ (TI 2.0)](https://www.gematik.de/media/gematik/Medien/Telematikinfrastruktur/Dokumente/gematik_Whitepaper_Arena_digitale_Medizin_TI_2.0_Web.pdf) | Zielbild TI 2.0, Hintergrund für TI-Gateway und Zero Trust | TI-Gateway |
-| [Glossar der TI](https://fachportal.gematik.de/glossar) | Begriffsdefinitionen (PDF: [gemGlossar V5.2.0](https://fachportal.gematik.de/fileadmin/Fachportal/Glossar/gemGlossar_V5.2.0.pdf)) | Begriffe in Spec und App |
+| [Glossar der TI](https://fachportal.gematik.de/glossar) | Begriffsdefinitionen (PDF: [gemGlossar V5.2.0](https://fachportal.gematik.de/fileadmin/Fachportal/Glossar/gemGlossar_V5.2.0.pdf)) | Begriffe in der App |
 | [Spezifikationsübersicht](https://gemspec.gematik.de/docs/gemSpec/) | Verzeichnis aller Spezifikationen | allgemein |
 
 ## 2. Zugang zur TI und Netz
@@ -38,6 +40,7 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 | [Fachportal: Konnektor / TI-Gateway](https://fachportal.gematik.de/hersteller-anbieter/komponenten-dienste/konnektor) | Konnektor, TI-Gateway | `kon`, `gateway`, X-1 |
 | [Spezifikation Konnektor (gemSpec_Kon)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_Kon/latest/) | Konnektor inkl. Anbindungsmodus (InReihe/Parallel), SIS, Infomodell, Kartenterminal-Verwaltung | `kon`, 8, P-17 bis P-20, P-29, P-30 |
 | [Feature TI-Gateway (gemF_TI-Gateway)](https://gemspec.gematik.de/docs/gemF/gemF_TI-Gateway/gemF_TI-Gateway_V1.7.0/index.html) | Zugangsmodul, virtuelle HSK-Instanz je Nutzer, Zugang nur über VPN | `gateway` |
+| [Feature Personalisierung HSM-B (gemF_Personalisierung_HSM-B)](https://gemspec.gematik.de/docs/gemF/gemF_Personalisierung_HSM-B/latest/) | HSM-B im TI-Gateway statt gesteckter SMC-B | HSM-B, K-10 |
 | [Feature Highspeed-Konnektor (gemF_Highspeed-Konnektor)](https://gemspec.gematik.de/docs/gemF/gemF_Highspeed-Konnektor/gemF_Highspeed-Konnektor_V1.2.0/) | Highspeed-Konnektor (HSK), Integration ins TI-Gateway. Kein eigenes Gerät mehr (Issue #211) | `gateway` |
 | [Produkttypsteckbrief Highspeed-Konnektor](https://gemspec.gematik.de/docs/gemProdT/gemProdT_Kon_Highspeed/latest/) | verbindliche Dokumente und Versionen des HSK, der zum TI-Gateway gehört (Issue #211) | `gateway` |
 | [Produkttypsteckbrief Konnektor](https://gemspec.gematik.de/docs/gemProdT/gemProdT_Kon_PTV6/latest/index.html) | verbindliche Dokumente des Konnektors inkl. Fachmodule NFDM/AMTS | `kon` |
@@ -125,7 +128,6 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 | Quelle | Inhalt | Bezug |
 |---|---|---|
 | [KBV: Welche Dokumente stellen Praxen in die ePA ein?](https://www.kbv.de/praxis/tools-und-services/praxisnachrichten/2025/07-31/neue-serie-alles-nur-eine-frage-welche-dokumente-stellen-praxen-in-die-epa-ein) | eAU-Kopie in der ePA nur auf Wunsch. KBV ist Körperschaft des öffentlichen Rechts, kein Drittanbieter. Bei Gelegenheit durch eine gematik-Quelle ersetzen | ePA-Aktionen |
-
 | [CGM MANAGED TI: Leistungsbeschreibung](https://www.cgm.com/_Resources/Persistent/dffee881638621deba286b19c37401f6f035b5e1/CGM%20MANAGED%20TI%20Leistungsbeschreibung.pdf) | Anbindung von Primärsystemen (vor Ort und in der Cloud) an die TI über ein Rechenzentrum. Anbieterunterlage, keine gematik-Quelle | SaaS, Schlüssel `CGM_ManagedTI` |
 | [Concat TIaaS: Leistungsbeschreibung](https://www.concat.de/wp-content/uploads/2023/11/Concat_TIaaS_Leistungsbeschreibung_202311.pdf) | TI als Dienst im Rechenzentrum, Verbindung geht vom Endgerät aus. Anbieterunterlage, keine gematik-Quelle | SaaS, Schlüssel `Concat_TIaaS` |
 
@@ -143,7 +145,7 @@ Aus der Recherche. Eingearbeitet ins [Regelwerk](./regelwerk.md) am 2026-11-03 (
 
 | Erkenntnis | Quelle | Auswirkung |
 |---|---|---|
-| Die Fachmodule NFDM und AMTS (eMP) sind fester Teil des Konnektors | gemSpec_FM_NFDM, Produkttypsteckbrief Konnektor | Mockup ist richtig: NFDM/eMP laufen über den Konnektor, aber ohne VPN und Fachdienst. Spec korrigieren |
+| Die Fachmodule NFDM und AMTS (eMP) sind fester Teil des Konnektors | gemSpec_FM_NFDM, Produkttypsteckbrief Konnektor | Mockup ist richtig: NFDM/eMP laufen über den Konnektor, aber ohne VPN und Fachdienst |
 | Der Konnektor verwaltet die Kartenterminals. Die gSMC-K authentisiert ihn gegenüber VPN-Zugangsdienst, Kartenterminal und HBA | gemKPT_Arch_TIP | stützt P-18 (Zertifikat gSMC-K) |
 | Ein eHealth-KT braucht ein Pairing mit dem Konnektor und hält höchstens zu **einem** Konnektor gleichzeitig eine Verbindung | gemSpec_KT | stützt P-30 und die neue Regel G-4 (KT nur an einem Konnektor) |
 | Ein Arbeitsplatz hat normalerweise genau ein Kartenterminal. Aufrufe tragen Mandant, Clientsystem und Arbeitsplatz | gemILF_PS | stützt P-29 (Infomodell) |

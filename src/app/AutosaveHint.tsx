@@ -2,7 +2,7 @@ import { dismissAutosave, useAutosave } from "../store";
 import { Button } from "../ui/Button";
 
 /**
- * Hinweis auf die Grenzen des Autosave beim ersten Start (plan.md, D34).
+ * Hinweis auf die Grenzen des Autosave beim ersten Start (D34).
  * Bewusst nicht modal: Er blockiert nichts und bleibt, bis er bestätigt wird.
  */
 export function AutosaveHint() {

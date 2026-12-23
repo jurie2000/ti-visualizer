@@ -4,7 +4,7 @@ import { z } from "zod";
 // und löst dabei eine CSP-Verletzung aus. Ohne JIT entfällt die Probe.
 z.config({ jitless: true });
 
-// Grenzen aus plan.md, „Sicherheit beim Öffnen fremder Dateien“
+// Grenzen gegen überlange oder schädliche Dateien beim Öffnen
 export const LIMITS = {
   nodes: 500,
   edges: 2000,

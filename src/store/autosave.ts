@@ -13,7 +13,7 @@ import { useOpen } from "./openFile";
 import { useSettings } from "./settingsStore";
 import { useTopology } from "./topologyStore";
 
-/** Genau ein Stand (plan.md, D34): ein fester Schlüssel, keine Liste. */
+/** Genau ein Stand (D34): ein fester Schlüssel, keine Liste. */
 const KEY_STAND = "autosave";
 /** Merkt, dass der Hinweis auf die Grenzen schon gezeigt wurde. */
 const KEY_HINWEIS = "autosave-hinweis";

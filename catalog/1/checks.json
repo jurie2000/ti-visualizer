@@ -148,7 +148,7 @@
     "name": "HBA oder SMC-B nicht freigeschaltet",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Ohne eingegebene PIN können HBA und SMC-B weder signieren noch sich ausweisen. Schalte die Karte am Kartenterminal frei.",
+    "explanation": "Ohne eingegebene PIN können HBA und SMC-B weder signieren noch sich ausweisen. Stecke die Karte neu und wähle „per PIN freigeschaltet“.",
     "source": ["gemILF_PS_AMTS", "gemILF_PS"],
     "status": "bestätigt"
   },

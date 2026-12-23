@@ -4,7 +4,7 @@ Der TI Visualizer ist ein Baukasten im Browser, mit dem du die deutsche **Telema
 
 **[App öffnen](https://jurie2000.github.io/ti-visualizer/)** (ohne Anmeldung und Installation)
 
-![Eine Arztpraxis auf der Canvas: Praxissoftware, Kartenterminals und Konnektor sind über den VPN-Zugangsdienst mit den Fachdiensten der TI verbunden](docu/bilder/canvas.png)
+![Eine Arztpraxis auf der Canvas: PVS, Kartenterminals und Konnektor sind über den VPN-Zugangsdienst mit den Fachdiensten der TI verbunden](docu/bilder/canvas.png)
 
 ## Was du damit machen kannst
 

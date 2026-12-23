@@ -848,9 +848,9 @@ Schritt stehen im Mockup und werden in den Katalog übernommen.
 | `vsdm2` | P→ZETA Guard Zugriff mit Access Token und PoPP-Token (über das Internet) · ZETA Guard→VSDM 2.0 Abfrage · VSDM 2.0→P Versichertenstammdaten | plausibel | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
 | `notfalldaten` | P→K Fachmodul NFDM (SOAP) · K→T Schreib-/Leseauftrag (SICCT) · T→K eGK bestätigt · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSpec_FM_NFDM |
 | `emp` | P→K Fachmodul AMTS (ReadMP/WriteMP) · K→T C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN · T→K · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSysL_AMTS_A, gemILF_PS_AMTS |
-| `eau` | P→CM eAU (SMTP) · CM→K Signatur mit HBA (QES) über T · CM→K Verschlüsselung mit der SMC-B · CM→KIM (mTLS, über K→V) · KIM→Krankenkasse · Krankenkasse→KIM→P Quittung | bestätigt | gemSpec_CM_KOMLE, PM eAU, KIM-DK |
-| `kim` | wie `eau`, Empfänger aus dem VZD. HBA-Signatur nur beim eArztbrief. Verschlüsselung mit der SMC-B (bei der KIM-Nachricht auch mit dem HSM-B), Versand durch den VPN-Tunnel des Zugangs (beim TI-Gateway das integrierte Zugangsmodul) | plausibel | gemSpec_CM_KOMLE, gemSpec_VZD_FHIR_Directory |
-| `kimAbholen` | P→CM Abruf (POP3) · KIM→CM Nachricht durch den VPN-Tunnel, der Fachdienst löscht sie · CM→K Entschlüsseln mit SMC-B oder HSM-B · CM→P Übergabe | plausibel | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
+| `eau` | P→K Signaturauftrag · K→T QES mit dem HBA · K→P signierte eAU · P→VZD KIM-Adresse der Krankenkasse (über K→V) · P→CM eAU (SMTP) · CM→K Nachricht mit der SMC-B signieren und mit den Zertifikaten von Empfänger und Absender verschlüsseln · CM→KIM (mTLS, über K→V) · KIM→Krankenkasse · Krankenkasse→KIM→CM→P Quittung | bestätigt | gemSpec_CM_KOMLE, KBV Technische Anlage eAU, PM eAU, KIM-DK |
+| `kim` | P→K QES mit dem HBA, nur beim eArztbrief · P→CM Nachricht (SMTP) · CM→VZD Empfänger · CM→K signieren mit der SMC-B (bei der KIM-Nachricht auch mit dem HSM-B) und verschlüsseln wie bei `eau` · CM→KIM durch den VPN-Tunnel des Zugangs (beim TI-Gateway das integrierte Zugangsmodul) | plausibel | gemSpec_CM_KOMLE, gemSpec_VZD_FHIR_Directory |
+| `kimAbholen` | P→CM Abruf (POP3) · KIM→CM Nachricht durch den VPN-Tunnel, der Fachdienst löscht sie (Vereinfachung, belegt ist nur das Löschen nach Fristablauf: gemSpec_FD_KOMLE Kap. 3.8) · CM→K Entschlüsseln mit SMC-B oder HSM-B · CM→P Übergabe | plausibel | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 | `epa` | P→K Authentisierung mit der SMC-B · Befugnis prüfen (Prüfungsnachweis oder PoPP) · P→ePA Dokument bzw. Abfrage (VAU, FHIR, über K→V) · ePA→P | Vereinfachung | gemILF_PS_ePA, gemSpec_Aktensystem_ePAfueralle |
 | `tim` | Client→TI-Messenger-FD (Matrix, Internet) · FD→FD des Empfängers (Föderation über VZD) · Zustellung | plausibel | gemSpec_TI-M_Basis |
 | `erezeptEinloesen` | eGK-Weg: P→K ReadVSD mit eGK · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Abruf mit Prüfungsnachweis (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink |
@@ -876,6 +876,13 @@ den Identity-Token beim IDP. Die Signatur macht im Modell die SMC-B im
 Kartenterminal der Praxis (das HSM-B im TI-Gateway ist für diese Aktion nicht modelliert; `zetaHsmb` (Issue #254) nutzt es).
 Alte Dateien mit einer Kante am entfallenen Anschluss `ti` laden weiter, die
 Kante entfällt mit Hinweis. Status: plausibel (gemSpec_IDP_FD, gemSpec_ZETA).
+
+Auslegung (2026-12-23, Issue #275), KIM: Die QES mit dem HBA löst das
+Primärsystem vor dem Versand über den Zugang aus, nicht das KIM-Clientmodul
+(KBV, Technische Anlage eAU P4-01, P5-02). Für den eArztbrief ist das aus der
+eAU abgeleitet, darum bleibt `kim` plausibel. Die SMC-B signiert die Nachricht,
+verschlüsselt wird mit den Zertifikaten von Empfänger und Absender (KOM-LE-A_2299-03,
+KOM-LE-A_2022-02).
 
 Rollenbindung: Knoten werden über den Pfad nach 6.0 bestimmt, nicht
 über „erstes passendes Gerät der Topologie“ wie im Mockup. Gibt es mehrere

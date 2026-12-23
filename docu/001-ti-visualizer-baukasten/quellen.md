@@ -99,6 +99,7 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 | [Spezifikation KOM-LE-Fachdienst (gemSpec_FD_KOMLE)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_FD_KOMLE/latest/) | KIM-Fachdienst | `kim` |
 | [Fachverfahren und Dienstkennungen KIM](https://fachportal.gematik.de/test-und-serviceprodukte/fachverfahren-und-dienstkennungen-kim) | eAU-Dienstkennungen, Empfänger Krankenkasse | Ablauf `eau`, Krankenkasse (neu) |
 | [gematik-Pressemitteilung eAU](https://www.gematik.de/newsroom/news-detail/pressemitteilung-krankmeldung-an-krankenkasse-jetzt-digital) | eAU per KIM an die Krankenkasse, Adresse über IK | Ablauf `eau` |
+| [KBV: Technische Anlage eAU](https://update.kbv.de/ita-update/DigitaleMuster/eAU/KBV_ITA_VGEX_Technische_Anlage_eAU.pdf) | Signatur und Versand der eAU durch das Primärsystem (P4-01, P5-02) | Ablauf `eau` |
 | [gematik: TI-Messenger](https://www.gematik.de/anwendungen/ti-messenger) | TI-Messenger im Überblick | `tim` |
 | [Fachportal: TI-Messenger](https://fachportal.gematik.de/anwendungen/ti-messenger) | Registrierung von Organisationen per SMC-B | TIM-Aktion |
 | [gematik: Pflege-FAQ](https://www.gematik.de/pflege/faq) | TI-Anbindung und Anwendungen in der Pflege | `pflege` |

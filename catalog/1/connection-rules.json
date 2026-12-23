@@ -43,7 +43,7 @@
     "b": {
       "types": ["internet"]
     },
-    "source": ["FP_eHealth-CardLink"],
+    "source": ["FP_eHealth-CardLink", "gemSpec_eHealth-CardLink"],
     "status": "bestätigt"
   },
   {
@@ -88,7 +88,7 @@
       "types": ["switch", "router"]
     },
     "source": ["DVO"],
-    "status": "plausibel",
+    "status": "bestätigt",
     "kinds": {
       "b": ["eth"]
     }
@@ -181,8 +181,8 @@
     "b": {
       "capability": "zugang"
     },
-    "source": ["DVO"],
-    "status": "plausibel"
+    "source": ["DVO", "Betriebsarten"],
+    "status": "bestätigt"
   },
   {
     "id": "erl-router-internet",
@@ -192,7 +192,7 @@
     "b": {
       "types": ["internet"]
     },
-    "source": ["Betriebsarten"],
+    "source": ["Betriebsarten", "gemSpec_Kon"],
     "status": "bestätigt"
   },
   {
@@ -218,7 +218,7 @@
       "capability": "zugang"
     },
     "source": ["Betriebsarten"],
-    "status": "bestätigt"
+    "status": "plausibel"
   },
   {
     "id": "erl-zugang-router",
@@ -247,7 +247,7 @@
       "a": ["tun"],
       "b": ["tun"]
     },
-    "source": ["Arch"],
+    "source": ["Arch", "gemSpec_Kon"],
     "status": "Vereinfachung"
   },
   {
@@ -317,7 +317,8 @@
       "gemSpec_eRp_FdV",
       "gemSpec_IDP_Sek",
       "gemSpec_PoPP_Service",
-      "gemSpec_TI-M_Basis"
+      "gemSpec_TI-M_Basis",
+      "gemSpec_TI-Messenger-FD"
     ],
     "status": "bestätigt"
   },
@@ -329,8 +330,8 @@
     "b": {
       "types": ["idp"]
     },
-    "source": ["gemSpec_IDP_FD", "gemSpec_ZETA"],
-    "status": "plausibel"
+    "source": ["gemSpec_IDP_FD", "gemSpec_ZETA", "gemSpec_eRp_FdV"],
+    "status": "bestätigt"
   },
   {
     "id": "erl-internet-zeta",
@@ -340,8 +341,8 @@
     "b": {
       "types": ["zeta"]
     },
-    "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
-    "status": "plausibel"
+    "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP", "gemSpec_PoPP_Service"],
+    "status": "bestätigt"
   },
   {
     "id": "erl-mobil-internet",
@@ -363,7 +364,7 @@
       "types": ["vsdm2"]
     },
     "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP", "gemSpec_VSDM_2"],
-    "status": "plausibel"
+    "status": "bestätigt"
   },
   {
     "id": "erl-erpapp-erp",

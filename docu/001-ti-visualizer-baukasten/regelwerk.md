@@ -383,7 +383,7 @@ alte Verweise eindeutig bleiben.
 | G-1 | Keine Verbindung eines Geräts mit sich selbst | Ein Gerät kann nicht mit sich selbst verbunden werden. | Vereinfachung | keine (Editorregel) |
 | G-2 | Keine doppelte Verbindung zwischen denselben Geräten | Diese beiden Geräte sind bereits verbunden. | Vereinfachung | keine (Editorregel) |
 | G-3 | Es gibt ein freies, verträgliches Anschlusspaar (2.3) | ‹Gerät› hat keinen freien passenden Anschluss mehr. | Vereinfachung | DVO |
-| G-4 | Ein eHealth-KT ist mit höchstens **einem** Zugang gepairt | Ein Kartenterminal arbeitet immer nur mit einem Konnektor zusammen. | bestätigt | gemSpec_KT |
+| G-4 | Ein eHealth-KT ist mit höchstens **einem** Zugang gepairt (ein zusätzliches Wartungs-Pairing nach gemSpec_KT Kap. 2.5.2.4 ist nicht modelliert) | Ein Kartenterminal arbeitet immer nur mit einem Konnektor zusammen. | bestätigt | gemSpec_KT |
 
 ### 4.2 Erlaubnisliste
 
@@ -401,7 +401,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 | eHealth-KT | Zugang | bestätigt | gemSpec_KT, gemSpec_Kon |
 | eHealth-KT | Switch, Router-LAN | bestätigt (KT im LAN) | gemSpec_KT, DVO |
 | eHealth-CardLink | Zugang | bestätigt (verhält sich wie ein Kartenterminal) | gemSpec_eHealth-CardLink (A_24769) |
-| eHealth-CardLink | Internet | bestätigt (Dienst im Internet) | FP eHealth-CardLink |
+| eHealth-CardLink | Internet | bestätigt (Dienst im Internet) | FP eHealth-CardLink, gemSpec_eHealth-CardLink (A_24600) |
 | Mobiles KT | PVS, KIS, AVS, Pflege (logisch `app`; Kurzweg im Modus Einfach, zur Datenübergabe) | bestätigt | gemSpec_MobKT |
 | Mobiles KT | PC (USB) | bestätigt | gemSpec_MobKT |
 
@@ -410,7 +410,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
 | PVS, KIS, AVS, Pflege | Zugang | bestätigt | gemILF_PS, KH |
-| PC, Server | Switch, Router-LAN | plausibel | DVO |
+| PC, Server | Switch, Router-LAN | bestätigt | DVO (Kap. 4.2.1) |
 | PVS, KIS, AVS, Pflege, RIS, LIS | PC, Server, Cloud-Server, Dienst-Smartphone (läuft auf) | Vereinfachung | gemILF_PS |
 | PC | Cloud-Server (Zugriff über das Internet, SaaS) | Vereinfachung | gemILF_PS |
 | Cloud-Server | Internet | Vereinfachung (Issue #221) | CGM_ManagedTI, Concat_TIaaS |
@@ -428,16 +428,18 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
-| Switch | Switch, Router-LAN, Access Point, Firewall, Zugang | plausibel | DVO |
-| Router (WAN) | Internet | bestätigt | Betriebsarten |
-| Firewall | Router-LAN, Switch, Zugang | bestätigt (Parallelbetrieb) | Betriebsarten |
+| Switch | Switch, Router-LAN, Access Point, Firewall | plausibel | DVO |
+| Switch | Zugang | bestätigt | DVO, Betriebsarten |
+| Router (WAN) | Internet | bestätigt | Betriebsarten, gemSpec_Kon (TIP1-A_4736-02) |
+| Firewall | Router-LAN, Switch | bestätigt (Parallelbetrieb) | Betriebsarten |
+| Firewall | Zugang | plausibel (die Quelle fordert die Firewall, nennt aber keinen Platz direkt am Zugang) | Betriebsarten |
 
 **Zugang zur TI**
 
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
 | Zugang (WAN) | Router (Weg ins Internet, im Reihenbetrieb zwischen LAN und Router) | bestätigt | Betriebsarten, gemSpec_Kon |
-| Zugang | VPN-Zugangsdienst (direkt, über `tun`; Auslegung 2026-11-21, Issue #221: nur `tun` an `tun`, damit der WAN-Anschluss des Zugangs für das Internet frei bleibt) | Vereinfachung: in Wirklichkeit über Router und Internet | Arch |
+| Zugang | VPN-Zugangsdienst (direkt, über `tun`; Auslegung 2026-11-21, Issue #221: nur `tun` an `tun`, damit der WAN-Anschluss des Zugangs für das Internet frei bleibt) | Vereinfachung: in Wirklichkeit über Router und Internet | Arch, gemSpec_Kon (TIP1-A_4778) |
 | VPN-Zugangsdienst | Internet | bestätigt | Arch |
 | VPN-Zugangsdienst | Zentrales Netz | bestätigt | Arch |
 | VPN-Zugangsdienst | VSDM, E-Rezept, KIM, ePA (direkt) | Vereinfachung: in Wirklichkeit über das Zentrale Netz | Arch |
@@ -451,7 +453,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 |---|---|---|---|
 | Zentrales Netz | DNS, NTP, VZD, TSL/OCSP, VSDM, E-Rezept, KIM, ePA | bestätigt | gemSpec_Net, Arch |
 | KIM-Fachdienst | Krankenkasse | plausibel (Krankenkasse hat eigenen KIM-Zugang) | KIM-DK, PM eAU |
-| E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | Internet | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis |
+| E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | Internet | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis, gemSpec_TI-Messenger-FD |
 | E-Rezept-App | E-Rezept-FD (direkt) | Vereinfachung: in Wirklichkeit über das Internet | gemSpec_eRp_FdV |
 | ePA-App | ePA (direkt) | Vereinfachung: in Wirklichkeit über das Internet | gemSpec_Aktensystem_ePAfueralle |
 | E-Rezept-App, ePA-App | Internet, sektoraler IDP | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek |
@@ -460,9 +462,9 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
-| Internet | ZETA Guard | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
-| Internet | IDP | plausibel | gemSpec_IDP_FD, gemSpec_ZETA |
-| ZETA Guard | VSDM 2.0 | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_VSDM_2 |
+| Internet | ZETA Guard | bestätigt | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service (Kap. 2.3) |
+| Internet | IDP | bestätigt | gemSpec_IDP_FD, gemSpec_ZETA, gemSpec_eRp_FdV (Kap. 3.2, 5.1.6) |
+| ZETA Guard | VSDM 2.0 | bestätigt | gemSpec_ZETA (Kap. 5.18), Info_VSDM2_ZETA_PoPP, gemSpec_VSDM_2 (Kap. 4.2) |
 
 Internet ↔ PoPP steht schon in der Zeile der Dienste mit Internetzugang
 (oben), Internet ↔ IDP ist die Zeile in der Tabelle. Auslegung (2026-11-19): ZETA Guard und PoPP sind ohne VPN über
@@ -494,7 +496,7 @@ und K-6 in Abschnitt 5.
 | V-15 | Versicherten-App an Zugang oder Primärsystem | Versicherte nutzen ihre Apps über das Internet, nicht über die Infrastruktur der Praxis. | bestätigt | gemSpec_eRp_FdV |
 | V-16 | Zentrale Dienste direkt ins lokale Netz | Zentrale Dienste der TI liegen im Zentralen Netz und sind nur über Konnektor oder TI-Gateway erreichbar. | bestätigt | Arch, gemSpec_Net |
 | V-17 | Zugang an Zugang | Eine Einrichtung nutzt ihre Konnektoren unabhängig voneinander. Sie werden nicht miteinander verbunden. | plausibel | gemSpec_Kon |
-| V-18 | Kartenterminal an Kartenterminal | Kartenterminals werden nicht hintereinander geschaltet. | bestätigt | gemSpec_KT |
+| V-18 | Kartenterminal an Kartenterminal | Kartenterminals werden nicht hintereinander geschaltet. | plausibel (indirekt, TIP1-A_3067) | gemSpec_KT |
 | V-19 | TI-Messenger-FD an VPN-Zugangsdienst oder Zentrales Netz | Der TI-Messenger läuft über das Internet, nicht über den VPN-Zugangsdienst. | plausibel | gemSpec_TI-M_Basis |
 | V-20 | Router an Router | Eine Einrichtung hat in diesem Modell einen Internet-Router. Weitere Netzgeräte hängen am Switch. | Vereinfachung | DVO |
 | V-21 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS), Kartenterminal (auch mobil, CardLink) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an ZETA Guard, PoPP-Service, IDP oder VSDM 2.0 | Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service |

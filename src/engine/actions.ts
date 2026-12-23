@@ -83,10 +83,15 @@ function needZugang(ctx: Ctx): string | undefined {
     return ctx.topology.nodes.some((n) =>
       caps(ctx.catalog, n).includes("zugang"),
     )
-      ? "Kein Zugang erreichbar."
-      : "Kein Zugang (Konnektor oder TI-Gateway) im Netz.";
+      ? "Konnektor oder TI-Gateway ist nicht erreichbar."
+      : "Im Netz fehlt ein Konnektor oder TI-Gateway.";
   return (
-    reach(ctx, ctx.trigger.id, [ctx.zugang], "Kein Zugang erreichbar.") ??
+    reach(
+      ctx,
+      ctx.trigger.id,
+      [ctx.zugang],
+      "Konnektor oder TI-Gateway ist nicht erreichbar.",
+    ) ??
     (ctx.advanced
       ? gatewayGrund(ctx.trigger, ctx.topology, ctx.catalog)
       : undefined)
@@ -134,7 +139,7 @@ function needCard(
       (k) => cardState(ctx.topology, k.id, kind).plugged,
     );
     if (hidden)
-      return `${nameOf(ctx, hidden.id)} ist nicht gepairt, die ${CARD_NAMES[kind]} ist unsichtbar (P-30).`;
+      return `${nameOf(ctx, hidden.id)} hat kein Pairing, die ${CARD_NAMES[kind]} ist deshalb unsichtbar (P-30).`;
     if (readers.length > 0) return `Keine ${CARD_NAMES[kind]} gesteckt.`;
     return (
       keinHalter(ctx) ??
@@ -212,7 +217,7 @@ function unmet(ctx: Ctx, e: Expr): string | undefined {
                   ctx,
                   ctx.zugang,
                   vpn,
-                  "Der Zugang hat keinen Weg zum VPN-Zugangsdienst.",
+                  "Der Konnektor hat keinen Weg zum VPN-Zugangsdienst.",
                 );
         return (
           weg ??

@@ -9,12 +9,12 @@ interface Props {
   onClose: () => void;
 }
 
-/** „Welches Terminal?“: die Karte steckt in mehreren Terminals des Zugangs. */
+/** „Welches Kartenterminal?“: die Karte steckt in mehreren Terminals des Zugangs. */
 export function TerminalDialog({ options, onChoose, onClose }: Props) {
   return (
     <Dialog
       open={options.length > 0}
-      title="Welches Terminal?"
+      title="Welches Kartenterminal?"
       onClose={onClose}
     >
       {options.length > 0 && <Form options={options} onChoose={onChoose} />}

@@ -103,7 +103,7 @@ export function LexiconPage({ entry }: { entry?: string }) {
                 id="lexsuche"
                 type="search"
                 value={q}
-                placeholder="z. B. Konnektor, SMC-B, KIM …"
+                placeholder="Konnektor, SMC-B, KIM …"
                 onChange={(e) => {
                   setQ(e.target.value);
                 }}

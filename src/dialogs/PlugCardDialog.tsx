@@ -140,7 +140,7 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
       <p className="tiv-plug__lead">
         {egkOnly || hsm
           ? "Wähle die Karte, ihr Ablaufdatum und den Sperrstatus."
-          : "Wähle die Karte, ihr Ablaufdatum, den PIN-Status und den Sperrstatus. Nach dem Stecken steckt die Karte im Terminal."}
+          : "Wähle die Karte, ihr Ablaufdatum, den PIN-Status und den Sperrstatus."}
       </p>
       <fieldset className="tiv-plug__kinds">
         <legend>Kartenart</legend>

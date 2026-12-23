@@ -179,7 +179,9 @@ test.describe("datei", { tag: "@datei" }, () => {
     await page.goto("./");
     // Erster Start: Hinweis auf die Grenzen, bis er bestätigt wird
     await expect(
-      page.getByRole("complementary", { name: "Hinweis zum Autosave" }),
+      page.getByRole("complementary", {
+        name: "Hinweis zur automatischen Sicherung",
+      }),
     ).toBeVisible();
     await praxis(page).click();
     await page.getByRole("button", { name: "Erweitert" }).click();

@@ -20,7 +20,7 @@ export function AutosaveDialog({ onRestored }: { onRestored: () => void }) {
   useEffect(() => {
     if (failed)
       toast.show(
-        "Der Autosave ist nicht möglich (Speicher voll oder privater Modus). Speichern Sie als Datei.",
+        "Die automatische Sicherung ist nicht möglich (Speicher voll oder privater Modus). Speichere deinen Stand als Datei.",
         "error",
       );
   }, [failed, toast]);
@@ -34,15 +34,15 @@ export function AutosaveDialog({ onRestored }: { onRestored: () => void }) {
       title={
         start?.kind === "wiederherstellen"
           ? "Letzten Stand wiederherstellen?"
-          : "Autosave nicht lesbar"
+          : "Gesicherter Stand nicht lesbar"
       }
       onClose={close}
     >
       {start?.kind === "wiederherstellen" && (
         <>
           <p>
-            Beim letzten Besuch wurde ein Arbeitsstand in diesem Browser
-            gesichert. Möchten Sie ihn wiederherstellen?
+            In diesem Browser ist ein Stand von deinem letzten Besuch gesichert.
+            Möchtest du ihn wiederherstellen?
           </p>
           {start.findings.length > 0 && (
             <>

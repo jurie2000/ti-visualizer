@@ -408,7 +408,7 @@
         "from": "K",
         "to": "vsdm",
         "label": "Prüfungsnachweis holen",
-        "text": "Der Zugang fragt beim VSDM-Fachdienst an und erhält den Prüfungsnachweis. Er belegt, dass die eGK gültig ist und geprüft wurde.",
+        "text": "Der Zugang (Konnektor oder TI-Gateway) fragt beim VSDM-Fachdienst an und erhält den Prüfungsnachweis. Dieser belegt, dass die eGK gültig ist und geprüft wurde.",
         "tech": "durch den VPN-Tunnel"
       },
       {
@@ -582,7 +582,7 @@
         "from": "K",
         "to": "vsdm",
         "label": "Prüfungsnachweis holen",
-        "text": "Der Zugang fragt beim VSDM-Fachdienst an und erhält den Prüfungsnachweis. Er belegt, dass die eGK gültig ist und geprüft wurde.",
+        "text": "Der Zugang (Konnektor oder TI-Gateway) fragt beim VSDM-Fachdienst an und erhält den Prüfungsnachweis. Dieser belegt, dass die eGK gültig ist und geprüft wurde.",
         "tech": "durch den VPN-Tunnel"
       },
       {
@@ -641,7 +641,7 @@
         "from": "K",
         "to": "vsdm",
         "label": "Prüfungsnachweis holen",
-        "text": "Der Zugang fragt beim VSDM-Fachdienst an und erhält den Prüfungsnachweis. Er belegt, dass die eGK gültig ist und geprüft wurde.",
+        "text": "Der Zugang (Konnektor oder TI-Gateway) fragt beim VSDM-Fachdienst an und erhält den Prüfungsnachweis. Dieser belegt, dass die eGK gültig ist und geprüft wurde.",
         "tech": "durch den VPN-Tunnel"
       }
     ],

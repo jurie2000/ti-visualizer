@@ -62,8 +62,8 @@ export function ViewPanel() {
   return (
     <div className="tiv-view">
       <p className="tiv-dbody">
-        Wähle ein Gerät oder eine Verbindung. Ein Rechtsklick auf ein Gerät —
-        oder <kbd>Shift</kbd>+<kbd>F10</kbd> — öffnet die möglichen Aktionen.
+        Wähle ein Gerät oder eine Verbindung. Ein Rechtsklick auf ein Gerät oder{" "}
+        <kbd>Umschalt</kbd>+<kbd>F10</kbd> öffnet die möglichen Aktionen.
       </p>
       <section aria-label="Verbindungsarten">
         <h4>Verbindungsarten</h4>

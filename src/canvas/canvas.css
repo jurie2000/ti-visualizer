@@ -117,6 +117,8 @@
   border-radius: 999px;
 }
 .tiv-chip--expired,
+.tiv-chip--revoked,
+.tiv-chip--blocked,
 .tiv-chip--locked {
   border-style: dashed;
   border-width: 2px;
@@ -146,6 +148,8 @@
   border-radius: 999px;
 }
 .tiv-mark--expired,
+.tiv-mark--revoked,
+.tiv-mark--blocked,
 .tiv-mark--locked {
   color: var(--tiv-error-fg);
   background: var(--tiv-error-bg);

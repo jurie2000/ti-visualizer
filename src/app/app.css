@@ -1153,6 +1153,8 @@ a.tiv-btn {
   border-color: var(--tiv-cat-card);
 }
 .tiv-cards .tiv-chip--expired,
+.tiv-cards .tiv-chip--revoked,
+.tiv-cards .tiv-chip--blocked,
 .tiv-cards .tiv-chip--locked {
   border-color: var(--tiv-error-fg);
 }
@@ -1529,6 +1531,15 @@ a.tiv-btn {
   background: var(--tiv-ok-bg);
   border-color: var(--tiv-ok-bd);
   box-shadow: inset 0 0 0 1px var(--tiv-ok-bd);
+}
+.tiv-plug__pin--bad:has(input:checked) {
+  color: var(--tiv-error-fg);
+  background: var(--tiv-error-bg);
+  border-color: var(--tiv-error-fg);
+  box-shadow: inset 0 0 0 1px var(--tiv-error-fg);
+}
+.tiv-plug__pin:has(input:disabled) {
+  opacity: 0.6;
 }
 .tiv-plug__pin:has(input:focus-visible) {
   outline: var(--tiv-focus-width) solid var(--tiv-focus);

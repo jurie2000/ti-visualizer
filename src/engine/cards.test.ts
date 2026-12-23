@@ -109,6 +109,33 @@ describe("Karten-Engine (T-106)", () => {
     ).toBe("ready");
   });
 
+  it("[K-11] gesperrte PIN: gesteckt, aber nicht freigeschaltet, auch wenn `unlocked` gesetzt ist", () => {
+    const t = topo(
+      node("kt1", "kt", [{ ...hba, unlocked: true, pinBlocked: true }]),
+    );
+    expect(cardState(t, "kt1", "hba")).toMatchObject({
+      state: "blocked",
+      plugged: true,
+      message:
+        "HBA: PIN nach drei Fehlversuchen gesperrt, Entsperren mit der PUK.",
+    });
+  });
+
+  it("[K-12] gesperrte Karte zählt als nicht gesteckt, Ablauf geht vor", () => {
+    const t = topo(
+      node("kt1", "kt", [
+        { ...egk, revoked: true },
+        { ...smcb, revoked: true, expires: "2020-01-01" },
+      ]),
+    );
+    expect(cardState(t, "kt1", "egk")).toMatchObject({
+      state: "revoked",
+      plugged: false,
+      message: "eGK ist gesperrt, OCSP meldet das Zertifikat als ungültig.",
+    });
+    expect(cardState(t, "kt1", "smcb").state).toBe("expired");
+  });
+
   it("[K-5] SMC-B steckt dauerhaft: bleibt gesteckt, ohne Meldung; Ziehen nur ausdrücklich", () => {
     const t = plugged(topo(node("kt1", "kt")), "kt1", smcb);
     expect(cardState(t, "kt1", "smcb")).toMatchObject({

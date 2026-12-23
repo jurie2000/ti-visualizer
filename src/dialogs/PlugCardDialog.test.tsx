@@ -112,6 +112,38 @@ describe("Karten stecken und ziehen", () => {
     expect(nodeEl().getByText("HBA nicht freigeschaltet")).toBeInTheDocument();
   });
 
+  it("[K-11] [K-12] Dialog setzt PIN gesperrt und Karte gesperrt, Marken zeigen es im Text (#286)", async () => {
+    const user = userEvent.setup();
+    render(app);
+    await user.click(plugButton());
+    let dlg = await screen.findByRole("dialog", { name: "Karte stecken" });
+    // eGK: keine gesperrte PIN zur Auswahl
+    expect(
+      within(dlg).queryByRole("checkbox", { name: /PIN gesperrt/ }),
+    ).toBeNull();
+    await user.click(within(dlg).getByRole("radio", { name: /^HBA/ }));
+    await user.click(
+      within(dlg).getByRole("checkbox", { name: /PIN gesperrt/ }),
+    );
+    expect(
+      within(dlg).getByRole("checkbox", { name: "per PIN freigeschaltet" }),
+    ).toBeDisabled();
+    await user.click(within(dlg).getByRole("button", { name: "Stecken" }));
+    await user.click(plugButton());
+    dlg = await screen.findByRole("dialog", { name: "Karte stecken" });
+    await user.click(within(dlg).getByRole("radio", { name: /^SMC-B/ }));
+    await user.click(
+      within(dlg).getByRole("checkbox", { name: "Karte gesperrt (OCSP)" }),
+    );
+    await user.click(within(dlg).getByRole("button", { name: "Stecken" }));
+    expect(cardsOf()).toMatchObject([
+      { kind: "hba", pinBlocked: true, unlocked: false },
+      { kind: "smcb", revoked: true },
+    ]);
+    expect(nodeEl().getByText("HBA PIN gesperrt")).toBeInTheDocument();
+    expect(nodeEl().getByText("SMC-B gesperrt")).toBeInTheDocument();
+  });
+
   it("T-718: Marke am Gerät zeigt nur den Kurznamen, keinen Weg und keinen Knopf", () => {
     useTopology
       .getState()
@@ -137,7 +169,7 @@ describe("Karten stecken und ziehen", () => {
       within(dlg).getByRole("group", { name: "Kartenart" }),
     ).getAllByRole<HTMLInputElement>("radio");
     expect(arten.map((r) => r.value)).toEqual(["egk"]);
-    expect(within(dlg).queryByRole("checkbox")).toBeNull();
+    expect(within(dlg).queryByRole("checkbox", { name: /PIN/ })).toBeNull();
     await user.click(within(dlg).getByRole("button", { name: "Stecken" }));
     const card = useTopology
       .getState()
@@ -173,7 +205,7 @@ describe("Karten stecken und ziehen", () => {
       within(dlg).getByRole("group", { name: "Kartenart" }),
     ).getAllByRole<HTMLInputElement>("radio");
     expect(arten.map((r) => r.value)).toEqual(["hsmb"]);
-    expect(within(dlg).queryByRole("checkbox")).toBeNull();
+    expect(within(dlg).queryByRole("checkbox", { name: /PIN/ })).toBeNull();
     await user.click(within(dlg).getByRole("button", { name: "Stecken" }));
     expect(cardOf(gateway)).toMatchObject({
       kind: "hsmb",

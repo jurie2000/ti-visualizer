@@ -536,11 +536,18 @@ Verbindungsregeln aus Abschnitt 4.
 | K-8 | Karten gehören nie an Konnektor, Primärsystem oder Fachdienst; das HSM-B steckt im TI-Gateway (K-10) | Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät. An Konnektor, Primärsystem oder Fachdienst gehören sie nie. | bestätigt | Arch, gemSpec_Kon |
 | K-9 | Eine Karte steckt in genau einem Gerät | Diese Karte steckt bereits in einem anderen Terminal. | bestätigt (physisch) | gemSpec_KT |
 | K-10 | Das HSM-B steckt nur in einem Gerät mit der Fähigkeit `hsmSlot` (TI-Gateway), dort steckt nur das HSM-B (andere Karten: „Im TI-Gateway steckt nur das HSM-B.“). Es hat keinen PIN-Zustand (K-4 gilt nicht), ein Aktivierungscode gibt es frei (gemF_Personalisierung_HSM-B A_23731). Es ist genau einer Software zugeordnet (Kartenfeld `software`, Vereinfachung: in Wirklichkeit einem Mandanten und einer oder mehreren Konnektor-Instanzen). Darstellung: „im TI-Gateway · für ‹Software›“ | Das HSM-B steckt nur im TI-Gateway. | plausibel | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
+| K-11 | Nach drei falschen Eingaben ist die PIN von HBA oder SMC-B gesperrt (Feld `pinBlocked`, geht `unlocked` vor). Die Karte bleibt gesteckt, PIN-pflichtige Aktionen schlagen fehl. Entsperrt wird mit der PUK | ‹Karte›: PIN nach drei Fehlversuchen gesperrt, Entsperren mit der PUK. | bestätigt | gemSpec_HBA_ObjSys_G2_1 (Card-G2-A_2069), gemSpec_SMC-B_ObjSys_G2_1 (Card-G2-A_2171), gemSpec_Kon (TIP1-A_4569-02) |
+| K-12 | Eine gesperrte Karte (Feld `revoked`) hat ein Zertifikat, das OCSP als gesperrt meldet. Sie zählt wie eine abgelaufene als nicht gesteckt, auch bei Aktionen ohne Netz (Vereinfachung) | ‹Karte› ist gesperrt, OCSP meldet das Zertifikat als ungültig. | bestätigt | gemF_Highspeed-Konnektor (A_23444), gemSpec_Kon (TIP1-A_4579-02) |
 
 Auslegung (2026-12-23, Issue #285): Eine per NFC gelesene eGK trägt im Modell
 immer `pinActive` „nein“, auch in der E-Rezept-App. Das Feld steht nur für die
 Einwilligung zum Medikationsplan (K-7), und die braucht ein Kartenterminal.
 Status: Vereinfachung.
+
+Auslegung (2026-12-23, Issue #286): Beide Zustände wählt man beim Stecken, in
+beiden Modi. Zum Entsperren oder Tauschen zieht man die Karte und steckt sie neu.
+Eine gesperrte PIN meldet P-22, eine gesperrte Karte nur die gesperrte Aktion.
+Die eGK hat im Modell keine gesperrte PIN, das HSM-B hat keine PIN (K-10).
 
 Darstellung: Eine gesteckte Karte erscheint als Chip im Terminal mit der
 Beschriftung „gesteckt · ISO 7816“, eine per NFC gelesene eGK mit

@@ -171,7 +171,9 @@ const RULES: Record<string, Rule> = {
   "P-22": ({ t }) =>
     t.nodes.flatMap((n) =>
       (n.cards ?? [])
-        .filter((k) => cardState(t, n.id, k.kind).state === "locked")
+        .filter((k) =>
+          ["locked", "blocked"].includes(cardState(t, n.id, k.kind).state),
+        )
         .map((k) => ({ subject: `${n.id}/${k.kind}`, nodes: [n.id] })),
     ),
 

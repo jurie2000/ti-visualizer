@@ -1,5 +1,5 @@
 import { Check, Circle, CreditCard, KeyRound } from "lucide-react";
-import { useState, type SyntheticEvent } from "react";
+import { useState, type ReactNode, type SyntheticEvent } from "react";
 import { CARD_NAMES } from "../canvas/CardChip";
 import type { CardKind } from "../engine/cards";
 import type { AnyCard, Catalog, Node } from "../schema";
@@ -33,7 +33,7 @@ export function missingKinds(
   };
 }
 
-/** Karte stecken (K-2): Kartenart, Ablaufdatum (K-3), PIN-Status (K-4, K-7). */
+/** Karte stecken (K-2): Kartenart, Ablaufdatum (K-3), PIN-Status (K-4, K-7, K-11), Sperrstatus (K-12). */
 export function PlugCardDialog() {
   const dialog = useUi((s) => s.dialog);
   const close = () => {
@@ -44,6 +44,40 @@ export function PlugCardDialog() {
     <Dialog open={nodeId !== undefined} title="Karte stecken" onClose={close}>
       {nodeId !== undefined && <Form nodeId={nodeId} onDone={close} />}
     </Dialog>
+  );
+}
+
+function Option({
+  checked,
+  onChange,
+  disabled = false,
+  bad = false,
+  children,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+  /** Angekreuzt heißt gesperrt: Farbe eines Fehlers statt der Freigabe. */
+  bad?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <label className={`tiv-plug__pin${bad ? " tiv-plug__pin--bad" : ""}`}>
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => {
+          onChange(e.target.checked);
+        }}
+      />
+      {checked ? (
+        <Check size={16} aria-hidden="true" />
+      ) : (
+        <Circle size={16} aria-hidden="true" />
+      )}
+      {children}
+    </label>
   );
 }
 
@@ -72,6 +106,8 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
     ),
   );
   const [pin, setPin] = useState(true);
+  const [pinBlocked, setPinBlocked] = useState(false);
+  const [revoked, setRevoked] = useState(false);
   // K-10: das HSM-B gehört einer Software, die erste ist vorbelegt
   const software = useTopology((s) => s.topology.nodes).filter(
     (n) => deviceTypes.find((d) => d.id === n.type)?.category === "primary",
@@ -81,12 +117,18 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
   const submit = (e: SyntheticEvent) => {
     e.preventDefault();
     // K-6: bei NFC gibt es keine PIN-Auswahl; die Engine setzt `pinActive` dort selbst.
+    const base = { expires, ...(revoked && { revoked }) };
     const card: AnyCard =
       kind === "egk"
-        ? { kind, expires, ...(!nfcOnly && { pinActive: pin }) }
+        ? { kind, ...base, ...(!nfcOnly && { pinActive: pin }) }
         : kind === "hsmb"
-          ? { kind, expires, software: owner }
-          : { kind, expires, unlocked: pin };
+          ? { kind, ...base, software: owner }
+          : {
+              kind,
+              ...base,
+              unlocked: pin && !pinBlocked,
+              ...(pinBlocked && { pinBlocked }),
+            };
     const r = plug(nodeId, card);
     // Der Toast liegt außerhalb des modalen Dialogs: erst schließen, dann melden.
     onDone();
@@ -97,8 +139,8 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
     <form className="tiv-plug" onSubmit={submit}>
       <p className="tiv-plug__lead">
         {nfcOnly || hsm
-          ? "Wähle die Karte und ihr Ablaufdatum."
-          : "Wähle die Karte, ihr Ablaufdatum und den PIN-Status. Nach dem Stecken steckt die Karte im Terminal."}
+          ? "Wähle die Karte, ihr Ablaufdatum und den Sperrstatus."
+          : "Wähle die Karte, ihr Ablaufdatum, den PIN-Status und den Sperrstatus. Nach dem Stecken steckt die Karte im Terminal."}
       </p>
       <fieldset className="tiv-plug__kinds">
         <legend>Kartenart</legend>
@@ -150,22 +192,22 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
         </div>
       )}
       {!nfcOnly && !hsm && (
-        <label className="tiv-plug__pin">
-          <input
-            type="checkbox"
-            checked={pin}
-            onChange={(e) => {
-              setPin(e.target.checked);
-            }}
-          />
-          {pin ? (
-            <Check size={16} aria-hidden="true" />
-          ) : (
-            <Circle size={16} aria-hidden="true" />
-          )}
+        <Option
+          checked={pin && !(pinBlocked && kind !== "egk")}
+          disabled={pinBlocked && kind !== "egk"}
+          onChange={setPin}
+        >
           {kind === "egk" ? "PIN aktiv" : "per PIN freigeschaltet"}
-        </label>
+        </Option>
       )}
+      {!nfcOnly && !hsm && kind !== "egk" && (
+        <Option bad checked={pinBlocked} onChange={setPinBlocked}>
+          PIN gesperrt (drei Fehlversuche)
+        </Option>
+      )}
+      <Option bad checked={revoked} onChange={setRevoked}>
+        Karte gesperrt (OCSP)
+      </Option>
       {hsm && software.length === 0 && (
         <p role="alert">
           Das HSM-B gehört einer Software. Lege zuerst eine Software an.

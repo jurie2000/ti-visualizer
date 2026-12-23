@@ -818,6 +818,25 @@ describe("TI-2.0-Aktionen (#204)", () => {
     ).toContain("ZETA-Token");
   });
 
+  it.each(["simple", "advanced"] as const)(
+    "[K-11] [K-12] gesperrte PIN und gesperrte Karte sperren das E-Rezept, Modus %s (#286)",
+    (mode) => {
+      const mit = (extra: object) =>
+        cards(full(), "kt", (c) =>
+          c.map((x) => (x.kind === "hba" ? { ...x, ...extra } : x)),
+        );
+      const erezept = (t: Topology) =>
+        availableActions(pvs(t), t, catalog, mode).find(
+          (a) => a.id === "erezept-ausstellen",
+        );
+      expect(erezept(mit({}))?.enabled).toBe(true);
+      expect(erezept(mit({ pinBlocked: true }))?.disabledReason).toContain(
+        "PUK",
+      );
+      expect(erezept(mit({ revoked: true }))?.disabledReason).toContain("OCSP");
+    },
+  );
+
   it("[#282] Apotheke: PoPP-Token beantragen, dann das E-Rezept damit einlösen", () => {
     const t = noTokens(full());
     const id = "erezept-popp-einloesen";

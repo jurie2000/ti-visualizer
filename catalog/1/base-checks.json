@@ -25,6 +25,12 @@
     "check": "singleZugang",
     "message": "Ein Kartenterminal arbeitet immer nur mit einem Konnektor zusammen. Entferne zuerst die vorhandene Verbindung.",
     "source": ["gemSpec_KT"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_KT",
+        "at": "Kap. 3.6, TIP1-A_3067"
+      }
+    ]
   }
 ]

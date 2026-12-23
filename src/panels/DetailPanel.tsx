@@ -10,7 +10,7 @@ import { describeEdge } from "../canvas/edgeKind";
 import { containedNodes } from "../engine/zones";
 import { runChecks } from "../engine/checks";
 import { matches } from "../engine/rules";
-import type { Catalog, Edge, Node, Topology, Zone } from "../schema";
+import type { Catalog, Edge, Node, SourceRef, Topology, Zone } from "../schema";
 import {
   useCatalog,
   useSettings,
@@ -27,11 +27,18 @@ import { ViewPanel } from "./ViewPanel";
 import { ZoneForm } from "./ZoneForm";
 
 /** Quellen mit Link (nur https laut Schema), Texte nie als HTML (D10). */
-function Sources({ ids, catalog }: { ids: string[]; catalog: Catalog }) {
+function Sources({
+  entry,
+  catalog,
+}: {
+  entry: { source: string[]; refs?: SourceRef[] | undefined };
+  catalog: Catalog;
+}) {
   return (
     <ul className="tiv-detail__list" aria-label="Quellen">
-      {ids.map((id) => {
+      {entry.source.map((id) => {
         const s = catalog.sources.find((x) => x.id === id);
+        const at = entry.refs?.find((r) => r.source === id)?.at;
         return (
           <li key={id}>
             {s ? (
@@ -41,6 +48,7 @@ function Sources({ ids, catalog }: { ids: string[]; catalog: Catalog }) {
             ) : (
               id
             )}
+            {at && `, ${at}`}
           </li>
         );
       })}
@@ -155,7 +163,7 @@ function DeviceDetail({
       )}
       <CardSlots node={node} catalog={catalog} />
       <ConfigForm node={node} />
-      {type && <Sources ids={type.source} catalog={catalog} />}
+      {type && <Sources entry={type} catalog={catalog} />}
     </>
   );
 }
@@ -211,7 +219,7 @@ function EdgeDetail({
             {p.tls !== null && <Row name="TLS">{p.tls ? "ja" : "nein"}</Row>}
             <Row name="Status">{p.status}</Row>
           </dl>
-          <Sources ids={p.source} catalog={catalog} />
+          <Sources entry={p} catalog={catalog} />
         </section>
       ))}
     </>

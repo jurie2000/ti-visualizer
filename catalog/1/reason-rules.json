@@ -31,8 +31,18 @@
       ]
     },
     "message": "Ein Primärsystem lässt sich nicht direkt mit einem Fachdienst verbinden. Der Weg in die TI führt über Konnektor oder TI-Gateway.",
-    "source": ["Arch", "gemILF_PS"],
-    "status": "bestätigt"
+    "source": ["Arch", "gemILF_PS", "gemILF_PS_eRp", "gemILF_PS_ePA"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_eRp",
+        "at": "Kap. 2, 4.2"
+      },
+      {
+        "source": "gemILF_PS_ePA",
+        "at": "Kap. 3.2"
+      }
+    ]
   },
   {
     "id": "V-5",
@@ -166,7 +176,13 @@
     },
     "message": "Den VPN-Tunnel zum VPN-Zugangsdienst baut der Konnektor auf. Verbinde den VPN-Zugangsdienst mit dem Konnektor.",
     "source": ["Arch", "gemSpec_VPN_ZugD"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_VPN_ZugD",
+        "at": "Kap. 2.2, TIP1-A_4373, TIP1-A_4397"
+      }
+    ]
   },
   {
     "id": "V-14",
@@ -188,7 +204,13 @@
     },
     "message": "Das mobile Kartenterminal arbeitet ohne Netz, etwa beim Hausbesuch. Verbinde es per USB mit einem Arbeitsplatz-PC.",
     "source": ["gemSpec_MobKT"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_MobKT",
+        "at": "Kap. 2.1.1"
+      }
+    ]
   },
   {
     "id": "V-15",
@@ -251,7 +273,13 @@
     "b": { "types": ["kt", "mkt", "leser", "cardlink"] },
     "message": "Kartenterminals werden nicht hintereinander geschaltet. Verbinde das eHealth-Kartenterminal mit dem Switch, mobiles Kartenterminal und Standardkartenleser mit dem PC und CardLink mit dem Internet.",
     "source": ["gemSpec_KT"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_KT",
+        "at": "Kap. 3.6, TIP1-A_3067"
+      }
+    ]
   },
   {
     "id": "V-19",
@@ -306,8 +334,23 @@
       "types": ["zeta", "popp", "vsdm2"]
     },
     "message": "Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet.",
-    "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP", "gemSpec_PoPP_Service"],
-    "status": "plausibel"
+    "source": [
+      "gemSpec_ZETA",
+      "Info_VSDM2_ZETA_PoPP",
+      "gemSpec_PoPP_Service",
+      "gemSpec_VSDM_2"
+    ],
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_ZETA",
+        "at": "Kap. 5.10"
+      },
+      {
+        "source": "gemSpec_VSDM_2",
+        "at": "Kap. 3"
+      }
+    ]
   },
   {
     "id": "V-22",

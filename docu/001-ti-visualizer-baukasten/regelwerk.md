@@ -324,7 +324,7 @@ nicht belegt, das Detailpanel zeigt dann nur die belegten Angaben.
 
 | Verbindung | Protokoll und Datenformat | Netzport | TLS | Status | Quelle |
 |---|---|---|---|---|---|
-| eHealth-KT ↔ Zugang | SICCT, nach Pairing | 4742 | ja | bestätigt (Netzport plausibel) | gemSpec_KT |
+| eHealth-KT ↔ Zugang | SICCT, nach Pairing | 4742 | ja | bestätigt (Netzport plausibel) | gemSpec_KT, gemSpec_Kon |
 | CardLink ↔ Zugang | wie Kartenterminal, im selben Netz oder gesichert angebunden, etwa per VPN (A_24852, A_24604). Das Internet liegt zwischen Smartphone und CardLink. Steht der Zugang im Rechenzentrum, siehe Auslegung 2026-11-21, Issue #221 | offen | ja | plausibel | gemSpec_eHealth-CardLink (A_24769) |
 | Primärsystem, Cloud-Server ↔ Zugang | SOAP, XML. TLS ist am Zugang einstellbar (TIP1-A_5009) | 443 | ja | bestätigt (Netzport plausibel) | gemILF_PS, gemSpec_Kon |
 | Primärsystem, Cloud-Server ↔ Zugang | LDAP oder LDAPS, Suche im Verzeichnisdienst über den Zugang (TIP1-A_5521) | 389, mit TLS 636 | ja | bestätigt | gemSpec_Kon |
@@ -336,8 +336,8 @@ nicht belegt, das Detailpanel zeigt dann nur die belegten Angaben.
 | TI-Messenger-Client ↔ TI-Messenger-FD | Matrix (Client-Server-API), JSON | 443 | ja | bestätigt (Netzport plausibel) | gemSpec_TI-M_Basis |
 | Primärsystem ↔ E-Rezept-FD | HTTPS mit VAU, FHIR. Läuft über die Route des Zugangs, der Zugang leitet nur weiter | 443 | ja | bestätigt (Netzport plausibel) | gemILF_PS_eRp |
 | Primärsystem ↔ ePA | HTTPS mit VAU, FHIR. Über die Route des Zugangs | 443 | ja | plausibel | gemILF_PS_ePA |
-| Zugang ↔ VSDM-FD | SOAP (ReadVSD) über HTTPS, über den Intermediär VSDM | offen | ja | plausibel | gemSysL_VSDM, gemSpec_SST_VSDM |
-| Primärsystem ↔ IDP | OAuth 2.0 und OpenID Connect, durch den VPN-Tunnel | 443 | ja | plausibel | gemSpec_IDP_FD, gemILF_PS_eRp |
+| Zugang ↔ VSDM-FD | SOAP (ReadVSD) über HTTPS, über den Intermediär VSDM | offen | ja | plausibel | gemSysL_VSDM, gemSpec_SST_VSDM, gemILF_PS |
+| Primärsystem ↔ IDP | OAuth 2.0 und OpenID Connect, durch den VPN-Tunnel | 443 | ja | plausibel | gemSpec_IDP_FD, gemILF_PS_eRp, gemILF_PS_ePA |
 | KIS ↔ RIS/LIS | HL7 v2 (außerhalb der TI) | offen | ja | plausibel | KH |
 
 ## 4. Verbindungsregeln
@@ -416,7 +416,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
-| PVS, KIS, AVS, Pflege | Zugang | bestätigt | gemILF_PS, KH |
+| PVS, KIS, AVS, Pflege | Zugang | bestätigt | gemILF_PS, KH, gemSpec_Kon, gemILF_PS_eRp |
 | PC, Server | Switch, Router-LAN | bestätigt | DVO (Kap. 4.2.1) |
 | PVS, KIS, AVS, Pflege, RIS, LIS | PC, Server, Cloud-Server, Dienst-Smartphone (läuft auf) | Vereinfachung | gemILF_PS |
 | PC | Cloud-Server (Zugriff über das Internet, SaaS) | Vereinfachung | gemILF_PS |
@@ -426,8 +426,8 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 | Visite-Tablet | Access Point, Router-WLAN | plausibel | KH |
 | Dienst-Smartphone | Internet (Mobilfunk, Issue #254) | plausibel | Info_VSDM2_ZETA_PoPP, gemSpec_ZETA |
 | RIS, LIS | KIS (HL7-Schnittstelle) | plausibel | KH |
-| PVS, KIS, AVS, Pflege | KIM-Clientmodul | bestätigt | gemSpec_CM_KOMLE |
-| KIM-Clientmodul | Zugang | bestätigt | gemSpec_CM_KOMLE |
+| PVS, KIS, AVS, Pflege | KIM-Clientmodul | bestätigt | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
+| KIM-Clientmodul | Zugang | bestätigt | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 | TI-Messenger-Client | TI-Messenger-FD (direkt) | Vereinfachung: in Wirklichkeit über das Internet | gemSpec_TI-M_Basis |
 | TI-Messenger-Client | Internet | plausibel | gemSpec_TI-M_Basis |
 
@@ -446,7 +446,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
 | Zugang (WAN) | Router (Weg ins Internet, im Reihenbetrieb zwischen LAN und Router) | bestätigt | Betriebsarten, gemSpec_Kon |
-| Zugang | VPN-Zugangsdienst (direkt, über `tun`; Auslegung 2026-11-21, Issue #221: nur `tun` an `tun`, damit der WAN-Anschluss des Zugangs für das Internet frei bleibt) | Vereinfachung: in Wirklichkeit über Router und Internet | Arch, gemSpec_Kon (TIP1-A_4778) |
+| Zugang | VPN-Zugangsdienst (direkt, über `tun`; Auslegung 2026-11-21, Issue #221: nur `tun` an `tun`, damit der WAN-Anschluss des Zugangs für das Internet frei bleibt) | Vereinfachung: in Wirklichkeit über Router und Internet | Arch, gemSpec_Kon (TIP1-A_4778), gemSpec_VPN_ZugD |
 | VPN-Zugangsdienst | Internet | bestätigt | Arch |
 | VPN-Zugangsdienst | Zentrales Netz | bestätigt | Arch |
 | VPN-Zugangsdienst | VSDM, E-Rezept, KIM, ePA, IDP (direkt) | Vereinfachung: in Wirklichkeit über das Zentrale Netz | Arch |
@@ -459,7 +459,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
 | Zentrales Netz | DNS, NTP, VZD, TSL/OCSP, KSR, VSDM, E-Rezept, KIM, ePA, IDP | bestätigt | gemSpec_Net, Arch |
-| KIM-Fachdienst | Krankenkasse | plausibel (Krankenkasse hat eigenen KIM-Zugang) | KIM-DK, PM eAU |
+| KIM-Fachdienst | Krankenkasse | plausibel (Krankenkasse hat eigenen KIM-Zugang) | KIM-DK, PM eAU, gemSpec_FD_KOMLE |
 | Verzeichnisdienst (FHIR-Directory) | Internet (Issue #280; Wege der TI 1.0 laufen weiter über den Zugang) | bestätigt | gemSpec_VZD_FHIR_Directory, gemSpec_eRp_FdV (Kap. 5.1.6) |
 | E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | Internet | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis, gemSpec_TI-Messenger-FD |
 | E-Rezept-App | E-Rezept-FD (direkt) | Vereinfachung: in Wirklichkeit über das Internet | gemSpec_eRp_FdV |
@@ -492,7 +492,7 @@ und K-6 in Abschnitt 5.
 
 | ID | Fehlversuch | Meldung | Status | Quelle |
 |---|---|---|---|---|
-| V-4 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS) direkt an Fachdienst oder zentralen Dienst (TI-Messenger und sektoraler IDP: V-22) | Ein Primärsystem lässt sich nicht direkt mit einem Fachdienst verbinden. Der Weg in die TI führt über Konnektor oder TI-Gateway. | bestätigt | Arch, gemILF_PS |
+| V-4 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS) direkt an Fachdienst oder zentralen Dienst (TI-Messenger und sektoraler IDP: V-22) | Ein Primärsystem lässt sich nicht direkt mit einem Fachdienst verbinden. Der Weg in die TI führt über Konnektor oder TI-Gateway. | bestätigt | Arch, gemILF_PS, gemILF_PS_eRp, gemILF_PS_ePA |
 | V-5 | Kartenterminal oder Standardkartenleser direkt an Fachdienst | Kartenterminals sprechen nie direkt mit einem Fachdienst. Der Weg führt über Konnektor oder TI-Gateway. Mobiles Kartenterminal und Standardkartenleser gehören an den PC. | bestätigt | gemSpec_KT, Arch |
 | V-6 | Primärsysteme (auch Dienst-Smartphone) untereinander außerhalb der erlaubten Paare | Diese Systeme werden nicht direkt verbunden. PC und Server verbindest du über den Switch, das Visite-Tablet über den Access Point. | plausibel | gemILF_PS, KH |
 | V-7 | Lokales Netz direkt an Fachdienst (TI-Messenger: V-22) | Das lokale Netz erreicht Fachdienste nur über Konnektor oder TI-Gateway. Verbinde den Fachdienst nicht mit einem Netzgerät. | bestätigt | Arch |
@@ -507,7 +507,7 @@ und K-6 in Abschnitt 5.
 | V-18 | Kartenterminal oder Standardkartenleser untereinander | Kartenterminals werden nicht hintereinander geschaltet. Verbinde das eHealth-Kartenterminal mit dem Switch, mobiles Kartenterminal und Standardkartenleser mit dem PC und CardLink mit dem Internet. | plausibel (indirekt, TIP1-A_3067) | gemSpec_KT |
 | V-19 | TI-Messenger-FD an VPN-Zugangsdienst oder Zentrales Netz | Der TI-Messenger läuft über das Internet, nicht über den VPN-Zugangsdienst. Verbinde seinen Fachdienst mit dem Internet. | plausibel | gemSpec_TI-M_Basis |
 | V-20 | Router an Router | Eine Einrichtung hat in diesem Modell einen Internet-Router. Verbinde weitere Netzgeräte mit dem Switch. | Vereinfachung | DVO |
-| V-21 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS), Kartenterminal (auch mobil, CardLink, Standardkartenleser) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an ZETA Guard, PoPP-Service oder VSDM 2.0 | Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service |
+| V-21 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS), Kartenterminal (auch mobil, CardLink, Standardkartenleser) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an ZETA Guard, PoPP-Service oder VSDM 2.0 | Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service, gemSpec_VSDM_2 |
 | V-22 | Primärsystem (wie V-4) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an TI-Messenger-Fachdienst oder sektoralen IDP | TI-Messenger-Fachdienst und sektoralen IDP erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | bestätigt | gemSpec_TI-Messenger-FD, gemSpec_IDP_Sek |
 
 ### 4.4 Ausschlüsse
@@ -1010,7 +1010,7 @@ Ausnahmen sind die Token (6.1) und die KIM-Nachricht (Issue #256).
 | DHCP-Server | `dhcpServer` (KonnektorConfig, RouterConfig) | aus | Zugang oder Router kann DHCP-Server sein | plausibel | gemSpec_Kon |
 | VLAN | `vlan` | „TI“ | Geräte liegen im selben Segment wie der Zugang, sonst brauchen sie eine Route | Vereinfachung | DVO, gemSpec_Kon |
 | Arbeitsplatz | `workplace` (Client, Terminal) | PC und Tablet: nächste freie ID (höchste vergebene AP-Nummer + 1). Kartenterminal: kleinster Arbeitsplatz ohne Terminal, sonst ungesetzt | jedem Arbeitsplatz ist im Normalfall ein Kartenterminal zugeordnet. Das Terminal wählt seinen Arbeitsplatz aus der Liste, sein Name trägt die ID | bestätigt | gemILF_PS |
-| Pairing | `paired`, `pairedWith` (TerminalConfig) | ja, mit dem verbundenen Zugang | ohne Pairing führt der Konnektor nur eingeschränkte Kommandos aus | bestätigt | gemSpec_KT |
+| Pairing | `paired`, `pairedWith` (TerminalConfig) | ja, mit dem verbundenen Zugang | ohne Pairing führt der Konnektor nur eingeschränkte Kommandos aus | bestätigt | gemSpec_KT, gemSpec_Kon |
 | Zertifikat gSMC-K | `certExpires` (KonnektorConfig) | 31.03.2029 | geprüft gegen `simDate` | bestätigt | Arch, gemF_Laufzeitverlängerung_gSMC-K |
 | Zeitabweichung | `timeOffset` (KonnektorConfig) | 0 s | Grenzwert NTP_MAX_TIMEDIFFERENCE = 3600 s | bestätigt | gemSpec_Kon |
 | Letzte Zeitsynchronisation | `lastTimeSync` (KonnektorConfig) | gleich `simDate` | Warnung nach 30 Tagen, kritisch nach 50 Tagen | bestätigt | gemSpec_Kon (NTP_WARN_PERIOD, NTP_GRACE_PERIOD) |
@@ -1146,7 +1146,7 @@ mit Konfiguration wird geprüft.
 | P-27 | Parallelbetrieb: Client ohne Route 100.102.0.0/15 über den Zugang | `routeTI` | Fehler | bestätigt | gemILF_PS |
 | P-28 | DNS eines Clients ist nicht der Zugang | `dns` | Warnung | plausibel, wegen C_12389 neu zu prüfen | gemILF_PS |
 | P-29 | Arbeitsplatz eines Rechners (Fähigkeit `workplace`) keinem Kartenterminal zugeordnet | `workplace` | Warnung | bestätigt | gemILF_PS |
-| P-30 | Kartenterminal nicht gepairt, Karten darin sind unsichtbar | `paired` | Fehler | bestätigt | gemSpec_KT |
+| P-30 | Kartenterminal nicht gepairt, Karten darin sind unsichtbar | `paired` | Fehler | bestätigt | gemSpec_KT, gemSpec_Kon |
 | P-34 | Kartenterminal keinem Arbeitsplatz-Rechner (Fähigkeit `workplace`) zugeordnet | `workplace` | Hinweis | plausibel | gemILF_PS |
 | P-36 | Zertifikat der gSMC-K läuft in weniger als 180 Tagen ab | `certExpires`, `simDate` | Warnung | bestätigt | gemSpec_Kon |
 | P-37 | Verbindung zum Zugang ohne TLS | `tlsClients` | Warnung | bestätigt | gemILF_PS, gemSpec_Kon |

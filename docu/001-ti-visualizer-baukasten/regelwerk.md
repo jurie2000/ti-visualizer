@@ -891,7 +891,7 @@ Schritt stehen im Mockup und werden in den Katalog übernommen.
 | `erezeptZurueckgeben` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Rezept zurückgeben (über K→V) · E-Rezept-FD→P Bestätigung | Vereinfachung | gemILF_PS_eRp (A_19249) |
 | `cardlinkErp` | eGK→Smartphone (NFC, CAN) · Smartphone→CardLink (Internet) · CardLink→K wie ein Kartenterminal · P→K ReadVSD · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Abruf (über K→V) · E-Rezept-FD→P | bestätigt | FP eHealth-CardLink, gemSpec_eHealth-CardLink, gemILF_PS_eRp (A_23449-02) |
 | `cardlinkVsdm` | wie `cardlinkErp` bis zum Prüfungsnachweis | bestätigt | gemSpec_eHealth-CardLink |
-| `mobkt` | eGK→Mobiles KT (offline lesen, speichern) · später Mobiles KT→P per USB (CT-API) | bestätigt | gemSpec_MobKT |
+| `mobkt` | HBA oder SMC-B schaltet die eGK im mobilen KT frei (Card-to-Card) · eGK→Mobiles KT (offline lesen, speichern) · später Mobiles KT→P per USB (CT-API) | bestätigt | gemSpec_MobKT (Kap. 2.1.2) |
 | `appErezept` | App→Internet→sektoraler IDP (GesundheitsID) · App→E-Rezept-FD | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek |
 | `appErezeptEgk` | eGK mit CAN und PIN am Smartphone (NFC) · App→Internet→IDP · IDP→App Token · App→E-Rezept-FD | bestätigt | gemSpec_eRp_FdV |
 | `appEpa` | App→Internet→sektoraler IDP (GesundheitsID) · App→ePA | bestätigt | gemSpec_Aktensystem_ePAfueralle, gemSpec_IDP_Sek |

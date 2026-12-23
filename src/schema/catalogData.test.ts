@@ -351,6 +351,15 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
     expect(action("mkt-egk-offline-einlesen")?.status).toBe("bestätigt");
   });
 
+  it("[#287] mobiles KT: Card-to-Card vor dem Lesen und Speichern", () => {
+    expect(flow("mobkt")?.steps.map((x) => `${x.from}>${x.to}`)).toEqual([
+      "mkt>mkt",
+      "mkt>mkt",
+      "mkt>P",
+    ]);
+    expect(flow("mobkt")?.steps[0]?.label).toContain("Card-to-Card");
+  });
+
   it("Regelwerk 7: eAU: QES durch das Primärsystem vor dem Versand, Quittung über das Clientmodul (#275)", () => {
     const steps = flow("eau")?.steps ?? [];
     expect(steps.map((s) => `${s.from}>${s.to}`)).toEqual([

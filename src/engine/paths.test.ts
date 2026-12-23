@@ -384,7 +384,7 @@ describe("Internet-Wege 6.0", () => {
     expect(resolvePath(t, "pvs", "popp", catalog).ok).toBe(true);
   });
 
-  it("[#237] IDP ist über Router und Internet erreichbar, auch ohne Zugang", () => {
+  it("[#338] Einrichtungen erreichen den IDP nicht über das Internet, die E-Rezept-App schon", () => {
     const t = topo(
       [
         ["pvs", "pvs"],
@@ -398,7 +398,19 @@ describe("Internet-Wege 6.0", () => {
         ["net", "idp"],
       ],
     );
-    expect(resolvePath(t, "pvs", "idp", catalog).ok).toBe(true);
+    expect(resolvePath(t, "pvs", "idp", catalog).ok).toBe(false);
+    const app = topo(
+      [
+        ["app", "erpapp"],
+        ["net", "internet"],
+        ["idp", "idp"],
+      ],
+      [
+        ["app", "net"],
+        ["net", "idp"],
+      ],
+    );
+    expect(resolvePath(app, "app", "idp", catalog).ok).toBe(true);
   });
 
   it("PoPP ist auch hinter dem Zugang über Router und Internet erreichbar", () => {

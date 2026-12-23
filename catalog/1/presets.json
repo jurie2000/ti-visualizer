@@ -145,6 +145,15 @@
           "fault": false
         },
         {
+          "id": "idp1",
+          "type": "idp",
+          "position": {
+            "x": 1638,
+            "y": 400
+          },
+          "fault": false
+        },
+        {
           "id": "timc1",
           "type": "timc",
           "position": {
@@ -309,6 +318,20 @@
           "fault": false
         },
         {
+          "id": "e-vpn1-idp1",
+          "ends": [
+            {
+              "node": "vpn1",
+              "port": "zentral"
+            },
+            {
+              "node": "idp1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
           "id": "e-timc1-tim1",
           "ends": [
             {
@@ -458,6 +481,15 @@
           "fault": false
         },
         {
+          "id": "idp1",
+          "type": "idp",
+          "position": {
+            "x": 1638,
+            "y": 334
+          },
+          "fault": false
+        },
+        {
           "id": "pc1",
           "type": "pc",
           "position": {
@@ -593,6 +625,20 @@
             },
             {
               "node": "epa1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-vpn1-idp1",
+          "ends": [
+            {
+              "node": "vpn1",
+              "port": "zentral"
+            },
+            {
+              "node": "idp1",
               "port": "ti"
             }
           ],
@@ -808,6 +854,15 @@
           "fault": false
         },
         {
+          "id": "idp1",
+          "type": "idp",
+          "position": {
+            "x": 1638,
+            "y": 538
+          },
+          "fault": false
+        },
+        {
           "id": "timc1",
           "type": "timc",
           "position": {
@@ -990,6 +1045,20 @@
             },
             {
               "node": "epa1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gw1-idp1",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "idp1",
               "port": "ti"
             }
           ],
@@ -1375,6 +1444,15 @@
           "type": "epa",
           "position": {
             "x": 1676,
+            "y": 855
+          },
+          "fault": false
+        },
+        {
+          "id": "idp1",
+          "type": "idp",
+          "position": {
+            "x": 1904,
             "y": 855
           },
           "fault": false
@@ -1922,6 +2000,20 @@
             },
             {
               "node": "epa1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gw1-idp1",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "idp1",
               "port": "ti"
             }
           ],
@@ -2574,7 +2666,7 @@
         {
           "id": "idp-1",
           "type": "idp",
-          "position": { "x": 960, "y": 340 },
+          "position": { "x": 900, "y": 380 },
           "fault": false
         }
       ],
@@ -2639,8 +2731,8 @@
           "id": "e-8",
           "fault": false,
           "ends": [
-            { "node": "idp-1", "port": "net" },
-            { "node": "internet-1", "port": "netz" }
+            { "node": "idp-1", "port": "ti" },
+            { "node": "gateway-1", "port": "ti" }
           ]
         }
       ],
@@ -2663,7 +2755,7 @@
           "id": "zone-3",
           "shape": "rect",
           "tone": "sage",
-          "area": { "x": 880, "y": -20, "w": 560, "h": 460 },
+          "area": { "x": 880, "y": -20, "w": 560, "h": 340 },
           "label": "TI 2.0"
         }
       ]

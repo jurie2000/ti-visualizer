@@ -298,10 +298,9 @@ describe("Regel-Engine: Begründungsregeln (T-105)", () => {
   });
 
   it.each(["pvs", "pc", "kt", "mkt", "switch", "router", "fw"])(
-    "[V-21] %s direkt an ZETA, PoPP, IDP oder VSDM 2.0 wird mit der Regelmeldung abgelehnt",
+    "[V-21] %s direkt an ZETA, PoPP oder VSDM 2.0 wird mit der Regelmeldung abgelehnt",
     (local) => {
-      for (const svc of ["zeta", "popp", "idp", "vsdm2"])
-        rejected("V-21", local, svc);
+      for (const svc of ["zeta", "popp", "vsdm2"]) rejected("V-21", local, svc);
     },
   );
 
@@ -577,17 +576,27 @@ describe("WLAN-Erkennung (A-4)", () => {
 });
 
 describe("TI 2.0: ZETA Guard, PoPP, VSDM 2.0 (#202)", () => {
-  it.each(["vpn", "zentral"])(
-    "[#237] %s und IDP lassen sich nicht verbinden",
+  it.each(["vpn", "zentral", "gateway", "internet"])(
+    "[#338] %s und IDP lassen sich verbinden",
     (x) => {
-      expect(check(pair(x, "idp"), "x", "y").ok).toBe(false);
+      expect(check(pair(x, "idp"), "x", "y").ok).toBe(true);
     },
   );
 
   it.each([
+    ["V-4", "pvs"],
+    ["V-5", "kt"],
+    ["V-16", "switch"],
+  ])("[#338] [%s] %s direkt an den IDP wird abgelehnt", (id, x) => {
+    expect(check(pair(x, "idp"), "x", "y")).toMatchObject({
+      ok: false,
+      ruleId: id,
+    });
+  });
+
+  it.each([
     ["internet", "zeta"],
     ["internet", "popp"],
-    ["internet", "idp"],
     ["zeta", "vsdm2"],
   ])("%s und %s lassen sich verbinden", (a, b) => {
     for (const [x, y] of [
@@ -610,15 +619,11 @@ describe("TI 2.0: ZETA Guard, PoPP, VSDM 2.0 (#202)", () => {
     expect(check(pair(a, b), "x", "y").ok).toBe(false);
   });
 
-  it("zeta, popp, idp und vsdm2 stehen in der Kategorie TI 2.0, vsdm bleibt bei den Fachdiensten", () => {
+  it("zeta, popp und vsdm2 stehen in der Kategorie TI 2.0, vsdm bei den Fachdiensten, idp bei den zentralen Diensten", () => {
     const cat = (id: string) =>
       catalog.deviceTypes.find((t) => t.id === id)?.category;
-    expect(["zeta", "popp", "idp", "vsdm2"].map(cat)).toEqual([
-      "ti2",
-      "ti2",
-      "ti2",
-      "ti2",
-    ]);
+    expect(["zeta", "popp", "vsdm2"].map(cat)).toEqual(["ti2", "ti2", "ti2"]);
+    expect(cat("idp")).toBe("zentral");
     expect(cat("vsdm")).toBe("service");
   });
 });

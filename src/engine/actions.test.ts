@@ -87,7 +87,7 @@ const links: [string, string, true?][] = [
   ["timc", "net"],
   ["erpapp", "net"],
   ["epaapp", "net"],
-  ...["vsdm", "erp", "idpsek", "kim", "epa", "popp"].map(
+  ...["vsdm", "erp", "idp", "idpsek", "kim", "epa", "popp"].map(
     (s): [string, string] => ["zn", s],
   ),
   ...["erp", "idp", "idpsek", "epa", "tim", "popp", "zeta"].map(
@@ -357,7 +357,7 @@ describe("T-402 availableActions: je Aktion aktiv und ausgegraut", () => {
     });
   });
 
-  it("[#238] die TI-1.0-Aktionen laufen ohne IDP in der Topologie", () => {
+  it("[#338] E-Rezept und ePA verlangen den IDP", () => {
     const ids = [
       "erezept-ausstellen",
       "eau-epa-hochladen",
@@ -370,9 +370,9 @@ describe("T-402 availableActions: je Aktion aktiv und ausgegraut", () => {
     ];
     for (const id of ids) {
       const trigger = cases.find((c) => c[0] === id)?.[1] ?? "";
-      expect(state(without(full(), "idp"), trigger, id), id).toMatchObject({
-        enabled: true,
-      });
+      const s = state(without(full(), "idp"), trigger, id);
+      expect(s?.enabled, id).toBe(false);
+      expect(s?.disabledReason, id).toMatch(/IDP.*fehlt in der Topologie/);
     }
   });
 

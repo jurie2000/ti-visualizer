@@ -132,6 +132,7 @@ in einem Dienst des Anbieters zusammen und bietet die Schnittstellen der TI 1.0
 | `vzd` | Verzeichnisdienst (FHIR-Directory) | bestätigt | gemSpec_VZD, gemSpec_VZD_FHIR_Directory |
 | `tsl` | TSL-Dienst mit OCSP-Responder | bestätigt | gemSpec_TSL, gemSpec_PKI |
 | `ksr` | Konfigurationsdienst (KSR), liefert Updates für Konnektor und Kartenterminals. Palette nur Erweitert (Abschnitt 11) | bestätigt | gemSpec_Kon (TIP1-A_4834-02, TIP1-A_5153, TIP1-A_6025), gemSpec_KT (TIP1-A_6481) |
+| `idp` | Identity Provider (IDP, Anmeldedienst der TI, Issue #338) | bestätigt | gemSpec_IDP_FD, gemILF_PS_eRp (Kap. 4.2), gemILF_PS_ePA (Kap. 3.2) |
 | `idpsek` | Sektoraler IDP (GesundheitsID) | bestätigt | gemSpec_IDP_Sek |
 
 ### 1.7 Fachdienste
@@ -178,15 +179,13 @@ Regel-Engine und das Dateischema prüfen dagegen.
 
 Eigene Kategorie „TI 2.0“ (Palette und Katalog), Farbe Violett und Form
 Parallelogramm, damit sie sich von den anderen Kategorien abhebt (Farbe
-nie allein). Zur TI 2.0 zählen ZETA Guard, PoPP-Service, IDP und
-VSDM 2.0. `vsdm`
+nie allein). Zur TI 2.0 zählen ZETA Guard, PoPP-Service und VSDM 2.0. `vsdm`
 (VSDM 1.0) bleibt in 1.7.
 
 | Schlüssel | Name | Status | Quelle |
 |---|---|---|---|
 | `zeta` | ZETA Guard (Zugangspunkt der TI 2.0) | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
 | `popp` | PoPP-Service (von 1.7 hierher verschoben) | bestätigt | gemSpec_PoPP_Service |
-| `idp` | Identity Provider (IDP, Anmeldedienst der TI 2.0, von 1.6 hierher verschoben) | plausibel | gemSpec_IDP_FD, gemSpec_ZETA |
 | `vsdm2` | VSDM-2.0-Dienst | plausibel | gemSpec_VSDM_2, gemSpec_ZETA |
 
 ## 2. Anschlüsse
@@ -242,7 +241,7 @@ Abschnitt 5.
 | Internet | Netz (`net`, mehrfach) | Vereinfachung | Arch |
 | Zentrales Netz | Netz (`ti`, mehrfach) | Vereinfachung | Arch |
 | Zentrale Dienste, Fachdienste, Krankenkasse (ohne PoPP, TI-Messenger-FD und sektoralen IDP, Issue #278) | TI-Zugang (`ti`, mehrfach) | bestätigt | Arch, gemSpec_Net |
-| E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | Internet (`net`, mehrfach), bei E-Rezept-FD und ePA zusätzlich zum TI-Zugang | bestätigt | gemSpec_eRp_FdV, gemSpec_Aktensystem_ePAfueralle, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis |
+| E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | Internet (`net`, mehrfach), bei E-Rezept-FD, ePA und IDP zusätzlich zum TI-Zugang | bestätigt | gemSpec_eRp_FdV, gemSpec_Aktensystem_ePAfueralle, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis |
 | Verzeichnisdienst | zusätzlich Internet (`net`, mehrfach) | bestätigt | gemSpec_VZD_FHIR_Directory, gemSpec_eRp_FdV |
 | E-Rezept-App, ePA-App | Internet (`net`, mehrfach) | bestätigt | gemSpec_eRp_FdV |
 | ZETA Guard | Internet (`net`, mehrfach) | Vereinfachung | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
@@ -338,7 +337,7 @@ nicht belegt, das Detailpanel zeigt dann nur die belegten Angaben.
 | Primärsystem ↔ E-Rezept-FD | HTTPS mit VAU, FHIR. Läuft über die Route des Zugangs, der Zugang leitet nur weiter | 443 | ja | bestätigt (Netzport plausibel) | gemILF_PS_eRp |
 | Primärsystem ↔ ePA | HTTPS mit VAU, FHIR. Über die Route des Zugangs | 443 | ja | plausibel | gemILF_PS_ePA |
 | Zugang ↔ VSDM-FD | SOAP (ReadVSD) über HTTPS, über den Intermediär VSDM | offen | ja | plausibel | gemSysL_VSDM, gemSpec_SST_VSDM |
-| Primärsystem ↔ IDP | OAuth 2.0 und OpenID Connect, über das Internet | 443 | ja | plausibel | gemSpec_IDP_FD, gemILF_PS_eRp |
+| Primärsystem ↔ IDP | OAuth 2.0 und OpenID Connect, durch den VPN-Tunnel | 443 | ja | plausibel | gemSpec_IDP_FD, gemILF_PS_eRp |
 | KIS ↔ RIS/LIS | HL7 v2 (außerhalb der TI) | offen | ja | plausibel | KH |
 
 ## 4. Verbindungsregeln
@@ -450,16 +449,16 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 | Zugang | VPN-Zugangsdienst (direkt, über `tun`; Auslegung 2026-11-21, Issue #221: nur `tun` an `tun`, damit der WAN-Anschluss des Zugangs für das Internet frei bleibt) | Vereinfachung: in Wirklichkeit über Router und Internet | Arch, gemSpec_Kon (TIP1-A_4778) |
 | VPN-Zugangsdienst | Internet | bestätigt | Arch |
 | VPN-Zugangsdienst | Zentrales Netz | bestätigt | Arch |
-| VPN-Zugangsdienst | VSDM, E-Rezept, KIM, ePA (direkt) | Vereinfachung: in Wirklichkeit über das Zentrale Netz | Arch |
+| VPN-Zugangsdienst | VSDM, E-Rezept, KIM, ePA, IDP (direkt) | Vereinfachung: in Wirklichkeit über das Zentrale Netz | Arch |
 | TI-Gateway (`ti`) | Zentrales Netz (Auslegung 2026-11-23, Issue #241) | Vereinfachung | gemF_TI-Gateway, Arch |
-| TI-Gateway (`ti`) | VSDM, E-Rezept, KIM, ePA (direkt, ohne VPN-Zugangsdienst; Auslegung 2026-11-23, Issue #241) | Vereinfachung: in Wirklichkeit über das Zentrale Netz | gemF_TI-Gateway, Arch |
+| TI-Gateway (`ti`) | VSDM, E-Rezept, KIM, ePA, IDP (direkt, ohne VPN-Zugangsdienst; Auslegung 2026-11-23, Issue #241) | Vereinfachung: in Wirklichkeit über das Zentrale Netz | gemF_TI-Gateway, Arch |
 | Router-LAN | TI-Gateway (LAN; Auslegung 2026-11-23, Issue #241) | Vereinfachung | gemF_TI-Gateway |
 
 **Zentrales Netz, Dienste und Versicherte**
 
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
-| Zentrales Netz | DNS, NTP, VZD, TSL/OCSP, KSR, VSDM, E-Rezept, KIM, ePA | bestätigt | gemSpec_Net, Arch |
+| Zentrales Netz | DNS, NTP, VZD, TSL/OCSP, KSR, VSDM, E-Rezept, KIM, ePA, IDP | bestätigt | gemSpec_Net, Arch |
 | KIM-Fachdienst | Krankenkasse | plausibel (Krankenkasse hat eigenen KIM-Zugang) | KIM-DK, PM eAU |
 | Verzeichnisdienst (FHIR-Directory) | Internet (Issue #280; Wege der TI 1.0 laufen weiter über den Zugang) | bestätigt | gemSpec_VZD_FHIR_Directory, gemSpec_eRp_FdV (Kap. 5.1.6) |
 | E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | Internet | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis, gemSpec_TI-Messenger-FD |
@@ -472,7 +471,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
 | Internet | ZETA Guard | bestätigt | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service (Kap. 2.3) |
-| Internet | IDP | bestätigt | gemSpec_IDP_FD, gemSpec_ZETA, gemSpec_eRp_FdV (Kap. 3.2, 5.1.6) |
+| Internet | IDP (für die E-Rezept-App) | bestätigt | gemSpec_IDP_FD, gemSpec_ZETA, gemSpec_eRp_FdV (Kap. 3.2, 5.1.6) |
 | ZETA Guard | VSDM 2.0 | bestätigt | gemSpec_ZETA (Kap. 5.18), Info_VSDM2_ZETA_PoPP, gemSpec_VSDM_2 (Kap. 4.2) |
 
 Internet ↔ PoPP steht schon in der Zeile der Dienste mit Internetzugang
@@ -508,7 +507,7 @@ und K-6 in Abschnitt 5.
 | V-18 | Kartenterminal oder Standardkartenleser untereinander | Kartenterminals werden nicht hintereinander geschaltet. Verbinde das eHealth-Kartenterminal mit dem Switch, mobiles Kartenterminal und Standardkartenleser mit dem PC und CardLink mit dem Internet. | plausibel (indirekt, TIP1-A_3067) | gemSpec_KT |
 | V-19 | TI-Messenger-FD an VPN-Zugangsdienst oder Zentrales Netz | Der TI-Messenger läuft über das Internet, nicht über den VPN-Zugangsdienst. Verbinde seinen Fachdienst mit dem Internet. | plausibel | gemSpec_TI-M_Basis |
 | V-20 | Router an Router | Eine Einrichtung hat in diesem Modell einen Internet-Router. Verbinde weitere Netzgeräte mit dem Switch. | Vereinfachung | DVO |
-| V-21 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS), Kartenterminal (auch mobil, CardLink, Standardkartenleser) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an ZETA Guard, PoPP-Service, IDP oder VSDM 2.0 | Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service |
+| V-21 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS), Kartenterminal (auch mobil, CardLink, Standardkartenleser) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an ZETA Guard, PoPP-Service oder VSDM 2.0 | Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service |
 | V-22 | Primärsystem (wie V-4) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an TI-Messenger-Fachdienst oder sektoralen IDP | TI-Messenger-Fachdienst und sektoralen IDP erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | bestätigt | gemSpec_TI-Messenger-FD, gemSpec_IDP_Sek |
 
 ### 4.4 Ausschlüsse
@@ -613,7 +612,7 @@ unverändert.
   E-Rezept-App ↔ E-Rezept-Dienst, IdP, sektoraler IdP ·
   ePA-App ↔ ePA-Dienst, sektoraler IdP ·
   TI-Messenger-Client ↔ TI-Messenger ·
-  CardLink, Kartenterminal ↔ sein Zugang (im Rechenzentrum, über den Cloud-Server, #221) · jeder Auslöser ↔ PoPP und IDP.
+  CardLink, Kartenterminal ↔ sein Zugang (im Rechenzentrum, über den Cloud-Server, #221) · jeder Auslöser ↔ PoPP.
 - Hinter dem Zugang führt das Internet nur in die eigenen Netzgeräte des
   auslösenden Arbeitsplatzes zurück, nie in fremde Router (Terminal einer anderen Einrichtung
   am selben Internet, #221).
@@ -743,14 +742,14 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 
 | Aktion | Voraussetzungen | Ablauf | Quelle |
 |---|---|---|---|
-| eRezept ausstellen | Zugang, TI, HBA (QES), SMC-B, E-Rezept | `erezept` | gemILF_PS_eRp, gemSpec_FD_eRp, KH (HBA für QES) |
+| eRezept ausstellen | Zugang, TI, HBA (QES), SMC-B, IDP, E-Rezept | `erezept` | gemILF_PS_eRp, gemSpec_FD_eRp, KH (HBA für QES) |
 | eAU ausstellen und per KIM senden | Zugang, TI, HBA (QES), SMC-B, KIM-Clientmodul\*, KIM | `eau` | PM eAU, gemSpec_CM_KOMLE |
 | eArztbrief per KIM senden | Zugang, TI, HBA (QES), SMC-B, KIM-Clientmodul\*, KIM | `kim` | gemSpec_CM_KOMLE, KIM-DK |
 | KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM. Legt die Nachricht ab (6.1 „KIM-Nachricht“) | `kim` | gemSpec_CM_KOMLE, gemF_TI-Gateway |
 | KIM-Nachricht abholen | wie Senden, dazu KIM-Nachricht eines anderen Absenders. Löscht sie auf dem Fachdienst | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
-| eAU-Kopie in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, ePA | `epa` | gemILF_PS_ePA (Kap. 6.1.6), KBV (nur auf Wunsch) |
-| Befund in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, ePA | `epa` | gemILF_PS_ePA |
-| ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis, ePA | `epa` | gemSpec_Aktensystem_ePAfueralle |
+| eAU-Kopie in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemILF_PS_ePA (Kap. 6.1.6), KBV (nur auf Wunsch) |
+| Befund in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemILF_PS_ePA |
+| ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemSpec_Aktensystem_ePAfueralle |
 | Notfalldatensatz schreiben | Zugang, eGK, HBA (QES) | `notfalldatenSchreiben` | gemSpec_FM_NFDM (NFDM-A_2113, NFDM-A_2115), gemILF_PS_NFDM (NFDM-A_2298), KH |
 | Persönliche Erklärungen schreiben | Zugang, eGK, SMC-B oder HBA | `notfalldaten` | gemILF_PS_NFDM (Kap. 5.2.6), KH (Schreiben mit SMC-B) |
 | Notfalldaten lesen | Zugang, eGK, HBA oder SMC-B (freigeschaltet) | `notfalldaten` | gemSpec_FM_NFDM (NFDM-A_2110, NFDM-A_2112), KH |
@@ -814,16 +813,16 @@ KH).
 
 | Aktion | Voraussetzungen | Ablauf | Quelle |
 |---|---|---|---|
-| eRezept einlösen (eGK einlesen) | Zugang, TI, SMC-B, eGK, Prüfungsnachweis, E-Rezept | `erezeptEinloesen` | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink |
-| eRezept einlösen (Rezeptcode scannen) | Zugang, TI, SMC-B, E-Rezept | `erezeptEinloesenCode` | FP E-Rezept Apotheken |
+| eRezept einlösen (eGK einlesen) | Zugang, TI, SMC-B, eGK, Prüfungsnachweis, IDP, E-Rezept | `erezeptEinloesen` | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink |
+| eRezept einlösen (Rezeptcode scannen) | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptEinloesenCode` | FP E-Rezept Apotheken |
 | eRezept per CardLink einlösen (Fernversorgung) | Zugang, TI, CardLink am Zugang, eGK per NFC, SMC-B, Prüfungsnachweis, E-Rezept | `cardlinkErp` | FP eHealth-CardLink, gemSpec_eHealth-CardLink |
-| E-Rezept einlösen (PoPP-Token) | Zugang, TI, SMC-B, PoPP-Token, E-Rezept | `erezeptEinloesenPopp` | gemILF_PS_eRp (A_22434-02, A_22437-02) |
-| Quittung zum E-Rezept abrufen | Zugang, TI, SMC-B, E-Rezept | `erezeptQuittung` | gemILF_PS_eRp (A_19287-02) |
-| E-Rezept zurückgeben | Zugang, TI, SMC-B, E-Rezept | `erezeptZurueckgeben` | gemILF_PS_eRp (A_19249) |
+| E-Rezept einlösen (PoPP-Token) | Zugang, TI, SMC-B, PoPP-Token, IDP, E-Rezept | `erezeptEinloesenPopp` | gemILF_PS_eRp (A_22434-02, A_22437-02) |
+| Quittung zum E-Rezept abrufen | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptQuittung` | gemILF_PS_eRp (A_19287-02) |
+| E-Rezept zurückgeben | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptZurueckgeben` | gemILF_PS_eRp (A_19249) |
 | PoPP-Token beantragen (eGK) | wie in 6.2 | `popp` | gemSpec_PoPP_Service (plausibel) |
 | Medikationsplan aktualisieren | Zugang, eGK (mit PIN, K-7), SMC-B (freigeschaltet) | `emp` | gemILF_PS_AMTS (Kap. 4.1) |
 | Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A |
-| ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis (3 Tage), ePA | `epa` | gemSpec_Aktensystem_ePAfueralle, gematik ePA für alle Apotheken |
+| ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis (3 Tage), IDP, ePA | `epa` | gemSpec_Aktensystem_ePAfueralle, gematik ePA für alle Apotheken |
 
 Auslegung (2026-12-23, Issue #282): Damit die Apotheke mit dem PoPP-Token
 einlösen kann, beantragt auch das AVS den Token. Quittung und Rückgabe setzen in
@@ -834,7 +833,7 @@ Wirklichkeit ein abgerufenes Rezept voraus, das Modell merkt sich das nicht
 
 | Aktion | Voraussetzungen | Ablauf | Quelle |
 |---|---|---|---|
-| Dokument in die ePA hochladen / einsehen | Zugang, TI, SMC-B, Befugnis, ePA | `epa` | gematik Pflege-FAQ, gemSpec_Aktensystem_ePAfueralle |
+| Dokument in die ePA hochladen / einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gematik Pflege-FAQ, gemSpec_Aktensystem_ePAfueralle |
 | KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM | `kim` | gematik Pflege-FAQ, gemSpec_CM_KOMLE |
 | KIM-Nachricht abholen | wie Senden, dazu KIM-Nachricht eines anderen Absenders | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 
@@ -884,12 +883,12 @@ verständlich, Protokolle und Wege stehen im Feld `tech`.
 
 | Ablauf | Schritte (Protokoll) | Status | Quelle |
 |---|---|---|---|
-| `erezept` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Rezept anlegen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID · P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→E-Rezept-FD Rezept aktivieren · E-Rezept-FD→ePA Verordnungsdaten an die Medikationsliste (innerhalb der TI, entfällt ohne erreichbare ePA) | Vereinfachung | gemILF_PS_eRp (A_19274-01, A_19276, A_19273-01), gemSpec_FD_eRp (A_28691), gemSpec_KT, gemSpec_Aktensystem_ePAfueralle (A_24145) |
+| `erezept` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Rezept anlegen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID · P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→E-Rezept-FD Rezept aktivieren · E-Rezept-FD→ePA Verordnungsdaten an die Medikationsliste (innerhalb der TI, entfällt ohne erreichbare ePA) | Vereinfachung | gemILF_PS_eRp (A_19274-01, A_19276, A_19273-01), gemSpec_FD_eRp (A_28691), gemSpec_KT, gemSpec_Aktensystem_ePAfueralle (A_24145) |
 | `vsdm` | P→K ReadVSD (SOAP) · K→T eGK lesen (SICCT) · T→K Kartendaten · K→V→VSDM Abgleich, Prüfziffer · K→P Daten und Prüfungsnachweis | bestätigt | gemSysL_VSDM, gemILF_PS |
 | `zeta` | P→K Signatur mit der SMC-B anfordern · K→T SMC-B ansprechen · T→K Signatur der SMC-B · K→P Signatur zurück · P→ZETA Guard signiertes Token vorlegen (Token Exchange, über das Internet) · ZETA Guard→P Access Token | Vereinfachung | gemSpec_ZETA (Kap. 3.3, 5.12.2.5, A_25645-01, A_25662), gemSpec_KT (A_22456) |
 | `popp` | T→P eGK-Daten (je nach Auslöser: Kartenterminal über den Zugang K, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch, mit Standardkartenleser am Rechner ebenso) · P→PoPP-Service Token anfordern (über das Internet) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP |
 | `zetaHsmb` | P→K Signatur mit dem HSM-B anfordern (über das Internet, durch den VPN-Tunnel zum TI-Gateway) · K→P Signatur · P→ZETA Guard signiertes Token vorlegen (Token Exchange, über das Internet) · ZETA Guard→P Access Token | Vereinfachung | gemF_TI-Gateway (A_23353-01, Kap. 6.3.2), gemSpec_ZETA (Kap. 5.12.2.5, A_25645-01, A_25662), gemSpec_PoPP_Service (AF_10402) |
-| `epaGateway` | P→K Authentisierung mit dem HSM-B (über das Internet) · P→IDP Anmeldung (über das Internet) · IDP→P Token · P→ePA PoPP-Token als Befugnis einstellen · P→ePA Zugriff (über das Internet zum TI-Gateway, dann durch den VPN-Tunnel seines Zugangsmoduls zur ePA) · ePA→P Akteninhalt | plausibel | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA (Kap. 3.9, 6.1.1, A_27631), gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
+| `epaGateway` | P→K Authentisierung mit dem HSM-B (über das Internet) · P→IDP Anmeldung (über Internet und TI-Gateway) · IDP→P Token · P→ePA PoPP-Token als Befugnis einstellen · P→ePA Zugriff (über das Internet zum TI-Gateway, dann durch den VPN-Tunnel seines Zugangsmoduls zur ePA) · ePA→P Akteninhalt | plausibel | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA (Kap. 3.9, 6.1.1, A_27631), gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
 | `vsdm2` | P→ZETA Guard Zugriff mit Access Token und PoPP-Token (über das Internet) · ZETA Guard→VSDM 2.0 Abfrage · VSDM 2.0→P Versichertenstammdaten | plausibel | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
 | `notfalldaten` | P→K Fachmodul NFDM (SOAP) · K→T C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN je nach Fall · K→T Schreib-/Leseauftrag (SICCT) · T→K eGK bestätigt · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSpec_FM_NFDM (Kap. 6.1.1.2.1, NFDM-A_2112), gemILF_PS_NFDM (Kap. 4.2.1, 5.2.6) |
 | `notfalldatenSchreiben` | P→K Signaturauftrag (SOAP) · K→T QES mit dem HBA · K→P signierter Notfalldatensatz · P→K Fachmodul NFDM (WriteNFD) · K→T C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN falls aktiviert · K→T schreiben (SICCT) · T→K eGK bestätigt · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSpec_FM_NFDM (Kap. 6.1.1.2.2, NFDM-A_2113, NFDM-A_2115), gemILF_PS_NFDM (Kap. 4.2.1, 5.1.5, NFDM-A_2298) |
@@ -897,34 +896,28 @@ verständlich, Protokolle und Wege stehen im Feld `tech`.
 | `eau` | P→K Signaturauftrag · K→T QES mit dem HBA · K→P signierte eAU · P→VZD KIM-Adresse der Krankenkasse (über K→V) · P→CM eAU (SMTP) · CM→K Nachricht mit der SMC-B signieren und mit den Zertifikaten von Empfänger und Absender verschlüsseln · CM→KIM (mTLS, über K→V) · KIM→Krankenkasse · Krankenkasse→KIM→CM→P Quittung | bestätigt | gemSpec_CM_KOMLE, KBV Technische Anlage eAU, PM eAU, KIM-DK |
 | `kim` | P→K QES mit dem HBA, nur beim eArztbrief · P→CM Nachricht (SMTP) · CM→VZD Empfänger · CM→K signieren mit der SMC-B (bei der KIM-Nachricht auch mit dem HSM-B) und verschlüsseln wie bei `eau` · CM→KIM durch den VPN-Tunnel des Zugangs (beim TI-Gateway das integrierte Zugangsmodul) | plausibel | gemSpec_CM_KOMLE, gemSpec_VZD_FHIR_Directory |
 | `kimAbholen` | P→CM Abruf (POP3) · KIM→CM Nachricht durch den VPN-Tunnel, der Fachdienst löscht sie (Vereinfachung, belegt ist nur das Löschen nach Fristablauf: gemSpec_FD_KOMLE Kap. 3.8) · CM→K Entschlüsseln mit SMC-B oder HSM-B · CM→P Übergabe | plausibel | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
-| `epa` | P→K Authentisierung mit der SMC-B · Befugnis prüfen (Prüfungsnachweis oder PoPP) · P→ePA Dokument bzw. Abfrage (VAU, FHIR, über K→V) · ePA→P | Vereinfachung | gemILF_PS_ePA, gemSpec_Aktensystem_ePAfueralle |
+| `epa` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Token · Befugnis prüfen (Prüfungsnachweis oder PoPP) · P→ePA Dokument bzw. Abfrage (VAU, FHIR, über K→V) · ePA→P | Vereinfachung | gemILF_PS_ePA, gemSpec_Aktensystem_ePAfueralle |
 | `tim` | Client→TI-Messenger-FD (Matrix, Internet) · FD→FD des Empfängers (Föderationsliste, regelmäßig vom VZD bezogen: AF_10064-02, A_25637-01) · Zustellung | plausibel | gemSpec_TI-M_Basis |
-| `erezeptEinloesen` | eGK-Weg: P→K ReadVSD mit eGK · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Abruf mit Prüfungsnachweis (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink |
-| `erezeptEinloesenCode` | Rezeptcode-Weg: wie `erezeptEinloesen` ohne eGK und ohne VSDM, also ab P→K Authentisierung mit der SMC-B | Vereinfachung | FP E-Rezept Apotheken |
-| `erezeptEinloesenPopp` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Abruf mit PoPP-Token (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemILF_PS_eRp (A_22434-02, A_22437-02) |
-| `erezeptQuittung` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Quittung anfordern (über K→V) · E-Rezept-FD→P Quittung | Vereinfachung | gemILF_PS_eRp (A_19287-02) |
-| `erezeptZurueckgeben` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Rezept zurückgeben (über K→V) · E-Rezept-FD→P Bestätigung | Vereinfachung | gemILF_PS_eRp (A_19249) |
-| `cardlinkErp` | eGK→Smartphone (NFC, CAN) · Smartphone→CardLink (Internet) · CardLink→K wie ein Kartenterminal · P→K ReadVSD · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Abruf (über K→V) · E-Rezept-FD→P | bestätigt | FP eHealth-CardLink, gemSpec_eHealth-CardLink, gemILF_PS_eRp (A_23449-02) |
+| `erezeptEinloesen` | eGK-Weg: P→K ReadVSD mit eGK · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Abruf mit Prüfungsnachweis (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink, gemILF_PS_eRp (Kap. 5.1.4) |
+| `erezeptEinloesenCode` | Rezeptcode-Weg: wie `erezeptEinloesen` ohne eGK und ohne VSDM, also ab P→K Authentisierung mit der SMC-B | Vereinfachung | FP E-Rezept Apotheken, gemILF_PS_eRp (Kap. 5.1.4) |
+| `erezeptEinloesenPopp` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Abruf mit PoPP-Token (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemILF_PS_eRp (A_22434-02, A_22437-02) |
+| `erezeptQuittung` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Quittung anfordern (über K→V) · E-Rezept-FD→P Quittung | Vereinfachung | gemILF_PS_eRp (A_19287-02) |
+| `erezeptZurueckgeben` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Rezept zurückgeben (über K→V) · E-Rezept-FD→P Bestätigung | Vereinfachung | gemILF_PS_eRp (A_19249) |
+| `cardlinkErp` | eGK→Smartphone (NFC, CAN) · Smartphone→CardLink (Internet) · CardLink→K wie ein Kartenterminal · P→K ReadVSD · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Abruf (über K→V) · E-Rezept-FD→P | bestätigt | FP eHealth-CardLink, gemSpec_eHealth-CardLink, gemILF_PS_eRp (A_23449-02) |
 | `cardlinkVsdm` | wie `cardlinkErp` bis zum Prüfungsnachweis | bestätigt | gemSpec_eHealth-CardLink |
 | `mobkt` | HBA oder SMC-B schaltet die eGK im mobilen KT frei (Card-to-Card) · eGK→Mobiles KT (offline lesen, speichern) · später Mobiles KT→P per USB (CT-API) | bestätigt | gemSpec_MobKT (Kap. 2.1.2) |
 | `appErezept` | App→Internet→sektoraler IDP (GesundheitsID) · App→E-Rezept-FD | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek |
 | `appErezeptEgk` | eGK mit CAN und PIN am Smartphone (NFC) · App→Internet→IDP · IDP→App Token · App→E-Rezept-FD | bestätigt | gemSpec_eRp_FdV |
 | `appEpa` | App→Internet→sektoraler IDP (GesundheitsID) · App→ePA | bestätigt | gemSpec_Aktensystem_ePAfueralle, gemSpec_IDP_Sek |
 
-Auslegung (2026-11-22, Issue #238): In der TI 1.0 übernimmt der
-VPN-Zugangsdienst den Zugang. `erezept`, `epa`, `erezeptEinloesen` und
-`erezeptEinloesenCode` haben keinen IDP-Schritt, die Aktionen verlangen
-keinen IDP (auch `erezept-cardlink-einloesen`, dessen Ablauf `cardlinkErp`
-nie einen hatte). gemILF_PS_eRp und gemSpec_IDP_FD nennen den Schritt, das
-Issue weicht davon ab; darum steht der Status der vier Abläufe auf
-Vereinfachung, der Status der Aktionen bleibt (er hängt am Ergebnis, nicht
-an den Einzelschritten).
-
-Auslegung (2026-11-22, Issue #237): Der IDP gehört zur TI 2.0 und ist nur über
-das Internet erreichbar, auch aus der Cloud. Die Signatur macht im Modell die SMC-B im
-Kartenterminal der Praxis (das HSM-B im TI-Gateway ist für diese Aktion nicht modelliert; `zetaHsmb` (Issue #254) nutzt es).
-Alte Dateien mit einer Kante am entfallenen Anschluss `ti` laden weiter, die
-Kante entfällt mit Hinweis. Status: plausibel (gemSpec_IDP_FD, gemSpec_ZETA).
+Auslegung (2026-12-23, Issue #338, ersetzt #237 und #238): Einrichtungen melden
+sich vor jedem Zugriff auf E-Rezept und ePA beim IDP an. Die SMC-B signiert, der
+IDP stellt das Token aus (gemILF_PS_eRp Kap. 5.1.4, A_20665-02, A_20672, A_20673;
+gemILF_PS_ePA Kap. 3.3.2). Das Primärsystem erreicht den IDP nur über seinen Zugang
+(gemILF_PS_eRp Kap. 4.2, gemILF_PS_ePA Kap. 3.2), die E-Rezept-App über das Internet.
+Vereinfacht: Das Token gilt nur für einen Vorgang, der VAU-Kanal hat keinen eigenen
+Schritt. Alte Dateien mit dem IDP am Internet laden weiter, die Aktionen verlangen
+dann die Verbindung zur TI.
 
 Auslegung (2026-12-23, Issue #323): `zeta` und `zetaHsmb` melden sich ohne IDP
 direkt am ZETA Guard an. Stationäre Clients tauschen dort das mit der SMC-B oder
@@ -938,10 +931,6 @@ Verordnungsdaten an die Medikationsliste der ePA. Der Schritt steht am Ende von
 `erezept` und läuft über das Gerät, an dem beide Dienste hängen (Zentrales Netz,
 VPN-Zugangsdienst oder TI-Gateway, Vereinfachung). Fehlt die ePA oder ist sie
 nicht erreichbar, entfällt er, das E-Rezept läuft wie bisher.
-
-Auslegung (2026-12-23, Issue #275): `epaGateway` läuft in der TI 2.0 und meldet
-sich deshalb beim IDP an, die Aktion verlangt ihn. Das Preset „Hebamme mobil“
-enthält ihn. `epa` (TI 1.0) bleibt nach Issue #238 ohne IDP-Schritt.
 
 Auslegung (2026-12-23, Issue #275), KIM: Die QES mit dem HBA löst das
 Primärsystem vor dem Versand über den Zugang aus, nicht das KIM-Clientmodul
@@ -1235,7 +1224,7 @@ platzierter KSR bleibt in Einfach sichtbar, der Modus ändert die Topologie nich
 - [x] Zeitgrenzwert 3600 s statt 5 Minuten (gemSpec_Kon).
 - [x] eMP braucht eGK und HBA oder SMC-B (gemSysL_AMTS_A).
 - [x] VSDM braucht neben der eGK die SMC-B oder den HBA (gemSysL_VSDM).
-- [x] IDP über die TI (für TI 1.0 aufgehoben, Issue #238; seit Issue #237 in der TI 2.0 über das Internet), TI-Messenger über das Internet (2026-11-03).
+- [x] IDP über die TI (Issue #338), TI-Messenger über das Internet (2026-11-03).
 - [x] Karten sind Zustand des Terminals, ihre Regeln stehen in
   Abschnitt 5.
 - [x] PoPP und VSDM 2.0 nur als Komponente im Modus Erweitert.
@@ -1275,12 +1264,12 @@ Grundlage ist das Mockup, Abweichungen sind markiert.
 
 | Preset | Name im Mockup | Geräte | Karten | Abweichung vom Mockup |
 |---|---|---|---|---|
-| Arztpraxis | Arztpraxis Dr. Behrens | 1 PC mit 1 PVS (AP-1), 2 eHealth-KT (beide AP-1), 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA | KT 1: SMC-B, **HBA**. KT 2: eGK. Beide am Arbeitsplatz des PC | HBA ergänzt (sonst kein eRezept). Router ergänzt (Weg ins Internet, P-33). TI-Messenger-Client ergänzt und direkt am TI-Messenger-FD statt am VPN |
-| Apotheke | Apotheke am Markt | 1 PC mit 1 AVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 CardLink. Dienste: **VSDM**, E-Rezept, **ePA** | KT: SMC-B, eGK | VSDM ergänzt (Prüfungsnachweis), ePA ergänzt (Medikationsliste), Router und CardLink ergänzt |
-| Krankenhaus | Kreiskrankenhaus Nord, TI 2.0 | 1 Server mit 1 KIS, 2 Arbeitsplatz-PCs (AP-1, AP-2), 2 eHealth-KT (je ein Arbeitsplatz), 2 Switches, **1 Router**, 1 TI-Gateway, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA | KT 1: eGK, SMC-B, HBA. KT 2: HBA, eGK, SMC-B | ein Router statt zwei (V-20). TI-Gateway am Router (LAN) ohne VPN-Zugangsdienst, direkt an den Diensten (#241). TI-Messenger-Client ergänzt. Zeigt das TI-Gateway statt Konnektor (X-1). Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213) |
-| Klinikum | Klinikum St. Anna | 3 Server (je einer für KIS, RIS und LIS), 6 Arbeitsplatz-PCs, 1 Visite-Tablet (AP-1 bis AP-7), 7 eHealth-KT (eines je Arbeitsplatz), 6 Switches, 1 Access Point, 1 Router, 1 TI-Gateway, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA. Zonen: Notaufnahme, Station Innere (WLAN), Radiologie, Labor | je KT eGK, HBA, SMC-B | Das TI-Gateway hängt per LAN am Router und direkt an den Diensten, ohne VPN-Zugangsdienst (#241). TI-Messenger-Client ergänzt. Je Arbeitsplatz ein KT ergänzt (4 neue) und Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213) |
+| Arztpraxis | Arztpraxis Dr. Behrens | 1 PC mit 1 PVS (AP-1), 2 eHealth-KT (beide AP-1), 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP | KT 1: SMC-B, **HBA**. KT 2: eGK. Beide am Arbeitsplatz des PC | HBA ergänzt (sonst kein eRezept). Router ergänzt (Weg ins Internet, P-33). TI-Messenger-Client ergänzt und direkt am TI-Messenger-FD statt am VPN |
+| Apotheke | Apotheke am Markt | 1 PC mit 1 AVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 CardLink. Dienste: **VSDM**, E-Rezept, **ePA**, IDP | KT: SMC-B, eGK | VSDM ergänzt (Prüfungsnachweis), ePA ergänzt (Medikationsliste), Router und CardLink ergänzt |
+| Krankenhaus | Kreiskrankenhaus Nord, TI 2.0 | 1 Server mit 1 KIS, 2 Arbeitsplatz-PCs (AP-1, AP-2), 2 eHealth-KT (je ein Arbeitsplatz), 2 Switches, **1 Router**, 1 TI-Gateway, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP | KT 1: eGK, SMC-B, HBA. KT 2: HBA, eGK, SMC-B | ein Router statt zwei (V-20). TI-Gateway am Router (LAN) ohne VPN-Zugangsdienst, direkt an den Diensten (#241). TI-Messenger-Client ergänzt. Zeigt das TI-Gateway statt Konnektor (X-1). Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213) |
+| Klinikum | Klinikum St. Anna | 3 Server (je einer für KIS, RIS und LIS), 6 Arbeitsplatz-PCs, 1 Visite-Tablet (AP-1 bis AP-7), 7 eHealth-KT (eines je Arbeitsplatz), 6 Switches, 1 Access Point, 1 Router, 1 TI-Gateway, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP. Zonen: Notaufnahme, Station Innere (WLAN), Radiologie, Labor | je KT eGK, HBA, SMC-B | Das TI-Gateway hängt per LAN am Router und direkt an den Diensten, ohne VPN-Zugangsdienst (#241). TI-Messenger-Client ergänzt. Je Arbeitsplatz ein KT ergänzt (4 neue) und Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213) |
 | Praxis TI 2.0 | Praxis, TI 2.0 im Parallelbetrieb | 1 PC (AP-1) mit 1 PVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway (LAN an Router und Cloud), Cloud. Dienste: VSDM (TI 1.0), ZETA, PoPP, VSDM 2 (TI 2.0). Vier Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset, im Editor gebaut (#244). `simDate` und ZETA-Token auf 2026-11-01 gesetzt |
-| Hebamme mobil | Hebamme, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 PVS, Internet, 1 TI-Gateway (nur WAN, HSM-B für das PVS), ePA (am TI-Gateway), IDP, ZETA Guard, PoPP-Service, VSDM 2.0. Drei Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#254). Ohne Token, `simDate` 2026-11-01 |
+| Hebamme mobil | Hebamme, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 PVS, Internet, 1 TI-Gateway (nur WAN, HSM-B für das PVS), ePA und IDP (am TI-Gateway), ZETA Guard, PoPP-Service, VSDM 2.0. Drei Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#254). Ohne Token, `simDate` 2026-11-01 |
 | KIM Hebamme–Krankenhaus | KIM: Hebamme und Krankenhaus | Hebamme: 1 Dienst-Smartphone mit 1 PVS, 1 KIM-Clientmodul (am PVS), Internet. Rechenzentrum: 1 TI-Gateway (WAN am Internet, HSM-B für das PVS). Krankenhaus: 1 PC (AP-1), 1 KT (SMC-B), 1 Switch, 1 Router (WAN am Internet), 1 Server mit KIS, 1 KIM-Clientmodul (am KIS). TI: KIM-Fachdienst am TI-Gateway, Zentrales Netz mit VZD. Vier Zonen. Nur in der Bibliothek | SMC-B im KT, HSM-B im TI-Gateway, eGK im Smartphone (NFC) | kein Mockup-Preset (#256). Ohne Token und Nachricht, `simDate` 2026-11-01 |
 
 Auslegung (2026-11-21, #225), Startansicht und Bibliothek: Die Startansicht

@@ -11,6 +11,9 @@
         { "need": "ti" },
         { "card": "hba", "unlocked": true },
         { "card": "smcb", "unlocked": true },
+        {
+          "service": "idp"
+        },
         { "service": "erp" }
       ]
     },
@@ -111,6 +114,9 @@
         { "need": "ti" },
         { "card": "smcb", "unlocked": true },
         { "need": "befugnis" },
+        {
+          "service": "idp"
+        },
         { "service": "epa" }
       ]
     },
@@ -130,6 +136,9 @@
         { "need": "ti" },
         { "card": "smcb", "unlocked": true },
         { "need": "befugnis" },
+        {
+          "service": "idp"
+        },
         { "service": "epa" }
       ]
     },
@@ -149,6 +158,9 @@
         { "need": "ti" },
         { "card": "smcb", "unlocked": true },
         { "need": "befugnis" },
+        {
+          "service": "idp"
+        },
         { "service": "epa" }
       ]
     },
@@ -354,6 +366,9 @@
         { "card": "smcb", "unlocked": true },
         { "card": "egk" },
         { "need": "pruefungsnachweis" },
+        {
+          "service": "idp"
+        },
         { "service": "erp" }
       ]
     },
@@ -372,6 +387,9 @@
         { "need": "zugang" },
         { "need": "ti" },
         { "card": "smcb", "unlocked": true },
+        {
+          "service": "idp"
+        },
         { "service": "erp" }
       ]
     },
@@ -393,6 +411,9 @@
         { "card": "egk" },
         { "card": "smcb", "unlocked": true },
         { "need": "pruefungsnachweis" },
+        {
+          "service": "idp"
+        },
         { "service": "erp" }
       ]
     },
@@ -412,6 +433,9 @@
         { "need": "ti" },
         { "card": "smcb", "unlocked": true },
         { "need": "poppToken" },
+        {
+          "service": "idp"
+        },
         { "service": "erp" }
       ]
     },
@@ -430,6 +454,9 @@
         { "need": "zugang" },
         { "need": "ti" },
         { "card": "smcb", "unlocked": true },
+        {
+          "service": "idp"
+        },
         { "service": "erp" }
       ]
     },
@@ -448,6 +475,9 @@
         { "need": "zugang" },
         { "need": "ti" },
         { "card": "smcb", "unlocked": true },
+        {
+          "service": "idp"
+        },
         { "service": "erp" }
       ]
     },
@@ -467,6 +497,9 @@
         { "need": "ti" },
         { "card": "smcb", "unlocked": true },
         { "need": "befugnis" },
+        {
+          "service": "idp"
+        },
         { "service": "epa" }
       ]
     },

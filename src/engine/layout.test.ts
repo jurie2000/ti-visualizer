@@ -72,13 +72,13 @@ const pos = (t: Topology, id: string) => center(t, id);
 describe("T-720a Sortieren (FR-16)", () => {
   // Die Presets sind seit T-724b mit „Sortieren“ angeordnet (Software und Rechner). Das Verfahren lässt Kanten übrig, die
   // nicht im Baum der Breitensuche liegen: timc1-tim1 (Gerät ohne Weg zur Wurzel
-  // unten links, Fachdienst rechts) und im Klinikum die Querverbindungen zu kis1.
+  // unten links, Fachdienst rechts, kreuzt die Kanten zu ePA und IDP) und im Klinikum die Querverbindungen zu kis1.
   // Orthogonale Führung (T-713b) und Anschlusspunkte (#106) sind nicht Teil von T-720a.
   it.each([
-    ["praxis", 1, 1],
+    ["praxis", 2, 2],
     ["apotheke", 0, 0],
-    ["krankenhaus", 1, 1],
-    ["klinikum", 8, 4], // nachher 4: VPN-Knoten entfällt (#241)
+    ["krankenhaus", 2, 2],
+    ["klinikum", 9, 5], // VPN-Knoten entfällt (#241)
   ])("T-720a Kreuzungen %s: vorher %i, nachher %i", (id, vorher, nachher) => {
     expect(crossings(preset(id))).toBe(vorher);
     expect(crossings(sorted(preset(id)))).toBe(nachher);
@@ -137,7 +137,7 @@ describe("T-720a Sortieren (FR-16)", () => {
     const spalten = [
       ...new Set(
         r.nodes
-          .filter((n) => cat(n.type) !== "service")
+          .filter((n) => cat(n.type) !== "service" && n.type !== "idp")
           .map((n) => n.position.x),
       ),
     ];

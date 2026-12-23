@@ -61,9 +61,9 @@ describe("FR-20 Erledigt-Prüfung der Tutorial-Schritte", () => {
     ).toBe(true);
   });
 
-  it("Fachdienste: E-Rezept und VSDM am VPN-Zugang", () => {
-    const nodes = ["vpn", "erp", "vsdm"].map((t) => node(t, t));
-    const one = [edge("vpn", "erp")];
+  it("Fachdienste: E-Rezept, VSDM und IDP am VPN-Zugang", () => {
+    const nodes = ["vpn", "erp", "vsdm", "idp"].map((t) => node(t, t));
+    const one = [edge("vpn", "erp"), edge("vpn", "idp")];
     expect(stepDone("fachdienste", ctx(nodes, one))).toBe(false);
     expect(
       stepDone("fachdienste", ctx(nodes, [...one, edge("vsdm", "vpn")])),

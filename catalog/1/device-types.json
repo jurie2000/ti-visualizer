@@ -1037,11 +1037,19 @@
     "abbr": "IDP",
     "name": "Identity Provider (IDP)",
     "description": "Beim Identity Provider weist sich die Einrichtung aus und bekommt dafür ein Token.",
-    "category": "ti2",
+    "category": "zentral",
     "icon": "key",
     "placeable": true,
     "capabilities": [],
     "ports": [
+      {
+        "id": "ti",
+        "name": "TI-Zugang",
+        "kind": "ti",
+        "multi": true,
+        "source": ["gemILF_PS_eRp", "gemILF_PS_ePA"],
+        "status": "bestätigt"
+      },
       {
         "id": "net",
         "name": "Internet",
@@ -1057,8 +1065,18 @@
         "status": "bestätigt"
       }
     ],
-    "source": ["gemSpec_IDP_FD", "gemSpec_ZETA"],
-    "status": "plausibel"
+    "source": ["gemSpec_IDP_FD", "gemILF_PS_eRp", "gemILF_PS_ePA"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_eRp",
+        "at": "Kap. 4.2"
+      },
+      {
+        "source": "gemILF_PS_ePA",
+        "at": "Kap. 3.2"
+      }
+    ]
   },
   {
     "id": "idpsek",

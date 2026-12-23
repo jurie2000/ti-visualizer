@@ -391,7 +391,7 @@
     "connected": "Zentrales Netz der TI, VPN-Zugangsdienst, TI-Gateway, Internet, E-Rezept-App.",
     "fault": "Das Rezept lässt sich nicht abrufen, weil Berechtigung oder Token fehlen.",
     "confusion": "E-Rezept-App (zeigt den Versicherten ihre Rezepte, speichert sie aber nicht).",
-    "model": "Der Dienst lässt sich direkt mit VPN-Zugangsdienst, TI-Gateway und E-Rezept-App verbinden. In Wirklichkeit liegen das Zentrale Netz oder das Internet dazwischen. Die Anmeldung beim IDP fehlt in den Abläufen der TI 1.0.",
+    "model": "Der Dienst lässt sich direkt mit VPN-Zugangsdienst, TI-Gateway und E-Rezept-App verbinden. In Wirklichkeit liegen das Zentrale Netz oder das Internet dazwischen.",
     "related": ["erpapp"],
     "source": ["gemSpec_FD_eRp"],
     "status": "plausibel"
@@ -430,7 +430,7 @@
     "connected": "Zentrales Netz der TI, VPN-Zugangsdienst, TI-Gateway, Internet, ePA-App.",
     "fault": "Der Zugriff scheitert, weil die Einrichtung keine Befugnis hat oder diese abgelaufen ist.",
     "confusion": "ePA-App (zeigt den Versicherten ihre Akte, speichert sie aber nicht).",
-    "model": "Der Dienst lässt sich direkt mit VPN-Zugangsdienst, TI-Gateway und ePA-App verbinden. In Wirklichkeit liegen das Zentrale Netz oder das Internet dazwischen. Die Anmeldung beim IDP fehlt im Ablauf der TI 1.0.",
+    "model": "Der Dienst lässt sich direkt mit VPN-Zugangsdienst, TI-Gateway und ePA-App verbinden. In Wirklichkeit liegen das Zentrale Netz oder das Internet dazwischen.",
     "related": ["epaapp"],
     "source": ["gemSpec_Aktensystem_ePAfueralle"],
     "status": "plausibel"
@@ -536,14 +536,19 @@
   {
     "id": "idp",
     "short": "Der zentrale Anmeldedienst der TI.",
-    "purpose": "Er prüft, wer sich anmeldet, und stellt dafür ein Token aus, eine digitale Eintrittskarte. Einrichtungen weisen sich mit der SMC-B oder dem HSM-B aus, Versicherte in der E-Rezept-App mit eGK und PIN. IDP steht für Identity Provider.",
-    "where": "Zentral, betrieben im Auftrag der gematik, erreichbar über das Internet.",
-    "connected": "Internet.",
+    "purpose": "Er prüft, wer sich anmeldet, und stellt dafür ein Token aus, eine digitale Eintrittskarte. Einrichtungen erreichen ihn über Konnektor oder TI-Gateway und weisen sich mit der SMC-B oder dem HSM-B aus, Versicherte in der E-Rezept-App mit eGK und PIN. IDP steht für Identity Provider.",
+    "where": "Zentral, betrieben im Auftrag der gematik.",
+    "connected": "Zentrales Netz der TI, VPN-Zugangsdienst, TI-Gateway, Internet.",
     "fault": "Ist der IDP nicht erreichbar oder die SMC-B nicht freigeschaltet, gibt es kein Token und damit keinen Zugriff auf den Dienst.",
     "confusion": "Sektoraler IDP (Anmeldung der Versicherten bei ihrer Krankenkasse) und PoPP-Service (belegt Anwesenheit, nicht Identität).",
-    "model": "In den Abläufen der TI 1.0 fehlt die Anmeldung beim IDP.",
+    "model": "Die Einrichtung meldet sich bei jedem Vorgang neu an. In Wirklichkeit gilt ein Token eine Weile und wird wiederverwendet.",
     "related": ["idpsek", "popp", "zeta"],
-    "source": ["gemSpec_IDP_FD", "gemSpec_ZETA", "gemSpec_eRp_FdV"],
+    "source": [
+      "gemSpec_IDP_FD",
+      "gemILF_PS_eRp",
+      "gemILF_PS_ePA",
+      "gemSpec_eRp_FdV"
+    ],
     "status": "plausibel"
   },
   {

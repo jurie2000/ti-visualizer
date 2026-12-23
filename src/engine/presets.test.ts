@@ -54,7 +54,7 @@ describe("Presets (Regelwerk 13)", () => {
       .filter((x) => x.node === "gw1")
       .map((x) => x.port)
       .sort();
-    expect(ports).toEqual(["lan", "ti", "ti", "ti", "ti"]);
+    expect(ports).toEqual(["lan", "ti", "ti", "ti", "ti", "ti"]);
   });
 
   it("[#241] Krankenhaus und Klinikum: Gateway am Router, ohne VPN-Zugangsdienst, direkt an den Diensten", () => {
@@ -82,15 +82,17 @@ describe("Presets (Regelwerk 13)", () => {
     }
   });
 
-  it("[#238] die Presets der TI 1.0 enthalten keinen IDP", () => {
-    // „Hebamme mobil“ gehört zur TI 2.0 und meldet sich beim IDP an (#275)
-    for (const { id, topology } of catalog.presets.filter(
-      (p) => !["praxis-parallel", "hebamme-mobil"].includes(p.id),
-    ))
-      expect(
-        topology.nodes.some((n) => n.type === "idp"),
-        id,
-      ).toBe(false);
+  it("[#338] Presets mit E-Rezept oder ePA enthalten den IDP in der TI", () => {
+    for (const { id, topology: t } of catalog.presets) {
+      const hat = (type: string) => t.nodes.some((n) => n.type === type);
+      expect(hat("idp"), id).toBe(hat("erp") || hat("epa"));
+      const idp = t.nodes.find((n) => n.type === "idp");
+      if (idp)
+        expect(
+          t.edges.flatMap((e) => e.ends).filter((x) => x.node === idp.id),
+          id,
+        ).toEqual([{ node: idp.id, port: "ti" }]);
+    }
   });
 
   it("[#244] Preset im Parallelbetrieb: Token am Simulationstag, keine Fehler", () => {

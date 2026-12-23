@@ -97,8 +97,10 @@ export function arrange(
     adj.get(e.ends[1].node)?.push(e.ends[0].node);
   }
   const deg = (id: string) => adj.get(id)?.length ?? 0;
-  const svc = t.nodes.filter((n) => catOf(n.id) === "service");
-  const rest = t.nodes.filter((n) => catOf(n.id) !== "service");
+  // Der IDP hängt wie die Fachdienste direkt am VPN-Zugangsdienst oder TI-Gateway (#338).
+  const isSvc = (n: Node) => catOf(n.id) === "service" || n.type === "idp";
+  const svc = t.nodes.filter(isSvc);
+  const rest = t.nodes.filter((n) => !isSvc(n));
   const root =
     rest.find((n) => n.type === "vpn") ??
     rest.find((n) => n.type === "gateway") ??

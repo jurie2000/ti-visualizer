@@ -108,9 +108,9 @@ describe("Verbindungsart einer Kante (Regelwerk 3)", () => {
       }
     expect(hits).toEqual({
       "praxis-parallel": 1,
-      krankenhaus: 4,
-      klinikum: 4,
-      "hebamme-mobil": 1,
+      krankenhaus: 5,
+      klinikum: 5,
+      "hebamme-mobil": 2,
       "kim-hebamme-krankenhaus": 1,
     });
   });

@@ -59,6 +59,7 @@ const praxis = (over: Over = {}): Topology => {
       node("zn", "zentral"),
       node("erp", "erp"),
       node("vsdm", "vsdm"),
+      node("idp", "idp"),
     ],
     edges: [
       edge("sw", "pc"),
@@ -78,6 +79,7 @@ const praxis = (over: Over = {}): Topology => {
       edge("vpn", "zn"),
       edge("zn", "erp"),
       edge("zn", "vsdm"),
+      edge("zn", "idp"),
     ],
   };
 };

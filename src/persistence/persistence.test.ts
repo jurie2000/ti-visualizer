@@ -652,8 +652,8 @@ describe("Importbefunde", () => {
     expect(other.findings[1]?.ref).toBe("e1");
   });
 
-  it.each(["idp", "idpsek", "popp", "tim"])(
-    "[#237] [#278] alte Datei mit TI-Kante an %s lädt: Kante entfällt mit Hinweis, kein Fehler",
+  it.each(["idpsek", "popp", "tim"])(
+    "[#278] alte Datei mit TI-Kante an %s lädt: Kante entfällt mit Hinweis, kein Fehler",
     (dienst) => {
       const t = {
         ...base(),

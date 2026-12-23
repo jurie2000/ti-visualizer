@@ -181,6 +181,33 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     expect(node("pvs")).toHaveFocus();
   });
 
+  it("[#316] zeigt die Technikzeile nur bei Schritten mit Technik, nach der Störung und nicht nach Abbruch", () => {
+    const tech = () => live().querySelector(".tiv-sim__tech");
+    const next = (n: number) => {
+      for (let i = 0; i < n; i++)
+        act(() => {
+          useSim.getState().send("next");
+        });
+    };
+    render(<Canvas />, { wrapper });
+    start();
+    expect(tech()).toBeNull();
+    next(4);
+    expect(tech()).toHaveTextContent("Technik: QES, SICCT, ISO 7816");
+    act(() => {
+      useSim.getState().send("cancel");
+    });
+    expect(tech()).toBeNull();
+
+    act(() => {
+      useSim.getState().close();
+      useTopology.getState().toggleFault("rt");
+    });
+    start();
+    next(1);
+    expect(live().textContent).toMatch(/ist ausgefallen\..*Technik: /);
+  });
+
   it("spielt von selbst ab, Tempo verkürzt die Wartezeit, am Ende steht „beendet“", () => {
     vi.useFakeTimers();
     render(<Canvas />, { wrapper });

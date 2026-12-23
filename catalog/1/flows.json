@@ -12,8 +12,9 @@
       {
         "from": "P",
         "to": "erp",
-        "label": "Rezept anlegen (VAU, FHIR, über K→V)",
-        "text": "Das Primärsystem legt beim E-Rezept-Fachdienst ein neues, noch leeres Rezept an."
+        "label": "Rezept anlegen",
+        "text": "Das Primärsystem legt beim E-Rezept-Fachdienst ein neues, noch leeres Rezept an.",
+        "tech": "VAU, FHIR, durch den VPN-Tunnel"
       },
       {
         "from": "erp",
@@ -24,14 +25,16 @@
       {
         "from": "P",
         "to": "K",
-        "label": "Signaturauftrag (SOAP)",
-        "text": "Das Primärsystem schickt die Verordnung zum Signieren an den Zugang."
+        "label": "Signaturauftrag",
+        "text": "Das Primärsystem schickt die Verordnung zum Signieren an den Zugang.",
+        "tech": "SOAP"
       },
       {
         "from": "K",
         "to": "T",
-        "label": "QES mit dem HBA (SICCT, ISO 7816)",
-        "text": "Der Zugang lässt die Verordnung vom HBA im Kartenterminal qualifiziert signieren."
+        "label": "QES mit dem HBA",
+        "text": "Der Zugang lässt die Verordnung vom HBA im Kartenterminal qualifiziert signieren.",
+        "tech": "QES, SICCT, ISO 7816"
       },
       {
         "from": "K",
@@ -42,8 +45,9 @@
       {
         "from": "P",
         "to": "erp",
-        "label": "Rezept aktivieren (VAU, FHIR, über K→V)",
-        "text": "Das Primärsystem stellt die signierte Verordnung beim Fachdienst ein. Erst jetzt ist das Rezept einlösbar."
+        "label": "Rezept aktivieren",
+        "text": "Das Primärsystem stellt die signierte Verordnung beim Fachdienst ein. Erst jetzt ist das Rezept einlösbar.",
+        "tech": "VAU, FHIR, durch den VPN-Tunnel"
       },
       {
         "from": "erp",
@@ -68,14 +72,16 @@
       {
         "from": "P",
         "to": "K",
-        "label": "ReadVSD (SOAP)",
-        "text": "Das Primärsystem stößt die Stammdatenprüfung beim Zugang an."
+        "label": "ReadVSD",
+        "text": "Das Primärsystem stößt die Stammdatenprüfung beim Zugang an.",
+        "tech": "SOAP"
       },
       {
         "from": "K",
         "to": "T",
-        "label": "eGK lesen (SICCT)",
-        "text": "Der Zugang liest die eGK im Kartenterminal aus."
+        "label": "eGK lesen",
+        "text": "Der Zugang liest die eGK im Kartenterminal aus.",
+        "tech": "SICCT"
       },
       {
         "from": "T",
@@ -86,8 +92,9 @@
       {
         "from": "K",
         "to": "vsdm",
-        "label": "Abgleich, Prüfziffer (über K→V)",
-        "text": "Über den VPN-Tunnel gleicht der Zugang die Stammdaten mit dem VSDM-Fachdienst ab und erhält die Prüfziffer."
+        "label": "Abgleich, Prüfziffer",
+        "text": "Über den VPN-Tunnel gleicht der Zugang die Stammdaten mit dem VSDM-Fachdienst ab und erhält die Prüfziffer.",
+        "tech": "durch den VPN-Tunnel"
       },
       {
         "from": "K",
@@ -106,14 +113,16 @@
       {
         "from": "P",
         "to": "K",
-        "label": "Fachmodul NFDM (SOAP)",
-        "text": "Das Primärsystem beauftragt das Notfalldaten-Fachmodul im Zugang."
+        "label": "Fachmodul NFDM",
+        "text": "Das Primärsystem beauftragt das Notfalldaten-Fachmodul im Zugang.",
+        "tech": "SOAP"
       },
       {
         "from": "K",
         "to": "T",
-        "label": "Schreib- oder Leseauftrag (SICCT)",
-        "text": "Der Zugang schreibt oder liest die Notfalldaten auf der eGK im Kartenterminal."
+        "label": "Schreib- oder Leseauftrag",
+        "text": "Der Zugang schreibt oder liest die Notfalldaten auf der eGK im Kartenterminal.",
+        "tech": "SICCT"
       },
       {
         "from": "T",
@@ -124,7 +133,7 @@
       {
         "from": "K",
         "to": "P",
-        "label": "Ergebnis — ohne VPN und ohne Fachdienst",
+        "label": "Ergebnis ohne VPN und Fachdienst",
         "text": "Alles bleibt lokal: Notfalldaten liegen auf der eGK, kein Fachdienst ist nötig."
       }
     ],
@@ -138,14 +147,16 @@
       {
         "from": "P",
         "to": "K",
-        "label": "Fachmodul AMTS (ReadMP/WriteMP)",
-        "text": "Das Primärsystem beauftragt das Medikationsplan-Fachmodul im Zugang."
+        "label": "Fachmodul AMTS",
+        "text": "Das Primärsystem beauftragt das Medikationsplan-Fachmodul im Zugang.",
+        "tech": "ReadMP, WriteMP"
       },
       {
         "from": "K",
         "to": "T",
-        "label": "C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN (SICCT)",
-        "text": "Der Berufsausweis und die eGK authentisieren sich gegenseitig im Kartenterminal, die eGK-PIN wird geprüft. Versicherte können diese PIN abschalten."
+        "label": "C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN",
+        "text": "Der Berufsausweis und die eGK authentisieren sich gegenseitig im Kartenterminal, die eGK-PIN wird geprüft. Versicherte können diese PIN abschalten.",
+        "tech": "SICCT"
       },
       {
         "from": "T",
@@ -156,7 +167,7 @@
       {
         "from": "K",
         "to": "P",
-        "label": "Ergebnis — ohne VPN und ohne Fachdienst",
+        "label": "Ergebnis ohne VPN und Fachdienst",
         "text": "Der Medikationsplan liegt auf der eGK, kein Fachdienst ist nötig."
       }
     ],
@@ -170,14 +181,16 @@
       {
         "from": "P",
         "to": "K",
-        "label": "Signaturauftrag (SOAP)",
-        "text": "Das Primärsystem schickt die eAU vor dem Versand zum Signieren an den Zugang."
+        "label": "Signaturauftrag",
+        "text": "Das Primärsystem schickt die eAU vor dem Versand zum Signieren an den Zugang.",
+        "tech": "SOAP"
       },
       {
         "from": "K",
         "to": "T",
-        "label": "QES mit dem HBA (SICCT, ISO 7816)",
-        "text": "Der Zugang lässt die eAU vom HBA im Kartenterminal qualifiziert signieren."
+        "label": "QES mit dem HBA",
+        "text": "Der Zugang lässt die eAU vom HBA im Kartenterminal qualifiziert signieren.",
+        "tech": "QES, SICCT, ISO 7816"
       },
       {
         "from": "K",
@@ -194,8 +207,9 @@
       {
         "from": "P",
         "to": "kimcm",
-        "label": "eAU (SMTP)",
-        "text": "Das Primärsystem übergibt die eAU an das KIM-Clientmodul."
+        "label": "eAU",
+        "text": "Das Primärsystem übergibt die eAU an das KIM-Clientmodul.",
+        "tech": "SMTP"
       },
       {
         "from": "kimcm",
@@ -206,8 +220,9 @@
       {
         "from": "kimcm",
         "to": "kim",
-        "label": "Versand (mTLS, über K→V)",
-        "text": "Über den VPN-Tunnel stellt das Clientmodul die Nachricht beim KIM-Fachdienst ein."
+        "label": "Versand",
+        "text": "Über den VPN-Tunnel stellt das Clientmodul die Nachricht beim KIM-Fachdienst ein.",
+        "tech": "mTLS, durch den VPN-Tunnel"
       },
       {
         "from": "kim",
@@ -224,13 +239,14 @@
       {
         "from": "kim",
         "to": "kimcm",
-        "label": "Quittung (POP3)",
-        "text": "Das KIM-Clientmodul holt die Empfangsquittung vom KIM-Fachdienst ab."
+        "label": "Quittung",
+        "text": "Das KIM-Clientmodul holt die Empfangsquittung vom KIM-Fachdienst ab.",
+        "tech": "POP3"
       },
       {
         "from": "kimcm",
         "to": "P",
-        "label": "Quittung (KIM→P)",
+        "label": "Quittung",
         "text": "Das Clientmodul übergibt die Quittung an das Primärsystem."
       }
     ],
@@ -244,14 +260,15 @@
       {
         "from": "P",
         "to": "K",
-        "label": "QES mit dem HBA — nur beim eArztbrief",
+        "label": "QES mit dem HBA",
         "text": "Einen eArztbrief lässt das Primärsystem vor dem Versand über den Zugang mit dem HBA qualifiziert signieren. Eine einfache KIM-Nachricht braucht das nicht."
       },
       {
         "from": "P",
         "to": "kimcm",
-        "label": "Nachricht (SMTP)",
-        "text": "Das Primärsystem übergibt die Nachricht an das KIM-Clientmodul."
+        "label": "Nachricht",
+        "text": "Das Primärsystem übergibt die Nachricht an das KIM-Clientmodul.",
+        "tech": "SMTP"
       },
       {
         "from": "kimcm",
@@ -268,8 +285,9 @@
       {
         "from": "kimcm",
         "to": "kim",
-        "label": "Versand (mTLS, über K→V)",
-        "text": "Durch den VPN-Tunnel des Zugangs (beim TI-Gateway das integrierte Zugangsmodul) stellt das Clientmodul die Nachricht beim KIM-Fachdienst ein."
+        "label": "Versand",
+        "text": "Durch den VPN-Tunnel des Zugangs (beim TI-Gateway das integrierte Zugangsmodul) stellt das Clientmodul die Nachricht beim KIM-Fachdienst ein.",
+        "tech": "mTLS, durch den VPN-Tunnel"
       }
     ],
     "source": ["gemSpec_CM_KOMLE", "gemSpec_VZD_FHIR_Directory"],
@@ -282,14 +300,16 @@
       {
         "from": "P",
         "to": "kimcm",
-        "label": "Abruf (POP3)",
-        "text": "Das Primärsystem ruft beim KIM-Clientmodul neue Nachrichten ab."
+        "label": "Abruf",
+        "text": "Das Primärsystem ruft beim KIM-Clientmodul neue Nachrichten ab.",
+        "tech": "POP3"
       },
       {
         "from": "kim",
         "to": "kimcm",
-        "label": "Nachricht (mTLS, durch den VPN-Tunnel)",
-        "text": "Das Clientmodul holt die Nachricht durch den VPN-Tunnel des Zugangs vom KIM-Fachdienst ab. Im Modell löscht der Fachdienst sie danach (Vereinfachung)."
+        "label": "Nachricht",
+        "text": "Das Clientmodul holt die Nachricht durch den VPN-Tunnel des Zugangs vom KIM-Fachdienst ab. Im Modell löscht der Fachdienst sie danach (Vereinfachung).",
+        "tech": "mTLS, durch den VPN-Tunnel"
       },
       {
         "from": "kimcm",
@@ -320,14 +340,15 @@
       {
         "from": "P",
         "to": "epa",
-        "label": "Befugnis prüfen (Prüfungsnachweis oder PoPP)",
+        "label": "Befugnis prüfen",
         "text": "Die Befugnis wird über Prüfungsnachweis oder PoPP-Token nachgewiesen. Eine eAU-Kopie lädt die Praxis nur auf Wunsch der versicherten Person hoch."
       },
       {
         "from": "P",
         "to": "epa",
-        "label": "Dokument bzw. Abfrage (VAU, FHIR, über K→V)",
-        "text": "Das verschlüsselte Dokument wird hochgeladen oder die Akte abgefragt."
+        "label": "Dokument bzw. Abfrage",
+        "text": "Das verschlüsselte Dokument wird hochgeladen oder die Akte abgefragt.",
+        "tech": "VAU, FHIR, durch den VPN-Tunnel"
       },
       {
         "from": "epa",
@@ -346,8 +367,9 @@
       {
         "from": "timc",
         "to": "tim",
-        "label": "Nachricht (Matrix, Internet)",
-        "text": "Der TI-Messenger-Client sendet die Nachricht über das Internet an seinen Fachdienst."
+        "label": "Nachricht",
+        "text": "Der TI-Messenger-Client sendet die Nachricht über das Internet an seinen Fachdienst.",
+        "tech": "Matrix, über das Internet"
       },
       {
         "from": "tim",
@@ -378,8 +400,9 @@
       {
         "from": "K",
         "to": "vsdm",
-        "label": "Prüfungsnachweis (über K→V)",
-        "text": "Über den VPN-Tunnel holt der Zugang den Prüfungsnachweis beim VSDM-Fachdienst."
+        "label": "Prüfungsnachweis",
+        "text": "Über den VPN-Tunnel holt der Zugang den Prüfungsnachweis beim VSDM-Fachdienst.",
+        "tech": "durch den VPN-Tunnel"
       },
       {
         "from": "P",
@@ -390,8 +413,9 @@
       {
         "from": "P",
         "to": "erp",
-        "label": "Abruf mit Prüfungsnachweis (über K→V)",
-        "text": "Das AVS ruft die Verordnung beim E-Rezept-Fachdienst ab."
+        "label": "Abruf mit Prüfungsnachweis",
+        "text": "Das AVS ruft die Verordnung beim E-Rezept-Fachdienst ab.",
+        "tech": "durch den VPN-Tunnel"
       },
       {
         "from": "erp",
@@ -416,8 +440,9 @@
       {
         "from": "P",
         "to": "erp",
-        "label": "Abruf mit dem Rezeptcode (über K→V)",
-        "text": "Das AVS ruft die Verordnung beim E-Rezept-Fachdienst ab."
+        "label": "Abruf mit dem Rezeptcode",
+        "text": "Das AVS ruft die Verordnung beim E-Rezept-Fachdienst ab.",
+        "tech": "durch den VPN-Tunnel"
       },
       {
         "from": "erp",
@@ -442,8 +467,9 @@
       {
         "from": "P",
         "to": "erp",
-        "label": "Abruf mit PoPP-Token (über K→V)",
-        "text": "Das AVS ruft die Verordnungen beim E-Rezept-Fachdienst ab. Der PoPP-Token belegt statt des Prüfungsnachweises, dass die eGK in der Apotheke vorliegt."
+        "label": "Abruf mit PoPP-Token",
+        "text": "Das AVS ruft die Verordnungen beim E-Rezept-Fachdienst ab. Der PoPP-Token belegt statt des Prüfungsnachweises, dass die eGK in der Apotheke vorliegt.",
+        "tech": "durch den VPN-Tunnel"
       },
       {
         "from": "erp",
@@ -468,8 +494,9 @@
       {
         "from": "P",
         "to": "erp",
-        "label": "Quittung anfordern (über K→V)",
-        "text": "Das AVS fragt nach der Abgabe die Quittung zum Rezept an."
+        "label": "Quittung anfordern",
+        "text": "Das AVS fragt nach der Abgabe die Quittung zum Rezept an.",
+        "tech": "durch den VPN-Tunnel"
       },
       {
         "from": "erp",
@@ -494,8 +521,9 @@
       {
         "from": "P",
         "to": "erp",
-        "label": "Rezept zurückgeben (über K→V)",
-        "text": "Das AVS gibt ein abgerufenes, noch nicht beliefertes Rezept an den Fachdienst zurück."
+        "label": "Rezept zurückgeben",
+        "text": "Das AVS gibt ein abgerufenes, noch nicht beliefertes Rezept an den Fachdienst zurück.",
+        "tech": "durch den VPN-Tunnel"
       },
       {
         "from": "erp",
@@ -538,8 +566,9 @@
       {
         "from": "K",
         "to": "vsdm",
-        "label": "Prüfungsnachweis (über K→V)",
-        "text": "Über den VPN-Tunnel holt der Zugang den Prüfungsnachweis beim VSDM-Fachdienst."
+        "label": "Prüfungsnachweis",
+        "text": "Über den VPN-Tunnel holt der Zugang den Prüfungsnachweis beim VSDM-Fachdienst.",
+        "tech": "durch den VPN-Tunnel"
       },
       {
         "from": "P",
@@ -550,8 +579,9 @@
       {
         "from": "P",
         "to": "erp",
-        "label": "Abruf (über K→V)",
-        "text": "Das AVS ruft die Verordnung beim E-Rezept-Fachdienst ab."
+        "label": "Abruf",
+        "text": "Das AVS ruft die Verordnung beim E-Rezept-Fachdienst ab.",
+        "tech": "durch den VPN-Tunnel"
       },
       {
         "from": "erp",
@@ -592,8 +622,9 @@
       {
         "from": "K",
         "to": "vsdm",
-        "label": "Prüfungsnachweis (über K→V)",
-        "text": "Über den VPN-Tunnel wird der Prüfungsnachweis beim VSDM-Fachdienst geholt."
+        "label": "Prüfungsnachweis",
+        "text": "Über den VPN-Tunnel wird der Prüfungsnachweis beim VSDM-Fachdienst geholt.",
+        "tech": "durch den VPN-Tunnel"
       }
     ],
     "source": ["gemSpec_eHealth-CardLink"],
@@ -606,8 +637,9 @@
       {
         "from": "mkt",
         "to": "mkt",
-        "label": "eGK freischalten (Card-to-Card)",
-        "text": "Der HBA oder die SMC-B schaltet die eGK im mobilen Kartenterminal frei. Erst danach sind die geschützten Versichertendaten lesbar."
+        "label": "eGK freischalten",
+        "text": "Der HBA oder die SMC-B schaltet die eGK im mobilen Kartenterminal frei. Erst danach sind die geschützten Versichertendaten lesbar.",
+        "tech": "Card-to-Card"
       },
       {
         "from": "mkt",
@@ -618,8 +650,9 @@
       {
         "from": "mkt",
         "to": "P",
-        "label": "später per USB (CT-API)",
-        "text": "Am Arbeitsplatz übergibt das mobile Kartenterminal die Daten per USB an das Primärsystem."
+        "label": "später per USB",
+        "text": "Am Arbeitsplatz übergibt das mobile Kartenterminal die Daten per USB an das Primärsystem.",
+        "tech": "CT-API"
       }
     ],
     "source": ["gemSpec_MobKT"],
@@ -632,8 +665,9 @@
       {
         "from": "P",
         "to": "idpsek",
-        "label": "GesundheitsID (Internet)",
-        "text": "Die App meldet sich über das Internet mit der GesundheitsID beim sektoralen IDP an."
+        "label": "GesundheitsID",
+        "text": "Die App meldet sich über das Internet mit der GesundheitsID beim sektoralen IDP an.",
+        "tech": "über das Internet"
       },
       {
         "from": "P",
@@ -652,14 +686,16 @@
       {
         "from": "P",
         "to": "P",
-        "label": "eGK mit CAN und PIN (NFC)",
-        "text": "Die App liest die eGK per NFC. Die versicherte Person gibt CAN und PIN ein."
+        "label": "eGK mit CAN und PIN",
+        "text": "Die App liest die eGK per NFC. Die versicherte Person gibt CAN und PIN ein.",
+        "tech": "NFC"
       },
       {
         "from": "P",
         "to": "idp",
-        "label": "Anmeldung mit der eGK (Internet)",
-        "text": "Die App meldet sich über das Internet mit der eGK beim IDP-Dienst an."
+        "label": "Anmeldung mit der eGK",
+        "text": "Die App meldet sich über das Internet mit der eGK beim IDP-Dienst an.",
+        "tech": "über das Internet"
       },
       {
         "from": "idp",
@@ -684,8 +720,9 @@
       {
         "from": "P",
         "to": "idpsek",
-        "label": "GesundheitsID (Internet)",
-        "text": "Die App meldet sich über das Internet mit der GesundheitsID beim sektoralen IDP an."
+        "label": "GesundheitsID",
+        "text": "Die App meldet sich über das Internet mit der GesundheitsID beim sektoralen IDP an.",
+        "tech": "über das Internet"
       },
       {
         "from": "P",
@@ -728,8 +765,9 @@
       {
         "from": "P",
         "to": "idp",
-        "label": "Identity-Token holen (über das Internet)",
-        "text": "Das Primärsystem schickt die Signatur der SMC-B über das Internet an den IDP. Aus der Cloud schickt der Cloud-Server sie."
+        "label": "Identity-Token holen",
+        "text": "Das Primärsystem schickt die Signatur der SMC-B über das Internet an den IDP. Aus der Cloud schickt der Cloud-Server sie.",
+        "tech": "über das Internet"
       },
       {
         "from": "idp",
@@ -740,8 +778,9 @@
       {
         "from": "P",
         "to": "zeta",
-        "label": "Token vorlegen (über das Internet)",
-        "text": "Das Primärsystem legt den Token des IDP über das Internet beim ZETA Guard vor."
+        "label": "Token vorlegen",
+        "text": "Das Primärsystem legt den Token des IDP über das Internet beim ZETA Guard vor.",
+        "tech": "über das Internet"
       },
       {
         "from": "zeta",
@@ -769,8 +808,9 @@
       {
         "from": "P",
         "to": "popp",
-        "label": "Token anfordern (über das Internet)",
-        "text": "Das Primärsystem beantragt den PoPP-Token über das Internet beim PoPP-Service. Die Einrichtung weist sich mit SMC-B oder HSM-B aus."
+        "label": "Token anfordern",
+        "text": "Das Primärsystem beantragt den PoPP-Token über das Internet beim PoPP-Service. Die Einrichtung weist sich mit SMC-B oder HSM-B aus.",
+        "tech": "über das Internet"
       },
       {
         "from": "popp",
@@ -789,8 +829,9 @@
       {
         "from": "P",
         "to": "zeta",
-        "label": "Zugriff (über das Internet)",
-        "text": "Das Primärsystem schickt die Anfrage mit Access Token und PoPP-Token über das Internet an den ZETA Guard."
+        "label": "Zugriff",
+        "text": "Das Primärsystem schickt die Anfrage mit Access Token und PoPP-Token über das Internet an den ZETA Guard.",
+        "tech": "über das Internet"
       },
       {
         "from": "zeta",
@@ -815,8 +856,9 @@
       {
         "from": "P",
         "to": "K",
-        "label": "Signatur anfordern (über das Internet)",
-        "text": "Das Primärsystem schickt den Signaturauftrag über das Internet an das TI-Gateway. Das TI-Gateway signiert nur, es ist hier kein Zugang in die TI."
+        "label": "Signatur anfordern",
+        "text": "Das Primärsystem schickt den Signaturauftrag über das Internet an das TI-Gateway. Das TI-Gateway signiert nur, es ist hier kein Zugang in die TI.",
+        "tech": "über das Internet"
       },
       {
         "from": "K",
@@ -827,8 +869,9 @@
       {
         "from": "P",
         "to": "zeta",
-        "label": "Anmelden (über das Internet)",
-        "text": "Das Primärsystem meldet die Betriebsstätte mit der Signatur über das Internet beim ZETA Guard an."
+        "label": "Anmelden",
+        "text": "Das Primärsystem meldet die Betriebsstätte mit der Signatur über das Internet beim ZETA Guard an.",
+        "tech": "über das Internet"
       },
       {
         "from": "zeta",
@@ -847,14 +890,16 @@
       {
         "from": "P",
         "to": "K",
-        "label": "Authentisierung mit dem HSM-B (über das Internet)",
-        "text": "Das Primärsystem weist die Betriebsstätte über das Internet mit dem HSM-B im TI-Gateway aus. Das HSM-B ersetzt die SMC-B."
+        "label": "Authentisierung mit dem HSM-B",
+        "text": "Das Primärsystem weist die Betriebsstätte über das Internet mit dem HSM-B im TI-Gateway aus. Das HSM-B ersetzt die SMC-B.",
+        "tech": "über das Internet"
       },
       {
         "from": "P",
         "to": "idp",
-        "label": "Anmeldung beim IDP (über das Internet)",
-        "text": "Das Primärsystem meldet sich mit der Signatur des HSM-B beim IDP an."
+        "label": "Anmeldung beim IDP",
+        "text": "Das Primärsystem meldet sich mit der Signatur des HSM-B beim IDP an.",
+        "tech": "über das Internet"
       },
       {
         "from": "idp",
@@ -871,8 +916,9 @@
       {
         "from": "P",
         "to": "epa",
-        "label": "Zugriff auf die Akte (über Internet und TI-Gateway)",
-        "text": "Das Primärsystem greift auf die ePA zu: über das Internet zum TI-Gateway, von dort durch den VPN-Tunnel seines Zugangsmoduls zur ePA, wie bei jedem Fachdienst der TI 1.0."
+        "label": "Zugriff auf die Akte",
+        "text": "Das Primärsystem greift auf die ePA zu: über das Internet zum TI-Gateway, von dort durch den VPN-Tunnel seines Zugangsmoduls zur ePA, wie bei jedem Fachdienst der TI 1.0.",
+        "tech": "über Internet und TI-Gateway"
       },
       {
         "from": "epa",

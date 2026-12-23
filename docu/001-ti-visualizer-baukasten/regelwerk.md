@@ -391,10 +391,10 @@ alte Verweise eindeutig bleiben.
 
 | ID | Regel | Meldung | Status | Quelle |
 |---|---|---|---|---|
-| G-1 | Keine Verbindung eines Geräts mit sich selbst | Ein Gerät kann nicht mit sich selbst verbunden werden. | Vereinfachung | keine (Editorregel) |
+| G-1 | Keine Verbindung eines Geräts mit sich selbst | Ein Gerät lässt sich nicht mit sich selbst verbinden. Wähle ein zweites Gerät. | Vereinfachung | keine (Editorregel) |
 | G-2 | Keine doppelte Verbindung zwischen denselben Geräten | Diese beiden Geräte sind bereits verbunden. | Vereinfachung | keine (Editorregel) |
-| G-3 | Es gibt ein freies, verträgliches Anschlusspaar (2.3) | ‹Gerät› hat keinen freien passenden Anschluss mehr. | Vereinfachung | DVO |
-| G-4 | Ein eHealth-KT ist mit höchstens **einem** Zugang gepairt (ein zusätzliches Wartungs-Pairing nach gemSpec_KT Kap. 2.5.2.4 ist nicht modelliert) | Ein Kartenterminal arbeitet immer nur mit einem Konnektor zusammen. | bestätigt | gemSpec_KT |
+| G-3 | Es gibt ein freies, verträgliches Anschlusspaar (2.3) | ‹Gerät› hat keinen freien passenden Anschluss mehr. Entferne eine Verbindung oder nutze ein weiteres Gerät. | Vereinfachung | DVO |
+| G-4 | Ein eHealth-KT ist mit höchstens **einem** Zugang gepairt (ein zusätzliches Wartungs-Pairing nach gemSpec_KT Kap. 2.5.2.4 ist nicht modelliert) | Ein Kartenterminal arbeitet immer nur mit einem Konnektor zusammen. Entferne zuerst die vorhandene Verbindung. | bestätigt | gemSpec_KT |
 
 ### 4.2 Erlaubnisliste
 
@@ -497,21 +497,21 @@ und K-6 in Abschnitt 5.
 
 | ID | Fehlversuch | Meldung | Status | Quelle |
 |---|---|---|---|---|
-| V-4 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS) direkt an Fachdienst oder zentralen Dienst (TI-Messenger und sektoraler IDP: V-22) | Ein Primärsystem darf nicht direkt mit einem Fachdienst verbunden werden. Der Zugang zur TI läuft über Konnektor oder TI-Gateway. | bestätigt | Arch, gemILF_PS |
-| V-5 | Kartenterminal oder Standardkartenleser direkt an Fachdienst | Kartenterminals sprechen nie direkt mit einem Fachdienst. Dazwischen steht immer der Konnektor. | bestätigt | gemSpec_KT, Arch |
-| V-6 | Primärsysteme (auch Dienst-Smartphone) untereinander außerhalb der erlaubten Paare | Diese Systeme werden nicht direkt verkabelt. | plausibel | gemILF_PS, KH |
-| V-7 | Lokales Netz direkt an Fachdienst (TI-Messenger: V-22) | Das lokale Netz erreicht Fachdienste nur über Konnektor oder TI-Gateway. | bestätigt | Arch |
-| V-8 | Switch oder Access Point an VPN-Zugangsdienst oder Internet | Nur der Router führt ins Internet. Switch und Access Point bleiben im lokalen Netz. | plausibel | Betriebsarten |
+| V-4 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS) direkt an Fachdienst oder zentralen Dienst (TI-Messenger und sektoraler IDP: V-22) | Ein Primärsystem lässt sich nicht direkt mit einem Fachdienst verbinden. Der Weg in die TI führt über Konnektor oder TI-Gateway. | bestätigt | Arch, gemILF_PS |
+| V-5 | Kartenterminal oder Standardkartenleser direkt an Fachdienst | Kartenterminals sprechen nie direkt mit einem Fachdienst. Verbinde sie mit Konnektor oder TI-Gateway. | bestätigt | gemSpec_KT, Arch |
+| V-6 | Primärsysteme (auch Dienst-Smartphone) untereinander außerhalb der erlaubten Paare | Diese Systeme werden nicht direkt verbunden. Verbinde ihre Rechner über den Switch. | plausibel | gemILF_PS, KH |
+| V-7 | Lokales Netz direkt an Fachdienst (TI-Messenger: V-22) | Das lokale Netz erreicht Fachdienste nur über Konnektor oder TI-Gateway. Verbinde den Fachdienst nicht mit einem Netzgerät. | bestätigt | Arch |
+| V-8 | Switch oder Access Point an VPN-Zugangsdienst oder Internet | Nur der Router führt ins Internet. Verbinde Switch und Access Point mit dem Router. | plausibel | Betriebsarten |
 | V-9 | Fachdienste untereinander | Fachdienste werden nicht direkt miteinander verbunden. Sie sind über das Zentrale Netz oder das Internet erreichbar. | bestätigt | Arch, gemSpec_PoPP_Service, gemSpec_TI-Messenger-FD |
-| V-10 | Konnektor an TI-Gateway | Konnektor und TI-Gateway kommen in diesem Lernmodell nicht im selben System vor. | Vereinfachung | siehe X-1 |
-| V-12 | Primärsystem (auch Dienst-Smartphone) oder Kartenterminal direkt an VPN-Zugangsdienst | Den VPN-Tunnel in die TI baut nur der Konnektor bzw. das TI-Gateway auf. | bestätigt | Arch, gemSpec_VPN_ZugD |
-| V-14 | Mobiles KT an Zugang oder Netzwerk | Das mobile Kartenterminal arbeitet offline, etwa beim Hausbesuch. | bestätigt | gemSpec_MobKT |
-| V-15 | Versicherten-App an Zugang oder Primärsystem | Versicherte nutzen ihre Apps über das Internet, nicht über die Infrastruktur der Praxis. | bestätigt | gemSpec_eRp_FdV |
+| V-10 | Konnektor an TI-Gateway | Konnektor und TI-Gateway kommen in diesem Lernmodell nicht im selben System vor. Entferne eines der beiden Geräte. | Vereinfachung | siehe X-1 |
+| V-12 | Primärsystem (auch Dienst-Smartphone) oder Kartenterminal direkt an VPN-Zugangsdienst | Den VPN-Tunnel zum VPN-Zugangsdienst baut der Konnektor auf. Verbinde das Gerät mit dem Konnektor. | bestätigt | Arch, gemSpec_VPN_ZugD |
+| V-14 | Mobiles KT an Zugang oder Netzwerk | Das mobile Kartenterminal arbeitet ohne Netz, etwa beim Hausbesuch. Verbinde es per USB mit einem Arbeitsplatz-PC. | bestätigt | gemSpec_MobKT |
+| V-15 | Versicherten-App an Zugang oder Primärsystem | Versicherte nutzen ihre Apps über das Internet, nicht über das Netz der Praxis. Verbinde die App mit dem Internet. | bestätigt | gemSpec_eRp_FdV |
 | V-16 | Zentrale Dienste direkt ins lokale Netz | Zentrale Dienste der TI liegen im Zentralen Netz und sind nur über Konnektor oder TI-Gateway erreichbar. | bestätigt | Arch, gemSpec_Net |
-| V-17 | Zugang an Zugang | Eine Einrichtung nutzt ihre Konnektoren unabhängig voneinander. Sie werden nicht miteinander verbunden. | plausibel | gemSpec_Kon |
-| V-18 | Kartenterminal oder Standardkartenleser untereinander | Kartenterminals werden nicht hintereinander geschaltet. | plausibel (indirekt, TIP1-A_3067) | gemSpec_KT |
-| V-19 | TI-Messenger-FD an VPN-Zugangsdienst oder Zentrales Netz | Der TI-Messenger läuft über das Internet, nicht über den VPN-Zugangsdienst. | plausibel | gemSpec_TI-M_Basis |
-| V-20 | Router an Router | Eine Einrichtung hat in diesem Modell einen Internet-Router. Weitere Netzgeräte hängen am Switch. | Vereinfachung | DVO |
+| V-17 | Zugang an Zugang | Mehrere Konnektoren einer Einrichtung arbeiten unabhängig voneinander. Verbinde sie nicht miteinander, sondern jeden mit dem lokalen Netz. | plausibel | gemSpec_Kon |
+| V-18 | Kartenterminal oder Standardkartenleser untereinander | Kartenterminals werden nicht hintereinander geschaltet. Verbinde jedes einzeln mit dem Switch. | plausibel (indirekt, TIP1-A_3067) | gemSpec_KT |
+| V-19 | TI-Messenger-FD an VPN-Zugangsdienst oder Zentrales Netz | Der TI-Messenger läuft über das Internet, nicht über den VPN-Zugangsdienst. Verbinde seinen Fachdienst mit dem Internet. | plausibel | gemSpec_TI-M_Basis |
+| V-20 | Router an Router | Eine Einrichtung hat in diesem Modell einen Internet-Router. Verbinde weitere Netzgeräte mit dem Switch. | Vereinfachung | DVO |
 | V-21 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS), Kartenterminal (auch mobil, CardLink, Standardkartenleser) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an ZETA Guard, PoPP-Service, IDP oder VSDM 2.0 | Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service |
 | V-22 | Primärsystem (wie V-4) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an TI-Messenger-Fachdienst oder sektoralen IDP | TI-Messenger-Fachdienst und sektoralen IDP erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | bestätigt | gemSpec_TI-Messenger-FD, gemSpec_IDP_Sek |
 

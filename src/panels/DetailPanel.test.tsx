@@ -245,7 +245,9 @@ describe("T-406 Detailpanel (FR-11)", () => {
   it("T-712a: Beschreibung steht im Panel, Markup in Beschreibung und Namen bleibt Text (D10)", () => {
     const { container } = render(<DetailPanel />);
     select("node", "kon1");
-    expect(screen.getByText(/Tor der Praxis zur TI/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/verbindet die Einrichtung mit der TI/),
+    ).toBeInTheDocument();
     const t = useCatalog.getState().catalog;
     act(() => {
       useCatalog.setState({

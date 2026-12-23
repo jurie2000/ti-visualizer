@@ -4,7 +4,7 @@ import {
   isCloudHosted,
   resolvePath,
   softwareOn,
-  terminalOf,
+  terminalFor,
   zugangOf,
 } from "./paths";
 
@@ -63,15 +63,11 @@ function between(
   a: string,
   b: string,
   catalog: Cat,
-  lan: boolean,
   origin: string,
 ): Path | Problem {
   if (a === b) return { nodes: [a], edges: [] };
   let problem: Problem = { kind: "kein-weg" };
-  // Der LAN-Weg gilt nur für Abläufe ohne Zugang (#215); sonst verdeckte er dessen Ausfall.
-  for (const kind of lan
-    ? (["lan", "ti", "local"] as const)
-    : (["ti", "local"] as const)) {
+  for (const kind of ["ti", "local"] as const) {
     for (const [x, y] of [
       [a, b],
       [b, a],
@@ -113,7 +109,34 @@ function between(
     (DIRECT[na.type]?.includes(nb.type) || DIRECT[nb.type]?.includes(na.type))
   )
     return { nodes: [a, b], edges: [direct.id] };
-  return problem;
+  return (na && nb && viaTi(topology, na, nb, catalog)) || problem;
+}
+
+/** Zwei Fachdienste erreichen sich innerhalb der TI über das Gerät, an dem beide hängen (#281). */
+function viaTi(
+  topology: Topology,
+  a: Node,
+  b: Node,
+  catalog: Cat,
+): Path | undefined {
+  const isService = (n: Node) =>
+    !n.fault &&
+    catalog.deviceTypes.find((d) => d.id === n.type)?.category === "service";
+  if (!isService(a) || !isService(b)) return undefined;
+  const link = (n: Node, hub: Node) =>
+    topology.edges.find(
+      (e) =>
+        !e.fault &&
+        e.ends.some((x) => x.node === n.id) &&
+        e.ends.some((x) => x.node === hub.id),
+    )?.id;
+  for (const hub of topology.nodes) {
+    if (hub.fault || !["zentral", "vpn", "gateway"].includes(hub.type))
+      continue;
+    const [x, y] = [link(a, hub), link(b, hub)];
+    if (x && y) return { nodes: [a.id, hub.id, b.id], edges: [x, y] };
+  }
+  return undefined;
 }
 
 // Token-Abläufe zeigen nichts am Arbeitsplatz an.
@@ -126,10 +149,9 @@ function roleBinder(
   catalog: Cat,
   terminal: string | undefined,
   flowId: string,
-  lan: boolean,
 ): (role: string) => string | undefined {
   const own = caps(catalog, trigger);
-  const choice = terminalOf(topology, trigger.id, catalog);
+  const choice = terminalFor(topology, trigger.id, catalog);
   const term =
     own.includes("cardSlots") ||
     own.includes("netConfig:terminal") ||
@@ -164,8 +186,7 @@ function roleBinder(
   const reached = (candidates: Node[], anchors: (string | undefined)[]) =>
     candidates.find((c) =>
       anchors.some(
-        (a) =>
-          a && "nodes" in between(topology, a, c.id, catalog, lan, trigger.id),
+        (a) => a && "nodes" in between(topology, a, c.id, catalog, trigger.id),
       ),
     ) ?? (candidates.length === 1 ? candidates[0] : undefined);
   // Signatur und ePA-Zugriff laufen über das TI-Gateway mit HSM-B (#254), das Terminal bestimmt K dort nicht.
@@ -224,15 +245,14 @@ export function bindFlow(
   catalog: Cat,
   terminal?: string,
 ): BoundStep[] {
-  const lan = !flow.steps.some((s) => s.from === "K" || s.to === "K");
-  const bind = roleBinder(trigger, topology, catalog, terminal, flow.id, lan);
+  const bind = roleBinder(trigger, topology, catalog, terminal, flow.id);
   const choosing =
-    !terminal && terminalOf(topology, trigger.id, catalog).status === "choose";
+    !terminal && terminalFor(topology, trigger.id, catalog).status === "choose";
   const p = bind("P");
   // NFC geht vor Cloud: ein Smartphone liest die eGK selbst, auch wenn seine Software im Rechenzentrum läuft.
   const nfc = caps(catalog, trigger).includes("nfcCard");
   const cloud = p !== undefined && isCloudHosted(topology, p, catalog);
-  const steps = flow.steps.map((s) => {
+  const bindStep = (s: Flow["steps"][number]): BoundStep => {
     const base = {
       label: s.label,
       text: (nfc && s.textNfc) || (cloud && s.textCloud) || s.text,
@@ -246,7 +266,7 @@ export function bindFlow(
     const open = [s.from, s.to].some((x) => x === "T" || x === "K");
     const r: Path | Problem =
       a && b
-        ? between(topology, a, b, catalog, lan, trigger.id)
+        ? between(topology, a, b, catalog, trigger.id)
         : { kind: open && choosing ? "terminal-waehlen" : "fehlt" };
     return "nodes" in r
       ? { ...base, ...r }
@@ -255,6 +275,10 @@ export function bindFlow(
           ...(r.kind === "ausgefallen" ? r.reached : { nodes: [], edges: [] }),
           problem: r,
         };
+  };
+  const steps = flow.steps.flatMap((s) => {
+    const step = bindStep(s);
+    return s.optional && step.problem ? [] : [step];
   });
   // Läuft die Software in der Cloud, zeigt sie die Daten am Arbeitsplatz an, über das Internet (#229).
   if (

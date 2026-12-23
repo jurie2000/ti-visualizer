@@ -130,7 +130,7 @@ const edit = (t: Topology, id: string, f: (n: Node) => Node): Topology => ({
   ...t,
   nodes: t.nodes.map((n) => (n.id === id ? f(n) : n)),
 });
-// Praxis ohne Zugang (#215): der Router hängt zusätzlich am Switch.
+// Praxis ohne Zugang: der Router hängt zusätzlich am Switch.
 const routerAmSwitch = (t: Topology): Topology => ({
   ...t,
   edges: [
@@ -310,6 +310,12 @@ const cases: [
     "erezept-app-abrufen",
     "erpapp",
     (t) => without(t, "erp"),
+    /fehlt in der Topologie/,
+  ],
+  [
+    "erezept-app-abrufen-egk",
+    "erpapp",
+    (t) => without(t, "idp"),
     /fehlt in der Topologie/,
   ],
   [
@@ -693,61 +699,69 @@ describe("TI-2.0-Aktionen (#204)", () => {
     .filter((a) => ["zeta", "popp", "vsdm2"].includes(a.flow))
     .map((a) => a.id);
 
-  it("alle drei Aktionen laufen ohne Zugang, mit Konnektor ebenso (#215)", () => {
-    for (const t of [ohneZugang(ready()), ready()])
-      for (const id of TI2) {
-        const a = state(t, "pvs", id);
-        expect(a?.enabled, id).toBe(true);
-        // vsdm2 braucht keine Karte, also auch kein Terminal
-        if (id !== "vsdm2-pruefen") expect(a?.terminal, id).toBe("kt");
-      }
-  });
-
-  it("Konnektor ausgefallen: TI 2.0 aktiv, TI 1.0 gesperrt (#215)", () => {
-    const t = faulty(routerAmSwitch(ready()), "kon");
-    for (const id of TI2) expect(state(t, "pvs", id)?.enabled, id).toBe(true);
-    expect(state(t, "pvs", "vsdm-pruefen")).toMatchObject({
-      enabled: false,
-      disabledReason: expect.stringContaining("ausgefallen") as string,
-    });
-  });
-
-  it("ohne Zugang sind Aktionen mit Baustein Zugang gesperrt (#215)", () => {
-    expect(
-      state(ohneZugang(ready()), "pvs", "vsdm-pruefen")?.disabledReason,
-    ).toContain("Zugang");
-  });
-
-  it("ohne Zugang binden die Abläufe ohne Problem (#215)", () => {
-    const t = ohneZugang(ready());
-    const pvs = t.nodes.find((n) => n.id === "pvs") as Node;
+  it("mit Konnektor laufen alle drei Aktionen (#274)", () => {
     for (const id of TI2) {
-      const flow = catalog.flows.find(
-        (f) => f.id === action(id).flow,
-      ) as NonNullable<(typeof catalog.flows)[number]>;
-      const steps = bindFlow(flow, pvs, t, catalog, "kt");
-      expect(steps.length, id).toBeGreaterThan(0);
-      for (const s of steps) expect(s.problem, id).toBeUndefined();
+      const a = state(ready(), "pvs", id);
+      expect(a?.enabled, id).toBe(true);
+      // vsdm2 braucht keine Karte, also auch kein Terminal
+      if (id !== "vsdm2-pruefen") expect(a?.terminal, id).toBe("kt");
     }
   });
 
-  it("ohne Zugang finden Ablauf und Token-Ausstellung das Terminal auch ohne Angabe (#215)", () => {
-    const t = noTokens(ohneZugang(ready()));
-    const flow = catalog.flows.find((f) => f.id === "zeta") as NonNullable<
-      (typeof catalog.flows)[number]
-    >;
-    for (const s of bindFlow(flow, pvs(t), t, catalog))
-      expect(s.problem).toBeUndefined();
-    expect(issueToken("popp", pvs(t), t, catalog).tokens?.popp).toContain(
-      "egk-1",
-    );
+  it("ohne Zugang ist das Kartenterminal nicht nutzbar (#274)", () => {
+    const t = ohneZugang(ready());
+    for (const id of [...TI2, "vsdm-pruefen"])
+      expect(state(t, "pvs", id), id).toMatchObject({
+        enabled: false,
+        disabledReason: "Kein Zugang (Konnektor oder TI-Gateway) im Netz.",
+      });
+  });
+
+  it("Konnektor ausgefallen: Aktionen mit Karte im Terminal gesperrt (#274)", () => {
+    const t = faulty(routerAmSwitch(ready()), "kon");
+    for (const id of [...TI2, "vsdm-pruefen"])
+      expect(state(t, "pvs", id), id).toMatchObject({
+        enabled: false,
+        disabledReason: expect.stringContaining("ausgefallen") as string,
+      });
+  });
+
+  it("der Weg zu ZETA Guard und PoPP-Service braucht kein VPN (#274)", () => {
+    const t = without(ready(), "vpn");
+    for (const id of TI2) expect(state(t, "pvs", id)?.enabled, id).toBe(true);
+  });
+
+  it("ZETA und PoPP erreichen das Kartenterminal über den Zugang (#274)", () => {
+    const t = routerAmSwitch(ready());
+    const nodes = (id: string) => {
+      const flow = catalog.flows.find((f) => f.id === id) as NonNullable<
+        (typeof catalog.flows)[number]
+      >;
+      const steps = bindFlow(flow, pvs(t), t, catalog);
+      for (const s of steps) expect(s.problem, id).toBeUndefined();
+      return steps.map((s) => s.nodes);
+    };
+    expect(nodes("zeta").slice(0, 4)).toEqual([
+      ["pvs", "sw", "kon"],
+      ["kon", "sw", "kt"],
+      ["kt", "sw", "kon"],
+      ["kon", "sw", "pvs"],
+    ]);
+    expect(nodes("popp")[0]).toEqual(["kt", "sw", "kon", "sw", "pvs"]);
+  });
+
+  it("PoPP-Token: braucht eine freigeschaltete SMC-B oder ein HSM-B (#274)", () => {
+    expect(
+      state(drop(full(), "kt", "smcb"), "pvs", "popp-token-beantragen"),
+    ).toMatchObject({
+      enabled: false,
+      disabledReason:
+        "Keine SMC-B gesteckt. Oder: Kein HSM-B im TI-Gateway gesteckt.",
+    });
   });
 
   it("Router ausgefallen oder fehlt: TI 2.0 gesperrt (#215)", () => {
-    for (const t of [
-      faulty(ohneZugang(ready()), "rt"),
-      without(ohneZugang(ready()), "rt"),
-    ])
+    for (const t of [faulty(ready(), "rt"), without(ready(), "rt")])
       for (const id of ["zeta-anmelden", "popp-token-beantragen"])
         expect(state(t, "pvs", id)?.enabled, id).toBe(false);
   });
@@ -760,32 +774,6 @@ describe("TI-2.0-Aktionen (#204)", () => {
     expect(
       bindFlow(flow, pvs(t), t, catalog, "kt").some((s) => s.problem),
     ).toBe(true);
-  });
-
-  it("zwei Netz-Terminals ohne Zugang: Terminal wählen (#215)", () => {
-    const base = ohneZugang(ready());
-    const kt2: Node = {
-      ...(base.nodes.find((n) => n.id === "kt") as Node),
-      id: "kt2",
-    };
-    const t: Topology = {
-      ...base,
-      nodes: [...base.nodes, kt2],
-      edges: [
-        ...base.edges,
-        {
-          id: "sw-kt2",
-          fault: false,
-          ends: [
-            { node: "sw", port: "p" },
-            { node: "kt2", port: "p" },
-          ],
-        },
-      ],
-    };
-    expect(state(t, "pvs", "zeta-anmelden")?.chooseTerminal).toEqual(
-      expect.arrayContaining(["kt", "kt2"]),
-    );
   });
 
   it("ZETA-Anmeldung: nur mit freigeschalteter SMC-B", () => {
@@ -924,7 +912,7 @@ describe("TI-2.0-Aktionen (#204)", () => {
 
   it("jeder Ablauf bindet seine Stationen", () => {
     const schritte = {
-      "zeta-anmelden": 6,
+      "zeta-anmelden": 8,
       "popp-token-beantragen": 3,
       "vsdm2-pruefen": 3,
     };

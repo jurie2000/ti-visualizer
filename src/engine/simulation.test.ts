@@ -94,6 +94,7 @@ const TRIGGER: Record<string, string> = {
   cardlinkVsdm: "cardlink",
   mobkt: "mkt",
   appErezept: "erpapp",
+  appErezeptEgk: "erpapp",
   appEpa: "epaapp",
 };
 const ROLE: Record<string, string> = { K: "kon", T: "kt" };
@@ -133,9 +134,9 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
     });
   });
 
-  it("[#254] PoPP-Ablauftext am Arbeitsplatz mit Kartenterminal nennt das LAN, nicht NFC", () => {
+  it("[#254] PoPP-Ablauftext am Arbeitsplatz mit Kartenterminal nennt den Zugang, nicht NFC", () => {
     const text = bind("popp", "pvs")[0]?.text;
-    expect(text).toContain("LAN der Praxis");
+    expect(text).toContain("Konnektor oder das TI-Gateway");
     expect(text).not.toContain("NFC");
   });
 
@@ -171,7 +172,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
   });
 
   it("P→E-Rezept-FD läuft über Zugang und VPN-Zugangsdienst (6.0)", () => {
-    const step = bind("erezept", "pvs")[4];
+    const step = bind("erezept", "pvs")[1];
     expect(step?.nodes).toContain("kon");
     expect(step?.nodes).toContain("vpn");
     expect(step?.edges).toHaveLength((step?.nodes.length ?? 0) - 1);
@@ -244,7 +245,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
       ...t,
       nodes: t.nodes.map((n) => (n.id === "mkt" ? { ...n, fault: true } : n)),
     };
-    const direct = bind("erezept", "pvs", wired)[5];
+    const direct = bind("erezept", "pvs", wired)[2];
     expect(direct?.nodes).not.toEqual(["pvs", "erp"]);
     expect(bind("mobkt", "mkt", down)[1]?.nodes).toEqual([]);
   });
@@ -262,6 +263,23 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
     // das Paket läuft bis zum gestörten Gerät, nicht darüber hinaus
     expect(step?.nodes.at(-1)).toBe("vpn");
     expect(step?.edges).toHaveLength((step?.nodes.length ?? 0) - 1);
+  });
+
+  it("[#281] E-Rezept-FD gibt die Verordnung an die ePA weiter, ohne ePA entfällt der Schritt", () => {
+    const letzter = bind("erezept", "pvs").at(-1);
+    expect(letzter?.nodes.at(0)).toBe("erp");
+    expect(letzter?.nodes.at(-1)).toBe("epa");
+    expect(letzter?.edges).toHaveLength(2);
+    const t = build();
+    const gestoert: Topology = {
+      ...t,
+      nodes: t.nodes.map((n) => (n.id === "epa" ? { ...n, fault: true } : n)),
+    };
+    for (const ohne of [build(["epa"]), gestoert]) {
+      const steps = bind("erezept", "pvs", ohne);
+      expect(steps).toHaveLength(7);
+      expect(steps.every((s) => !s.problem)).toBe(true);
+    }
   });
 
   it("fehlendes Gerät: Schritt ohne Pfad statt Absturz", () => {

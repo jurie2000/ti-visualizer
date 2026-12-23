@@ -123,8 +123,8 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
       screen.getByRole("group", { name: /E-Rezept ausstellen/ }),
     ).toHaveFocus();
     expect(live()).toHaveAttribute("aria-live", "polite");
-    expect(live().textContent).toContain("Signaturauftrag");
-    expect(screen.getByText(/Schritt 1 von 6/)).toBeInTheDocument();
+    expect(live().textContent).toContain("Authentisierung mit der SMC-B");
+    expect(screen.getByText(/Schritt 1 von 7/)).toBeInTheDocument();
     expect(useUi.getState().pendingAction).toBeUndefined();
     expect(node("pvs")).toHaveClass("is-sim");
     expect(node("kon")).toHaveClass("is-sim");
@@ -166,9 +166,9 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     render(<Canvas />, { wrapper });
     start();
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByText(/Schritt 2 von 6/)).toBeInTheDocument();
+    expect(screen.getByText(/Schritt 2 von 7/)).toBeInTheDocument();
     await user.keyboard("{ArrowLeft}");
-    expect(screen.getByText(/Schritt 1 von 6/)).toBeInTheDocument();
+    expect(screen.getByText(/Schritt 1 von 7/)).toBeInTheDocument();
     await user.keyboard(" ");
     expect(useSim.getState().sim.status).toBe("paused");
     await user.keyboard(" ");
@@ -344,7 +344,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
         .getState()
         .startAction({ nodeId: "pvs", actionId: "zeta-anmelden" });
     });
-    nexts(5);
+    nexts(7);
     expect(useTopology.getState().topology.tokens).toBeUndefined();
     nexts(1);
     expect(useSim.getState().sim.status).toBe("done");
@@ -384,7 +384,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
         .getState()
         .startAction({ nodeId: "pvs", actionId: "zeta-anmelden" });
     });
-    nexts(7);
+    nexts(8);
     expect(useSim.getState().sim.status).toBe("done");
     expect(useTopology.getState().topology.tokens).toBeUndefined();
   });
@@ -413,7 +413,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     useTopology.getState().reset(praxis(["kt", "kt2"]));
     render(<Canvas />, { wrapper });
     start();
-    await user.keyboard("{ArrowRight}");
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}");
     expect(live()).toHaveTextContent("Terminal wählen");
   });
 
@@ -422,7 +422,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     useTopology.getState().reset(praxis(["kt", "kt2"]));
     render(<Canvas />, { wrapper });
     start("kt2");
-    await user.keyboard("{ArrowRight}");
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}");
     expect(live()).not.toHaveTextContent("Terminal wählen");
     expect(node("kt2")).toHaveClass("is-sim");
   });
@@ -446,7 +446,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     const user = userEvent.setup();
     render(<Canvas />, { wrapper });
     start();
-    expect(timeline()).toHaveLength(6);
+    expect(timeline()).toHaveLength(7);
     expect(timeline()[0]).toHaveAttribute("aria-current", "step");
     expect(states().slice(0, 2)).toEqual(["aktuell", "offen"]);
     await user.keyboard("{ArrowRight}");

@@ -237,7 +237,7 @@ describe("Echter Katalog: Verbindungsregeln und Protokolle (T-104)", () => {
       "usb",
       "host",
     ]);
-    expect(catalog.protocols.protocols).toHaveLength(14);
+    expect(catalog.protocols.protocols).toHaveLength(15);
     const byId = (id: string) =>
       catalog.protocols.protocols.find((p) => p.id === id);
     expect(byId("prot-kt-zugang")).toMatchObject({
@@ -256,9 +256,8 @@ describe("Echter Katalog: Verbindungsregeln und Protokolle (T-104)", () => {
     ).toEqual([
       "prot-kt-zugang",
       "prot-ps-zugang",
-      "prot-zugang-vpn",
-      "prot-switch-gateway",
       "prot-timc-tim",
+      "prot-ps-erp",
     ]);
     expect(byId("prot-mkt-ps")?.b).toEqual({
       types: ["pvs", "kis", "avs", "pflege", "pc"],

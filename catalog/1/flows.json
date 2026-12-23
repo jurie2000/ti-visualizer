@@ -2,50 +2,7 @@
   {
     "id": "erezept",
     "name": "E-Rezept ausstellen",
-    "steps": [
-      {
-        "from": "P",
-        "to": "K",
-        "label": "Authentisierung mit der SMC-B",
-        "text": "Das Primärsystem weist sich als Institution mit der SMC-B aus."
-      },
-      {
-        "from": "P",
-        "to": "erp",
-        "label": "Rezept anlegen (VAU, FHIR, über K→V)",
-        "text": "Das Primärsystem legt beim E-Rezept-Fachdienst ein neues, noch leeres Rezept an."
-      },
-      {
-        "from": "erp",
-        "to": "P",
-        "label": "Rezept-ID",
-        "text": "Der Fachdienst antwortet mit der Rezept-ID. Sie steht später in der signierten Verordnung."
-      },
-      {
-        "from": "P",
-        "to": "K",
-        "label": "Signaturauftrag (SOAP)",
-        "text": "Das Primärsystem schickt die Verordnung zum Signieren an den Zugang."
-      },
-      {
-        "from": "K",
-        "to": "T",
-        "label": "QES mit dem HBA (SICCT, ISO 7816)",
-        "text": "Der Zugang lässt die Verordnung vom HBA im Kartenterminal qualifiziert signieren."
-      },
-      {
-        "from": "K",
-        "to": "P",
-        "label": "signierte Verordnung",
-        "text": "Die signierte Verordnung geht zurück ans Primärsystem."
-      },
-      {
-        "from": "P",
-        "to": "erp",
-        "label": "Rezept aktivieren (VAU, FHIR, über K→V)",
-        "text": "Das Primärsystem stellt die signierte Verordnung beim Fachdienst ein. Erst jetzt ist das Rezept einlösbar."
-      }
-    ],
+    "steps": [{"from": "P", "to": "K", "label": "Authentisierung mit der SMC-B", "text": "Das Primärsystem weist sich als Institution mit der SMC-B aus."}, {"from": "P", "to": "erp", "label": "Rezept anlegen (VAU, FHIR, über K→V)", "text": "Das Primärsystem legt beim E-Rezept-Fachdienst ein neues, noch leeres Rezept an."}, {"from": "erp", "to": "P", "label": "Rezept-ID", "text": "Der Fachdienst antwortet mit der Rezept-ID. Sie steht später in der signierten Verordnung."}, {"from": "P", "to": "K", "label": "Signaturauftrag (SOAP)", "text": "Das Primärsystem schickt die Verordnung zum Signieren an den Zugang."}, {"from": "K", "to": "T", "label": "QES mit dem HBA (SICCT, ISO 7816)", "text": "Der Zugang lässt die Verordnung vom HBA im Kartenterminal qualifiziert signieren."}, {"from": "K", "to": "P", "label": "signierte Verordnung", "text": "Die signierte Verordnung geht zurück ans Primärsystem."}, {"from": "P", "to": "erp", "label": "Rezept aktivieren (VAU, FHIR, über K→V)", "text": "Das Primärsystem stellt die signierte Verordnung beim Fachdienst ein. Erst jetzt ist das Rezept einlösbar."}],
     "source": ["gemILF_PS_eRp", "gemSpec_FD_eRp", "gemSpec_KT"],
     "status": "Vereinfachung"
   },
@@ -157,6 +114,30 @@
     "steps": [
       {
         "from": "P",
+        "to": "K",
+        "label": "Signaturauftrag (SOAP)",
+        "text": "Das Primärsystem schickt die eAU vor dem Versand zum Signieren an den Zugang."
+      },
+      {
+        "from": "K",
+        "to": "T",
+        "label": "QES mit dem HBA (SICCT, ISO 7816)",
+        "text": "Der Zugang lässt die eAU vom HBA im Kartenterminal qualifiziert signieren."
+      },
+      {
+        "from": "K",
+        "to": "P",
+        "label": "signierte eAU",
+        "text": "Die signierte eAU geht zurück ans Primärsystem."
+      },
+      {
+        "from": "P",
+        "to": "vzd",
+        "label": "KIM-Adresse der Krankenkasse",
+        "text": "Das Primärsystem sucht die KIM-Adresse der Krankenkasse im Verzeichnisdienst."
+      },
+      {
+        "from": "P",
         "to": "kimcm",
         "label": "eAU (SMTP)",
         "text": "Das Primärsystem übergibt die eAU an das KIM-Clientmodul."
@@ -164,14 +145,8 @@
       {
         "from": "kimcm",
         "to": "K",
-        "label": "QES mit dem HBA über das Kartenterminal",
-        "text": "Das Clientmodul lässt die eAU mit dem HBA qualifiziert signieren."
-      },
-      {
-        "from": "kimcm",
-        "to": "K",
-        "label": "Verschlüsselung mit der SMC-B",
-        "text": "Das Clientmodul verschlüsselt die Nachricht mit der SMC-B."
+        "label": "Nachricht signieren und verschlüsseln",
+        "text": "Das Clientmodul lässt die Nachricht mit der SMC-B signieren (keine QES) und verschlüsselt sie mit den Zertifikaten von Empfänger und Absender."
       },
       {
         "from": "kimcm",
@@ -193,18 +168,30 @@
       },
       {
         "from": "kim",
+        "to": "kimcm",
+        "label": "Quittung (POP3)",
+        "text": "Das KIM-Clientmodul holt die Empfangsquittung vom KIM-Fachdienst ab."
+      },
+      {
+        "from": "kimcm",
         "to": "P",
         "label": "Quittung (KIM→P)",
-        "text": "Der KIM-Fachdienst liefert die Empfangsquittung zurück ans Primärsystem."
+        "text": "Das Clientmodul übergibt die Quittung an das Primärsystem."
       }
     ],
-    "source": ["gemSpec_CM_KOMLE", "PM_eAU", "KIM-DK"],
+    "source": ["gemSpec_CM_KOMLE", "KBV_eAU", "PM_eAU", "KIM-DK"],
     "status": "bestätigt"
   },
   {
     "id": "kim",
     "name": "KIM-Nachricht senden",
     "steps": [
+      {
+        "from": "P",
+        "to": "K",
+        "label": "QES mit dem HBA — nur beim eArztbrief",
+        "text": "Einen eArztbrief lässt das Primärsystem vor dem Versand über den Zugang mit dem HBA qualifiziert signieren. Eine einfache KIM-Nachricht braucht das nicht."
+      },
       {
         "from": "P",
         "to": "kimcm",
@@ -220,14 +207,8 @@
       {
         "from": "kimcm",
         "to": "K",
-        "label": "QES mit dem HBA — nur beim eArztbrief",
-        "text": "Nur ein eArztbrief wird mit dem HBA qualifiziert signiert, eine einfache KIM-Nachricht nicht."
-      },
-      {
-        "from": "kimcm",
-        "to": "K",
-        "label": "Verschlüsselung mit der SMC-B (KIM-Nachricht auch mit dem HSM-B)",
-        "text": "Das Clientmodul verschlüsselt die Nachricht mit der SMC-B. Eine einfache KIM-Nachricht kann beim TI-Gateway stattdessen das HSM-B verschlüsseln, der eArztbrief bleibt bei der SMC-B."
+        "label": "Nachricht signieren und verschlüsseln",
+        "text": "Das Clientmodul lässt die Nachricht mit der SMC-B signieren (keine QES) und verschlüsselt sie mit den Zertifikaten von Empfänger und Absender. Eine einfache KIM-Nachricht kann beim TI-Gateway das HSM-B signieren, der eArztbrief bleibt bei der SMC-B."
       },
       {
         "from": "kimcm",
@@ -253,7 +234,7 @@
         "from": "kim",
         "to": "kimcm",
         "label": "Nachricht (mTLS, durch den VPN-Tunnel)",
-        "text": "Das Clientmodul holt die Nachricht durch den VPN-Tunnel des Zugangs vom KIM-Fachdienst ab. Der Fachdienst löscht sie danach."
+        "text": "Das Clientmodul holt die Nachricht durch den VPN-Tunnel des Zugangs vom KIM-Fachdienst ab. Im Modell löscht der Fachdienst sie danach (Vereinfachung)."
       },
       {
         "from": "kimcm",
@@ -396,61 +377,8 @@
   {
     "id": "cardlinkErp",
     "name": "E-Rezept per CardLink einlösen (Fernversorgung)",
-    "steps": [
-      {
-        "from": "E",
-        "to": "E",
-        "label": "NFC, CAN",
-        "text": "Die eGK wird per NFC am Smartphone der versicherten Person gelesen (Zugangsnummer CAN)."
-      },
-      {
-        "from": "E",
-        "to": "cardlink",
-        "label": "Internet",
-        "text": "Das Smartphone verbindet die eGK über das Internet mit dem CardLink-Dienst."
-      },
-      {
-        "from": "cardlink",
-        "to": "K",
-        "label": "wie ein Kartenterminal",
-        "text": "Der CardLink-Dienst bindet sich am Zugang wie ein Kartenterminal ein."
-      },
-      {
-        "from": "P",
-        "to": "K",
-        "label": "ReadVSD",
-        "text": "Die Apotheke stößt die Stammdatenprüfung an."
-      },
-      {
-        "from": "K",
-        "to": "vsdm",
-        "label": "Prüfungsnachweis (über K→V)",
-        "text": "Über den VPN-Tunnel holt der Zugang den Prüfungsnachweis beim VSDM-Fachdienst."
-      },
-      {
-        "from": "P",
-        "to": "K",
-        "label": "Authentisierung mit der SMC-B",
-        "text": "Die Apotheke weist sich mit der SMC-B aus."
-      },
-      {
-        "from": "P",
-        "to": "erp",
-        "label": "Abruf (über K→V)",
-        "text": "Das AVS ruft die Verordnung beim E-Rezept-Fachdienst ab."
-      },
-      {
-        "from": "erp",
-        "to": "P",
-        "label": "Verordnung",
-        "text": "Der Fachdienst liefert die Verordnung."
-      }
-    ],
-    "source": [
-      "FP_eHealth-CardLink",
-      "gemSpec_eHealth-CardLink",
-      "gemILF_PS_eRp"
-    ],
+    "steps": [{"from": "E", "to": "E", "label": "NFC, CAN", "text": "Die eGK wird per NFC am Smartphone der versicherten Person gelesen (Zugangsnummer CAN)."}, {"from": "E", "to": "cardlink", "label": "Internet", "text": "Das Smartphone verbindet die eGK über das Internet mit dem CardLink-Dienst."}, {"from": "cardlink", "to": "K", "label": "wie ein Kartenterminal", "text": "Der CardLink-Dienst bindet sich am Zugang wie ein Kartenterminal ein."}, {"from": "P", "to": "K", "label": "ReadVSD", "text": "Die Apotheke stößt die Stammdatenprüfung an."}, {"from": "K", "to": "vsdm", "label": "Prüfungsnachweis (über K→V)", "text": "Über den VPN-Tunnel holt der Zugang den Prüfungsnachweis beim VSDM-Fachdienst."}, {"from": "P", "to": "K", "label": "Authentisierung mit der SMC-B", "text": "Die Apotheke weist sich mit der SMC-B aus."}, {"from": "P", "to": "erp", "label": "Abruf (über K→V)", "text": "Das AVS ruft die Verordnung beim E-Rezept-Fachdienst ab."}, {"from": "erp", "to": "P", "label": "Verordnung", "text": "Der Fachdienst liefert die Verordnung."}],
+    "source": ["FP_eHealth-CardLink", "gemSpec_eHealth-CardLink", "gemILF_PS_eRp"],
     "status": "bestätigt"
   },
   {
@@ -528,32 +456,7 @@
   {
     "id": "appErezeptEgk",
     "name": "E-Rezept-App mit eGK und PIN",
-    "steps": [
-      {
-        "from": "P",
-        "to": "P",
-        "label": "eGK mit CAN und PIN (NFC)",
-        "text": "Die App liest die eGK per NFC. Die versicherte Person gibt CAN und PIN ein."
-      },
-      {
-        "from": "P",
-        "to": "idp",
-        "label": "Anmeldung mit der eGK (Internet)",
-        "text": "Die App meldet sich über das Internet mit der eGK beim IDP-Dienst an."
-      },
-      {
-        "from": "idp",
-        "to": "P",
-        "label": "Token",
-        "text": "Der IDP-Dienst prüft die eGK und stellt ein Token für den E-Rezept-Fachdienst aus."
-      },
-      {
-        "from": "P",
-        "to": "erp",
-        "label": "E-Rezept-FD",
-        "text": "Mit dem Token greift die App direkt auf den E-Rezept-Fachdienst zu."
-      }
-    ],
+    "steps": [{"from": "P", "to": "P", "label": "eGK mit CAN und PIN (NFC)", "text": "Die App liest die eGK per NFC. Die versicherte Person gibt CAN und PIN ein."}, {"from": "P", "to": "idp", "label": "Anmeldung mit der eGK (Internet)", "text": "Die App meldet sich über das Internet mit der eGK beim IDP-Dienst an."}, {"from": "idp", "to": "P", "label": "Token", "text": "Der IDP-Dienst prüft die eGK und stellt ein Token für den E-Rezept-Fachdienst aus."}, {"from": "P", "to": "erp", "label": "E-Rezept-FD", "text": "Mit dem Token greift die App direkt auf den E-Rezept-Fachdienst zu."}],
     "source": ["gemSpec_eRp_FdV"],
     "status": "bestätigt"
   },
@@ -583,15 +486,27 @@
     "steps": [
       {
         "from": "P",
+        "to": "K",
+        "label": "Signatur mit der SMC-B anfordern",
+        "text": "Das Primärsystem bittet den Konnektor oder das TI-Gateway um eine Signatur mit der SMC-B."
+      },
+      {
+        "from": "K",
         "to": "T",
-        "label": "Authentisierung mit der SMC-B",
-        "text": "Das Primärsystem fordert vom Kartenterminal die Authentisierung mit der SMC-B an: im Praxisnetz über das LAN, aus der Cloud über Cloud-Server und Internet."
+        "label": "SMC-B ansprechen",
+        "text": "Der Konnektor oder das TI-Gateway spricht die SMC-B im Kartenterminal an. Das Kartenterminal nimmt nur seinen gepairten Zugang als Gegenstelle an."
       },
       {
         "from": "T",
+        "to": "K",
+        "label": "Signatur der SMC-B",
+        "text": "Die SMC-B signiert, das Kartenterminal gibt die Signatur zurück."
+      },
+      {
+        "from": "K",
         "to": "P",
-        "label": "SMC-B bestätigt",
-        "text": "Das Kartenterminal bestätigt die Authentisierung gegenüber dem Primärsystem."
+        "label": "Signatur zurück",
+        "text": "Der Konnektor oder das TI-Gateway reicht die Signatur an das Primärsystem weiter."
       },
       {
         "from": "P",
@@ -618,7 +533,7 @@
         "text": "Der ZETA Guard prüft den Token und stellt einen Access Token aus. Er gilt bis Tagesende."
       }
     ],
-    "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
+    "source": ["gemSpec_ZETA", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
     "status": "plausibel"
   },
   {
@@ -629,15 +544,15 @@
         "from": "T",
         "to": "P",
         "label": "eGK-Daten",
-        "text": "Das Kartenterminal liefert die Daten der eGK über das LAN der Praxis an das Primärsystem.",
-        "textCloud": "Das Kartenterminal liefert die Daten der eGK an das Primärsystem im Rechenzentrum: über Router, Internet und Cloud-Server.",
+        "text": "Das Kartenterminal liefert die Daten der eGK über den Konnektor oder das TI-Gateway an das Primärsystem.",
+        "textCloud": "Das Kartenterminal liefert die Daten der eGK über Router, Internet und das TI-Gateway an das Primärsystem im Rechenzentrum.",
         "textNfc": "Die PS-App liest die eGK per NFC am Smartphone und reicht die Kartenkommunikation an den PoPP-Service durch."
       },
       {
         "from": "P",
         "to": "popp",
         "label": "Token anfordern (über das Internet)",
-        "text": "Das Primärsystem beantragt den PoPP-Token über das Internet beim PoPP-Service."
+        "text": "Das Primärsystem beantragt den PoPP-Token über das Internet beim PoPP-Service. Die Einrichtung weist sich mit SMC-B oder HSM-B aus."
       },
       {
         "from": "popp",
@@ -646,7 +561,7 @@
         "text": "Der PoPP-Service bestätigt den Behandlungsfall und stellt den PoPP-Token aus."
       }
     ],
-    "source": ["gemSpec_PoPP_Service", "Info_VSDM2_ZETA_PoPP"],
+    "source": ["gemSpec_PoPP_Service", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
     "status": "plausibel"
   },
   {

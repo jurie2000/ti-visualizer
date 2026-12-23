@@ -15,7 +15,7 @@
     {
       "id": "vpn",
       "name": "VPN",
-      "meaning": "IPsec-Tunnel in die TI",
+      "meaning": "verschlüsselter Tunnel in die TI",
       "lineStyle": "gestrichelt"
     },
     {
@@ -46,8 +46,12 @@
   "protocols": [
     {
       "id": "prot-kt-zugang",
-      "a": { "types": ["kt"] },
-      "b": { "capability": "zugang" },
+      "a": {
+        "types": ["kt"]
+      },
+      "b": {
+        "capability": "zugang"
+      },
       "label": "SICCT",
       "protocol": "SICCT, nach Pairing",
       "netPort": "4742",
@@ -58,10 +62,14 @@
     },
     {
       "id": "prot-cardlink-zugang",
-      "a": { "types": ["cardlink"] },
-      "b": { "capability": "zugang" },
+      "a": {
+        "types": ["cardlink"]
+      },
+      "b": {
+        "capability": "zugang"
+      },
       "label": "wie Kartenterminal",
-      "protocol": "wie Kartenterminal, über das Internet",
+      "protocol": "wie Kartenterminal, im selben Netz oder gesichert angebunden (etwa per VPN)",
       "netPort": null,
       "tls": true,
       "source": ["gemSpec_eHealth-CardLink"],
@@ -69,20 +77,43 @@
     },
     {
       "id": "prot-ps-zugang",
-      "a": { "types": ["pvs", "kis", "avs", "pflege", "cloud"] },
-      "b": { "capability": "zugang" },
+      "a": {
+        "types": ["pvs", "kis", "avs", "pflege", "cloud"]
+      },
+      "b": {
+        "capability": "zugang"
+      },
       "label": "SOAP",
-      "protocol": "SOAP, XML",
+      "protocol": "SOAP, XML. TLS ist am Zugang einstellbar",
       "netPort": "443",
       "tls": true,
-      "source": ["gemILF_PS"],
+      "source": ["gemILF_PS", "gemSpec_Kon"],
       "status": "bestätigt",
       "netPortStatus": "plausibel"
     },
     {
+      "id": "prot-ps-zugang-ldap",
+      "a": {
+        "types": ["pvs", "kis", "avs", "pflege", "cloud"]
+      },
+      "b": {
+        "capability": "zugang"
+      },
+      "label": "LDAP",
+      "protocol": "LDAP oder LDAPS, Suche im Verzeichnisdienst (VZD) über den Zugang",
+      "netPort": "389, mit TLS 636",
+      "tls": true,
+      "source": ["gemSpec_Kon"],
+      "status": "bestätigt"
+    },
+    {
       "id": "prot-mkt-ps",
-      "a": { "types": ["mkt"] },
-      "b": { "types": ["pvs", "kis", "avs", "pflege", "pc"] },
+      "a": {
+        "types": ["mkt"]
+      },
+      "b": {
+        "types": ["pvs", "kis", "avs", "pflege", "pc"]
+      },
       "label": "CT-API",
       "protocol": "CT-API über USB",
       "netPort": "keiner",
@@ -92,32 +123,42 @@
     },
     {
       "id": "prot-zugang-vpn",
-      "a": { "capability": "zugang" },
-      "b": { "types": ["vpn"] },
+      "a": {
+        "capability": "zugang"
+      },
+      "b": {
+        "types": ["vpn"]
+      },
       "label": "IPsec",
       "protocol": "IPsec (IKEv2) über das Transportnetz",
-      "netPort": "UDP 500 und 4500",
+      "netPort": "UDP 500 und 4500, dazu ESP",
       "tls": false,
       "source": ["Arch", "gemSpec_VPN_ZugD"],
-      "status": "bestätigt",
-      "netPortStatus": "plausibel"
+      "status": "bestätigt"
     },
     {
       "id": "prot-switch-gateway",
-      "a": { "types": ["switch", "router"] },
-      "b": { "types": ["gateway"] },
-      "label": "IPsec",
-      "protocol": "IPsec (IKEv2) vom TI-Gateway über das Praxisnetz",
-      "netPort": "UDP 500 und 4500",
+      "a": {
+        "types": ["switch", "router"]
+      },
+      "b": {
+        "types": ["gateway"]
+      },
+      "label": "VPN",
+      "protocol": "VPN der Praxis zum TI-Gateway (IPsec, TLS oder WireGuard)",
+      "netPort": null,
       "tls": false,
       "source": ["gemF_TI-Gateway"],
-      "status": "plausibel",
-      "netPortStatus": "plausibel"
+      "status": "plausibel"
     },
     {
       "id": "prot-ps-kimcm",
-      "a": { "types": ["pvs", "kis", "avs", "pflege"] },
-      "b": { "types": ["kimcm"] },
+      "a": {
+        "types": ["pvs", "kis", "avs", "pflege"]
+      },
+      "b": {
+        "types": ["kimcm"]
+      },
       "label": "SMTP/POP3",
       "protocol": "SMTP und POP3",
       "netPort": null,
@@ -127,8 +168,12 @@
     },
     {
       "id": "prot-kimcm-kim",
-      "a": { "types": ["kimcm"] },
-      "b": { "types": ["kim"] },
+      "a": {
+        "types": ["kimcm"]
+      },
+      "b": {
+        "types": ["kim"]
+      },
       "label": "SMTP/POP3",
       "protocol": "SMTP und POP3, über die Route des Zugangs",
       "netPort": null,
@@ -138,8 +183,12 @@
     },
     {
       "id": "prot-timc-tim",
-      "a": { "types": ["timc"] },
-      "b": { "types": ["tim"] },
+      "a": {
+        "types": ["timc"]
+      },
+      "b": {
+        "types": ["tim"]
+      },
       "label": "Matrix",
       "protocol": "Matrix (Client-Server-API), JSON",
       "netPort": "443",
@@ -150,19 +199,28 @@
     },
     {
       "id": "prot-ps-erp",
-      "a": { "types": ["pvs", "kis", "avs", "pflege"] },
-      "b": { "types": ["erp"] },
+      "a": {
+        "types": ["pvs", "kis", "avs", "pflege"]
+      },
+      "b": {
+        "types": ["erp"]
+      },
       "label": "HTTPS/VAU",
       "protocol": "HTTPS mit VAU, FHIR. Läuft über die Route des Zugangs, der Zugang leitet nur weiter",
       "netPort": "443",
       "tls": true,
       "source": ["gemILF_PS_eRp"],
-      "status": "bestätigt"
+      "status": "bestätigt",
+      "netPortStatus": "plausibel"
     },
     {
       "id": "prot-ps-epa",
-      "a": { "types": ["pvs", "kis", "avs", "pflege"] },
-      "b": { "types": ["epa"] },
+      "a": {
+        "types": ["pvs", "kis", "avs", "pflege"]
+      },
+      "b": {
+        "types": ["epa"]
+      },
       "label": "HTTPS/VAU",
       "protocol": "HTTPS mit VAU, FHIR. Über die Route des Zugangs",
       "netPort": "443",
@@ -172,19 +230,27 @@
     },
     {
       "id": "prot-zugang-vsdm",
-      "a": { "capability": "zugang" },
-      "b": { "types": ["vsdm"] },
+      "a": {
+        "capability": "zugang"
+      },
+      "b": {
+        "types": ["vsdm"]
+      },
       "label": "SOAP",
-      "protocol": "SOAP (ReadVSD)",
+      "protocol": "SOAP (ReadVSD) über HTTPS, über den Intermediär VSDM",
       "netPort": null,
       "tls": true,
-      "source": ["gemSysL_VSDM"],
+      "source": ["gemSysL_VSDM", "gemSpec_SST_VSDM"],
       "status": "plausibel"
     },
     {
       "id": "prot-ps-idp",
-      "a": { "types": ["pvs", "kis", "avs", "pflege"] },
-      "b": { "types": ["idp"] },
+      "a": {
+        "types": ["pvs", "kis", "avs", "pflege"]
+      },
+      "b": {
+        "types": ["idp"]
+      },
       "label": "OAuth 2.0/OIDC",
       "protocol": "OAuth 2.0 und OpenID Connect, über das Internet",
       "netPort": "443",
@@ -194,8 +260,12 @@
     },
     {
       "id": "prot-kis-risl",
-      "a": { "types": ["kis"] },
-      "b": { "types": ["ris", "lis"] },
+      "a": {
+        "types": ["kis"]
+      },
+      "b": {
+        "types": ["ris", "lis"]
+      },
       "label": "HL7 v2",
       "protocol": "HL7 v2 (außerhalb der TI)",
       "netPort": null,

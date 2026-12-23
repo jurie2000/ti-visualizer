@@ -200,6 +200,11 @@
     "url": "https://www.ina.gematik.de/fileadmin/user_upload/gemSysL_VSDM_V1.5.0.pdf"
   },
   {
+    "id": "gemSpec_SST_VSDM",
+    "title": "Schnittstellenspezifikation Transport VSDM (gemSpec_SST_VSDM)",
+    "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_SST_VSDM/latest/"
+  },
+  {
     "id": "gemSpec_VSDM_2",
     "title": "Spezifikation VSDM 2.0",
     "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_VSDM_2/latest/"
@@ -308,6 +313,11 @@
     "id": "PM_eAU",
     "title": "gematik-Pressemitteilung eAU",
     "url": "https://www.gematik.de/newsroom/news-detail/pressemitteilung-krankmeldung-an-krankenkasse-jetzt-digital"
+  },
+  {
+    "id": "KBV_eAU",
+    "title": "KBV: Technische Anlage eAU",
+    "url": "https://update.kbv.de/ita-update/DigitaleMuster/eAU/KBV_ITA_VGEX_Technische_Anlage_eAU.pdf"
   },
   {
     "id": "gematik_TIM",

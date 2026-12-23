@@ -344,7 +344,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
         .getState()
         .startAction({ nodeId: "pvs", actionId: "zeta-anmelden" });
     });
-    nexts(5);
+    nexts(7);
     expect(useTopology.getState().topology.tokens).toBeUndefined();
     nexts(1);
     expect(useSim.getState().sim.status).toBe("done");
@@ -384,7 +384,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
         .getState()
         .startAction({ nodeId: "pvs", actionId: "zeta-anmelden" });
     });
-    nexts(7);
+    nexts(8);
     expect(useSim.getState().sim.status).toBe("done");
     expect(useTopology.getState().topology.tokens).toBeUndefined();
   });

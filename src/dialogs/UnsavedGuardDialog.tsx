@@ -21,8 +21,8 @@ export function UnsavedGuardDialog() {
       }}
     >
       <p>
-        Ungespeicherte Änderungen — erst speichern? Ohne Speichern geht der
-        bisherige Stand beim Ersetzen verloren.
+        Möchtest du den bisherigen Stand erst speichern? Ohne Speichern geht er
+        verloren.
       </p>
       <Button
         variant="primary"

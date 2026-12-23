@@ -13,15 +13,15 @@ export function ExclusionDialog({ open, reason, onClose }: Props) {
     >
       <p>{reason}</p>
       <p>
-        Ein System (alle Geräte, die über Kabel zusammenhängen) bildet hier
-        genau eine Einrichtung ab. Die gematik beschreibt das TI-Gateway als
-        Alternative zum Konnektor. Ein Verbot beider nebeneinander steht dort
-        nicht, das Lernmodell vereinfacht an dieser Stelle (Regel X-1).
+        Alle Geräte, die über Kabel zusammenhängen, bilden hier eine
+        Einrichtung. Das TI-Gateway ist die Alternative zum Konnektor. Verboten
+        ist beides nebeneinander nicht, das Lernmodell vereinfacht hier (Regel
+        X-1).
       </p>
       <p>
-        Entfernen Sie das andere Gerät, wenn Sie den Zugang wechseln möchten.
-        Eine zweite Einrichtung bauen Sie getrennt auf und verbinden sie nur
-        über das Internet.
+        Entferne das andere Gerät, wenn du den Zugang wechseln möchtest. Eine
+        zweite Einrichtung baust du getrennt auf und verbindest sie nur über das
+        Internet.
       </p>
       <Button variant="primary" onClick={onClose}>
         Verstanden

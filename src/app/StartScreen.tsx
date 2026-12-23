@@ -32,7 +32,7 @@ export function StartScreen({ onResume }: { onResume: () => void }) {
       <h2 id="tiv-start-h">Womit möchtest du beginnen?</h2>
       <p className="tiv-start__lead">
         Lade eine fertige Einrichtung und sieh dir an, wie die Geräte
-        zusammenhängen — oder baue die Topologie selbst aus der Palette auf.
+        zusammenhängen. Oder baue die Topologie selbst aus der Palette auf.
       </p>
       <div className="tiv-start__modes">
         <button
@@ -94,7 +94,7 @@ export function StartScreen({ onResume }: { onResume: () => void }) {
             ...emptyTopology(),
             name: "Leer starten",
             description:
-              "Nur die Canvas — alle Geräte ziehst du selbst aus der Palette.",
+              "Eine leere Canvas. Alle Geräte ziehst du selbst aus der Palette.",
           }}
 
           onOpen={() => {

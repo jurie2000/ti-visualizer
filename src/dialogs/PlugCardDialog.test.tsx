@@ -91,7 +91,7 @@ describe("Karten stecken und ziehen", () => {
     const dlg = await screen.findByRole("dialog", { name: "Karte stecken" });
     await user.click(within(dlg).getByRole("button", { name: "Stecken" }));
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Alle Kartenarten stecken bereits in diesem Terminal.",
+      "Alle Kartenarten stecken bereits in diesem Kartenterminal.",
     );
     expect(cardsOf()).toHaveLength(3);
   });

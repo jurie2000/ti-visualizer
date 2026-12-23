@@ -24,7 +24,7 @@ type Issues = NonNullable<Catalog["actions"][number]["issues"]>;
 function problemText(step: BoundStep, nameOf: (id: string) => string) {
   switch (step.problem?.kind) {
     case "terminal-waehlen":
-      return "Terminal wählen";
+      return "Kartenterminal wählen";
     case "ausgefallen":
       return `${nameOf(step.problem.at)} ist ausgefallen.`;
     case "kein-weg":

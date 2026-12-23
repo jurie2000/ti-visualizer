@@ -182,7 +182,7 @@ const cases: [
       cards(t, "kt", (c) =>
         c.map((x) => (x.kind === "hba" ? { ...x, unlocked: false } : x)),
       ),
-    "HBA ist nicht freigeschaltet.",
+    "HBA ist nicht freigeschaltet. Stecke die Karte neu und wähle „per PIN freigeschaltet“.",
   ],
   ["kim-senden", "pflege", (t) => faulty(t, "kim"), /ist ausgefallen/],
   [
@@ -256,7 +256,12 @@ const cases: [
       cards(t, "kt", (c) => c.map((x) => (x.kind === "egk" ? egk(false) : x))),
     MESSAGES.emp,
   ],
-  ["medikationsplan-lesen", "pvs", (t) => without(t, "kon"), /Kein Zugang/],
+  [
+    "medikationsplan-lesen",
+    "pvs",
+    (t) => without(t, "kon"),
+    /Konnektor oder TI-Gateway/,
+  ],
   [
     "medikationsplan-lesen-avs",
     "avs",
@@ -290,7 +295,7 @@ const cases: [
       cards(t, "kt", (c) =>
         c.map((x) => (x.kind === "smcb" ? { ...x, unlocked: false } : x)),
       ),
-    "SMC-B ist nicht freigeschaltet.",
+    "SMC-B ist nicht freigeschaltet. Stecke die Karte neu und wähle „per PIN freigeschaltet“.",
   ],
   ["mkt-egk-offline-einlesen", "mkt", (t) => drop(t, "mkt", "hba"), / Oder: /],
   [
@@ -407,7 +412,7 @@ describe("T-402 Pfad, Karten, Terminal", () => {
       c.map((x) => (x.kind === "smcb" ? { ...x, unlocked: false } : x)),
     );
     expect(state(t, "pvs", "kim-senden")?.disabledReason).toBe(
-      "SMC-B ist nicht freigeschaltet. Oder: Kein HSM-B im TI-Gateway gesteckt.",
+      "SMC-B ist nicht freigeschaltet. Stecke die Karte neu und wähle „per PIN freigeschaltet“. Oder: Kein HSM-B im TI-Gateway gesteckt.",
     );
   });
 
@@ -439,7 +444,7 @@ describe("T-402 Pfad, Karten, Terminal", () => {
     });
   });
 
-  it("zwei Terminals ohne Zuordnung: Terminal wählen, mit Arbeitsplatz nicht", () => {
+  it("zwei Terminals ohne Zuordnung: Kartenterminal wählen, mit Arbeitsplatz nicht", () => {
     let t = full();
     t = {
       ...t,
@@ -713,7 +718,7 @@ describe("TI-2.0-Aktionen (#204)", () => {
     for (const id of [...TI2, "vsdm-pruefen"])
       expect(state(t, "pvs", id), id).toMatchObject({
         enabled: false,
-        disabledReason: "Kein Zugang (Konnektor oder TI-Gateway) im Netz.",
+        disabledReason: "Im Netz fehlt ein Konnektor oder TI-Gateway.",
       });
   });
 
@@ -859,7 +864,8 @@ describe("TI-2.0-Aktionen (#204)", () => {
     );
     expect(state(locked, "pvs", "zeta-anmelden")).toMatchObject({
       enabled: false,
-      disabledReason: "SMC-B ist nicht freigeschaltet.",
+      disabledReason:
+        "SMC-B ist nicht freigeschaltet. Stecke die Karte neu und wähle „per PIN freigeschaltet“.",
     });
   });
 

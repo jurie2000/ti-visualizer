@@ -17,7 +17,7 @@ export interface CardState {
 export const MESSAGES = {
   // K-8
   noSlot:
-    "Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät oder ein Standardkartenleser. An Konnektor, Primärsystem oder Fachdienst gehören sie nie.",
+    "Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät oder ein Standardkartenleser. In Konnektor, Primärsystem oder Fachdienst gehören sie nie.",
   // K-6
   nfcOnlyEgk: (gerät: string, ohnePin: boolean) =>
     `${gerät} liest per NFC nur die eGK${ohnePin ? ", ohne PIN" : ""}. HBA und SMC-B gehören in ein stationäres Kartenterminal.`,
@@ -28,9 +28,10 @@ export const MESSAGES = {
   hsmOnly: "Das HSM-B steckt nur im TI-Gateway.",
   gatewayOnlyHsm: "Im TI-Gateway steckt nur das HSM-B.",
   // K-2
-  full: "Alle Kartenarten stecken bereits in diesem Terminal.",
+  full: "Alle Kartenarten stecken bereits in diesem Kartenterminal.",
   // K-9
-  elsewhere: "Diese Karte steckt bereits in einem anderen Terminal.",
+  elsewhere:
+    "Diese Karte steckt bereits in einem anderen Kartenterminal. Entferne sie dort zuerst.",
   // K-7
   emp: "Für den Medikationsplan ist die PIN der eGK nötig.",
 } as const;
@@ -148,14 +149,14 @@ export function cardState(
       state: "blocked",
       plugged: true,
       card,
-      message: `${CARD_NAMES[kind]}: PIN nach drei Fehlversuchen gesperrt, Entsperren mit der PUK.`,
+      message: `${CARD_NAMES[kind]}: Die PIN ist nach drei Fehlversuchen gesperrt. Entsperre sie mit der PUK.`,
     };
   if (card.kind !== "hsmb" && !card.unlocked)
     return {
       state: "locked",
       plugged: true,
       card,
-      message: `${CARD_NAMES[kind]} ist nicht freigeschaltet.`,
+      message: `${CARD_NAMES[kind]} ist nicht freigeschaltet. Stecke die Karte neu und wähle „per PIN freigeschaltet“.`,
     };
   return { state: "ready", plugged: true, card };
 }

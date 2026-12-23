@@ -209,7 +209,8 @@ export const useTopology = create<TopologyState>((set, get) => {
           `Mehr als ${String(LIMITS.edges)} Verbindungen sind nicht möglich.`,
         );
       const pair = ports ?? autoPorts(t, a, b, c);
-      if (!pair) return fail("Kein freier Anschluss.");
+      if (!pair)
+        return fail("Kein freier Anschluss. Entferne zuerst eine Verbindung.");
       const id = freeId("e", t);
       commit({
         ...t,
@@ -428,7 +429,9 @@ export const useTopology = create<TopologyState>((set, get) => {
               ?.capabilities.includes("zugang"),
         )
       )
-        return fail(`${label("pairedWith")}: Das ist kein Zugang.`);
+        return fail(
+          `${label("pairedWith")}: Wähle einen Konnektor oder ein TI-Gateway.`,
+        );
       // Der Name folgt dem Arbeitsplatz und überschreibt einen eigenen Namen (Regelwerk 8).
       const follow = "workplace" in patch;
       const name = workplaceLabel(

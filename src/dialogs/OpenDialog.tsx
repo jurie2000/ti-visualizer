@@ -48,7 +48,7 @@ export function OpenDialog() {
           <p>
             Einstellungen aus der Datei übernehmen? Die Datei {pending.fileName}{" "}
             enthält Einstellungen wie Darstellung und Modus. Ohne Übernahme
-            bleiben Ihre jetzigen Einstellungen.
+            bleiben deine jetzigen Einstellungen.
           </p>
           <Button
             variant="primary"

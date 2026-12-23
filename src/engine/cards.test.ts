@@ -50,7 +50,7 @@ describe("Karten-Engine (T-106)", () => {
   it("[K-2] Stecken legt nur eine fehlende Art an, Ziehen entfernt sie", () => {
     const t = plugged(topo(node("kt1", "kt")), "kt1", egk);
     expect(fail(t, "kt1", { ...egk, expires: "2030-01-01" })).toBe(
-      "Alle Kartenarten stecken bereits in diesem Terminal.",
+      "Alle Kartenarten stecken bereits in diesem Kartenterminal.",
     );
     const both = plugged(t, "kt1", hba);
     expect(both.nodes[0]?.cards).toHaveLength(2);
@@ -97,11 +97,12 @@ describe("Karten-Engine (T-106)", () => {
       ]),
     );
     expect(cardState(t, "kt1", "hba").message).toBe(
-      "HBA ist nicht freigeschaltet.",
+      "HBA ist nicht freigeschaltet. Stecke die Karte neu und wähle „per PIN freigeschaltet“.",
     );
     expect(cardState(t, "kt1", "smcb")).toMatchObject({
       state: "locked",
-      message: "SMC-B ist nicht freigeschaltet.",
+      message:
+        "SMC-B ist nicht freigeschaltet. Stecke die Karte neu und wähle „per PIN freigeschaltet“.",
     });
     expect(
       cardState(plugged(topo(node("kt1", "kt")), "kt1", hba), "kt1", "hba")
@@ -117,7 +118,7 @@ describe("Karten-Engine (T-106)", () => {
       state: "blocked",
       plugged: true,
       message:
-        "HBA: PIN nach drei Fehlversuchen gesperrt, Entsperren mit der PUK.",
+        "HBA: Die PIN ist nach drei Fehlversuchen gesperrt. Entsperre sie mit der PUK.",
     });
   });
 
@@ -195,7 +196,7 @@ describe("Karten-Engine (T-106)", () => {
   it("[K-8] Karten nie an Konnektor, Primärsystem oder Fachdienst", () => {
     const t = topo(node("k", "kon"), node("p", "pvs"));
     const msg =
-      "Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät oder ein Standardkartenleser. An Konnektor, Primärsystem oder Fachdienst gehören sie nie.";
+      "Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät oder ein Standardkartenleser. In Konnektor, Primärsystem oder Fachdienst gehören sie nie.";
     expect(fail(t, "k", smcb)).toBe(msg);
     expect(fail(t, "p", egk)).toBe(msg);
   });
@@ -215,7 +216,7 @@ describe("Karten-Engine (T-106)", () => {
     const card: AnyCard = { ...hba, id: "hba-1" };
     const t = plugged(topo(node("kt1", "kt"), node("kt2", "kt")), "kt1", card);
     expect(fail(t, "kt2", card)).toBe(
-      "Diese Karte steckt bereits in einem anderen Terminal.",
+      "Diese Karte steckt bereits in einem anderen Kartenterminal. Entferne sie dort zuerst.",
     );
     const moved = plugged(unplugCard(t, "kt1", "hba"), "kt2", card);
     expect(moved.nodes[0]?.cards).toEqual([]);

@@ -193,7 +193,7 @@ describe("Kontextmenü (FR-6, FR-7, FR-18)", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("fragt bei mehreren Terminals „Welches Terminal?“", async () => {
+  it("fragt bei mehreren Terminals „Welches Kartenterminal?“", async () => {
     const user = userEvent.setup();
     useTopology.getState().reset(praxis(["kt", "kt2"]));
     render(<Canvas />, { wrapper });
@@ -201,7 +201,7 @@ describe("Kontextmenü (FR-6, FR-7, FR-18)", () => {
     await user.keyboard("{ContextMenu}");
     await user.click(screen.getByRole("menuitem", { name: AKTION }));
     const dialog = await screen.findByRole("dialog", {
-      name: "Welches Terminal?",
+      name: "Welches Kartenterminal?",
     });
     expect(useUi.getState().pendingAction).toBeUndefined();
     await user.click(within(dialog).getAllByRole("radio")[1] as HTMLElement);

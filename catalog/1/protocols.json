@@ -252,7 +252,7 @@
         "types": ["idp"]
       },
       "label": "OAuth 2.0/OIDC",
-      "protocol": "OAuth 2.0 und OpenID Connect, über das Internet",
+      "protocol": "OAuth 2.0 und OpenID Connect, durch den VPN-Tunnel",
       "netPort": "443",
       "tls": true,
       "source": ["gemSpec_IDP_FD", "gemILF_PS_eRp"],

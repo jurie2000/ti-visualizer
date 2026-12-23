@@ -256,7 +256,7 @@
       "types": ["vpn"]
     },
     "b": {
-      "types": ["vsdm", "erp", "kim", "epa"]
+      "types": ["vsdm", "erp", "kim", "epa", "idp"]
     },
     "source": ["Arch"],
     "status": "Vereinfachung"
@@ -265,7 +265,18 @@
     "id": "erl-zentral-dienste",
     "a": { "types": ["zentral"] },
     "b": {
-      "types": ["dns", "ntp", "vzd", "tsl", "ksr", "vsdm", "erp", "kim", "epa"]
+      "types": [
+        "dns",
+        "ntp",
+        "vzd",
+        "tsl",
+        "ksr",
+        "vsdm",
+        "erp",
+        "kim",
+        "epa",
+        "idp"
+      ]
     },
     "source": ["gemSpec_Net", "Arch"],
     "status": "bestätigt"
@@ -445,7 +456,7 @@
       "types": ["gateway"]
     },
     "b": {
-      "types": ["vsdm", "erp", "kim", "epa"]
+      "types": ["vsdm", "erp", "kim", "epa", "idp"]
     },
     "kinds": {
       "a": ["ti"]

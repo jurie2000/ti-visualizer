@@ -281,19 +281,19 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
   const action = (id: string) => catalog.actions.find((a) => a.id === id);
   const flow = (id: string) => catalog.flows.find((f) => f.id === id);
 
-  it("[#238] TI-1.0-Abläufe kennen keinen IDP", () => {
-    const flows = [
-      "erezept",
-      "epa",
-      "erezeptEinloesen",
-      "erezeptEinloesenCode",
-      "cardlinkErp",
-    ];
-    for (const id of flows)
-      expect(
-        flow(id)?.steps.some((s) => s.from === "idp" || s.to === "idp"),
-        id,
-      ).toBe(false);
+  it("[#338] E-Rezept- und ePA-Abläufe: SMC-B, IDP, dann der Fachdienst", () => {
+    const abläufe = catalog.flows.filter(
+      (f) =>
+        !f.id.startsWith("app") &&
+        f.steps.some((s) => s.from === "P" && ["erp", "epa"].includes(s.to)),
+    );
+    expect(abläufe).toHaveLength(9);
+    for (const f of abläufe) {
+      const wege = f.steps.map((s) => `${s.from}>${s.to}`);
+      const i = wege.indexOf("P>idp");
+      expect(wege.slice(i - 1, i + 2), f.id).toEqual(["P>K", "P>idp", "idp>P"]);
+      expect(wege[i + 2], f.id).toMatch(/^P>(erp|epa)$/);
+    }
   });
 
   it("[#275] E-Rezept: Rezept-ID vor der QES, CardLink mit SMC-B, App mit eGK über den IDP", () => {
@@ -301,6 +301,8 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       flow(id)?.steps.map((s) => `${s.from}>${s.to}`);
     expect(steps("erezept")).toEqual([
       "P>K",
+      "P>idp",
+      "idp>P",
       "P>erp",
       "erp>P",
       "P>K",
@@ -309,11 +311,17 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       "P>erp",
       "erp>epa",
     ]);
-    expect(steps("cardlinkErp")?.slice(-3)).toEqual(["P>K", "P>erp", "erp>P"]);
+    expect(steps("cardlinkErp")?.slice(-5)).toEqual([
+      "P>K",
+      "P>idp",
+      "idp>P",
+      "P>erp",
+      "erp>P",
+    ]);
     expect(steps("appErezeptEgk")).toEqual(["P>P", "P>idp", "idp>P", "P>erp"]);
   });
 
-  it("[#323] zeta: SMC-B → ZETA Guard ohne IDP, IDP nur am Internet", () => {
+  it("[#323] zeta: SMC-B → ZETA Guard ohne IDP", () => {
     expect(flow("zeta")?.steps.map((s) => `${s.from}>${s.to}`)).toEqual([
       "P>K",
       "K>T",
@@ -325,9 +333,6 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
     expect(action("zeta-anmelden")?.requires).toMatchObject({
       all: [{ need: "zugang" }, { card: "smcb" }, { service: "zeta" }],
     });
-    const idp = catalog.deviceTypes.find((t) => t.id === "idp");
-    expect(idp?.category).toBe("ti2");
-    expect(idp?.ports.map((p) => p.id)).toEqual(["net"]);
   });
 
   it("Regelwerk 7: Rezeptcode-Weg ohne eGK- und VSDM-Schritte", () => {

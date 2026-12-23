@@ -433,13 +433,11 @@ function build(
       return false;
     };
     const keys: string[] = [];
-    // Diese Dienste sind nur über das Internet erreichbar (Issues #237, #278); sonst würde der Anschluss unten als Fehler abgelehnt.
+    // Diese Dienste sind nur über das Internet erreichbar (Issue #278); sonst würde der Anschluss unten als Fehler abgelehnt.
     const ohneTi = e.ends.find(
       (x) =>
         x.port === "ti" &&
-        ["idp", "idpsek", "popp", "tim"].includes(
-          nodeById.get(x.node)?.type ?? "",
-        ),
+        ["idpsek", "popp", "tim"].includes(nodeById.get(x.node)?.type ?? ""),
     );
     if (ohneTi) {
       add({

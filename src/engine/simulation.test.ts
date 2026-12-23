@@ -46,10 +46,9 @@ const LINKS: [string, string][] = [
   ["internet", "zeta"],
   ["zeta", "vsdm2"],
   ["internet", "epa"],
-  ...["vsdm", "erp", "kim", "epa", "vzd", "kk"].map((s): [string, string] => [
-    "zentral",
-    s,
-  ]),
+  ...["vsdm", "erp", "idp", "kim", "epa", "vzd", "kk"].map(
+    (s): [string, string] => ["zentral", s],
+  ),
 ];
 const build = (skip: string[] = []): Topology => ({
   name: "t",
@@ -173,7 +172,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
   });
 
   it("P→E-Rezept-FD läuft über Zugang und VPN-Zugangsdienst (6.0)", () => {
-    const step = bind("erezept", "pvs")[1];
+    const step = bind("erezept", "pvs")[3];
     expect(step?.nodes).toContain("kon");
     expect(step?.nodes).toContain("vpn");
     expect(step?.edges).toHaveLength((step?.nodes.length ?? 0) - 1);
@@ -278,7 +277,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
     };
     for (const ohne of [build(["epa"]), gestoert]) {
       const steps = bind("erezept", "pvs", ohne);
-      expect(steps).toHaveLength(7);
+      expect(steps).toHaveLength(9);
       expect(steps.every((s) => !s.problem)).toBe(true);
     }
   });

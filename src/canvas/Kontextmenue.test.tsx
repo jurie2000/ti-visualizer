@@ -55,6 +55,7 @@ function praxis(terminals: string[]): Topology {
     ["net", "idpsek"],
     ["zn", "vsdm"],
     ["zn", "erp"],
+    ["zn", "idp"],
     ["zn", "idpsek"],
     ...terminals.map((t): [string, string] => ["sw", t]),
   ];
@@ -206,7 +207,7 @@ describe("Kontextmenü (FR-6, FR-7, FR-18)", () => {
     expect(useUi.getState().pendingAction).toBeUndefined();
     await user.click(within(dialog).getAllByRole("radio")[1] as HTMLElement);
     await user.click(within(dialog).getByRole("button", { name: "Weiter" }));
-    expect(useSim.getState().steps[4]?.nodes).toContain("kt2");
+    expect(useSim.getState().steps[6]?.nodes).toContain("kt2");
     expect(screen.getByRole("status")).toHaveTextContent("gewählt");
   });
 

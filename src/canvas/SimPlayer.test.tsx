@@ -56,6 +56,7 @@ function praxis(terminals: string[]): Topology {
     ["net", "idpsek"],
     ["zn", "vsdm"],
     ["zn", "erp"],
+    ["zn", "idp"],
     ["zn", "idpsek"],
     ...terminals.map((t): [string, string] => ["sw", t]),
   ];
@@ -124,7 +125,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     ).toHaveFocus();
     expect(live()).toHaveAttribute("aria-live", "polite");
     expect(live().textContent).toContain("Einrichtung weist sich aus");
-    expect(screen.getByText(/Schritt 1 von 7/)).toBeInTheDocument();
+    expect(screen.getByText(/Schritt 1 von 9/)).toBeInTheDocument();
     expect(useUi.getState().pendingAction).toBeUndefined();
     expect(node("pvs")).toHaveClass("is-sim");
     expect(node("kon")).toHaveClass("is-sim");
@@ -166,9 +167,9 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     render(<Canvas />, { wrapper });
     start();
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByText(/Schritt 2 von 7/)).toBeInTheDocument();
+    expect(screen.getByText(/Schritt 2 von 9/)).toBeInTheDocument();
     await user.keyboard("{ArrowLeft}");
-    expect(screen.getByText(/Schritt 1 von 7/)).toBeInTheDocument();
+    expect(screen.getByText(/Schritt 1 von 9/)).toBeInTheDocument();
     await user.keyboard(" ");
     expect(useSim.getState().sim.status).toBe("paused");
     await user.keyboard(" ");
@@ -201,9 +202,10 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
       start();
       const refs = () => document.querySelector(".tiv-sim .tiv-refs");
       expect(refs()).toHaveTextContent(/^Quelle: gemSpec_KT, Kap. 1$/);
-      act(() => {
-        useSim.getState().send("next");
-      });
+      for (let i = 0; i < 3; i++)
+        act(() => {
+          useSim.getState().send("next");
+        });
       expect(refs()).toHaveTextContent(
         /^Quelle: gemILF_PS_eRp; gemSpec_FD_eRp/,
       );
@@ -225,7 +227,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     };
     render(<Canvas />, { wrapper });
     start();
-    next(2);
+    next(4);
     expect(tech()).toBeNull();
     next(2);
     expect(tech()).toHaveTextContent("Technik: QES, SICCT, ISO 7816");
@@ -262,7 +264,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
       vi.advanceTimersByTime(1000);
     });
     expect(useSim.getState().sim.step).toBe(2);
-    for (let i = 0; i < 7; i++)
+    for (let i = 0; i < 9; i++)
       act(() => {
         vi.advanceTimersByTime(1000);
       });
@@ -349,7 +351,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
   it("Änderung nach dem Ende bricht ab, „Zurück“ setzt nichts Veraltetes fort", () => {
     render(<Canvas />, { wrapper });
     start();
-    for (let i = 0; i < 7; i++)
+    for (let i = 0; i < 9; i++)
       act(() => {
         useSim.getState().send("next");
       });
@@ -475,7 +477,9 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     useTopology.getState().reset(praxis(["kt", "kt2"]));
     render(<Canvas />, { wrapper });
     start();
-    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}");
+    await user.keyboard(
+      "{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}",
+    );
     expect(live()).toHaveTextContent("Kartenterminal wählen");
   });
 
@@ -484,7 +488,9 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     useTopology.getState().reset(praxis(["kt", "kt2"]));
     render(<Canvas />, { wrapper });
     start("kt2");
-    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}");
+    await user.keyboard(
+      "{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}",
+    );
     expect(live()).not.toHaveTextContent("Kartenterminal wählen");
     expect(node("kt2")).toHaveClass("is-sim");
   });
@@ -508,7 +514,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     const user = userEvent.setup();
     render(<Canvas />, { wrapper });
     start();
-    expect(timeline()).toHaveLength(7);
+    expect(timeline()).toHaveLength(9);
     expect(timeline()[0]).toHaveAttribute("aria-current", "step");
     expect(states().slice(0, 2)).toEqual(["aktuell", "offen"]);
     await user.keyboard("{ArrowRight}");

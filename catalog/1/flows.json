@@ -7,8 +7,40 @@
         "from": "P",
         "to": "K",
         "label": "Einrichtung weist sich aus",
-        "text": "Das Primärsystem meldet die Einrichtung mit der SMC-B an. So weiß der Fachdienst, wer auf ihn zugreift.",
-        "tech": "Authentisierung mit der SMC-B"
+        "text": "Das Primärsystem lässt die Anmeldung mit der SMC-B signieren. So ist sicher, welche Einrichtung zugreift.",
+        "tech": "Authentisierung mit der SMC-B",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 5.1.4, A_20665-02"
+          }
+        ]
+      },
+      {
+        "from": "P",
+        "to": "idp",
+        "label": "Beim IDP anmelden",
+        "text": "Das Primärsystem legt die Signatur beim IDP vor, dem Anmeldedienst der TI. Es erreicht ihn über den Zugang (Konnektor oder TI-Gateway).",
+        "tech": "OpenID Connect, durch den VPN-Tunnel",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 4.2, 5.1.4"
+          }
+        ]
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token erhalten",
+        "text": "Der IDP prüft die Einrichtung und stellt ein Token aus. Es ist die Eintrittskarte für den E-Rezept-Fachdienst.",
+        "tech": "Access Token",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "A_20672, A_20673"
+          }
+        ]
       },
       {
         "from": "P",
@@ -339,8 +371,40 @@
         "from": "P",
         "to": "K",
         "label": "Einrichtung weist sich aus",
-        "text": "Das Primärsystem meldet die Einrichtung mit der SMC-B an. So weiß der Fachdienst, wer auf ihn zugreift.",
-        "tech": "Authentisierung mit der SMC-B"
+        "text": "Das Primärsystem lässt die Anmeldung mit der SMC-B signieren. So ist sicher, welche Einrichtung zugreift.",
+        "tech": "Authentisierung mit der SMC-B",
+        "refs": [
+          {
+            "source": "gemILF_PS_ePA",
+            "at": "Kap. 3.3.2"
+          }
+        ]
+      },
+      {
+        "from": "P",
+        "to": "idp",
+        "label": "Beim IDP anmelden",
+        "text": "Das Primärsystem legt die Signatur beim IDP vor, dem Anmeldedienst der TI. Es erreicht ihn über den Zugang (Konnektor oder TI-Gateway).",
+        "tech": "OpenID Connect, durch den VPN-Tunnel",
+        "refs": [
+          {
+            "source": "gemILF_PS_ePA",
+            "at": "Kap. 3.2, 3.3.2"
+          }
+        ]
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token erhalten",
+        "text": "Der IDP prüft die Einrichtung und stellt ein Token aus. Es ist die Eintrittskarte für die ePA.",
+        "tech": "ID-Token",
+        "refs": [
+          {
+            "source": "gemILF_PS_ePA",
+            "at": "Kap. 3.3.2"
+          }
+        ]
       },
       {
         "from": "P",
@@ -415,8 +479,40 @@
         "from": "P",
         "to": "K",
         "label": "Apotheke weist sich aus",
-        "text": "Die Apotheke meldet sich mit ihrer SMC-B an. So weiß der Fachdienst, wer auf ihn zugreift.",
-        "tech": "Authentisierung mit der SMC-B"
+        "text": "Das Primärsystem lässt die Anmeldung mit der SMC-B signieren. So ist sicher, welche Einrichtung zugreift.",
+        "tech": "Authentisierung mit der SMC-B",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 5.1.4, A_20665-02"
+          }
+        ]
+      },
+      {
+        "from": "P",
+        "to": "idp",
+        "label": "Beim IDP anmelden",
+        "text": "Das Primärsystem legt die Signatur beim IDP vor, dem Anmeldedienst der TI. Es erreicht ihn über den Zugang (Konnektor oder TI-Gateway).",
+        "tech": "OpenID Connect, durch den VPN-Tunnel",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 4.2, 5.1.4"
+          }
+        ]
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token erhalten",
+        "text": "Der IDP prüft die Einrichtung und stellt ein Token aus. Es ist die Eintrittskarte für den E-Rezept-Fachdienst.",
+        "tech": "Access Token",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "A_20672, A_20673"
+          }
+        ]
       },
       {
         "from": "P",
@@ -432,7 +528,11 @@
         "text": "Der Fachdienst liefert die Verordnung. Die Apotheke kann das Medikament nun abgeben."
       }
     ],
-    "source": ["gemF_eRp_Autorisierung_Apo", "FP_eHealth-CardLink"],
+    "source": [
+      "gemF_eRp_Autorisierung_Apo",
+      "FP_eHealth-CardLink",
+      "gemILF_PS_eRp"
+    ],
     "status": "Vereinfachung"
   },
   {
@@ -443,8 +543,40 @@
         "from": "P",
         "to": "K",
         "label": "Apotheke weist sich aus",
-        "text": "Die Apotheke meldet sich mit ihrer SMC-B an. So weiß der Fachdienst, wer auf ihn zugreift.",
-        "tech": "Authentisierung mit der SMC-B"
+        "text": "Das Primärsystem lässt die Anmeldung mit der SMC-B signieren. So ist sicher, welche Einrichtung zugreift.",
+        "tech": "Authentisierung mit der SMC-B",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 5.1.4, A_20665-02"
+          }
+        ]
+      },
+      {
+        "from": "P",
+        "to": "idp",
+        "label": "Beim IDP anmelden",
+        "text": "Das Primärsystem legt die Signatur beim IDP vor, dem Anmeldedienst der TI. Es erreicht ihn über den Zugang (Konnektor oder TI-Gateway).",
+        "tech": "OpenID Connect, durch den VPN-Tunnel",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 4.2, 5.1.4"
+          }
+        ]
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token erhalten",
+        "text": "Der IDP prüft die Einrichtung und stellt ein Token aus. Es ist die Eintrittskarte für den E-Rezept-Fachdienst.",
+        "tech": "Access Token",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "A_20672, A_20673"
+          }
+        ]
       },
       {
         "from": "P",
@@ -460,7 +592,7 @@
         "text": "Der Fachdienst liefert die Verordnung. Die Apotheke kann das Medikament nun abgeben."
       }
     ],
-    "source": ["gematik_eRp_Apotheken"],
+    "source": ["gematik_eRp_Apotheken", "gemILF_PS_eRp"],
     "status": "Vereinfachung"
   },
   {
@@ -471,8 +603,40 @@
         "from": "P",
         "to": "K",
         "label": "Apotheke weist sich aus",
-        "text": "Die Apotheke meldet sich mit ihrer SMC-B an. So weiß der Fachdienst, wer auf ihn zugreift.",
-        "tech": "Authentisierung mit der SMC-B"
+        "text": "Das Primärsystem lässt die Anmeldung mit der SMC-B signieren. So ist sicher, welche Einrichtung zugreift.",
+        "tech": "Authentisierung mit der SMC-B",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 5.1.4, A_20665-02"
+          }
+        ]
+      },
+      {
+        "from": "P",
+        "to": "idp",
+        "label": "Beim IDP anmelden",
+        "text": "Das Primärsystem legt die Signatur beim IDP vor, dem Anmeldedienst der TI. Es erreicht ihn über den Zugang (Konnektor oder TI-Gateway).",
+        "tech": "OpenID Connect, durch den VPN-Tunnel",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 4.2, 5.1.4"
+          }
+        ]
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token erhalten",
+        "text": "Der IDP prüft die Einrichtung und stellt ein Token aus. Es ist die Eintrittskarte für den E-Rezept-Fachdienst.",
+        "tech": "Access Token",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "A_20672, A_20673"
+          }
+        ]
       },
       {
         "from": "P",
@@ -499,8 +663,40 @@
         "from": "P",
         "to": "K",
         "label": "Apotheke weist sich aus",
-        "text": "Die Apotheke meldet sich mit ihrer SMC-B an. So weiß der Fachdienst, wer auf ihn zugreift.",
-        "tech": "Authentisierung mit der SMC-B"
+        "text": "Das Primärsystem lässt die Anmeldung mit der SMC-B signieren. So ist sicher, welche Einrichtung zugreift.",
+        "tech": "Authentisierung mit der SMC-B",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 5.1.4, A_20665-02"
+          }
+        ]
+      },
+      {
+        "from": "P",
+        "to": "idp",
+        "label": "Beim IDP anmelden",
+        "text": "Das Primärsystem legt die Signatur beim IDP vor, dem Anmeldedienst der TI. Es erreicht ihn über den Zugang (Konnektor oder TI-Gateway).",
+        "tech": "OpenID Connect, durch den VPN-Tunnel",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 4.2, 5.1.4"
+          }
+        ]
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token erhalten",
+        "text": "Der IDP prüft die Einrichtung und stellt ein Token aus. Es ist die Eintrittskarte für den E-Rezept-Fachdienst.",
+        "tech": "Access Token",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "A_20672, A_20673"
+          }
+        ]
       },
       {
         "from": "P",
@@ -527,8 +723,40 @@
         "from": "P",
         "to": "K",
         "label": "Apotheke weist sich aus",
-        "text": "Die Apotheke meldet sich mit ihrer SMC-B an. So weiß der Fachdienst, wer auf ihn zugreift.",
-        "tech": "Authentisierung mit der SMC-B"
+        "text": "Das Primärsystem lässt die Anmeldung mit der SMC-B signieren. So ist sicher, welche Einrichtung zugreift.",
+        "tech": "Authentisierung mit der SMC-B",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 5.1.4, A_20665-02"
+          }
+        ]
+      },
+      {
+        "from": "P",
+        "to": "idp",
+        "label": "Beim IDP anmelden",
+        "text": "Das Primärsystem legt die Signatur beim IDP vor, dem Anmeldedienst der TI. Es erreicht ihn über den Zugang (Konnektor oder TI-Gateway).",
+        "tech": "OpenID Connect, durch den VPN-Tunnel",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 4.2, 5.1.4"
+          }
+        ]
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token erhalten",
+        "text": "Der IDP prüft die Einrichtung und stellt ein Token aus. Es ist die Eintrittskarte für den E-Rezept-Fachdienst.",
+        "tech": "Access Token",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "A_20672, A_20673"
+          }
+        ]
       },
       {
         "from": "P",
@@ -589,8 +817,40 @@
         "from": "P",
         "to": "K",
         "label": "Apotheke weist sich aus",
-        "text": "Die Apotheke meldet sich mit ihrer SMC-B an. So weiß der Fachdienst, wer auf ihn zugreift.",
-        "tech": "Authentisierung mit der SMC-B"
+        "text": "Das Primärsystem lässt die Anmeldung mit der SMC-B signieren. So ist sicher, welche Einrichtung zugreift.",
+        "tech": "Authentisierung mit der SMC-B",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 5.1.4, A_20665-02"
+          }
+        ]
+      },
+      {
+        "from": "P",
+        "to": "idp",
+        "label": "Beim IDP anmelden",
+        "text": "Das Primärsystem legt die Signatur beim IDP vor, dem Anmeldedienst der TI. Es erreicht ihn über den Zugang (Konnektor oder TI-Gateway).",
+        "tech": "OpenID Connect, durch den VPN-Tunnel",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "Kap. 4.2, 5.1.4"
+          }
+        ]
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token erhalten",
+        "text": "Der IDP prüft die Einrichtung und stellt ein Token aus. Es ist die Eintrittskarte für den E-Rezept-Fachdienst.",
+        "tech": "Access Token",
+        "refs": [
+          {
+            "source": "gemILF_PS_eRp",
+            "at": "A_20672, A_20673"
+          }
+        ]
       },
       {
         "from": "P",
@@ -970,8 +1230,14 @@
         "from": "P",
         "to": "idp",
         "label": "Beim IDP anmelden",
-        "text": "Das Primärsystem legt die Signatur beim IDP vor.",
-        "tech": "über das Internet"
+        "text": "Das Primärsystem legt die Signatur beim IDP vor. Der Weg führt über das TI-Gateway in die TI.",
+        "tech": "OpenID Connect, über Internet und TI-Gateway",
+        "refs": [
+          {
+            "source": "gemILF_PS_ePA",
+            "at": "Kap. 3.2, 3.3.2"
+          }
+        ]
       },
       {
         "from": "idp",

@@ -476,6 +476,12 @@
       {
         "from": "mkt",
         "to": "mkt",
+        "label": "eGK freischalten (Card-to-Card)",
+        "text": "Der HBA oder die SMC-B schaltet die eGK im mobilen Kartenterminal frei. Erst danach sind die geschützten Versichertendaten lesbar."
+      },
+      {
+        "from": "mkt",
+        "to": "mkt",
         "label": "offline lesen, speichern",
         "text": "Das mobile Kartenterminal liest die eGK ohne Netz und speichert die Daten zwischen."
       },

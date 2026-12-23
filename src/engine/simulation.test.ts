@@ -137,7 +137,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
   });
 
   it("mobkt: P ist das per USB verbundene Primärsystem, nicht das mobile KT", () => {
-    expect(bind("mobkt", "mkt")[1]).toMatchObject({
+    expect(bind("mobkt", "mkt")[2]).toMatchObject({
       nodes: ["mkt", "pvs"],
       edges: ["mkt-pvs"],
     });
@@ -243,7 +243,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
     };
     const direct = bind("erezept", "pvs", wired)[5];
     expect(direct?.nodes).not.toEqual(["pvs", "erp"]);
-    expect(bind("mobkt", "mkt", down)[1]?.nodes).toEqual([]);
+    expect(bind("mobkt", "mkt", down)[2]?.nodes).toEqual([]);
   });
 
   it("Störung auf dem Weg: Schritt ohne Pfad statt erfundener Kante", () => {

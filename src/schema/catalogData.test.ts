@@ -327,6 +327,15 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
     expect(action("mkt-egk-offline-einlesen")?.status).toBe("plausibel");
   });
 
+  it("[#287] mobiles KT: Card-to-Card vor dem Lesen und Speichern", () => {
+    expect(flow("mobkt")?.steps.map((x) => `${x.from}>${x.to}`)).toEqual([
+      "mkt>mkt",
+      "mkt>mkt",
+      "mkt>P",
+    ]);
+    expect(flow("mobkt")?.steps[0]?.label).toContain("Card-to-Card");
+  });
+
   it("Regelwerk 7: eAU-Quittung läuft KK→KIM→P", () => {
     const steps = flow("eau")?.steps ?? [];
     expect(steps.slice(-2).map((s) => `${s.from}>${s.to}`)).toEqual([

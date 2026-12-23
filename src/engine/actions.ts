@@ -129,7 +129,7 @@ function needCard(
   }
   const fits = plugged.filter(
     (h) =>
-      !(e.unlocked && h.state.state === "locked") &&
+      !(e.unlocked && ["locked", "blocked"].includes(h.state.state)) &&
       !(e.pin && h.state.empMessage), // K-7
   );
   const [first] = fits;

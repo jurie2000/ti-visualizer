@@ -19,16 +19,20 @@ function useCardView(nodeId: string, card: AnyCard) {
       ? "abgelaufen"
       : state === "locked"
         ? "nicht freigeschaltet"
-        : empMessage
-          ? "PIN aus"
-          : "";
+        : state === "blocked"
+          ? "PIN gesperrt"
+          : state === "revoked"
+            ? "gesperrt"
+            : empMessage
+              ? "PIN aus"
+              : "";
   return { state, name: CARD_NAMES[card.kind], status };
 }
 
 function CardIcon({ state, size }: { state: string; size: number }) {
-  return state === "expired" ? (
+  return state === "expired" || state === "revoked" ? (
     <AlertTriangle size={size} aria-hidden="true" />
-  ) : state === "locked" ? (
+  ) : state === "locked" || state === "blocked" ? (
     <Lock size={size} aria-hidden="true" />
   ) : (
     <CreditCard size={size} aria-hidden="true" />

@@ -4,9 +4,9 @@ export type CardKind = AnyCard["kind"];
 export type CardResult =
   { ok: true; topology: Topology } | { ok: false; message: string };
 
-/** `plugged` ist false bei `none` und bei `expired`: abgelaufen zählt als nicht gesteckt (K-3). */
+/** `plugged` ist false bei `none`, `expired` und `revoked`: abgelaufen (K-3) und gesperrt (K-12) zählen als nicht gesteckt. */
 export interface CardState {
-  state: "none" | "expired" | "locked" | "ready";
+  state: "none" | "expired" | "revoked" | "blocked" | "locked" | "ready";
   plugged: boolean;
   card?: AnyCard;
   message?: string;
@@ -106,7 +106,7 @@ export function unplugCard(
   };
 }
 
-/** Zustand der Karte einer Art im Gerät, gemessen am `simDate` (K-3, K-4, K-7). */
+/** Zustand der Karte einer Art im Gerät, gemessen am `simDate` (K-3, K-4, K-7, K-11, K-12). */
 export function cardState(
   topology: Topology,
   nodeId: string,
@@ -123,12 +123,26 @@ export function cardState(
       card,
       message: `${CARD_NAMES[kind]} ist seit ${germanDate(card.expires)} abgelaufen.`,
     };
+  if (card.revoked)
+    return {
+      state: "revoked",
+      plugged: false,
+      card,
+      message: `${CARD_NAMES[kind]} ist gesperrt, OCSP meldet das Zertifikat als ungültig.`,
+    };
   if (card.kind === "egk")
     return {
       state: "ready",
       plugged: true,
       card,
       ...(card.pinActive === false && { empMessage: MESSAGES.emp }),
+    };
+  if (card.kind !== "hsmb" && card.pinBlocked)
+    return {
+      state: "blocked",
+      plugged: true,
+      card,
+      message: `${CARD_NAMES[kind]}: PIN nach drei Fehlversuchen gesperrt, Entsperren mit der PUK.`,
     };
   if (card.kind !== "hsmb" && !card.unlocked)
     return {

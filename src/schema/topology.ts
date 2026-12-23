@@ -41,12 +41,17 @@ export const Card = z.object({
   id: key.optional(),
   expires: date,
   pinActive: z.boolean().optional(),
+  revoked: z.boolean().optional(),
 });
 export const PinCard = z.object({
   kind: z.enum(["hba", "smcb"]),
   id: key.optional(),
   expires: date,
   unlocked: z.boolean().optional(),
+  /** PIN nach drei Fehlversuchen gesperrt (K-11), geht `unlocked` vor. */
+  pinBlocked: z.boolean().optional(),
+  /** Zertifikat laut OCSP gesperrt (K-12). */
+  revoked: z.boolean().optional(),
 });
 /** HSM-B (K-10): steckt im TI-Gateway und gehört einer Software (`software`), ohne PIN-Zustand. */
 export const HsmCard = z.object({
@@ -54,6 +59,7 @@ export const HsmCard = z.object({
   id: key.optional(),
   expires: date,
   software: key.optional(),
+  revoked: z.boolean().optional(),
 });
 export const AnyCard = z.discriminatedUnion("kind", [Card, PinCard, HsmCard]);
 

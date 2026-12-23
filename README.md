@@ -1,61 +1,59 @@
 # TI Visualizer
 
-Interaktiver Netzwerk-Baukasten zum Verstehen der deutschen **Telematikinfrastruktur (TI)**.
+Der TI Visualizer ist ein Baukasten im Browser, mit dem du die deutsche **Telematikinfrastruktur (TI)** nachbaust und verstehst. Die TI ist das geschützte Netz des Gesundheitswesens.
 
-Du baust dir eine vereinfachte TI-Landschaft (Praxis, Apotheke, Krankenhaus oder komplett frei) und siehst Schritt für Schritt, was bei typischen Vorgängen wie *eGK stecken*, *eRezept ausstellen* oder *KIM-Mail senden* zwischen den Komponenten passiert. Das Prinzip ähnelt Cisco Packet Tracer, nur eben für die TI.
+**[App öffnen](https://jurie2000.github.io/ti-visualizer/)** (ohne Anmeldung und Installation)
 
-> **Status:** Spec, Regelwerk, Plan und Tasks sind fachlich freigegeben (2026-11-05). Phase P0 ist abgeschlossen: die leere App ist unter `https://jurie2000.github.io/ti-visualizer/` erreichbar, jede Änderung läuft durch die CI/CD-Pipeline.
+![Eine Arztpraxis auf der Canvas: Praxissoftware, Kartenterminals und Konnektor sind über den VPN-Zugangsdienst mit den Fachdiensten der TI verbunden](docu/bilder/canvas.png)
 
-Reine Web-App (React, ohne Backend), die später öffentlich unter
-`https://jurie2000.github.io/ti-visualizer/` erreichbar ist. Topologien werden als Datei
-gespeichert, auf Wunsch mit den eigenen Einstellungen, und lassen sich in jedem Browser wieder öffnen.
+## Was du damit machen kannst
 
-Das Projekt entsteht im Rahmen einer Bachelorarbeit, siehe [Impressum](IMPRESSUM.md).
+- **Bauen:** Ziehe Geräte auf die Canvas und verbinde sie. Bei einer ungültigen Verbindung erklärt die App, warum sie nicht geht.
+- **Simulieren:** Verfolge Schritt für Schritt, wie zum Beispiel ein E-Rezept entsteht und in die TI gelangt.
+- **Nachschlagen:** Das Lexikon erklärt jede Komponente und ihre typischen Störungen.
+- **Prüfen:** Die Sicherheitsprüfung zeigt Fehler im Aufbau und wie du sie behebst.
+- **Speichern:** Sichere deinen Aufbau als Datei und öffne ihn in jedem Browser wieder.
 
-## Für wen?
+### Simulation
 
-Für alle, die die TI-Architektur lernen oder vermitteln wollen. Der Visualizer ist ein **Lern- und Schulungswerkzeug**, kein Diagnose- oder Log-Analyse-Tool für Produktivumgebungen.
+![Simulation „E-Rezept ausstellen“, Schritt 5 von 8: Die Ärztin oder der Arzt unterschreibt das Rezept mit dem HBA im Kartenterminal](docu/bilder/simulation.png)
 
-## Was kann das Programm?
+### Lexikon
 
-- **Topologie bauen**: Geräte aus einer Palette auf die Canvas ziehen, beliebig viele je Typ.
-  - Primärsysteme und Clients (PVS, KIS, AVS, Pflege-Software, RIS, LIS, Arbeitsplatz-PC, Visite-Tablet)
-  - Kartenterminals (stationär, mobil, eHealth-CardLink)
-  - Lokales Netz (Switch, Router, WLAN Access Point, Firewall)
-  - Zugang zur TI (Konnektor, Highspeed-Konnektor, TI-Gateway, VPN-Zugangsdienst)
-  - Zentrale Dienste und Fachdienste (IDP, VZD, VSDM, E-Rezept, KIM, TI-Messenger, ePA und weitere)
-- **Karten stecken**: eGK, HBA und SMC-B werden in Kartenterminals gesteckt, die eGK auch per NFC über eHealth-CardLink gelesen.
-- **Presets**: Start mit *Arztpraxis*, *Apotheke*, *Krankenhaus* oder leer. Die *Preset-Bibliothek* zeigt alle Presets, auch *Klinikum*.
-- **Modus Einfach und Erweitert**: Erweitert zeigt Anschlüsse, Netzwerkeinstellungen und typische Störungen.
-- **Nur gültige Verbindungen**: Das System prüft jede Verbindung fachlich und lehnt ungültige mit einer erklärenden Meldung ab. Beispiele: Ein Primärsystem darf nicht direkt an einen Fachdienst. Konnektor und TI-Gateway schließen sich in einer Topologie aus.
-- **Aktionen per Rechtsklick**: Das Kontextmenü eines Geräts zeigt alle möglichen Aktionen. Aktuell nicht ausführbare sind ausgegraut statt versteckt.
-- **Simulation-Modus**: Eine Aktion läuft verlangsamt, Schritt für Schritt und mit Erklärtext über den tatsächlichen Pfad des Geräts zur TI. Sie ist jederzeit abbrechbar.
-- **Details**: Ein Klick auf Gerät oder Verbindung zeigt Protokoll, Port, TLS-Stufe und Datenformat.
-- **Lernen**: geführtes Tutorial und eine Sicherheitsprüfung.
-- **Speichern und Öffnen**: Topologie als Datei speichern, auf Wunsch mit den eigenen Einstellungen, und in jedem Browser wieder öffnen. Einstellungen aus einer Datei werden nur nach Rückfrage übernommen. Ein Autosave schützt vor Datenverlust beim Neuladen.
+![Lexikoneintrag „Konnektor“ mit Aufgabe, Standort, Verbindungen und typischer Störung](docu/bilder/lexikon.png)
 
-### Abgedeckte Abläufe (Auswahl)
+### Sicherheitsprüfung
 
-| Bereich | Beispiele |
-|---|---|
-| Karte / VSDM | eGK einlesen, Versichertenstammdaten prüfen und aktualisieren |
-| E-Rezept | ausstellen (PVS/KIS), einlösen per eGK oder Rezeptcode (AVS) |
-| eAU / KIM | eAU ausstellen und per KIM an die Krankenkasse senden |
-| ePA | Dokumente hochladen, Medikationsliste einsehen |
-| NFDM / eMP | Notfalldaten und Medikationsplan direkt auf der eGK schreiben und lesen (ohne zentralen Fachdienst) |
-| TI-Messenger | informelle Rückfrage an Kolleg:innen |
+![Sicherheitsprüfung mit dem Befund, dass ein Kartenterminal ausgefallen ist](docu/bilder/sicherheitspruefung.png)
+
+## In drei Schritten starten
+
+1. Öffne in der App das Preset „Arztpraxis Dr. Behrens“.
+2. Klicke mit der rechten Maustaste auf den Arbeitsplatz-PC.
+3. Wähle „E-Rezept ausstellen“.
+
+Wer lieber selbst baut, beginnt mit dem Tutorial auf der Startseite.
+
+## Lokal starten
+
+Du brauchst [Node.js](https://nodejs.org/) 22 und [pnpm](https://pnpm.io/).
+
+```bash
+git clone https://github.com/jurie2000/ti-visualizer.git
+cd ti-visualizer
+pnpm install
+pnpm dev
+```
 
 ## Dokumentation
 
-Fachliche Grundlagen liegen in [`docu/001-ti-visualizer-baukasten/`](docu/001-ti-visualizer-baukasten/):
-[Regelwerk](docu/001-ti-visualizer-baukasten/regelwerk.md),
-[Architektur](docu/001-ti-visualizer-baukasten/architektur.md) und
-[Quellen](docu/001-ti-visualizer-baukasten/quellen.md).
+- [Regelwerk](docu/001-ti-visualizer-baukasten/regelwerk.md): Geräte, Verbindungen, Abläufe und Prüfregeln mit Beleg
+- [Architektur](docu/001-ti-visualizer-baukasten/architektur.md): Aufbau der App und Dateiformat
+- [Quellen](docu/001-ti-visualizer-baukasten/quellen.md): Spezifikationen der gematik und weitere Belege
 
-## Quellen
+## Hinweis
 
-Fachliche Grundlage ist das [gematik-Fachportal](https://fachportal.gematik.de/).
-Dies ist kein offizielles Angebot der gematik GmbH.
+Der TI Visualizer ist ein Lernwerkzeug mit vereinfachten Abläufen und kein Angebot der gematik GmbH. Er entsteht im Rahmen einer Bachelorarbeit, siehe [Impressum](IMPRESSUM.md).
 
 ## Lizenz
 

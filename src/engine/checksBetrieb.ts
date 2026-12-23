@@ -104,7 +104,7 @@ function gatewayRegel(
     routers.length > 0 &&
     !passt(
       gw,
-      routers.map((r) => r.config?.ip),
+      [...routers, ...z].map((r) => r.config?.ip),
     )
     ? "P-26"
     : undefined;
@@ -114,7 +114,15 @@ function routeFehlt(n: Node, t: Topology, c: Cat) {
   if (n.config?.routeTI !== false || !has(c, n, "netConfig:client"))
     return false;
   const z = zugaengeIm(n, t, c);
-  return z.length > 0 && z.every((x) => mode(x) === "parallel");
+  // Ist der Zugang selbst das Gateway, braucht der Client keine eigene Route.
+  const gw = n.config.gateway;
+  return (
+    z.length > 0 &&
+    z.every(
+      (x) =>
+        mode(x) === "parallel" && (gw === undefined || x.config?.ip !== gw),
+    )
+  );
 }
 
 /** Grund, warum der Zugang keinen VPN-Tunnel aufbaut (P-16, P-17, P-17a ab 50 Tagen, P-21). */
@@ -136,7 +144,7 @@ export function gatewayGrund(n: Node, t: Topology, c: Cat) {
   return id === "P-25"
     ? "Das Gateway ist nicht der Zugang (P-25)."
     : id === "P-26"
-      ? "Das Gateway ist nicht der Router (P-26)."
+      ? "Das Gateway ist weder Router noch Zugang (P-26)."
       : undefined;
 }
 

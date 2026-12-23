@@ -152,6 +152,7 @@ describe("Adressierung P-8 bis P-15", () => {
   it("[P-15] Client in anderem Subnetz als der Zugang meldet Gerät und Zugang", () => {
     const t = withCfg("pc", { ip: "192.168.20.10", gateway: "192.168.20.1" });
     expect(nodesOf(t, "P-15")).toEqual([["kon", "pc"]]);
+    expect(only(t, "P-15")[0]?.severity).toBe("Hinweis"); // eine Route genügt (#276)
   });
 
   it("[P-15] Kartenterminal zählt, gleiches Subnetz nicht", () => {

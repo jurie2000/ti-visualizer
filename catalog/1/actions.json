@@ -262,6 +262,23 @@
     "status": "bestätigt"
   },
   {
+    "id": "medikationsplan-schreiben-avs",
+    "name": "Medikationsplan aktualisieren (AVS)",
+    "category": "Medikationsplan (eMP)",
+    "section": "lokal",
+    "offeredBy": { "types": ["avs"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "card": "egk", "pin": true },
+        { "card": "smcb", "unlocked": true }
+      ]
+    },
+    "flow": "emp",
+    "source": ["gemILF_PS_AMTS"],
+    "status": "bestätigt"
+  },
+  {
     "id": "medikationsplan-lesen-avs",
     "name": "Medikationsplan auslesen (AVS)",
     "category": "Medikationsplan (eMP)",
@@ -362,6 +379,61 @@
     "status": "bestätigt"
   },
   {
+    "id": "erezept-popp-einloesen",
+    "name": "E-Rezept einlösen (PoPP-Token)",
+    "category": "E-Rezept einlösen",
+    "section": "online",
+    "offeredBy": { "types": ["avs"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "need": "ti" },
+        { "card": "smcb", "unlocked": true },
+        { "need": "poppToken" },
+        { "service": "erp" }
+      ]
+    },
+    "flow": "erezeptEinloesenPopp",
+    "source": ["gemILF_PS_eRp"],
+    "status": "bestätigt"
+  },
+  {
+    "id": "erezept-quittung-abrufen",
+    "name": "Quittung zum E-Rezept abrufen",
+    "category": "E-Rezept einlösen",
+    "section": "online",
+    "offeredBy": { "types": ["avs"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "need": "ti" },
+        { "card": "smcb", "unlocked": true },
+        { "service": "erp" }
+      ]
+    },
+    "flow": "erezeptQuittung",
+    "source": ["gemILF_PS_eRp"],
+    "status": "bestätigt"
+  },
+  {
+    "id": "erezept-zurueckgeben",
+    "name": "E-Rezept zurückgeben",
+    "category": "E-Rezept einlösen",
+    "section": "online",
+    "offeredBy": { "types": ["avs"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "need": "ti" },
+        { "card": "smcb", "unlocked": true },
+        { "service": "erp" }
+      ]
+    },
+    "flow": "erezeptZurueckgeben",
+    "source": ["gemILF_PS_eRp"],
+    "status": "bestätigt"
+  },
+  {
     "id": "epa-dokument-pflege",
     "name": "Dokument in die ePA hochladen oder einsehen",
     "category": "ePA",
@@ -399,7 +471,7 @@
     },
     "flow": "mobkt",
     "source": ["gemSpec_MobKT"],
-    "status": "plausibel"
+    "status": "bestätigt"
   },
   {
     "id": "mkt-daten-uebergeben",
@@ -452,18 +524,26 @@
   },
   {
     "id": "erezept-app-abrufen",
-    "name": "E-Rezept-App: Rezepte abrufen",
+    "name": "E-Rezept-App: Rezepte mit GesundheitsID abrufen",
+    "category": "E-Rezept",
+    "section": "online",
+    "offeredBy": { "types": ["erpapp"] },
+    "requires": { "all": [{ "service": "erp" }, { "service": "idpsek" }] },
+    "flow": "appErezept",
+    "source": ["gemSpec_eRp_FdV", "gemSpec_IDP_Sek"],
+    "status": "bestätigt"
+  },
+  {
+    "id": "erezept-app-abrufen-egk",
+    "name": "E-Rezept-App: Rezepte mit eGK und PIN abrufen",
     "category": "E-Rezept",
     "section": "online",
     "offeredBy": { "types": ["erpapp"] },
     "requires": {
-      "all": [
-        { "service": "erp" },
-        { "any": [{ "service": "idpsek" }, { "card": "egk" }] }
-      ]
+      "all": [{ "service": "erp" }, { "card": "egk" }, { "service": "idp" }]
     },
-    "flow": "appErezept",
-    "source": ["gemSpec_eRp_FdV", "gemSpec_IDP_Sek"],
+    "flow": "appErezeptEgk",
+    "source": ["gemSpec_eRp_FdV"],
     "status": "bestätigt"
   },
   {
@@ -485,6 +565,7 @@
     "offeredBy": { "types": ["pvs", "kis"] },
     "requires": {
       "all": [
+        { "need": "zugang" },
         { "card": "smcb", "unlocked": true },
         { "service": "idp" },
         { "service": "zeta" }
@@ -492,7 +573,7 @@
     },
     "flow": "zeta",
     "issues": "zeta",
-    "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
+    "source": ["gemSpec_ZETA", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
     "status": "plausibel"
   },
   {
@@ -500,13 +581,17 @@
     "name": "PoPP-Token beantragen (eGK)",
     "category": "TI 2.0",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": { "types": ["pvs", "kis", "avs"] },
     "requires": {
-      "all": [{ "card": "egk" }, { "service": "popp" }]
+      "all": [
+        { "card": "egk" },
+        { "any": [{ "card": "smcb", "unlocked": true }, { "need": "hsmb" }] },
+        { "service": "popp" }
+      ]
     },
     "flow": "popp",
     "issues": "popp",
-    "source": ["gemSpec_PoPP_Service", "Info_VSDM2_ZETA_PoPP"],
+    "source": ["gemSpec_PoPP_Service", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
     "status": "plausibel"
   },
   {
@@ -550,12 +635,14 @@
         { "need": "zugang" },
         { "need": "ti" },
         { "need": "poppToken" },
+        { "service": "idp" },
         { "service": "epa" }
       ]
     },
     "flow": "epaGateway",
     "source": [
       "gemSpec_Aktensystem_ePAfueralle",
+      "gemILF_PS_ePA",
       "gemF_TI-Gateway",
       "Info_VSDM2_ZETA_PoPP"
     ],

@@ -267,17 +267,24 @@ describe("P-25 bis P-28 Clients", () => {
     ).toEqual([]);
   });
 
-  it("[P-26] Parallel: Gateway muss der Router sein", () => {
-    const ip = { rt: { ip: "192.168.10.1" } };
+  it("[P-26] Parallel: Gateway ist der Router oder der Zugang (#276)", () => {
+    const ip = { rt: { ip: "192.168.10.1" }, kon: { ip: "192.168.10.2" } };
+    const p26 = (gateway: string) =>
+      hits(parallel({ ...ip, pc: { gateway } }), "P-26");
+    expect(p26("192.168.10.9")).toHaveLength(1);
+    expect(p26("192.168.10.1")).toEqual([]);
+    expect(p26("192.168.10.2")).toEqual([]);
     expect(
-      hits(parallel({ ...ip, pc: { gateway: "192.168.10.2" } }), "P-26"),
-    ).toHaveLength(1);
-    expect(
-      hits(parallel({ ...ip, pc: { gateway: "192.168.10.1" } }), "P-26"),
+      hits(praxis({ ...ip, pc: { gateway: "192.168.10.9" } }), "P-26"),
     ).toEqual([]);
-    expect(
-      hits(praxis({ ...ip, pc: { gateway: "192.168.10.2" } }), "P-26"),
-    ).toEqual([]);
+  });
+
+  it("[P-27] der Zugang als Gateway ersetzt die Route am Client (#276)", () => {
+    const kon = { ip: "192.168.10.2" };
+    const p27 = (gateway: string) =>
+      hits(parallel({ kon, pc: { gateway, routeTI: false } }), "P-27");
+    expect(p27("192.168.10.2")).toEqual([]);
+    expect(p27("192.168.10.1")).toHaveLength(1);
   });
 
   it("[P-27] Parallel ohne Route meldet; Reihe und Standard nicht", () => {
@@ -318,6 +325,13 @@ describe("P-29, P-30 Arbeitsplatz und Pairing", () => {
     expect(
       hits(praxis({ pc: { workplace: "AP-1" } }), "P-29").map((f) => f.nodes),
     ).toEqual([["pc"]]);
+  });
+
+  it("zulässige Aufbauten sind kein Fehler: P-24, P-29, P-34 (#276)", () => {
+    const schwere = (t: Topology, id: string) => hits(t, id)[0]?.severity;
+    expect(schwere(praxis({ pc: { vlan: "Gast" } }), "P-24")).toBe("Hinweis");
+    expect(schwere(praxis(), "P-29")).toBe("Warnung");
+    expect(schwere(praxis(), "P-34")).toBe("Hinweis");
   });
 
   it("[P-34] Terminal ohne Rechner am Arbeitsplatz meldet", () => {
@@ -416,6 +430,7 @@ describe("Betrieb in availableActions (Modus Erweitert)", () => {
       "P-26",
       parallel({
         rt: { ip: "192.168.10.1" },
+        kon: { ip: "192.168.10.2" },
         pc: { gateway: "192.168.10.9" },
       }),
     ],

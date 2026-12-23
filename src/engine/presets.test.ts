@@ -83,8 +83,9 @@ describe("Presets (Regelwerk 13)", () => {
   });
 
   it("[#238] die Presets der TI 1.0 enthalten keinen IDP", () => {
+    // „Hebamme mobil“ gehört zur TI 2.0 und meldet sich beim IDP an (#275)
     for (const { id, topology } of catalog.presets.filter(
-      (p) => p.id !== "praxis-parallel",
+      (p) => !["praxis-parallel", "hebamme-mobil"].includes(p.id),
     ))
       expect(
         topology.nodes.some((n) => n.type === "idp"),

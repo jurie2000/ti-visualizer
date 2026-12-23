@@ -810,7 +810,7 @@ describe("Terminal und Zugang 6.0", () => {
       expect(resolvePath(t, "app", "z", catalog).ok).toBe(false);
     });
 
-    it("LAN-Weg zum Netz-Kartenterminal ohne Zugang (#215)", () => {
+    it("ohne Zugang gibt es keinen Weg zum Kartenterminal, auch nicht im selben LAN (#274)", () => {
       const t = topo(
         [
           ["pvs", "pvs"],
@@ -826,15 +826,10 @@ describe("Terminal und Zugang 6.0", () => {
           ["sw", "rt"],
         ],
       );
-      expect(resolvePath(t, "pvs", "kt", catalog, "lan")).toMatchObject({
-        ok: true,
-        nodes: ["pvs", "sw", "kt"],
-      });
-      expect(resolvePath(t, "pvs", "mkt", catalog, "lan").ok).toBe(false);
-      expect(terminalFor(t, "pvs", catalog, "lan")).toEqual({
-        status: "one",
-        terminal: "kt",
-      });
+      for (const kind of ["ti", "local", "lan"] as const) {
+        expect(resolvePath(t, "pvs", "kt", catalog, kind).ok, kind).toBe(false);
+        expect(resolvePath(t, "kt", "pvs", catalog, kind).ok, kind).toBe(false);
+      }
       expect(terminalFor(t, "pvs", catalog)).toEqual({ status: "none" });
     });
 

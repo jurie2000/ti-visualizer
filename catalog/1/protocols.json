@@ -56,7 +56,10 @@
       "protocol": "SICCT, nach Pairing",
       "netPort": "4742",
       "tls": true,
-      "source": ["gemSpec_KT"],
+      "source": ["gemSpec_KT", "gemSpec_Kon"],
+      "refs": [
+        { "source": "gemSpec_Kon", "at": "TIP1-A_4545-04, TIP1-A_4550" }
+      ],
       "status": "bestätigt",
       "netPortStatus": "plausibel"
     },
@@ -73,6 +76,7 @@
       "netPort": null,
       "tls": true,
       "source": ["gemSpec_eHealth-CardLink"],
+      "refs": [{ "source": "gemSpec_eHealth-CardLink", "at": "Kap. 3" }],
       "status": "plausibel"
     },
     {
@@ -88,6 +92,7 @@
       "netPort": "443",
       "tls": true,
       "source": ["gemILF_PS", "gemSpec_Kon"],
+      "refs": [{ "source": "gemSpec_Kon", "at": "Kap. 2.7.1, TIP1-A_5009" }],
       "status": "bestätigt",
       "netPortStatus": "plausibel"
     },
@@ -104,6 +109,7 @@
       "netPort": "389, mit TLS 636",
       "tls": true,
       "source": ["gemSpec_Kon"],
+      "refs": [{ "source": "gemSpec_Kon", "at": "TIP1-A_5521, A_21224-01" }],
       "status": "bestätigt"
     },
     {
@@ -119,6 +125,7 @@
       "netPort": "keiner",
       "tls": false,
       "source": ["gemSpec_MobKT"],
+      "refs": [{ "source": "gemSpec_MobKT", "at": "Kap. 2.1.1" }],
       "status": "bestätigt"
     },
     {
@@ -134,6 +141,12 @@
       "netPort": "UDP 500 und 4500, dazu ESP",
       "tls": false,
       "source": ["Arch", "gemSpec_VPN_ZugD"],
+      "refs": [
+        {
+          "source": "gemSpec_VPN_ZugD",
+          "at": "TIP1-A_4340-01, TIP1-A_4350, TIP1-A_4353, TIP1-A_4354"
+        }
+      ],
       "status": "bestätigt"
     },
     {
@@ -149,6 +162,12 @@
       "netPort": null,
       "tls": false,
       "source": ["gemF_TI-Gateway"],
+      "refs": [
+        {
+          "source": "gemF_TI-Gateway",
+          "at": "A_23353-01, A_23379-01, Kap. 6.3.2"
+        }
+      ],
       "status": "plausibel"
     },
     {
@@ -164,6 +183,7 @@
       "netPort": null,
       "tls": true,
       "source": ["gemSpec_CM_KOMLE"],
+      "refs": [{ "source": "gemSpec_CM_KOMLE", "at": "Kap. 3.4.1" }],
       "status": "bestätigt"
     },
     {
@@ -194,6 +214,7 @@
       "netPort": "443",
       "tls": true,
       "source": ["gemSpec_TI-M_Basis"],
+      "refs": [{ "source": "gemSpec_TI-M_Basis", "at": "Kap. 2" }],
       "status": "bestätigt",
       "netPortStatus": "plausibel"
     },
@@ -210,6 +231,7 @@
       "netPort": "443",
       "tls": true,
       "source": ["gemILF_PS_eRp"],
+      "refs": [{ "source": "gemILF_PS_eRp", "at": "Kap. 4.2" }],
       "status": "bestätigt",
       "netPortStatus": "plausibel"
     },
@@ -226,6 +248,7 @@
       "netPort": "443",
       "tls": true,
       "source": ["gemILF_PS_ePA"],
+      "refs": [{ "source": "gemILF_PS_ePA", "at": "Kap. 3.2, 6.1.3" }],
       "status": "plausibel"
     },
     {
@@ -240,7 +263,8 @@
       "protocol": "SOAP (ReadVSD) über HTTPS, über den Intermediär VSDM",
       "netPort": null,
       "tls": true,
-      "source": ["gemSysL_VSDM", "gemSpec_SST_VSDM"],
+      "source": ["gemSysL_VSDM", "gemSpec_SST_VSDM", "gemILF_PS"],
+      "refs": [{ "source": "gemILF_PS", "at": "Kap. 4.3.4.5" }],
       "status": "plausibel"
     },
     {
@@ -255,7 +279,11 @@
       "protocol": "OAuth 2.0 und OpenID Connect, durch den VPN-Tunnel",
       "netPort": "443",
       "tls": true,
-      "source": ["gemSpec_IDP_FD", "gemILF_PS_eRp"],
+      "source": ["gemSpec_IDP_FD", "gemILF_PS_eRp", "gemILF_PS_ePA"],
+      "refs": [
+        { "source": "gemILF_PS_eRp", "at": "Kap. 2, 4.2" },
+        { "source": "gemILF_PS_ePA", "at": "Kap. 3.3.2" }
+      ],
       "status": "plausibel"
     },
     {

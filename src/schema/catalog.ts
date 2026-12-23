@@ -382,13 +382,17 @@ export type Catalog = z.infer<typeof catalogSchema>;
 
 export type SourceRef = { source: string; at?: string };
 
-/** Fundstellen eines Eintrags, ohne sie nur seine Dokumente. Leer bei Editorregeln (Quelle „editor“). */
+/** Fundstellen eines Eintrags, danach seine Dokumente ohne Fundstelle. Leer bei Editorregeln (Quelle „editor“). */
 export const refsOf = (x: {
   source: string[];
   refs?: SourceRef[] | undefined;
-}): SourceRef[] =>
-  x.refs ??
-  x.source.filter((s) => s !== "editor").map((source) => ({ source }));
+}): SourceRef[] => {
+  const refs = x.refs ?? [];
+  const rest = x.source.filter(
+    (s) => s !== "editor" && !refs.some((r) => r.source === s),
+  );
+  return [...refs, ...rest.map((source) => ({ source }))];
+};
 
 function exprTypes(e: Expr, out: string[]) {
   if ("all" in e)

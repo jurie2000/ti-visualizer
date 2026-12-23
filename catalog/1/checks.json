@@ -159,7 +159,13 @@
     "onlyAdvanced": false,
     "explanation": "Ein Kartenterminal darf mit mehreren Konnektoren gekoppelt sein, aber nur mit einem davon verbunden. Entferne die überzähligen Verbindungen.",
     "source": ["gemSpec_KT"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_KT",
+        "at": "Kap. 3.6, TIP1-A_3067"
+      }
+    ]
   },
   {
     "id": "P-32",
@@ -195,7 +201,13 @@
     "onlyAdvanced": true,
     "explanation": "Weicht die Uhr des Zugangs (Konnektor oder TI-Gateway) um mehr als eine Stunde von der TI-Zeit ab, meldet er einen Fehler (NTP_MAX_TIMEDIFFERENCE). Setze die „Zeitabweichung“ in den Geräteeinstellungen auf höchstens 3600 Sekunden. Die Regel gilt nur, wenn der Zugang online arbeitet.",
     "source": ["gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4788, TIP1-A_4789"
+      }
+    ]
   },
   {
     "id": "P-17a",
@@ -204,7 +216,13 @@
     "onlyAdvanced": true,
     "explanation": "30 Tage nach dem ersten erfolglosen Uhrabgleich warnen Konnektor oder TI-Gateway (NTP_WARN_PERIOD), nach 50 Tagen ist es ein Fehler (NTP_GRACE_PERIOD). Trage bei „Letzte Zeitsynchronisation“ ein aktuelles Datum ein. Die Regel gilt nur, wenn der Zugang online arbeitet.",
     "source": ["gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4789"
+      }
+    ]
   },
   {
     "id": "P-19",
@@ -231,7 +249,13 @@
     "onlyAdvanced": true,
     "explanation": "Der VPN-Tunnel braucht UDP 500 und 4500 sowie ESP (IPsec). Gib sie in der Firewall des Routers frei. Für das TI-Gateway gilt die Regel nicht.",
     "source": ["gemSpec_VPN_ZugD"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_VPN_ZugD",
+        "at": "TIP1-A_4340-01, TIP1-A_4350, TIP1-A_4353, TIP1-A_4354"
+      }
+    ]
   },
   {
     "id": "P-23",
@@ -240,7 +264,13 @@
     "onlyAdvanced": true,
     "explanation": "Ein Gerät mit DHCP bekommt seine Adresse von einem DHCP-Server im selben Segment. Schalte ihn am Router oder am Zugang (Konnektor oder TI-Gateway) ein oder vergib eine feste Adresse.",
     "source": ["gemSpec_Kon"],
-    "status": "Vereinfachung"
+    "status": "Vereinfachung",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4766"
+      }
+    ]
   },
   {
     "id": "P-24",
@@ -267,7 +297,13 @@
     "onlyAdvanced": true,
     "explanation": "Im Parallelbetrieb führt der Router ins Internet. Trage den Router oder den Zugang (Konnektor oder TI-Gateway) als Gateway ein, ein anderes Gerät leitet nicht weiter.",
     "source": ["Betriebsarten", "gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "Kap. 2.7.2"
+      }
+    ]
   },
   {
     "id": "P-27",
@@ -276,7 +312,13 @@
     "onlyAdvanced": true,
     "explanation": "Im Parallelbetrieb braucht jeder Rechner die Route 100.102.0.0/15 über den Zugang (Konnektor oder TI-Gateway), sonst erreicht er offene Fachdienste und WANDA nicht. Trage sie am Rechner oder zentral am Gateway ein.",
     "source": ["gemILF_PS"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS",
+        "at": "Kap. 3.2.3"
+      }
+    ]
   },
   {
     "id": "P-28",
@@ -285,7 +327,13 @@
     "onlyAdvanced": true,
     "explanation": "Die Namen der TI kennt nur der Zugang (Konnektor oder TI-Gateway). Trage ihn als DNS ein. Ein eigener DNS-Server geht nur, wenn er Anfragen nach *.telematik an den Zugang weiterleitet.",
     "source": ["gemILF_PS"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemILF_PS",
+        "at": "Kap. 3.2.3"
+      }
+    ]
   },
   {
     "id": "P-29",
@@ -294,7 +342,13 @@
     "onlyAdvanced": true,
     "explanation": "Ohne zugeordnetes Kartenterminal kann der Arbeitsplatz keine Karten nutzen. Wähle beim Kartenterminal diesen Arbeitsplatz aus.",
     "source": ["gemILF_PS"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS",
+        "at": "Kap. 3.2.1"
+      }
+    ]
   },
   {
     "id": "P-30",
@@ -302,8 +356,14 @@
     "severity": "Fehler",
     "onlyAdvanced": true,
     "explanation": "Ohne Pairing vertrauen sich Konnektor und Kartenterminal nicht. Die Karten darin sind dann unsichtbar. Schalte in den Geräteeinstellungen des Kartenterminals „Pairing“ ein.",
-    "source": ["gemSpec_KT"],
-    "status": "bestätigt"
+    "source": ["gemSpec_KT", "gemSpec_Kon"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4545-04"
+      }
+    ]
   },
   {
     "id": "P-34",
@@ -312,7 +372,13 @@
     "onlyAdvanced": true,
     "explanation": "Kein Arbeitsplatz nutzt dieses Kartenterminal. Bei gemeinsam genutzten Geräten ist das gewollt. Sonst wähle beim Kartenterminal einen Arbeitsplatz aus.",
     "source": ["gemILF_PS"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemILF_PS",
+        "at": "Kap. 4.4.2.2"
+      }
+    ]
   },
   {
     "id": "P-35",
@@ -321,7 +387,17 @@
     "onlyAdvanced": true,
     "explanation": "Die TI nutzt die Adressen 100.64.0.0/10. Liegt ein Gerät der Einrichtung in diesem Bereich, lassen sich Ziele im lokalen Netz und in der TI nicht unterscheiden. Vergib Adressen aus einem anderen Bereich.",
     "source": ["gemSpec_Kon", "gemSpec_Net"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4759"
+      },
+      {
+        "source": "gemSpec_Net",
+        "at": "GS-A_4029-09"
+      }
+    ]
   },
   {
     "id": "P-36",
@@ -330,7 +406,13 @@
     "onlyAdvanced": true,
     "explanation": "Ohne gültiges Zertifikat baut der Konnektor keine Verbindung zur TI mehr auf. Plane rechtzeitig eine Laufzeitverlängerung oder den Austausch.",
     "source": ["gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "A_22970-01, A_21744-03"
+      }
+    ]
   },
   {
     "id": "P-37",
@@ -339,6 +421,16 @@
     "onlyAdvanced": true,
     "explanation": "Ohne TLS laufen Patientendaten unverschlüsselt durch das lokale Netz. Schalte TLS am Zugang (Konnektor oder TI-Gateway) ein.",
     "source": ["gemILF_PS", "gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "Kap. 2.7.1, TIP1-A_5009"
+      },
+      {
+        "source": "gemILF_PS",
+        "at": "Kap. 4.1.1.1"
+      }
+    ]
   }
 ]

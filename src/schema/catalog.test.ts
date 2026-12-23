@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { catalogSchema, checkReferences, type Catalog } from "./catalog";
+import {
+  catalogSchema,
+  checkReferences,
+  refsOf,
+  type Catalog,
+} from "./catalog";
 import { loadCatalog } from "./loadCatalog";
 
 const base = { source: ["arch"], status: "bestätigt" } as const;
@@ -372,5 +377,15 @@ describe("Loader", () => {
         "/catalog/1/meta.json": valid.meta,
       }),
     ).toThrow();
+  });
+});
+
+describe("refsOf (Issue #340)", () => {
+  it("nennt Dokumente ohne Fundstelle weiter mit", () => {
+    const kon = { source: "gemSpec_Kon", at: "TIP1-A_4545-04" };
+    expect(refsOf({ source: ["Arch", "gemSpec_Kon"], refs: [kon] })).toEqual([
+      kon,
+      { source: "Arch" },
+    ]);
   });
 });

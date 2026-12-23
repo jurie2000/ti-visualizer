@@ -60,7 +60,7 @@ describe("Verbinden per Tastatur", () => {
     await verbinden("pvs1", "vpn1");
     expect(useTopology.getState().topology.edges).toHaveLength(before);
     expect(screen.getByRole("status")).toHaveTextContent(
-      /VPN-Tunnel.*Quelle: Arch; gemSpec_VPN_ZugD\./,
+      /VPN-Tunnel.*Quelle: gemSpec_VPN_ZugD, Kap\. 2\.2, TIP1-A_4373, TIP1-A_4397; Arch\./,
     );
   });
 

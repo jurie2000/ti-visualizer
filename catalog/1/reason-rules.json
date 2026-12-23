@@ -240,12 +240,8 @@
   },
   {
     "id": "V-18",
-    "a": {
-      "types": ["kt", "mkt", "cardlink"]
-    },
-    "b": {
-      "types": ["kt", "mkt", "cardlink"]
-    },
+    "a": { "types": ["kt", "mkt", "cardlink"] },
+    "b": { "types": ["kt", "mkt", "cardlink"] },
     "message": "Kartenterminals werden nicht hintereinander geschaltet.",
     "source": ["gemSpec_KT"],
     "status": "plausibel"

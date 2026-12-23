@@ -109,21 +109,58 @@
   },
   {
     "id": "notfalldaten",
-    "name": "Notfalldaten schreiben oder lesen",
+    "name": "Notfalldaten lesen oder Erklärungen schreiben",
     "steps": [
       {
         "from": "P",
         "to": "K",
         "label": "Auftrag erteilen",
-        "text": "Das Primärsystem beauftragt den Zugang (Konnektor oder TI-Gateway), Notfalldaten zu lesen oder zu schreiben.",
-        "tech": "Fachmodul NFDM, SOAP"
+        "text": "Das Primärsystem beauftragt den Zugang (Konnektor oder TI-Gateway), Notfalldaten zu lesen oder persönliche Erklärungen zu speichern.",
+        "tech": "Fachmodul NFDM, SOAP",
+        "refs": [
+          {
+            "source": "gemSpec_FM_NFDM",
+            "at": "NFDM-A_2110"
+          },
+          {
+            "source": "gemILF_PS_NFDM",
+            "at": "Kap. 5.2.6"
+          }
+        ]
+      },
+      {
+        "from": "K",
+        "to": "T",
+        "label": "Karten prüfen",
+        "text": "HBA oder SMC-B und eGK weisen sich gegenseitig aus. Je nach Fall gibt die versicherte Person zusätzlich ihre PIN ein, im Notfall nicht.",
+        "tech": "Card-to-Card, SICCT",
+        "refs": [
+          {
+            "source": "gemSpec_FM_NFDM",
+            "at": "Kap. 6.1.1.2.1, NFDM-A_2112"
+          },
+          {
+            "source": "gemILF_PS_NFDM",
+            "at": "Kap. 4.2.1"
+          }
+        ]
       },
       {
         "from": "K",
         "to": "T",
         "label": "eGK ansprechen",
-        "text": "Der Zugang liest oder schreibt die Notfalldaten auf der eGK im Kartenterminal.",
-        "tech": "SICCT"
+        "text": "Der Zugang liest die Notfalldaten von der eGK im Kartenterminal oder speichert dort die persönlichen Erklärungen.",
+        "tech": "SICCT",
+        "refs": [
+          {
+            "source": "gemSpec_FM_NFDM",
+            "at": "Kap. 6.1.1.2.1"
+          },
+          {
+            "source": "gemILF_PS_NFDM",
+            "at": "Kap. 5.2.6"
+          }
+        ]
       },
       {
         "from": "T",
@@ -138,7 +175,108 @@
         "text": "Das Primärsystem erhält das Ergebnis. Die Notfalldaten liegen nur auf der eGK, deshalb braucht es weder VPN noch Fachdienst."
       }
     ],
-    "source": ["gemSpec_FM_NFDM"],
+    "source": ["gemSpec_FM_NFDM", "gemILF_PS_NFDM"],
+    "status": "bestätigt"
+  },
+  {
+    "id": "notfalldatenSchreiben",
+    "name": "Notfalldatensatz schreiben",
+    "steps": [
+      {
+        "from": "P",
+        "to": "K",
+        "label": "Unterschrift anfordern",
+        "text": "Das Primärsystem schickt den Notfalldatensatz an den Zugang (Konnektor oder TI-Gateway) und bittet um eine Unterschrift.",
+        "tech": "SignDocument, SOAP",
+        "refs": [
+          {
+            "source": "gemILF_PS_NFDM",
+            "at": "NFDM-A_2298"
+          }
+        ]
+      },
+      {
+        "from": "K",
+        "to": "T",
+        "label": "Notfalldatensatz unterschreiben",
+        "text": "Der HBA unterschreibt im Kartenterminal rechtsgültig. Dafür gibt die Ärztin oder der Arzt die PIN des HBA ein.",
+        "tech": "qualifizierte elektronische Signatur (QES)",
+        "refs": [
+          {
+            "source": "gemILF_PS_NFDM",
+            "at": "NFDM-A_2298, Kap. 4.2.2"
+          }
+        ]
+      },
+      {
+        "from": "K",
+        "to": "P",
+        "label": "Unterschriebenen Datensatz erhalten",
+        "text": "Das Primärsystem erhält den unterschriebenen Notfalldatensatz zurück.",
+        "refs": [
+          {
+            "source": "gemILF_PS_NFDM",
+            "at": "Kap. 5.1.5"
+          }
+        ]
+      },
+      {
+        "from": "P",
+        "to": "K",
+        "label": "Schreibauftrag erteilen",
+        "text": "Das Primärsystem beauftragt den Zugang, den Datensatz auf der eGK zu speichern. Ohne gültige Unterschrift lehnt der Zugang das ab.",
+        "tech": "Fachmodul NFDM, WriteNFD",
+        "refs": [
+          {
+            "source": "gemSpec_FM_NFDM",
+            "at": "NFDM-A_2113"
+          }
+        ]
+      },
+      {
+        "from": "K",
+        "to": "T",
+        "label": "Karten prüfen",
+        "text": "HBA oder SMC-B und eGK weisen sich gegenseitig aus. Hat die versicherte Person ihre PIN dafür aktiviert, gibt sie sie zusätzlich ein.",
+        "tech": "Card-to-Card, SICCT",
+        "refs": [
+          {
+            "source": "gemSpec_FM_NFDM",
+            "at": "Kap. 6.1.1.2.2, NFDM-A_2115"
+          },
+          {
+            "source": "gemILF_PS_NFDM",
+            "at": "Kap. 4.2.1"
+          }
+        ]
+      },
+      {
+        "from": "K",
+        "to": "T",
+        "label": "Auf die eGK schreiben",
+        "text": "Der Zugang schreibt den Notfalldatensatz auf die eGK im Kartenterminal.",
+        "tech": "SICCT",
+        "refs": [
+          {
+            "source": "gemSpec_FM_NFDM",
+            "at": "Kap. 6.1.1.2.2"
+          }
+        ]
+      },
+      {
+        "from": "T",
+        "to": "K",
+        "label": "Speichern bestätigen",
+        "text": "Das Kartenterminal meldet, dass der Datensatz auf der eGK gespeichert ist."
+      },
+      {
+        "from": "K",
+        "to": "P",
+        "label": "Ergebnis anzeigen",
+        "text": "Das Primärsystem erhält das Ergebnis. Die Notfalldaten liegen nur auf der eGK, deshalb braucht es weder VPN noch Fachdienst."
+      }
+    ],
+    "source": ["gemSpec_FM_NFDM", "gemILF_PS_NFDM"],
     "status": "bestätigt"
   },
   {

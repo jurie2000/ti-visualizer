@@ -262,6 +262,23 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
     expect(step?.edges).toHaveLength((step?.nodes.length ?? 0) - 1);
   });
 
+  it("[#281] E-Rezept-FD gibt die Verordnung an die ePA weiter, ohne ePA entfällt der Schritt", () => {
+    const letzter = bind("erezept", "pvs").at(-1);
+    expect(letzter?.nodes.at(0)).toBe("erp");
+    expect(letzter?.nodes.at(-1)).toBe("epa");
+    expect(letzter?.edges).toHaveLength(2);
+    const t = build();
+    const gestoert: Topology = {
+      ...t,
+      nodes: t.nodes.map((n) => (n.id === "epa" ? { ...n, fault: true } : n)),
+    };
+    for (const ohne of [build(["epa"]), gestoert]) {
+      const steps = bind("erezept", "pvs", ohne);
+      expect(steps).toHaveLength(7);
+      expect(steps.every((s) => !s.problem)).toBe(true);
+    }
+  });
+
   it("fehlendes Gerät: Schritt ohne Pfad statt Absturz", () => {
     expect(bind("erezept", "pvs", build(["erp"])).at(-1)).toMatchObject({
       nodes: [],

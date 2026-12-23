@@ -44,9 +44,21 @@
         "to": "erp",
         "label": "Rezept aktivieren (VAU, FHIR, über K→V)",
         "text": "Das Primärsystem stellt die signierte Verordnung beim Fachdienst ein. Erst jetzt ist das Rezept einlösbar."
+      },
+      {
+        "from": "erp",
+        "to": "epa",
+        "label": "Verordnungsdaten an die Medikationsliste der ePA",
+        "text": "Der E-Rezept-Fachdienst übermittelt die Verordnungsdaten innerhalb der TI an die ePA. Sie erscheinen dort in der Medikationsliste.",
+        "optional": true
       }
     ],
-    "source": ["gemILF_PS_eRp", "gemSpec_FD_eRp", "gemSpec_KT"],
+    "source": [
+      "gemILF_PS_eRp",
+      "gemSpec_FD_eRp",
+      "gemSpec_KT",
+      "gemSpec_Aktensystem_ePAfueralle"
+    ],
     "status": "Vereinfachung"
   },
   {

@@ -472,7 +472,7 @@
     "short": "Das Adressbuch der TI.",
     "purpose": "Führt Leistungserbringer und Einrichtungen mit ihren KIM-Adressen, TI-Messenger-Adressen und Zertifikaten. KIM-Clientmodul und TI-Messenger schlagen hier Empfänger nach. Die Variante FHIR-Directory bietet die Daten in einem modernen Format (FHIR: Fast Healthcare Interoperability Resources) auch im Internet an.",
     "where": "Zentral, betrieben im Auftrag der gematik. Einträge kommen von den Kartenherausgebern.",
-    "connected": "Zentrales Netz der TI.",
+    "connected": "Zentrales Netz der TI, Internet (FHIR-Directory).",
     "fault": "Mail oder Chat kommt nicht an, wenn der Empfänger nicht oder mit alter Adresse eingetragen ist.",
     "confusion": "Namensdienst (sucht Dienste-Adressen, nicht Personen) und TSL-Dienst (sucht Vertrauen, nicht Adressen).",
     "related": ["dns", "tsl"],

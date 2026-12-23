@@ -50,7 +50,7 @@ export function LexiconPage({ entry }: { entry?: string }) {
   const needle = q.trim().toLowerCase();
   const has = (...xs: string[]) => xs.join(" ").toLowerCase().includes(needle);
   const hits = entries.filter((e) =>
-    has(e.type.name, e.type.abbr, e.short, e.purpose),
+    has(e.type.name, e.type.abbr, e.short, e.purpose, e.model ?? ""),
   );
   const glossary = catalog.glossary.filter((g) => has(g.term, g.text));
   const list = hits.filter((e) => cat === "all" || e.type.category === cat);
@@ -90,7 +90,7 @@ export function LexiconPage({ entry }: { entry?: string }) {
             </div>
             <h2>TI-Lexikon</h2>
             <p>
-              Alle {entries.length} Komponenten der Telematikinfrastruktur – was
+              Alle {entries.length} Komponenten der Telematikinfrastruktur: was
               sie tun, wo sie stehen, womit sie verbunden sind und was
               typischerweise schiefgeht.
             </p>
@@ -143,8 +143,8 @@ export function LexiconPage({ entry }: { entry?: string }) {
             <div>
               <strong>Zentrales Netz</strong>
               <span>
-                Das geschlossene Netz der TI mit Fachdiensten und zentralen
-                Diensten. Hinein nur über den VPN-Zugangsdienst.
+                Das geschlossene Netz, in dem die Dienste der TI stehen. Hinein
+                kommt eine Einrichtung nur über ihren Zugang.
               </span>
             </div>
           </div>
@@ -263,6 +263,12 @@ export function LexiconPage({ entry }: { entry?: string }) {
                       <p>{sel.fault}</p>
                     </div>
                   </div>
+                  {sel.model && (
+                    <div className="tiv-lex__confusion">
+                      <h4>Im Modell vereinfacht</h4>
+                      <p>{sel.model}</p>
+                    </div>
+                  )}
                   <div className="tiv-lex__confusion">
                     <h4>Nicht verwechseln mit</h4>
                     <p>{sel.confusion}</p>

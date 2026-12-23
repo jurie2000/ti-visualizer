@@ -236,8 +236,8 @@ Abschnitt 5.
 | VPN-Zugangsdienst | Zugangspunkt (`tun`, mehrfach), Zentrales Netz (`ti`, mehrfach), Internet (`net`) | bestätigt | Arch |
 | Internet | Netz (`net`, mehrfach) | Vereinfachung | Arch |
 | Zentrales Netz | Netz (`ti`, mehrfach) | Vereinfachung | Arch |
-| Zentrale Dienste, Fachdienste, Krankenkasse | TI-Zugang (`ti`, mehrfach) | bestätigt | Arch, gemSpec_Net |
-| E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | zusätzlich Internet (`net`, mehrfach) | bestätigt | gemSpec_eRp_FdV, gemSpec_Aktensystem_ePAfueralle, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis |
+| Zentrale Dienste, Fachdienste, Krankenkasse (ohne PoPP, TI-Messenger-FD und sektoralen IDP, Issue #278) | TI-Zugang (`ti`, mehrfach) | bestätigt | Arch, gemSpec_Net |
+| E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | Internet (`net`, mehrfach), bei E-Rezept-FD und ePA zusätzlich zum TI-Zugang | bestätigt | gemSpec_eRp_FdV, gemSpec_Aktensystem_ePAfueralle, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis |
 | E-Rezept-App, ePA-App | Internet (`net`, mehrfach) | bestätigt | gemSpec_eRp_FdV |
 | ZETA Guard | Internet (`net`, mehrfach) | Vereinfachung | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
 | VSDM 2.0 | ZETA-Anbindung (`net`, mehrfach) | Vereinfachung | gemSpec_VSDM_2, gemSpec_ZETA |
@@ -266,7 +266,7 @@ Abschnitt 5.
 |---|---|---|---|
 | `phys` | Physisch | Kabel | durchgezogen, dick |
 | `tcp` | TCP/TLS | im lokalen Netz bzw. in der TI | durchgezogen, dünn |
-| `vpn` | VPN | IPsec-Tunnel in die TI | gestrichelt |
+| `vpn` | VPN | verschlüsselter Tunnel in die TI | gestrichelt |
 | `wlan` | WLAN | Funk im lokalen Netz | kurz gestrichelt |
 | `inet` | Internet | offenes Netz | Strich-Punkt |
 | `usb` | USB | lokale Kabelverbindung, z. B. Mobiles KT | durchgezogen, dick |
@@ -319,17 +319,18 @@ nicht belegt, das Detailpanel zeigt dann nur die belegten Angaben.
 | Verbindung | Protokoll und Datenformat | Netzport | TLS | Status | Quelle |
 |---|---|---|---|---|---|
 | eHealth-KT ↔ Zugang | SICCT, nach Pairing | 4742 | ja | bestätigt (Netzport plausibel) | gemSpec_KT |
-| Kartenterminal, CardLink ↔ Zugang | wie Kartenterminal, über das Internet (Kartenterminal in der Praxis, Zugang im Rechenzentrum: Auslegung 2026-11-21, Issue #221) | offen | ja | plausibel | gemSpec_eHealth-CardLink (A_24769); Netzweg offen (12) |
-| Primärsystem, Cloud-Server ↔ Zugang | SOAP, XML | 443 | ja | bestätigt (Netzport plausibel) | gemILF_PS |
+| CardLink ↔ Zugang | wie Kartenterminal, im selben Netz oder gesichert angebunden, etwa per VPN (A_24852, A_24604). Das Internet liegt zwischen Smartphone und CardLink. Steht der Zugang im Rechenzentrum, siehe Auslegung 2026-11-21, Issue #221 | offen | ja | plausibel | gemSpec_eHealth-CardLink (A_24769) |
+| Primärsystem, Cloud-Server ↔ Zugang | SOAP, XML. TLS ist am Zugang einstellbar (TIP1-A_5009) | 443 | ja | bestätigt (Netzport plausibel) | gemILF_PS, gemSpec_Kon |
+| Primärsystem, Cloud-Server ↔ Zugang | LDAP oder LDAPS, Suche im Verzeichnisdienst über den Zugang (TIP1-A_5521) | 389, mit TLS 636 | ja | bestätigt | gemSpec_Kon |
 | Mobiles KT ↔ Primärsystem oder PC | CT-API über USB | keiner | nein | bestätigt | gemSpec_MobKT |
-| Zugang ↔ VPN-Zugangsdienst | IPsec (IKEv2) über das Transportnetz | UDP 500 und 4500 | nein (IPsec) | bestätigt (Netzport plausibel) | Arch, gemSpec_VPN_ZugD |
-| Switch oder Router ↔ TI-Gateway | IPsec (IKEv2) vom TI-Gateway über das Praxisnetz | UDP 500 und 4500 | nein (IPsec) | plausibel | gemF_TI-Gateway |
+| Zugang ↔ VPN-Zugangsdienst | IPsec (IKEv2) über das Transportnetz | UDP 500 und 4500, dazu ESP | nein (IPsec) | bestätigt | Arch, gemSpec_VPN_ZugD |
+| Switch oder Router ↔ TI-Gateway | VPN der Praxis zum TI-Gateway: IPsec, TLS oder WireGuard (A_23379-01) | offen | je nach VPN | plausibel | gemF_TI-Gateway |
 | Primärsystem ↔ KIM-Clientmodul | SMTP und POP3 | offen | ja | bestätigt | gemSpec_CM_KOMLE |
 | KIM-Clientmodul ↔ KIM-Fachdienst | SMTP und POP3, über die Route des Zugangs | offen | ja (mTLS) | bestätigt | gemSpec_CM_KOMLE |
 | TI-Messenger-Client ↔ TI-Messenger-FD | Matrix (Client-Server-API), JSON | 443 | ja | bestätigt (Netzport plausibel) | gemSpec_TI-M_Basis |
-| Primärsystem ↔ E-Rezept-FD | HTTPS mit VAU, FHIR. Läuft über die Route des Zugangs, der Zugang leitet nur weiter | 443 | ja | bestätigt | gemILF_PS_eRp |
+| Primärsystem ↔ E-Rezept-FD | HTTPS mit VAU, FHIR. Läuft über die Route des Zugangs, der Zugang leitet nur weiter | 443 | ja | bestätigt (Netzport plausibel) | gemILF_PS_eRp |
 | Primärsystem ↔ ePA | HTTPS mit VAU, FHIR. Über die Route des Zugangs | 443 | ja | plausibel | gemILF_PS_ePA |
-| Zugang ↔ VSDM-FD | SOAP (ReadVSD) | offen | ja | plausibel | gemSysL_VSDM |
+| Zugang ↔ VSDM-FD | SOAP (ReadVSD) über HTTPS, über den Intermediär VSDM | offen | ja | plausibel | gemSysL_VSDM, gemSpec_SST_VSDM |
 | Primärsystem ↔ IDP | OAuth 2.0 und OpenID Connect, über das Internet | 443 | ja | plausibel | gemSpec_IDP_FD, gemILF_PS_eRp |
 | KIS ↔ RIS/LIS | HL7 v2 (außerhalb der TI) | offen | ja | plausibel | KH |
 
@@ -1141,6 +1142,9 @@ Prüfregeln P-29 und P-34 bleiben nur Erweitert.
   SMC-B-Authentisierung und leitet weiter. Mit dem Fachdienst spricht das
   Primärsystem (gemILF_PS_eRp, Prüfbericht 2026-11-04).
 - [x] Prüfungsnachweis als Voraussetzung für Apotheke und ePA ergänzt.
+- [x] CardLink und Konnektor stehen im selben Netz oder sind gesichert
+  angebunden, ohne direkten Zugriff aus dem Internet auf den Konnektor
+  (gemSpec_eHealth-CardLink A_24852, A_24604, Issue #278).
 - [x] Modus ändert nie die Topologie, beide Modi zeigen alle Geräte (11).
 
 **Noch offen**
@@ -1150,8 +1154,6 @@ ihren Status aus den Tabellen (plausibel, Vereinfachung bzw. bestätigt) und
 gehen so in den Katalog (abgeschlossen am 2026-11-05). Die Punkte
 bleiben hier sichtbar, bis ein Beleg vorliegt.
 
-- [ ] Netzweg von CardLink zum Konnektor in gemSpec_eHealth-CardLink
-  Kapitel 6.3 nachlesen.
 - [ ] Belege für V-17, V-20 und die Anschlusszahlen der LAN-Geräte.
 - [ ] Gültigkeit der eAU-Dienstkennungen ab 2026 prüfen (KIM-DK).
 - [ ] Befugnisdauer der ePA (90 bzw. 3 Tage) gegen den Stand 2026 prüfen.

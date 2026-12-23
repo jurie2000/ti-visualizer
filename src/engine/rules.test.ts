@@ -643,6 +643,6 @@ describe("Abhilfe in Ablehnungen (#320)", () => {
     ["P-33", "gateway", "router"],
     ["P-33", "gateway", "internet"],
   ])("[%s] %s und %s sind erlaubt", (_, a, b) => {
-    expect(pair(a, b)).toMatchObject({ ok: true });
+    expect(check(pair(a, b), "x", "y")).toMatchObject({ ok: true });
   });
 });

@@ -4,7 +4,7 @@
     "name": "Gerät ist ausgefallen",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Ein ausgefallenes Gerät leitet nichts weiter. Alle Wege über dieses Gerät sind unterbrochen, bis es wieder läuft.",
+    "explanation": "Ein ausgefallenes Gerät leitet nichts weiter, alle Wege über dieses Gerät sind unterbrochen. Klicke mit der rechten Maustaste auf das Gerät und wähle „Wieder in Betrieb nehmen“.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -13,7 +13,7 @@
     "name": "Verbindung ist unterbrochen",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Eine unterbrochene Verbindung trennt die beiden Geräte. Wege, die über sie laufen, sind nicht mehr verfügbar.",
+    "explanation": "Eine unterbrochene Verbindung trennt die beiden Geräte. Klicke mit der rechten Maustaste auf die Verbindung und wähle „Verbindung wiederherstellen“.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -22,7 +22,7 @@
     "name": "Gesteckte Karte ist abgelaufen",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Das Zertifikat einer abgelaufenen Karte wird nicht mehr akzeptiert. Die Karte bleibt gesteckt, ist aber nicht nutzbar und zählt im Modell als nicht gesteckt.",
+    "explanation": "Eine abgelaufene Karte wird in der TI nicht mehr akzeptiert. Im Modell zählt sie als nicht gesteckt. Stecke eine gültige Karte.",
     "source": ["gemSpec_PKI"],
     "status": "bestätigt"
   },
@@ -31,7 +31,7 @@
     "name": "Kein Zugang (Konnektor, TI-Gateway)",
     "severity": "Warnung",
     "onlyAdvanced": false,
-    "explanation": "Ohne Zugang zur Telematikinfrastruktur kann keine Praxis, Apotheke oder Klinik Dienste der TI nutzen.",
+    "explanation": "Ohne Konnektor oder TI-Gateway kann eine Einrichtung die Dienste der TI nicht nutzen. Setze eines der beiden Geräte und verbinde es mit dem lokalen Netz.",
     "source": ["Arch"],
     "status": "bestätigt"
   },
@@ -40,7 +40,7 @@
     "name": "Kartenterminal erreicht seinen Zugang nicht",
     "severity": "Warnung",
     "onlyAdvanced": false,
-    "explanation": "Ein Kartenterminal arbeitet nur mit seinem Zugang zusammen. Ohne Netzweg dorthin sind die Karten im Terminal für die TI unsichtbar.",
+    "explanation": "Ohne Weg zum Konnektor oder TI-Gateway sind die Karten im Kartenterminal für die TI unsichtbar. Verbinde das Kartenterminal mit dem Switch oder direkt mit dem Konnektor.",
     "source": ["gemSpec_KT"],
     "status": "bestätigt"
   },
@@ -49,7 +49,7 @@
     "name": "WLAN im selben Segment wie Kartenterminal oder Zugang",
     "severity": "Warnung",
     "onlyAdvanced": false,
-    "explanation": "Drahtlose Geräte sollten nicht im Segment von Kartenterminals und Zugang liegen. Ein eigenes VLAN trennt sie.",
+    "explanation": "WLAN-Geräte sollten nicht im selben Netzsegment liegen wie Kartenterminal und Konnektor oder TI-Gateway. Trenne sie durch ein eigenes VLAN.",
     "source": ["DVO"],
     "status": "plausibel"
   },
@@ -58,7 +58,7 @@
     "name": "Gerät ist mit nichts verbunden",
     "severity": "Hinweis",
     "onlyAdvanced": false,
-    "explanation": "Ein Gerät ohne Verbindung nimmt an keinem Weg teil. Es ist vermutlich vergessen worden.",
+    "explanation": "Ein Gerät ohne Verbindung kann nichts senden und nichts empfangen. Verbinde es oder entferne es.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -67,7 +67,7 @@
     "name": "Ungültige IP-Adresse",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Eine IPv4-Adresse besteht aus vier Zahlen von 0 bis 255. Mit einem ungültigen Wert ist das Gerät nicht erreichbar.",
+    "explanation": "Eine IPv4-Adresse besteht aus vier Zahlen von 0 bis 255, zum Beispiel 192.168.10.20. Mit der eingetragenen Adresse ist das Gerät nicht erreichbar.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -76,7 +76,7 @@
     "name": "IP-Konflikt",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Zwei Geräte mit derselben IP-Adresse stören sich gegenseitig: Pakete erreichen mal das eine, mal das andere Gerät.",
+    "explanation": "Zwei Geräte haben dieselbe IP-Adresse. Daten erreichen dann mal das eine, mal das andere Gerät. Gib jedem Gerät eine eigene Adresse.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -85,7 +85,7 @@
     "name": "Ungültige Subnetzmaske",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Eine Subnetzmaske besteht aus Einsen, gefolgt von Nullen (z. B. 255.255.255.0), und lässt mindestens zwei Hostadressen frei.",
+    "explanation": "Eine Subnetzmaske besteht aus Einsen, gefolgt von Nullen, und lässt mindestens zwei Adressen für Geräte frei. Üblich ist 255.255.255.0.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -94,7 +94,7 @@
     "name": "Netz- oder Broadcast-Adresse als Geräteadresse",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Die erste Adresse eines Subnetzes bezeichnet das Netz, die letzte alle Geräte darin (Broadcast). Beide dürfen keinem Gerät gehören.",
+    "explanation": "Die erste Adresse eines Subnetzes bezeichnet das Netz, die letzte alle Geräte darin (Broadcast). Gib dem Gerät eine Adresse dazwischen.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -103,7 +103,7 @@
     "name": "Ungültiges Gateway",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Das Gateway muss eine gültige IPv4-Adresse sein, sonst weiß das Gerät nicht, wohin es Pakete außerhalb seines Netzes schickt.",
+    "explanation": "Das Gateway zeigt einem Gerät den Weg aus seinem Netz hinaus. Trage eine gültige IPv4-Adresse ein, zum Beispiel 192.168.10.1.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -112,7 +112,7 @@
     "name": "Gateway nicht im eigenen Subnetz",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Ein Gerät erreicht sein Gateway nur direkt, wenn es im selben Subnetz liegt. Sonst gehen Pakete in andere Netze verloren.",
+    "explanation": "Ein Gerät erreicht sein Gateway nur, wenn beide im selben Subnetz liegen. Passe die Adresse des Gateways oder des Geräts an.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -121,7 +121,7 @@
     "name": "Gateway gibt es im Netz nicht",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Kein anderes Gerät der Topologie trägt die als Gateway eingetragene Adresse. Pakete in andere Netze finden keinen Weg.",
+    "explanation": "Kein anderes Gerät hat die Adresse, die hier als Gateway eingetragen ist. Daten in andere Netze finden so keinen Weg. Trage die Adresse eines vorhandenen Geräts ein.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -130,7 +130,7 @@
     "name": "Gerät in anderem Subnetz als sein Zugang",
     "severity": "Hinweis",
     "onlyAdvanced": true,
-    "explanation": "Das Gerät liegt nicht im Subnetz seines Zugangs (Konnektor oder TI-Gateway). Das ist erlaubt, braucht aber eine Route zwischen beiden Netzen.",
+    "explanation": "Das Gerät liegt in einem anderen Subnetz als Konnektor oder TI-Gateway. Das ist erlaubt, braucht aber eine Route zwischen beiden Netzen.",
     "source": ["DVO", "gemSpec_Kon"],
     "status": "plausibel"
   },
@@ -139,7 +139,7 @@
     "name": "Zertifikat der gSMC-K abgelaufen",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Die gSMC-K weist den Konnektor gegenüber der TI aus. Ist ihr Zertifikat abgelaufen, baut der Konnektor keine Verbindung mehr auf.",
+    "explanation": "Die gSMC-K weist den Konnektor in der TI aus. Ist ihr Zertifikat abgelaufen, baut er keine Verbindung mehr auf. Verlängere die Laufzeit oder tausche den Konnektor.",
     "source": ["Arch", "gemF_Laufzeitverlaengerung_gSMC-K", "gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -148,7 +148,7 @@
     "name": "HBA oder SMC-B nicht freigeschaltet",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "HBA und SMC-B müssen mit ihrer PIN freigeschaltet sein, sonst können sie nicht signieren oder sich authentisieren.",
+    "explanation": "Ohne eingegebene PIN können HBA und SMC-B weder signieren noch sich ausweisen. Schalte die Karte am Kartenterminal frei.",
     "source": ["gemILF_PS_AMTS", "gemILF_PS"],
     "status": "bestätigt"
   },
@@ -157,7 +157,7 @@
     "name": "Kartenterminal mit mehr als einem Zugang verbunden",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Ein Kartenterminal darf mit mehreren Konnektoren gepairt sein, aber nur mit einem davon verbunden. Hier hängt es direkt an mehreren Zugängen.",
+    "explanation": "Ein Kartenterminal darf mit mehreren Konnektoren gekoppelt sein, aber nur mit einem davon verbunden. Entferne die überzähligen Verbindungen.",
     "source": ["gemSpec_KT"],
     "status": "bestätigt"
   },
@@ -166,7 +166,7 @@
     "name": "Konnektor und TI-Gateway im selben System",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Konnektor und TI-Gateway gehören in diesem Lernmodell nicht in dasselbe System.",
+    "explanation": "Konnektor und TI-Gateway kommen in diesem Lernmodell nicht im selben System vor. Entferne eines der beiden Geräte.",
     "source": ["FP_Konnektor", "gemF_TI-Gateway"],
     "status": "Vereinfachung"
   },
@@ -175,7 +175,7 @@
     "name": "Zugang ohne Weg ins Internet",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Der Zugang baut den VPN-Tunnel in die TI über das Internet auf. Er braucht dafür eine Verbindung zum Router oder direkt zum VPN-Zugangsdienst.",
+    "explanation": "Konnektor und TI-Gateway brauchen einen Weg ins Internet, sonst ist die TI nicht erreichbar. Verbinde das Gerät mit dem Router oder direkt mit dem VPN-Zugangsdienst.",
     "source": ["Betriebsarten"],
     "status": "bestätigt"
   },
@@ -184,7 +184,7 @@
     "name": "Kritisches Update nicht eingespielt, deshalb kein VPN-Tunnel",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Fehlt ein kritisches Update nach Ablauf der Frist, baut der Zugang keinen VPN-Tunnel mehr auf. Alle Dienste der TI sind dann nicht erreichbar.",
+    "explanation": "Fehlt ein kritisches Update nach Ablauf der Frist, bauen Konnektor oder TI-Gateway keinen VPN-Tunnel mehr auf. Kein Dienst der TI ist dann erreichbar. Spiele das Update ein.",
     "source": ["Arch", "gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -193,7 +193,7 @@
     "name": "Zeitabweichung des Zugangs über 3600 s",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Weicht die Uhr des Zugangs um mehr als 3600 Sekunden von der TI-Zeit ab (NTP_MAX_TIMEDIFFERENCE), geht der Zugang in den Fehlerzustand. Das gilt nur, wenn er online arbeitet.",
+    "explanation": "Weicht die Uhr des Zugangs (Konnektor oder TI-Gateway) um mehr als eine Stunde von der TI-Zeit ab, meldet er einen Fehler (NTP_MAX_TIMEDIFFERENCE). Gleiche die Uhr mit dem Zeitdienst ab. Die Regel gilt nur, wenn der Zugang online arbeitet.",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -202,7 +202,7 @@
     "name": "Keine Zeitsynchronisation seit 30 Tagen",
     "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "30 Tage nach der ersten erfolglosen Zeitsynchronisation warnt der Zugang (NTP_WARN_PERIOD), nach 50 Tagen ist es ein Fehler (NTP_GRACE_PERIOD). Das gilt nur, wenn er online arbeitet.",
+    "explanation": "30 Tage nach dem ersten erfolglosen Uhrabgleich warnt der Zugang (Konnektor oder TI-Gateway) (NTP_WARN_PERIOD), nach 50 Tagen ist es ein Fehler (NTP_GRACE_PERIOD). Prüfe, ob der Zeitdienst erreichbar ist. Die Regel gilt nur, wenn der Zugang online arbeitet.",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -211,7 +211,7 @@
     "name": "Parallelbetrieb ohne Firewall",
     "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "Im Parallelbetrieb schützt der Zugang das LAN nicht vor dem Internet. Dann braucht das Netz eine eigene Firewall.",
+    "explanation": "Im Parallelbetrieb schützt der Zugang (Konnektor oder TI-Gateway) das lokale Netz nicht vor dem Internet. Setze eine Firewall zwischen lokales Netz und Router.",
     "source": ["Betriebsarten"],
     "status": "bestätigt"
   },
@@ -220,7 +220,7 @@
     "name": "Parallelbetrieb ohne Router",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Der Parallelbetrieb setzt einen Router voraus, der den Weg ins Internet bereitstellt. Ohne Router erreicht der Zugang das Internet nicht.",
+    "explanation": "Im Parallelbetrieb stellt der Router den Weg ins Internet bereit. Ohne ihn ist die TI nicht erreichbar. Setze einen Router und verbinde ihn mit dem lokalen Netz.",
     "source": ["Betriebsarten"],
     "status": "bestätigt"
   },
@@ -229,7 +229,7 @@
     "name": "Router-Firewall blockiert IPsec, deshalb kein VPN-Tunnel",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Der VPN-Tunnel braucht UDP 500 und 4500 sowie ESP (IPsec). Blockiert die Firewall des Routers sie, kommt kein Tunnel zustande. Das TI-Gateway ist ausgenommen.",
+    "explanation": "Der VPN-Tunnel braucht UDP 500 und 4500 sowie ESP (IPsec). Gib sie in der Firewall des Routers frei. Für das TI-Gateway gilt die Regel nicht.",
     "source": ["gemSpec_VPN_ZugD"],
     "status": "bestätigt"
   },
@@ -238,7 +238,7 @@
     "name": "DHCP aktiv, aber kein DHCP-Server im Segment",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Ein Gerät mit DHCP bezieht seine Adresse von einem DHCP-Server im selben Segment. Ohne Server bekommt es keine Adresse.",
+    "explanation": "Ein Gerät mit DHCP bekommt seine Adresse von einem DHCP-Server im selben Segment. Schalte ihn am Router oder am Zugang (Konnektor oder TI-Gateway) ein oder vergib eine feste Adresse.",
     "source": ["gemSpec_Kon"],
     "status": "Vereinfachung"
   },
@@ -247,7 +247,7 @@
     "name": "Gerät in anderem VLAN als der Zugang",
     "severity": "Hinweis",
     "onlyAdvanced": true,
-    "explanation": "Ein anderes VLAN trennt Gerät und Zugang, obwohl sie am selben Switch hängen. Das ist erlaubt, braucht aber eine Route zwischen den VLANs.",
+    "explanation": "Gerät und Zugang (Konnektor oder TI-Gateway) liegen in verschiedenen VLANs und sind dadurch getrennt, obwohl sie am selben Switch hängen. Das ist erlaubt, braucht aber eine Route zwischen den VLANs.",
     "source": ["DVO", "gemSpec_Kon"],
     "status": "Vereinfachung"
   },
@@ -256,7 +256,7 @@
     "name": "Reihenbetrieb: Gateway eines Clients ist nicht der Zugang",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "In Reihe liegt der Zugang zwischen LAN und Router. Das Gateway der Clients muss der Zugang sein, sonst läuft der Verkehr an ihm vorbei.",
+    "explanation": "Im Reihenbetrieb liegt der Zugang (Konnektor oder TI-Gateway) zwischen lokalem Netz und Router. Trage seine IP-Adresse als Gateway ein, sonst läuft der Verkehr an ihm vorbei.",
     "source": ["Betriebsarten", "gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -265,7 +265,7 @@
     "name": "Parallelbetrieb: Gateway eines Clients ist weder Router noch Zugang",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Im Parallelbetrieb führt der Router ins Internet. Das Gateway der Clients ist der Router oder der Zugang, ein anderes Gerät leitet nicht weiter.",
+    "explanation": "Im Parallelbetrieb führt der Router ins Internet. Trage den Router oder den Zugang (Konnektor oder TI-Gateway) als Gateway ein, ein anderes Gerät leitet nicht weiter.",
     "source": ["Betriebsarten", "gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -274,7 +274,7 @@
     "name": "Parallelbetrieb: Client ohne Route 100.102.0.0/15 über den Zugang",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Im Parallelbetrieb braucht jeder Client die Route 100.102.0.0/15 über den Zugang, eingetragen am Client oder zentral am Default-Gateway. Sonst erreicht er offene Fachdienste und WANDA nicht.",
+    "explanation": "Im Parallelbetrieb braucht jeder Rechner die Route 100.102.0.0/15 über den Zugang (Konnektor oder TI-Gateway), sonst erreicht er offene Fachdienste und WANDA nicht. Trage sie am Rechner oder zentral am Gateway ein.",
     "source": ["gemILF_PS"],
     "status": "bestätigt"
   },
@@ -283,7 +283,7 @@
     "name": "DNS eines Clients ist nicht der Zugang",
     "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "TI-Namen löst der Zugang auf. Ein eigener DNS-Server geht nur, wenn er Anfragen nach *.telematik an den Zugang weiterleitet.",
+    "explanation": "Die Namen der TI kennt nur der Zugang (Konnektor oder TI-Gateway). Trage ihn als DNS ein. Ein eigener DNS-Server geht nur, wenn er Anfragen nach *.telematik an den Zugang weiterleitet.",
     "source": ["gemILF_PS"],
     "status": "plausibel"
   },
@@ -292,7 +292,7 @@
     "name": "Arbeitsplatz eines Clients keinem Kartenterminal zugeordnet",
     "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "Jedem Arbeitsplatz ist im Normalfall ein Kartenterminal zugeordnet. Ohne Terminal arbeitet er weiter, kann aber keine Karten nutzen.",
+    "explanation": "Ohne zugeordnetes Kartenterminal kann der Arbeitsplatz keine Karten nutzen. Wähle beim Kartenterminal diesen Arbeitsplatz aus.",
     "source": ["gemILF_PS"],
     "status": "bestätigt"
   },
@@ -301,7 +301,7 @@
     "name": "Kartenterminal nicht gepairt, Karten darin sind unsichtbar",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Ohne Pairing führt der Konnektor nur eingeschränkte Kommandos aus. Die Karten im Terminal sind für ihn unsichtbar.",
+    "explanation": "Ohne Pairing vertrauen sich Konnektor und Kartenterminal nicht. Die Karten darin sind dann unsichtbar. Wähle beim Kartenterminal unter „Pairing mit“ den passenden Zugang (Konnektor oder TI-Gateway).",
     "source": ["gemSpec_KT"],
     "status": "bestätigt"
   },
@@ -310,7 +310,7 @@
     "name": "Kartenterminal keinem Arbeitsplatz-Rechner zugeordnet",
     "severity": "Hinweis",
     "onlyAdvanced": true,
-    "explanation": "Kein Arbeitsplatz-Rechner ist diesem Kartenterminal zugeordnet. Bei gemeinsam genutzten Terminals ist das gewollt, sonst fehlt die Zuordnung.",
+    "explanation": "Kein Arbeitsplatz nutzt dieses Kartenterminal. Bei gemeinsam genutzten Geräten ist das gewollt. Sonst wähle beim Kartenterminal einen Arbeitsplatz aus.",
     "source": ["gemILF_PS"],
     "status": "plausibel"
   },
@@ -319,7 +319,7 @@
     "name": "Lokales Netz überschneidet sich mit der TI",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Die TI nutzt den Adressbereich 100.64.0.0/10. Liegt ein Gerät der Praxis in einem Netz aus diesem Bereich, sind Ziele im lokalen Netz und in der TI nicht mehr zu unterscheiden.",
+    "explanation": "Die TI nutzt die Adressen 100.64.0.0/10. Liegt ein Gerät der Einrichtung in diesem Bereich, lassen sich Ziele im lokalen Netz und in der TI nicht unterscheiden. Vergib Adressen aus einem anderen Bereich.",
     "source": ["gemSpec_Kon", "gemSpec_Net"],
     "status": "bestätigt"
   },
@@ -328,7 +328,7 @@
     "name": "Zertifikat der gSMC-K läuft in weniger als 180 Tagen ab",
     "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "Ohne gültiges Zertifikat baut der Konnektor keine Verbindung zur TI mehr auf. Laufzeitverlängerung oder Austausch rechtzeitig planen.",
+    "explanation": "Ohne gültiges Zertifikat baut der Konnektor keine Verbindung zur TI mehr auf. Plane rechtzeitig eine Laufzeitverlängerung oder den Austausch.",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -337,7 +337,7 @@
     "name": "Verbindung zum Zugang ohne TLS",
     "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "Ohne TLS laufen Aufrufe des Primärsystems und Patientendaten unverschlüsselt durch das lokale Netz.",
+    "explanation": "Ohne TLS laufen Patientendaten unverschlüsselt durch das lokale Netz. Schalte TLS am Zugang (Konnektor oder TI-Gateway) ein.",
     "source": ["gemILF_PS", "gemSpec_Kon"],
     "status": "bestätigt"
   }

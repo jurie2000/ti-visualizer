@@ -3,7 +3,7 @@
     "id": "praxis",
     "topology": {
       "name": "Arztpraxis Dr. Behrens",
-      "description": "Ein PC mit PVS und zwei Kartenterminals am Switch, Konnektor und die Fachdienste der TI.",
+      "description": "Ein PC mit PVS, zwei Kartenterminals und ein Konnektor. Der Einstieg für E-Rezept, eAU und KIM.",
       "simDate": "2026-11-01",
       "nodes": [
         {
@@ -346,7 +346,7 @@
     "id": "apotheke",
     "topology": {
       "name": "Apotheke am Markt",
-      "description": "Ein PC mit AVS, ein Kartenterminal und der Konnektor am E-Rezept-Fachdienst.",
+      "description": "Ein PC mit AVS, ein Kartenterminal und ein Konnektor. Hier werden E-Rezepte eingelöst.",
       "simDate": "2026-11-01",
       "nodes": [
         {
@@ -622,7 +622,7 @@
     "id": "krankenhaus",
     "topology": {
       "name": "Kreiskrankenhaus Nord, TI 2.0",
-      "description": "KIS auf einem Server und TI-Gateway am Switch, vor Ort PCs, Kartenterminals, Switches und ein Router.",
+      "description": "Ein KIS auf einem Server, mehrere PCs und Kartenterminals. Das TI-Gateway ersetzt den Konnektor.",
       "simDate": "2026-11-01",
       "nodes": [
         {
@@ -1033,7 +1033,7 @@
     "id": "klinikum",
     "topology": {
       "name": "Klinikum St. Anna",
-      "description": "Ein zentrales KIS für alle Abteilungen, RIS und LIS als Subsysteme auf eigenen Servern, PCs am Switch, WLAN-Visite, Router und TI-Gateway.",
+      "description": "Ein KIS für alle Abteilungen, RIS und LIS auf eigenen Servern und Tablets für die Visite. Der Weg in die TI führt über das TI-Gateway.",
       "simDate": "2026-11-01",
       "nodes": [
         {
@@ -2094,7 +2094,7 @@
     "id": "praxis-parallel",
     "topology": {
       "name": "Praxis, TI 2.0 im Parallelbetrieb",
-      "description": "Arbeitsplatz-PC mit Kartenterminal am Switch, Router und TI-Gateway. Neben VSDM der TI 1.0 stehen IDP, ZETA, PoPP und VSDM 2 der TI 2.0.",
+      "description": "TI 1.0 und TI 2.0 nebeneinander: Die Praxis nutzt VSDM über das TI-Gateway und VSDM 2.0 über das Internet.",
       "simDate": "2026-11-01",
       "nodes": [
         {
@@ -2524,7 +2524,7 @@
     "id": "hebamme-mobil",
     "topology": {
       "name": "Hebamme, mobiler Zugriff (TI 2.0)",
-      "description": "Dienst-Smartphone mit PS-App und eGK per NFC. Das TI-Gateway im Rechenzentrum mit HSM-B ist der Zugang zur ePA (PoPP-Token), ZETA Guard und PoPP-Service stehen im Internet, VSDM 2.0 hängt am ZETA Guard.",
+      "description": "Die Hebamme arbeitet unterwegs mit dem Dienst-Smartphone und liest die eGK per NFC. ePA und TI 2.0 erreicht sie ohne Konnektor.",
       "simDate": "2026-11-01",
       "nodes": [
         {
@@ -2698,7 +2698,7 @@
     "id": "kim-hebamme-krankenhaus",
     "topology": {
       "name": "KIM: Hebamme und Krankenhaus",
-      "description": "Die Hebamme legt vom Dienst-Smartphone eine KIM-Nachricht ab, das Krankenhaus holt sie ab. Die Clientmodule sprechen nicht selbst mit dem Internet: bei der Hebamme läuft der Weg über das Dienst-Smartphone, im Krankenhaus über PC, Switch und Router. Ab dem Internet führt immer ein VPN zum TI-Gateway im Rechenzentrum. Die Hebamme nutzt das HSM-B, das Krankenhaus die SMC-B im Kartenterminal.",
+      "description": "Die Hebamme sendet unterwegs eine KIM-Nachricht, das Krankenhaus holt sie ab. Beide erreichen die TI über das TI-Gateway. Die Hebamme nutzt das HSM-B, das Krankenhaus die SMC-B im Kartenterminal.",
       "simDate": "2026-11-01",
       "nodes": [
         {

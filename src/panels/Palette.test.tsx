@@ -1,12 +1,12 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IDLE } from "../engine/simulation";
 import { ToastProvider } from "../ui/Toast";
 import { Canvas } from "../canvas/Canvas";
 import { DRAG_TYPE } from "../canvas/deviceStyle";
-import { useCatalog, useSim, useTopology, useUi } from "../store";
+import { useCatalog, useSettings, useSim, useTopology, useUi } from "../store";
 import { Palette } from "./Palette";
 import { PalettePanel } from "./PalettePanel";
 
@@ -16,6 +16,7 @@ const pvsCount = () =>
   useTopology.getState().topology.nodes.filter((n) => n.type === "pvs").length;
 
 beforeEach(() => {
+  useSettings.setState({ mode: "advanced" });
   useTopology.getState().reset(empty);
 });
 
@@ -43,6 +44,28 @@ describe("Palette", () => {
     expect(
       screen.getAllByRole("button", { name: / hinzufügen$/, hidden: true }),
     ).toHaveLength(placeable);
+  });
+
+  it("bietet den KSR nur in Erweitert an, platziert bleibt er in Einfach sichtbar (#279)", () => {
+    const ksr = () =>
+      screen.queryByRole("button", { name: /^KSR .* hinzufügen$/ });
+    render(
+      <ToastProvider>
+        <ReactFlowProvider>
+          <PalettePanel />
+          <Canvas />
+        </ReactFlowProvider>
+      </ToastProvider>,
+    );
+    expect(ksr()).toBeVisible();
+    act(() => {
+      useTopology.getState().addNode("ksr", { x: 0, y: 0 });
+      useSettings.setState({ mode: "simple" });
+    });
+    expect(ksr()).toBeNull();
+    expect(document.querySelectorAll(".react-flow__node-device")).toHaveLength(
+      1,
+    );
   });
 
   it("sucht nach Name und Kürzel und meldet keine Treffer", async () => {

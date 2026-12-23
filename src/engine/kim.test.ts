@@ -155,7 +155,7 @@ describe("KIM-Nachricht senden und abholen (#256)", () => {
   });
 
   it("Rollenbindung: das Clientmodul mit direkter Kante zum PS gewinnt", () => {
-    const hebamme = steps(preset, "mobil-1", "kim-senden")[0]?.nodes;
+    const hebamme = steps(preset, "mobil-1", "kim-senden")[1]?.nodes;
     expect(hebamme).toContain("kimcm-1");
     expect(hebamme).not.toContain("kimcm-2");
     const klinik = steps(preset, "pc-1", "kim-abholen")[0]?.nodes;

@@ -470,7 +470,7 @@
     "id": "kt",
     "abbr": "eHealth-KT",
     "name": "eHealth-Kartenterminal",
-    "description": "Am Kartenterminal werden eGK, HBA und SMC-B gesteckt. Es hängt physisch am Konnektor.",
+    "description": "Am Kartenterminal werden eGK, HBA und SMC-B gesteckt. Es hängt im lokalen Netz und ist per Pairing und TLS mit dem Konnektor verbunden.",
     "category": "terminal",
     "icon": "term",
     "placeable": true,
@@ -492,7 +492,7 @@
     "id": "mkt",
     "abbr": "Mobiles KT",
     "name": "Mobiles Kartenterminal (offline)",
-    "description": "Das mobile Kartenterminal wird für Hausbesuche verwendet und später am Konnektor ausgelesen.",
+    "description": "Das mobile Kartenterminal wird für Hausbesuche verwendet. Es speichert die Daten der eGK und übergibt sie später an das Primärsystem.",
     "category": "terminal",
     "icon": "term",
     "placeable": true,
@@ -773,7 +773,7 @@
     "id": "gateway",
     "abbr": "TI-Gateway",
     "name": "TI-Gateway (Zugangsmodul + HSK-Instanz)",
-    "description": "Das TI-Gateway ersetzt den Konnektor in der Zero-Trust-Architektur. Das Zugangsmodul ist Teil des TI-Gateways und erreicht die TI direkt, ohne VPN-Zugangsdienst. Beide schließen sich im selben System gegenseitig aus.",
+    "description": "Das TI-Gateway ersetzt den Konnektor in der Praxis. Ein Anbieter betreibt darin Zugangsmodul und Konnektorfunktionen, die Praxis verbindet sich per VPN mit ihm. In die TI kommt es ohne eigenen VPN-Zugangsdienst. Beide schließen sich im selben System gegenseitig aus.",
     "category": "network",
     "icon": "gate",
     "placeable": true,
@@ -988,6 +988,29 @@
     "status": "bestätigt"
   },
   {
+    "id": "ksr",
+    "abbr": "KSR",
+    "name": "Konfigurationsdienst (KSR)",
+    "description": "Der Konfigurationsdienst stellt Updates für Konnektor und Kartenterminals bereit. Der Konnektor ruft sie über die TI ab.",
+    "category": "zentral",
+    "icon": "layers",
+    "onlyAdvanced": true,
+    "placeable": true,
+    "capabilities": [],
+    "ports": [
+      {
+        "id": "ti",
+        "name": "TI-Zugang",
+        "kind": "ti",
+        "multi": true,
+        "source": ["Arch", "gemSpec_Net"],
+        "status": "bestätigt"
+      }
+    ],
+    "source": ["gemSpec_Kon", "gemSpec_KT"],
+    "status": "bestätigt"
+  },
+  {
     "id": "idp",
     "abbr": "IDP",
     "name": "Identity Provider (IDP)",
@@ -1024,14 +1047,6 @@
     "placeable": true,
     "capabilities": [],
     "ports": [
-      {
-        "id": "ti",
-        "name": "TI-Zugang",
-        "kind": "ti",
-        "multi": true,
-        "source": ["Arch", "gemSpec_Net"],
-        "status": "bestätigt"
-      },
       {
         "id": "net",
         "name": "Internet",
@@ -1141,14 +1156,6 @@
     "capabilities": [],
     "ports": [
       {
-        "id": "ti",
-        "name": "TI-Zugang",
-        "kind": "ti",
-        "multi": true,
-        "source": ["Arch", "gemSpec_Net"],
-        "status": "bestätigt"
-      },
-      {
         "id": "net",
         "name": "Internet",
         "kind": "net",
@@ -1233,14 +1240,6 @@
     "placeable": true,
     "capabilities": [],
     "ports": [
-      {
-        "id": "ti",
-        "name": "TI-Zugang",
-        "kind": "ti",
-        "multi": true,
-        "source": ["Arch", "gemSpec_Net"],
-        "status": "bestätigt"
-      },
       {
         "id": "net",
         "name": "Internet",

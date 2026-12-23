@@ -178,6 +178,7 @@ describe("Echter Katalog: Verbindungsregeln und Protokolle (T-104)", () => {
       "V-19",
       "V-20",
       "V-21",
+      "V-22",
       "X-1",
     ]);
   });
@@ -237,7 +238,7 @@ describe("Echter Katalog: Verbindungsregeln und Protokolle (T-104)", () => {
       "usb",
       "host",
     ]);
-    expect(catalog.protocols.protocols).toHaveLength(14);
+    expect(catalog.protocols.protocols).toHaveLength(15);
     const byId = (id: string) =>
       catalog.protocols.protocols.find((p) => p.id === id);
     expect(byId("prot-kt-zugang")).toMatchObject({
@@ -256,9 +257,8 @@ describe("Echter Katalog: Verbindungsregeln und Protokolle (T-104)", () => {
     ).toEqual([
       "prot-kt-zugang",
       "prot-ps-zugang",
-      "prot-zugang-vpn",
-      "prot-switch-gateway",
       "prot-timc-tim",
+      "prot-ps-erp",
     ]);
     expect(byId("prot-mkt-ps")?.b).toEqual({
       types: ["pvs", "kis", "avs", "pflege", "pc"],
@@ -285,17 +285,41 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       ).toBe(false);
   });
 
+  it("[#275] E-Rezept: Rezept-ID vor der QES, CardLink mit SMC-B, App mit eGK über den IDP", () => {
+    const steps = (id: string) =>
+      flow(id)?.steps.map((s) => `${s.from}>${s.to}`);
+    expect(steps("erezept")).toEqual([
+      "P>K",
+      "P>erp",
+      "erp>P",
+      "P>K",
+      "K>T",
+      "K>P",
+      "P>erp",
+      "erp>epa",
+    ]);
+    expect(steps("cardlinkErp")?.slice(-3)).toEqual(["P>K", "P>erp", "erp>P"]);
+    expect(steps("appErezeptEgk")).toEqual(["P>P", "P>idp", "idp>P", "P>erp"]);
+  });
+
   it("[#237] zeta: SMC-B → IDP → ZETA Guard, IDP in TI 2.0 nur am Internet", () => {
     expect(flow("zeta")?.steps.map((s) => `${s.from}>${s.to}`)).toEqual([
-      "P>T",
-      "T>P",
+      "P>K",
+      "K>T",
+      "T>K",
+      "K>P",
       "P>idp",
       "idp>P",
       "P>zeta",
       "zeta>P",
     ]);
     expect(action("zeta-anmelden")?.requires).toMatchObject({
-      all: [{ card: "smcb" }, { service: "idp" }, { service: "zeta" }],
+      all: [
+        { need: "zugang" },
+        { card: "smcb" },
+        { service: "idp" },
+        { service: "zeta" },
+      ],
     });
     const idp = catalog.deviceTypes.find((t) => t.id === "idp");
     expect(idp?.category).toBe("ti2");
@@ -323,15 +347,26 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
     expect(json).not.toContain('"hba"');
   });
 
-  it("Regelwerk 6.5: mobiles KT liest die eGK offline als plausibel", () => {
-    expect(action("mkt-egk-offline-einlesen")?.status).toBe("plausibel");
+  it("Regelwerk 6.5: mobiles KT liest die eGK offline, Authentisierung bestätigt", () => {
+    expect(action("mkt-egk-offline-einlesen")?.status).toBe("bestätigt");
   });
 
-  it("Regelwerk 7: eAU-Quittung läuft KK→KIM→P", () => {
+  it("Regelwerk 7: eAU: QES durch das Primärsystem vor dem Versand, Quittung über das Clientmodul (#275)", () => {
     const steps = flow("eau")?.steps ?? [];
-    expect(steps.slice(-2).map((s) => `${s.from}>${s.to}`)).toEqual([
+    expect(steps.map((s) => `${s.from}>${s.to}`)).toEqual([
+      "P>K",
+      "K>T",
+      "K>P",
+      "P>vzd",
+      "P>kimcm",
+      "kimcm>K",
+      "kimcm>kim",
+      "kim>kk",
       "kk>kim",
-      "kim>P",
+      "kim>kimcm",
+      "kimcm>P",
     ]);
+    // eArztbrief: auch hier signiert das Primärsystem
+    expect(flow("kim")?.steps[0]).toMatchObject({ from: "P", to: "K" });
   });
 });

@@ -510,7 +510,13 @@
         "from": "P",
         "to": "vzd",
         "label": "Adresse der Krankenkasse suchen",
-        "text": "Das Primärsystem sucht die KIM-Adresse der Krankenkasse im Verzeichnisdienst, dem Adressbuch der TI."
+        "text": "Das Primärsystem sucht die KIM-Adresse der Krankenkasse im Verzeichnisdienst, dem Adressbuch der TI.",
+        "refs": [
+          {
+            "source": "KBV_eAU",
+            "at": "P5-02"
+          }
+        ]
       },
       {
         "from": "P",
@@ -564,16 +570,23 @@
         ]
       },
       {
-        "from": "kk",
+        "from": "kim",
         "to": "kim",
-        "label": "Empfang bestätigen",
-        "text": "Die Krankenkasse schickt eine Quittung über den KIM-Fachdienst zurück."
+        "label": "Zustellung bestätigen",
+        "text": "Der empfangende KIM-Server bestätigt, dass die eAU im Postfach der Krankenkasse liegt. Ob die Krankenkasse sie schon bearbeitet hat, sagt die Bestätigung nicht.",
+        "tech": "Zustellbestätigung (DSN)",
+        "refs": [
+          {
+            "source": "KBV_eAU",
+            "at": "P5-04"
+          }
+        ]
       },
       {
         "from": "kim",
         "to": "kimcm",
-        "label": "Quittung abholen",
-        "text": "Das KIM-Clientmodul holt die Quittung beim KIM-Fachdienst ab.",
+        "label": "Bestätigung abholen",
+        "text": "Das KIM-Clientmodul holt die Zustellbestätigung beim KIM-Fachdienst ab.",
         "tech": "POP3",
         "refs": [
           {
@@ -585,8 +598,14 @@
       {
         "from": "kimcm",
         "to": "P",
-        "label": "Quittung anzeigen",
-        "text": "Das Clientmodul gibt die Quittung an das Primärsystem weiter. Die Praxis weiß nun, dass die eAU angekommen ist."
+        "label": "Bestätigung anzeigen",
+        "text": "Das Clientmodul gibt die Zustellbestätigung an das Primärsystem weiter. Kommt binnen 24 Stunden keine an, weist das Primärsystem die Praxis darauf hin.",
+        "refs": [
+          {
+            "source": "KBV_eAU",
+            "at": "P5-04"
+          }
+        ]
       }
     ],
     "source": [

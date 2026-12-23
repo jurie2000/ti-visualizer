@@ -1,6 +1,11 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
+// Die Tauri-Brücke (Dateidialoge) läuft über ipc:, nur im Tauri-Build erlaubt.
+const connect = process.env["TAURI_ENV_PLATFORM"]
+  ? "connect-src 'self' ipc: http://ipc.localhost"
+  : "connect-src 'self'";
+
 // Wortlaut der Content-Security-Policy.
 const csp = [
   "default-src 'self'",
@@ -8,7 +13,7 @@ const csp = [
   "style-src 'self'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  connect,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",

@@ -10,3 +10,5 @@ tauri-build = "2"
 
 [dependencies]
 tauri = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"

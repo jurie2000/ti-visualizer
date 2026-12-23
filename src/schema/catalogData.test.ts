@@ -336,15 +336,15 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       expect(flow(id)?.steps.every((s) => s.refs)).toBe(true);
   });
 
-  // Ohne belegte Stelle: eAU-Adresssuche und Quittung (nur KBV-Anlage), Aufruf und
-  // Ergebnis beim Medikationsplan. Neue Schritte brauchen eine Fundstelle.
+  // Ohne belegte Stelle: Aufruf und Ergebnis beim Medikationsplan. Neue Schritte
+  // brauchen eine Fundstelle.
   it("[#344] jede Aktion und jeder Schritt nennt eine Fundstelle", () => {
     expect(catalog.actions.filter((a) => !a.refs).map((a) => a.id)).toEqual([]);
     expect(
       catalog.flows.flatMap((f) =>
         f.steps.flatMap((s, i) => (s.refs ? [] : `${f.id} ${String(i + 1)}`)),
       ),
-    ).toEqual(["emp 1", "emp 3", "emp 4", "eau 4", "eau 9", "eau 11"]);
+    ).toEqual(["emp 1", "emp 3", "emp 4"]);
   });
 
   it("[#323] zeta: SMC-B → ZETA Guard ohne IDP", () => {
@@ -446,7 +446,7 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       ).not.toMatch(/Vereinfachung|ältere Dateien|im Modell/i);
   });
 
-  it("Regelwerk 7: eAU: QES durch das Primärsystem vor dem Versand, Quittung über das Clientmodul (#275)", () => {
+  it("Regelwerk 7: eAU: QES durch das Primärsystem vor dem Versand, Zustellbestätigung des KIM-Servers (#275, #346)", () => {
     const steps = flow("eau")?.steps ?? [];
     expect(steps.map((s) => `${s.from}>${s.to}`)).toEqual([
       "P>K",
@@ -457,7 +457,7 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       "kimcm>K",
       "kimcm>kim",
       "kim>kk",
-      "kk>kim",
+      "kim>kim",
       "kim>kimcm",
       "kimcm>P",
     ]);

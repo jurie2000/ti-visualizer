@@ -366,6 +366,14 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       for (const s of f.steps) expect(s.label, f.id).not.toMatch(/[()→]/);
   });
 
+  it("[#318] Modellhinweise im Lexikon stehen nur in `model`", () => {
+    for (const { id, short, purpose, where, ...e } of catalog.lexicon)
+      expect(
+        [short, purpose, where, e.connected, e.fault, e.confusion].join(" "),
+        id,
+      ).not.toMatch(/Vereinfachung|ältere Dateien|im Modell/i);
+  });
+
   it("Regelwerk 7: eAU: QES durch das Primärsystem vor dem Versand, Quittung über das Clientmodul (#275)", () => {
     const steps = flow("eau")?.steps ?? [];
     expect(steps.map((s) => `${s.from}>${s.to}`)).toEqual([

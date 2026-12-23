@@ -455,8 +455,8 @@
     "name": "E-Rezept-App: Rezepte mit GesundheitsID abrufen",
     "category": "E-Rezept",
     "section": "online",
-    "offeredBy": {"types": ["erpapp"]},
-    "requires": {"all": [{"service": "erp"}, {"service": "idpsek"}]},
+    "offeredBy": { "types": ["erpapp"] },
+    "requires": { "all": [{ "service": "erp" }, { "service": "idpsek" }] },
     "flow": "appErezept",
     "source": ["gemSpec_eRp_FdV", "gemSpec_IDP_Sek"],
     "status": "bestätigt"
@@ -466,8 +466,10 @@
     "name": "E-Rezept-App: Rezepte mit eGK und PIN abrufen",
     "category": "E-Rezept",
     "section": "online",
-    "offeredBy": {"types": ["erpapp"]},
-    "requires": {"all": [{"service": "erp"}, {"card": "egk"}, {"service": "idp"}]},
+    "offeredBy": { "types": ["erpapp"] },
+    "requires": {
+      "all": [{ "service": "erp" }, { "card": "egk" }, { "service": "idp" }]
+    },
     "flow": "appErezeptEgk",
     "source": ["gemSpec_eRp_FdV"],
     "status": "bestätigt"

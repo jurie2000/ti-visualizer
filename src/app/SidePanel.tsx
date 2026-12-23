@@ -1,4 +1,4 @@
-import { useConnection, useStore } from "@xyflow/react";
+import { useConnection, useConnectionStore } from "@xyflow/react";
 import { Pin, PinOff, type LucideIcon } from "lucide-react";
 import {
   useEffect,
@@ -86,7 +86,9 @@ export function SidePanel({
   const railRef = useRef<HTMLDivElement>(null);
   const pressed = usePressed();
   const dragging = useConnection((c) => c.inProgress);
-  const clicking = useStore((s) => s.connectionClickStartHandle !== null);
+  const clicking = useConnectionStore(
+    (s) => s.connectionClickStartHandle !== null,
+  );
   const connecting = dragging || clicking;
 
   const schedule = (open: boolean, ms: number) => {

@@ -2,7 +2,7 @@ import {
   Handle,
   Position,
   useConnection,
-  useStore,
+  useConnectionStore,
   type NodeProps,
 } from "@xyflow/react";
 import { AlertTriangle, CircleCheck } from "lucide-react";
@@ -33,7 +33,9 @@ export function DeviceNode({
   const shape = category?.shape ?? "box";
   // Ziel annehmen beim Ziehen und beim Verbinden per Klick (Punkt, dann Ziel)
   const dragging = useConnection().inProgress;
-  const clicked = useStore((s) => s.connectionClickStartHandle !== null);
+  const clicked = useConnectionStore(
+    (s) => s.connectionClickStartHandle !== null,
+  );
   const connecting = dragging || clicked;
   const iso = useUi(isoActive);
   return (

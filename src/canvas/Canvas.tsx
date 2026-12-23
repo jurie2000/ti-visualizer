@@ -6,8 +6,9 @@ import {
   useReactFlow,
   type EdgeTypes,
   type NodeChange,
-  type EdgeChange,
   type NodeTypes,
+  type OnEdgesChange,
+  type OnNodesChange,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
@@ -43,7 +44,7 @@ import {
   type ConnectionFlowEdge,
   type ZoneFlowNode,
 } from "./toFlow";
-import { IsoViewport, isoNodes, labelOwner } from "./iso";
+import { FIT_PADDING, IsoViewport, isoNodes, labelOwner } from "./iso";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
@@ -207,12 +208,12 @@ export function Canvas() {
     [flow.nodes, sizes, resize, view.zones],
   );
 
-  const onNodesChange = (
-    changes: NodeChange<DeviceFlowNode | ZoneFlowNode>[],
+  const onNodesChange: OnNodesChange<DeviceFlowNode | ZoneFlowNode> = (
+    changes,
   ) => {
     const dropped: Record<string, Point> = {};
     const picked = selectionFrom(
-      changes,
+      changes.toArray(),
       useUi.getState().selection,
       new Set(topology.zones.map((z) => z.id)),
     );
@@ -272,7 +273,7 @@ export function Canvas() {
     );
   };
 
-  const onEdgesChange = (changes: EdgeChange<ConnectionFlowEdge>[]) => {
+  const onEdgesChange: OnEdgesChange<ConnectionFlowEdge> = (changes) => {
     // Ein aufgezogener Bereich wählt nur Geräte, auch wenn er Kanten kreuzt (Issue #220)
     if (marquee.current) return;
     for (const c of changes)
@@ -392,7 +393,8 @@ export function Canvas() {
         fitView
         minZoom={0.2}
         maxZoom={2}
-        fitViewOptions={{ maxZoom: 1 }}
+        fitViewOptions={{ maxZoom: 1, padding: FIT_PADDING }}
+        elevateEdgesOnSelect={false}
         ariaLabelConfig={ariaLabelConfig}
       >
         <Background />

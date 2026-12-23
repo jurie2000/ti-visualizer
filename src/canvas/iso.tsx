@@ -1,7 +1,7 @@
 import {
   getViewportForBounds,
   useReactFlow,
-  useStoreApi,
+  useReactFlowStoreApi,
   useUpdateNodeInternals,
   type Node,
   type Rect,
@@ -98,19 +98,22 @@ export function isoBounds(r: Rect): Rect {
   };
 }
 
+/** Rand beim Einpassen wie vor React Flow 13 (dort `0.1`), Zahlen gelten jetzt als Pixel (#257). */
+export const FIT_PADDING = "4.5454%";
+
 /** Passt die sichtbare Fläche ein, in der isometrischen Ansicht die projizierte (I-3). */
 export function useFit() {
   const { fitView, getNodes, getNodesBounds, setViewport } = useReactFlow();
-  const store = useStoreApi();
+  const { viewportStore } = useReactFlowStoreApi();
   return useCallback(
     (options?: ViewportHelperFunctionOptions) => {
       if (!useUi.getState().view.iso) {
-        void fitView(options);
+        void fitView({ padding: FIT_PADDING, ...options });
         return;
       }
       const shown = getNodes().filter((n) => !n.hidden);
       if (shown.length === 0) return;
-      const { width, height } = store.getState();
+      const { width, height } = viewportStore.getState();
       void setViewport(
         getViewportForBounds(
           isoBounds(getNodesBounds(shown)),
@@ -118,12 +121,12 @@ export function useFit() {
           height,
           0.2,
           2,
-          0.1,
+          FIT_PADDING,
         ),
         options,
       );
     },
-    [fitView, getNodes, getNodesBounds, setViewport, store],
+    [fitView, getNodes, getNodesBounds, setViewport, viewportStore],
   );
 }
 
@@ -132,13 +135,13 @@ export function useFit() {
  * Per Store-Abo statt Render, damit Schwenken ohne React-Arbeit läuft.
  */
 export function IsoViewport({ iso }: { iso: boolean }) {
-  const store = useStoreApi();
+  const { optionsStore, viewportStore } = useReactFlowStoreApi();
   const fit = useFit();
   const updateNodeInternals = useUpdateNodeInternals();
   // Aktuelle Kippung, damit ein Umschalten mitten im Übergang von dort aus umkehrt (I-6)
   const current = useRef(useUi.getState().tilted ? 1 : 0);
   useLayoutEffect(() => {
-    const dom = store.getState().domNode;
+    const dom = optionsStore.getState().domNode;
     const viewport = dom?.querySelector<HTMLElement>(".react-flow__viewport");
     if (!dom || !viewport) return;
     const write = (t: number[]) => {
@@ -149,8 +152,8 @@ export function IsoViewport({ iso }: { iso: boolean }) {
       );
     };
     setTilt(dom, current.current);
-    write(store.getState().transform);
-    const off = store.subscribe((s, prev) => {
+    write(viewportStore.getState().transform);
+    const off = viewportStore.subscribe((s, prev) => {
       if (s.transform !== prev.transform) write(s.transform);
     });
     return () => {
@@ -161,11 +164,11 @@ export function IsoViewport({ iso }: { iso: boolean }) {
       // Kein hängender Zustand, wenn die Ebene mitten in der Kippung verschwindet
       useUi.getState().setTilted(false);
     };
-  }, [store]);
+  }, [optionsStore, viewportStore]);
 
   // Kippt die Ebene und passt sie dabei ein (I-3, I-6)
   useLayoutEffect(() => {
-    const dom = store.getState().domNode;
+    const dom = optionsStore.getState().domNode;
     if (!dom) return;
     const from = current.current;
     const to = iso ? 1 : 0;

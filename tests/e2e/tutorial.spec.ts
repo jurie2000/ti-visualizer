@@ -89,7 +89,9 @@ test.describe("tutorial", { tag: "@tutorial" }, () => {
     await expect(karte(page)).toContainText(" 1/16");
   });
 
-  test("beide Teile vollständig durchspielen (FR-20)", async ({ page }) => {
+  test("beide Teile vollständig durchspielen (FR-20) @nightly", async ({
+    page,
+  }) => {
     test.setTimeout(180_000);
     const prüfe = (titel: string, f: () => Promise<void>) =>
       f().then(() => weiter(page, titel, true));

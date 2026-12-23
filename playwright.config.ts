@@ -5,11 +5,14 @@ const port = Number(process.env["E2E_PORT"] ?? 4173);
 const origin = `http://localhost:${String(port)}`;
 // Öffentliche Adresse (mit Pfad und abschließendem „/“): kein lokaler Server.
 const externeUrl = process.env["E2E_BASE_URL"];
+// Firefox, WebKit und Tests mit @nightly laufen nur im Nightly-Lauf (E2E_ALLE_BROWSER=1), nicht in jedem PR (#309).
+const alleBrowser = !!process.env["E2E_ALLE_BROWSER"];
 
 export default defineConfig({
   testDir: "tests/e2e",
   // Einzelne Tests statt ganzer Dateien auf die CI-Teile verteilen (#297).
   fullyParallel: true,
+  ...(alleBrowser ? {} : { grepInvert: /@nightly/ }),
   forbidOnly: !!process.env["CI"],
   retries: process.env["CI"] ? 1 : 0,
   reporter: process.env["CI"]
@@ -104,7 +107,7 @@ export default defineConfig({
       testMatch: "*.spec.ts",
       use: { ...devices["Desktop Chrome"] },
     },
-  ],
+  ].filter((p) => alleBrowser || !/-(firefox|webkit)$/.test(p.name)),
   // Mit E2E_BASE_URL (öffentliche Adresse) startet kein lokaler Server.
   ...(externeUrl
     ? {}

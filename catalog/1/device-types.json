@@ -989,7 +989,16 @@
     "onlyAdvanced": true,
     "placeable": true,
     "capabilities": [],
-    "ports": [{"id": "ti", "name": "TI-Zugang", "kind": "ti", "multi": true, "source": ["Arch", "gemSpec_Net"], "status": "bestätigt"}],
+    "ports": [
+      {
+        "id": "ti",
+        "name": "TI-Zugang",
+        "kind": "ti",
+        "multi": true,
+        "source": ["Arch", "gemSpec_Net"],
+        "status": "bestätigt"
+      }
+    ],
     "source": ["gemSpec_Kon", "gemSpec_KT"],
     "status": "bestätigt"
   },

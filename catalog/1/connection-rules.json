@@ -256,8 +256,10 @@
   },
   {
     "id": "erl-zentral-dienste",
-    "a": {"types": ["zentral"]},
-    "b": {"types": ["dns", "ntp", "vzd", "tsl", "ksr", "vsdm", "erp", "kim", "epa"]},
+    "a": { "types": ["zentral"] },
+    "b": {
+      "types": ["dns", "ntp", "vzd", "tsl", "ksr", "vsdm", "erp", "kim", "epa"]
+    },
     "source": ["gemSpec_Net", "Arch"],
     "status": "bestätigt"
   },

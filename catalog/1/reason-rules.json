@@ -1,8 +1,24 @@
 [
   {
     "id": "V-4",
-    "a": {"types": ["pvs", "kis", "avs", "pflege", "pc", "server", "tab", "ris", "lis", "cloud", "mobil"]},
-    "b": {"types": ["vsdm", "erp", "kim", "epa", "dns", "ntp", "vzd", "tsl", "ksr"]},
+    "a": {
+      "types": [
+        "pvs",
+        "kis",
+        "avs",
+        "pflege",
+        "pc",
+        "server",
+        "tab",
+        "ris",
+        "lis",
+        "cloud",
+        "mobil"
+      ]
+    },
+    "b": {
+      "types": ["vsdm", "erp", "kim", "epa", "dns", "ntp", "vzd", "tsl", "ksr"]
+    },
     "message": "Ein Primärsystem darf nicht direkt mit einem Fachdienst verbunden werden. Der Zugang zur TI läuft über Konnektor oder TI-Gateway.",
     "source": ["Arch", "gemILF_PS"],
     "status": "bestätigt"
@@ -190,8 +206,8 @@
   },
   {
     "id": "V-16",
-    "a": {"types": ["dns", "ntp", "vzd", "tsl", "ksr"]},
-    "b": {"types": ["switch", "router", "ap", "fw"]},
+    "a": { "types": ["dns", "ntp", "vzd", "tsl", "ksr"] },
+    "b": { "types": ["switch", "router", "ap", "fw"] },
     "message": "Zentrale Dienste der TI liegen im Zentralen Netz und sind nur über Konnektor oder TI-Gateway erreichbar.",
     "source": ["Arch", "gemSpec_Net"],
     "status": "bestätigt"

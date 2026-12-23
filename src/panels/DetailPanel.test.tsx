@@ -139,6 +139,7 @@ describe("T-406 Detailpanel (FR-11)", () => {
     expect(p.getByText("4742 (plausibel)")).toBeInTheDocument();
     expect(p.getByText("ja")).toBeInTheDocument();
     const link = p.getByRole("link", { name: /gemSpec_KT/ });
+    expect(p.getByText(/TIP1-A_4545-04/)).toBeInTheDocument();
     expect(link).toHaveAttribute("href", expect.stringMatching(/^https:\/\//));
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });

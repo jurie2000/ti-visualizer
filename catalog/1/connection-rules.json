@@ -8,7 +8,17 @@
       "capability": "zugang"
     },
     "source": ["gemSpec_KT", "gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_KT",
+        "at": "Kap. 3.6, TIP1-A_3067"
+      },
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4545-04"
+      }
+    ]
   },
   {
     "id": "erl-kt-lan",
@@ -33,14 +43,26 @@
       "capability": "zugang"
     },
     "source": ["gemSpec_eHealth-CardLink"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_eHealth-CardLink",
+        "at": "Kap. 3"
+      }
+    ]
   },
   {
     "id": "erl-cardlink-internet",
     "a": { "types": ["cardlink"] },
     "b": { "types": ["internet"] },
     "source": ["FP_eHealth-CardLink", "gemSpec_eHealth-CardLink"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_eHealth-CardLink",
+        "at": "Kap. 3, A_24769"
+      }
+    ]
   },
   {
     "id": "erl-mkt-ps",
@@ -51,7 +73,13 @@
       "types": ["pvs", "kis", "avs", "pflege"]
     },
     "source": ["gemSpec_MobKT"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_MobKT",
+        "at": "Kap. 2.1.1"
+      }
+    ]
   },
   {
     "id": "erl-mkt-pc",
@@ -62,14 +90,26 @@
       "types": ["pc"]
     },
     "source": ["gemSpec_MobKT"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_MobKT",
+        "at": "Kap. 2.1.1"
+      }
+    ]
   },
   {
     "id": "erl-leser-pc",
     "a": { "types": ["leser"] },
     "b": { "types": ["pc"] },
     "source": ["gemSpec_PoPP_Service", "gemSpec_VSDM_2"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_PoPP_Service",
+        "at": "AF_10387"
+      }
+    ]
   },
   {
     "id": "erl-ps-zugang",
@@ -79,8 +119,24 @@
     "b": {
       "capability": "zugang"
     },
-    "source": ["gemILF_PS", "gemF_Highspeed-Konnektor", "KH"],
-    "status": "bestätigt"
+    "source": [
+      "gemILF_PS",
+      "gemF_Highspeed-Konnektor",
+      "KH",
+      "gemSpec_Kon",
+      "gemILF_PS_eRp"
+    ],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "Kap. 2.7.1, TIP1-A_5009"
+      },
+      {
+        "source": "gemILF_PS_eRp",
+        "at": "Kap. 4.2"
+      }
+    ]
   },
   {
     "id": "erl-ps-lan",
@@ -120,8 +176,18 @@
     "b": {
       "types": ["kimcm"]
     },
-    "source": ["gemSpec_CM_KOMLE"],
-    "status": "bestätigt"
+    "source": ["gemSpec_CM_KOMLE", "gemSpec_FD_KOMLE"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_CM_KOMLE",
+        "at": "Kap. 3.4.1"
+      },
+      {
+        "source": "gemSpec_FD_KOMLE",
+        "at": "Kap. 2, 4.1"
+      }
+    ]
   },
   {
     "id": "erl-kimcm-zugang",
@@ -131,8 +197,18 @@
     "b": {
       "capability": "zugang"
     },
-    "source": ["gemSpec_CM_KOMLE"],
-    "status": "bestätigt"
+    "source": ["gemSpec_CM_KOMLE", "gemSpec_FD_KOMLE"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_CM_KOMLE",
+        "at": "Kap. 3.4.1"
+      },
+      {
+        "source": "gemSpec_FD_KOMLE",
+        "at": "Kap. 2, 4.1"
+      }
+    ]
   },
   {
     "id": "erl-timc-tim",
@@ -143,7 +219,13 @@
       "types": ["tim"]
     },
     "source": ["gemSpec_TI-M_Basis"],
-    "status": "Vereinfachung"
+    "status": "Vereinfachung",
+    "refs": [
+      {
+        "source": "gemSpec_TI-M_Basis",
+        "at": "Kap. 2"
+      }
+    ]
   },
   {
     "id": "erl-timc-internet",
@@ -182,7 +264,13 @@
     "a": { "types": ["router"] },
     "b": { "types": ["internet"] },
     "source": ["Betriebsarten", "gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4736-02"
+      }
+    ]
   },
   {
     "id": "erl-fw-lan",
@@ -225,8 +313,18 @@
     "a": { "capability": "zugang" },
     "b": { "types": ["vpn"] },
     "kinds": { "a": ["tun"], "b": ["tun"] },
-    "source": ["Arch", "gemSpec_Kon"],
-    "status": "Vereinfachung"
+    "source": ["Arch", "gemSpec_Kon", "gemSpec_VPN_ZugD"],
+    "status": "Vereinfachung",
+    "refs": [
+      {
+        "source": "gemSpec_VPN_ZugD",
+        "at": "Kap. 2.2, TIP1-A_4373, TIP1-A_4397"
+      },
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4778"
+      }
+    ]
   },
   {
     "id": "erl-vpn-internet",
@@ -289,8 +387,14 @@
     "b": {
       "types": ["kk"]
     },
-    "source": ["KIM-DK", "PM_eAU"],
-    "status": "plausibel"
+    "source": ["KIM-DK", "PM_eAU", "gemSpec_FD_KOMLE"],
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_FD_KOMLE",
+        "at": "Kap. 3.1"
+      }
+    ]
   },
   {
     "id": "erl-dienste-internet",
@@ -310,21 +414,43 @@
     "a": { "types": ["vzd"] },
     "b": { "types": ["internet"] },
     "source": ["gemSpec_VZD_FHIR_Directory", "gemSpec_eRp_FdV"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_eRp_FdV",
+        "at": "Kap. 5.1.6"
+      }
+    ]
   },
   {
     "id": "erl-internet-idp",
     "a": { "types": ["internet"] },
     "b": { "types": ["idp"] },
     "source": ["gemSpec_IDP_FD", "gemSpec_ZETA", "gemSpec_eRp_FdV"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_eRp_FdV",
+        "at": "Kap. 3.2, 5.1.6"
+      }
+    ]
   },
   {
     "id": "erl-internet-zeta",
     "a": { "types": ["internet"] },
     "b": { "types": ["zeta"] },
     "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP", "gemSpec_PoPP_Service"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_ZETA",
+        "at": "Kap. 5.10"
+      },
+      {
+        "source": "gemSpec_PoPP_Service",
+        "at": "Kap. 2.3"
+      }
+    ]
   },
   {
     "id": "erl-mobil-internet",
@@ -335,14 +461,30 @@
       "types": ["internet"]
     },
     "source": ["Info_VSDM2_ZETA_PoPP", "gemSpec_ZETA"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_ZETA",
+        "at": "Kap. 3.3, 5.8.4"
+      }
+    ]
   },
   {
     "id": "erl-zeta-vsdm2",
     "a": { "types": ["zeta"] },
     "b": { "types": ["vsdm2"] },
     "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP", "gemSpec_VSDM_2"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_VSDM_2",
+        "at": "Kap. 3, 4.2, 4.3.1"
+      },
+      {
+        "source": "gemSpec_ZETA",
+        "at": "Kap. 5.18"
+      }
+    ]
   },
   {
     "id": "erl-erpapp-erp",
@@ -353,7 +495,13 @@
       "types": ["erp"]
     },
     "source": ["gemSpec_eRp_FdV"],
-    "status": "Vereinfachung"
+    "status": "Vereinfachung",
+    "refs": [
+      {
+        "source": "gemSpec_eRp_FdV",
+        "at": "Kap. 3.2"
+      }
+    ]
   },
   {
     "id": "erl-epaapp-epa",
@@ -462,7 +610,13 @@
       "a": ["ti"]
     },
     "source": ["gemF_TI-Gateway", "Arch"],
-    "status": "Vereinfachung"
+    "status": "Vereinfachung",
+    "refs": [
+      {
+        "source": "gemF_TI-Gateway",
+        "at": "Kap. 3"
+      }
+    ]
   },
   {
     "id": "erl-router-gateway",
@@ -477,7 +631,13 @@
       "b": ["eth"]
     },
     "source": ["gemF_TI-Gateway"],
-    "status": "Vereinfachung"
+    "status": "Vereinfachung",
+    "refs": [
+      {
+        "source": "gemF_TI-Gateway",
+        "at": "A_23353-01, Kap. 6.3.2"
+      }
+    ]
   },
   {
     "id": "erl-gateway-internet",
@@ -491,6 +651,12 @@
       "a": ["wan"]
     },
     "source": ["gemF_TI-Gateway", "Arch"],
-    "status": "Vereinfachung"
+    "status": "Vereinfachung",
+    "refs": [
+      {
+        "source": "gemF_TI-Gateway",
+        "at": "A_23353-01, Kap. 6.3.2"
+      }
+    ]
   }
 ]

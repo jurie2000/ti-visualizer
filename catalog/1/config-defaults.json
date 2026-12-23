@@ -21,7 +21,13 @@
     "default": "reihe",
     "rule": "Reihe: Zugang zwischen LAN und Router. Parallel: Zugang als Gerät im LAN. In beiden Fällen braucht der Zugang einen Weg ins Internet (P-33)",
     "source": ["Betriebsarten", "gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4761"
+      }
+    ]
   },
   {
     "field": "gateway",
@@ -29,7 +35,13 @@
     "default": null,
     "rule": "Reihe: Zugang. Parallel: Router oder Zugang",
     "source": ["Betriebsarten", "DVO", "gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "Kap. 2.7.2"
+      }
+    ]
   },
   {
     "field": "routeTI",
@@ -37,7 +49,13 @@
     "default": true,
     "rule": "100.102.0.0/15 über den Zugang, für offene Fachdienste und WANDA",
     "source": ["gemILF_PS", "gemSpec_Net"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS",
+        "at": "Kap. 3.2.3"
+      }
+    ]
   },
   {
     "field": "dns",
@@ -45,7 +63,13 @@
     "default": null,
     "rule": "Zugang. Ein eigener DNS-Server muss *.telematik an ihn weiterleiten",
     "source": ["gemILF_PS"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemILF_PS",
+        "at": "Kap. 3.2.3"
+      }
+    ]
   },
   {
     "field": "sis",
@@ -69,7 +93,13 @@
     "default": false,
     "rule": "Zugang oder Router kann DHCP-Server sein",
     "source": ["gemSpec_Kon"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4765, TIP1-A_4766, TIP1-A_4767"
+      }
+    ]
   },
   {
     "field": "vlan",
@@ -92,8 +122,14 @@
     "name": "Pairing",
     "default": true,
     "rule": "ohne Pairing führt der Konnektor nur eingeschränkte Kommandos aus",
-    "source": ["gemSpec_KT"],
-    "status": "bestätigt"
+    "source": ["gemSpec_KT", "gemSpec_Kon"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4545-04"
+      }
+    ]
   },
   {
     "field": "pairedWith",
@@ -101,7 +137,13 @@
     "default": null,
     "rule": "der verbundene Zugang",
     "source": ["gemSpec_KT"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_KT",
+        "at": "Kap. 3.6, TIP1-A_3067"
+      }
+    ]
   },
   {
     "field": "certExpires",
@@ -117,7 +159,13 @@
     "default": 0,
     "rule": "höchstens 3600 Sekunden (NTP_MAX_TIMEDIFFERENCE)",
     "source": ["gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4788, TIP1-A_4789"
+      }
+    ]
   },
   {
     "field": "lastTimeSync",
@@ -125,7 +173,13 @@
     "default": null,
     "rule": "Datum der Simulation. Warnung nach 30 Tagen, kritisch nach 50 Tagen",
     "source": ["gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "TIP1-A_4789"
+      }
+    ]
   },
   {
     "field": "updateOk",
@@ -141,7 +195,13 @@
     "default": true,
     "rule": "verschlüsselt die Verbindung zwischen Primärsystem und Zugang",
     "source": ["gemILF_PS", "gemSpec_Kon"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_Kon",
+        "at": "Kap. 2.7.1, TIP1-A_5009"
+      }
+    ]
   },
   {
     "field": "ipsecAllowed",
@@ -149,6 +209,12 @@
     "default": true,
     "rule": "UDP 500/4500 und ESP für den VPN-Tunnel",
     "source": ["gemSpec_VPN_ZugD"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_VPN_ZugD",
+        "at": "TIP1-A_4340-01, TIP1-A_4350, TIP1-A_4353, TIP1-A_4354"
+      }
+    ]
   }
 ]

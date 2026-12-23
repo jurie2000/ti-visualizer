@@ -295,6 +295,12 @@ const cases: [
     /fehlt in der Topologie/,
   ],
   [
+    "erezept-app-abrufen-egk",
+    "erpapp",
+    (t) => without(t, "idp"),
+    /fehlt in der Topologie/,
+  ],
+  [
     "epa-app-ansehen",
     "epaapp",
     (t) => without(t, "idpsek"),

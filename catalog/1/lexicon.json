@@ -530,7 +530,7 @@
   {
     "id": "erpapp",
     "short": "Die App, in der Versicherte ihre E-Rezepte sehen.",
-    "purpose": "Rezepte abrufen und in der Apotheke einlösen. Anmeldung per GesundheitsID (sektoraler IDP) oder mit der eGK per NFC am Smartphone. Läuft über das Internet, nicht über die Infrastruktur der Praxis.",
+    "purpose": "Rezepte abrufen und in der Apotheke einlösen. Anmeldung per GesundheitsID (sektoraler IDP) oder mit eGK und PIN per NFC (IDP-Dienst). Läuft über das Internet, nicht über die Infrastruktur der Praxis.",
     "where": "Auf dem Smartphone der Versicherten, angeboten von der gematik.",
     "connected": "Internet, E-Rezept-Fachdienst (direkt, Vereinfachung), Sektoraler IDP; eGK per NFC.",
     "fault": "Anmeldung schlägt fehl, wenn die Versicherten-Identität nicht bestätigt ist.",

@@ -4,14 +4,28 @@
     "name": "E-Rezept ausstellen",
     "category": "Verordnung & Bescheinigung",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "hba", "unlocked": true },
-        { "card": "smcb", "unlocked": true },
-        { "service": "erp" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "hba",
+          "unlocked": true
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "service": "erp"
+        }
       ]
     },
     "flow": "erezept",
@@ -23,15 +37,31 @@
     "name": "eAU ausstellen und per KIM senden",
     "category": "Verordnung & Bescheinigung",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "hba", "unlocked": true },
-        { "card": "smcb", "unlocked": true },
-        { "present": "kimcm" },
-        { "service": "kim" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "hba",
+          "unlocked": true
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "present": "kimcm"
+        },
+        {
+          "service": "kim"
+        }
       ]
     },
     "flow": "eau",
@@ -43,15 +73,31 @@
     "name": "eArztbrief per KIM senden",
     "category": "KIM",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis", "ris", "lis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis", "ris", "lis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "hba", "unlocked": true },
-        { "card": "smcb", "unlocked": true },
-        { "present": "kimcm" },
-        { "service": "kim" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "hba",
+          "unlocked": true
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "present": "kimcm"
+        },
+        {
+          "service": "kim"
+        }
       ]
     },
     "flow": "kim",
@@ -63,14 +109,34 @@
     "name": "KIM-Nachricht senden",
     "category": "KIM",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis", "pflege"] },
+    "offeredBy": {
+      "types": ["pvs", "kis", "pflege"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "any": [{ "card": "smcb", "unlocked": true }, { "need": "hsmb" }] },
-        { "present": "kimcm" },
-        { "service": "kim" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "any": [
+            {
+              "card": "smcb",
+              "unlocked": true
+            },
+            {
+              "need": "hsmb"
+            }
+          ]
+        },
+        {
+          "present": "kimcm"
+        },
+        {
+          "service": "kim"
+        }
       ]
     },
     "flow": "kim",
@@ -83,15 +149,37 @@
     "name": "KIM-Nachricht abholen",
     "category": "KIM",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis", "pflege"] },
+    "offeredBy": {
+      "types": ["pvs", "kis", "pflege"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "any": [{ "card": "smcb", "unlocked": true }, { "need": "hsmb" }] },
-        { "present": "kimcm" },
-        { "service": "kim" },
-        { "need": "kimNachricht" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "any": [
+            {
+              "card": "smcb",
+              "unlocked": true
+            },
+            {
+              "need": "hsmb"
+            }
+          ]
+        },
+        {
+          "present": "kimcm"
+        },
+        {
+          "service": "kim"
+        },
+        {
+          "need": "kimNachricht"
+        }
       ]
     },
     "flow": "kimAbholen",
@@ -104,14 +192,27 @@
     "name": "eAU-Kopie in die ePA hochladen",
     "category": "ePA",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "smcb", "unlocked": true },
-        { "need": "befugnis" },
-        { "service": "epa" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "need": "befugnis"
+        },
+        {
+          "service": "epa"
+        }
       ]
     },
     "flow": "epa",
@@ -123,14 +224,27 @@
     "name": "Befund in die ePA hochladen",
     "category": "ePA",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis", "ris", "lis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis", "ris", "lis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "smcb", "unlocked": true },
-        { "need": "befugnis" },
-        { "service": "epa" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "need": "befugnis"
+        },
+        {
+          "service": "epa"
+        }
       ]
     },
     "flow": "epa",
@@ -142,14 +256,27 @@
     "name": "ePA-Medikationsliste einsehen",
     "category": "ePA",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis", "avs"] },
+    "offeredBy": {
+      "types": ["pvs", "kis", "avs"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "smcb", "unlocked": true },
-        { "need": "befugnis" },
-        { "service": "epa" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "need": "befugnis"
+        },
+        {
+          "service": "epa"
+        }
       ]
     },
     "flow": "epa",
@@ -161,12 +288,21 @@
     "name": "Notfalldatensatz schreiben",
     "category": "Notfalldaten",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "card": "egk" },
-        { "card": "hba", "unlocked": true }
+        {
+          "need": "zugang"
+        },
+        {
+          "card": "egk"
+        },
+        {
+          "card": "hba",
+          "unlocked": true
+        }
       ]
     },
     "flow": "notfalldaten",
@@ -178,15 +314,27 @@
     "name": "Persönliche Erklärungen schreiben",
     "category": "Notfalldaten",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "card": "egk" },
+        {
+          "need": "zugang"
+        },
+        {
+          "card": "egk"
+        },
         {
           "any": [
-            { "card": "smcb", "unlocked": true },
-            { "card": "hba", "unlocked": true }
+            {
+              "card": "smcb",
+              "unlocked": true
+            },
+            {
+              "card": "hba",
+              "unlocked": true
+            }
           ]
         }
       ]
@@ -200,15 +348,27 @@
     "name": "Notfalldaten lesen",
     "category": "Notfalldaten",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "card": "egk" },
+        {
+          "need": "zugang"
+        },
+        {
+          "card": "egk"
+        },
         {
           "any": [
-            { "card": "hba", "unlocked": true },
-            { "card": "smcb", "unlocked": true }
+            {
+              "card": "hba",
+              "unlocked": true
+            },
+            {
+              "card": "smcb",
+              "unlocked": true
+            }
           ]
         }
       ]
@@ -222,15 +382,28 @@
     "name": "Medikationsplan erstellen oder aktualisieren",
     "category": "Medikationsplan (eMP)",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "card": "egk", "pin": true },
+        {
+          "need": "zugang"
+        },
+        {
+          "card": "egk",
+          "pin": true
+        },
         {
           "any": [
-            { "card": "hba", "unlocked": true },
-            { "card": "smcb", "unlocked": true }
+            {
+              "card": "hba",
+              "unlocked": true
+            },
+            {
+              "card": "smcb",
+              "unlocked": true
+            }
           ]
         }
       ]
@@ -244,15 +417,28 @@
     "name": "Medikationsplan auslesen",
     "category": "Medikationsplan (eMP)",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "card": "egk", "pin": true },
+        {
+          "need": "zugang"
+        },
+        {
+          "card": "egk",
+          "pin": true
+        },
         {
           "any": [
-            { "card": "hba", "unlocked": true },
-            { "card": "smcb", "unlocked": true }
+            {
+              "card": "hba",
+              "unlocked": true
+            },
+            {
+              "card": "smcb",
+              "unlocked": true
+            }
           ]
         }
       ]
@@ -266,12 +452,22 @@
     "name": "Medikationsplan auslesen (AVS)",
     "category": "Medikationsplan (eMP)",
     "section": "lokal",
-    "offeredBy": { "types": ["avs"] },
+    "offeredBy": {
+      "types": ["avs"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "card": "egk", "pin": true },
-        { "card": "smcb", "unlocked": true }
+        {
+          "need": "zugang"
+        },
+        {
+          "card": "egk",
+          "pin": true
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        }
       ]
     },
     "flow": "emp",
@@ -283,19 +479,35 @@
     "name": "VSDM-Prüfung anstoßen",
     "category": "Versichertenstammdaten",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "egk" },
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "egk"
+        },
         {
           "any": [
-            { "card": "smcb", "unlocked": true },
-            { "card": "hba", "unlocked": true }
+            {
+              "card": "smcb",
+              "unlocked": true
+            },
+            {
+              "card": "hba",
+              "unlocked": true
+            }
           ]
         },
-        { "service": "vsdm" }
+        {
+          "service": "vsdm"
+        }
       ]
     },
     "flow": "vsdm",
@@ -307,15 +519,30 @@
     "name": "E-Rezept einlösen (eGK einlesen)",
     "category": "E-Rezept einlösen",
     "section": "online",
-    "offeredBy": { "types": ["avs"] },
+    "offeredBy": {
+      "types": ["avs"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "smcb", "unlocked": true },
-        { "card": "egk" },
-        { "need": "pruefungsnachweis" },
-        { "service": "erp" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "card": "egk"
+        },
+        {
+          "need": "pruefungsnachweis"
+        },
+        {
+          "service": "erp"
+        }
       ]
     },
     "flow": "erezeptEinloesen",
@@ -327,13 +554,24 @@
     "name": "E-Rezept einlösen (Rezeptcode scannen)",
     "category": "E-Rezept einlösen",
     "section": "online",
-    "offeredBy": { "types": ["avs"] },
+    "offeredBy": {
+      "types": ["avs"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "smcb", "unlocked": true },
-        { "service": "erp" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "service": "erp"
+        }
       ]
     },
     "flow": "erezeptEinloesenCode",
@@ -345,16 +583,33 @@
     "name": "E-Rezept per CardLink einlösen (Fernversorgung)",
     "category": "E-Rezept einlösen",
     "section": "online",
-    "offeredBy": { "types": ["avs"] },
+    "offeredBy": {
+      "types": ["avs"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "present": "cardlink" },
-        { "card": "egk" },
-        { "card": "smcb", "unlocked": true },
-        { "need": "pruefungsnachweis" },
-        { "service": "erp" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "present": "cardlink"
+        },
+        {
+          "card": "egk"
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "need": "pruefungsnachweis"
+        },
+        {
+          "service": "erp"
+        }
       ]
     },
     "flow": "cardlinkErp",
@@ -366,14 +621,27 @@
     "name": "Dokument in die ePA hochladen oder einsehen",
     "category": "ePA",
     "section": "online",
-    "offeredBy": { "types": ["pflege"] },
+    "offeredBy": {
+      "types": ["pflege"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "smcb", "unlocked": true },
-        { "need": "befugnis" },
-        { "service": "epa" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "need": "befugnis"
+        },
+        {
+          "service": "epa"
+        }
       ]
     },
     "flow": "epa",
@@ -385,14 +653,24 @@
     "name": "eGK offline einlesen (mobiles KT)",
     "category": "Mobil & CardLink",
     "section": "lokal",
-    "offeredBy": { "types": ["mkt"] },
+    "offeredBy": {
+      "types": ["mkt"]
+    },
     "requires": {
       "all": [
-        { "card": "egk" },
+        {
+          "card": "egk"
+        },
         {
           "any": [
-            { "card": "hba", "unlocked": true },
-            { "card": "smcb", "unlocked": true }
+            {
+              "card": "hba",
+              "unlocked": true
+            },
+            {
+              "card": "smcb",
+              "unlocked": true
+            }
           ]
         }
       ]
@@ -406,13 +684,23 @@
     "name": "Daten ans Primärsystem übergeben (mobiles KT)",
     "category": "Mobil & CardLink",
     "section": "lokal",
-    "offeredBy": { "types": ["mkt"] },
+    "offeredBy": {
+      "types": ["mkt"]
+    },
     "requires": {
       "any": [
-        { "present": "pvs" },
-        { "present": "kis" },
-        { "present": "avs" },
-        { "present": "pflege" }
+        {
+          "present": "pvs"
+        },
+        {
+          "present": "kis"
+        },
+        {
+          "present": "avs"
+        },
+        {
+          "present": "pflege"
+        }
       ]
     },
     "flow": "mobkt",
@@ -424,15 +712,30 @@
     "name": "eGK per Smartphone prüfen (CardLink/VSDM)",
     "category": "Mobil & CardLink",
     "section": "lokal",
-    "offeredBy": { "types": ["cardlink"] },
+    "offeredBy": {
+      "types": ["cardlink"]
+    },
     "requires": {
       "all": [
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "card": "egk" },
-        { "present": "cardlink" },
-        { "card": "smcb", "unlocked": true },
-        { "service": "vsdm" }
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "card": "egk"
+        },
+        {
+          "present": "cardlink"
+        },
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "service": "vsdm"
+        }
       ]
     },
     "flow": "cardlinkVsdm",
@@ -444,22 +747,32 @@
     "name": "TI-Messenger-Nachricht senden",
     "category": "TI-Messenger",
     "section": "online",
-    "offeredBy": { "types": ["timc"] },
-    "requires": { "service": "tim" },
+    "offeredBy": {
+      "types": ["timc"]
+    },
+    "requires": {
+      "service": "tim"
+    },
     "flow": "tim",
     "source": ["gemSpec_TI-M_Basis", "FP_TIM"],
     "status": "plausibel"
   },
   {
     "id": "erezept-app-abrufen",
-    "name": "E-Rezept-App: Rezepte abrufen",
+    "name": "E-Rezept-App: Rezepte mit GesundheitsID abrufen",
     "category": "E-Rezept",
     "section": "online",
-    "offeredBy": { "types": ["erpapp"] },
+    "offeredBy": {
+      "types": ["erpapp"]
+    },
     "requires": {
       "all": [
-        { "service": "erp" },
-        { "any": [{ "service": "idpsek" }, { "card": "egk" }] }
+        {
+          "service": "erp"
+        },
+        {
+          "service": "idpsek"
+        }
       ]
     },
     "flow": "appErezept",
@@ -467,12 +780,48 @@
     "status": "bestätigt"
   },
   {
+    "id": "erezept-app-abrufen-egk",
+    "name": "E-Rezept-App: Rezepte mit eGK und PIN abrufen",
+    "category": "E-Rezept",
+    "section": "online",
+    "offeredBy": {
+      "types": ["erpapp"]
+    },
+    "requires": {
+      "all": [
+        {
+          "service": "erp"
+        },
+        {
+          "card": "egk"
+        },
+        {
+          "service": "idp"
+        }
+      ]
+    },
+    "flow": "appErezeptEgk",
+    "source": ["gemSpec_eRp_FdV"],
+    "status": "bestätigt"
+  },
+  {
     "id": "epa-app-ansehen",
     "name": "ePA-App: Akte ansehen und Befugnis verwalten",
     "category": "ePA",
     "section": "online",
-    "offeredBy": { "types": ["epaapp"] },
-    "requires": { "all": [{ "service": "epa" }, { "service": "idpsek" }] },
+    "offeredBy": {
+      "types": ["epaapp"]
+    },
+    "requires": {
+      "all": [
+        {
+          "service": "epa"
+        },
+        {
+          "service": "idpsek"
+        }
+      ]
+    },
     "flow": "appEpa",
     "source": ["gemSpec_Aktensystem_ePAfueralle", "gemSpec_IDP_Sek"],
     "status": "bestätigt"
@@ -482,12 +831,21 @@
     "name": "ZETA-Anmeldung (SMC-B)",
     "category": "TI 2.0",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "card": "smcb", "unlocked": true },
-        { "service": "idp" },
-        { "service": "zeta" }
+        {
+          "card": "smcb",
+          "unlocked": true
+        },
+        {
+          "service": "idp"
+        },
+        {
+          "service": "zeta"
+        }
       ]
     },
     "flow": "zeta",
@@ -500,9 +858,18 @@
     "name": "PoPP-Token beantragen (eGK)",
     "category": "TI 2.0",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
-      "all": [{ "card": "egk" }, { "service": "popp" }]
+      "all": [
+        {
+          "card": "egk"
+        },
+        {
+          "service": "popp"
+        }
+      ]
     },
     "flow": "popp",
     "issues": "popp",
@@ -514,12 +881,20 @@
     "name": "VSDM-2.0-Prüfung",
     "category": "TI 2.0",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "zetaToken" },
-        { "need": "poppToken" },
-        { "service": "vsdm2" }
+        {
+          "need": "zetaToken"
+        },
+        {
+          "need": "poppToken"
+        },
+        {
+          "service": "vsdm2"
+        }
       ]
     },
     "flow": "vsdm2",
@@ -531,8 +906,19 @@
     "name": "ZETA-Anmeldung (HSM-B)",
     "category": "TI 2.0",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis"] },
-    "requires": { "all": [{ "need": "hsmb" }, { "service": "zeta" }] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
+    "requires": {
+      "all": [
+        {
+          "need": "hsmb"
+        },
+        {
+          "service": "zeta"
+        }
+      ]
+    },
     "flow": "zetaHsmb",
     "issues": "zeta",
     "source": ["gemF_TI-Gateway", "gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
@@ -543,14 +929,26 @@
     "name": "ePA-Zugriff über TI-Gateway (PoPP)",
     "category": "ePA",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": {
+      "types": ["pvs", "kis"]
+    },
     "requires": {
       "all": [
-        { "need": "hsmb" },
-        { "need": "zugang" },
-        { "need": "ti" },
-        { "need": "poppToken" },
-        { "service": "epa" }
+        {
+          "need": "hsmb"
+        },
+        {
+          "need": "zugang"
+        },
+        {
+          "need": "ti"
+        },
+        {
+          "need": "poppToken"
+        },
+        {
+          "service": "epa"
+        }
       ]
     },
     "flow": "epaGateway",

@@ -3,8 +3,8 @@
   "productName": "TI Visualizer",
   "identifier": "io.github.jurie2000.ti-visualizer",
   "build": {
-    "beforeDevCommand": "BASE_PATH=/ pnpm dev",
-    "beforeBuildCommand": "BASE_PATH=/ pnpm build",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build",
     "devUrl": "http://localhost:5173",
     "frontendDist": "../dist"
   },
@@ -24,7 +24,8 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "macOS": { "signingIdentity": "-" },
+    "targets": ["dmg", "nsis"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

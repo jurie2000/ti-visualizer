@@ -34,6 +34,15 @@ Der TI Visualizer ist ein Baukasten im Browser, mit dem du die deutsche **Telema
 
 Wer lieber selbst baut, beginnt mit dem Tutorial auf der Startseite.
 
+## Als App installieren
+
+Lade unter [Releases](https://github.com/jurie2000/ti-visualizer/releases) die Datei für dein System herunter: `.dmg` für den Mac (Apple Silicon oder Intel) oder den Installer `.exe` für Windows. Die App läuft offline und speichert Dateien über die Dialoge des Systems.
+
+Die App ist nicht signiert und beim ersten Start blockiert dein System sie:
+
+- **Mac:** Öffne die App einmal, bestätige die Warnung und wähle dann in den Systemeinstellungen unter „Datenschutz & Sicherheit“ „Dennoch öffnen“.
+- **Windows:** Wähle in SmartScreen „Weitere Informationen“ und dann „Trotzdem ausführen“. Ist „Smart App Control“ aktiv, startet die App nicht. Nutze dann die Web-App.
+
 ## Lokal starten
 
 Du brauchst [Node.js](https://nodejs.org/) 22 und [pnpm](https://pnpm.io/).
@@ -44,6 +53,8 @@ cd ti-visualizer
 pnpm install
 pnpm dev
 ```
+
+Für die App brauchst du zusätzlich [Rust](https://www.rust-lang.org/tools/install) und die [Voraussetzungen von Tauri](https://v2.tauri.app/start/prerequisites/). Dann startet `pnpm tauri dev` die App.
 
 ## Dokumentation
 

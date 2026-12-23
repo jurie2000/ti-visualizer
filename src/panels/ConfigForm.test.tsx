@@ -79,9 +79,7 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
     render(<DetailPanel />);
     open("pc-1");
     expect(
-      screen.getByText(
-        "Standard: Reihe: Zugang. Parallel: Router, der Zugang ist auch erlaubt",
-      ),
+      screen.getByText("Standard: Reihe: Zugang. Parallel: Router oder Zugang"),
     ).toBeInTheDocument();
   });
 

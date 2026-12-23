@@ -75,7 +75,7 @@ test.describe("build-and-connect", { tag: "@build-and-connect" }, () => {
     const vorher = await page.locator(".react-flow__edge").count();
     await perTastatur(page, "pvs1", "vpn1");
     await expect(page.locator(".tiv-toasts")).toContainText(
-      "Den VPN-Tunnel in die TI baut nur der Konnektor",
+      "Den VPN-Tunnel zum VPN-Zugangsdienst baut der Konnektor auf",
     );
     await expect(page.locator(".react-flow__edge")).toHaveCount(vorher);
   });
@@ -121,7 +121,7 @@ test.describe("build-and-connect", { tag: "@build-and-connect" }, () => {
       const vorher = await page.locator(".react-flow__edge").count();
       await perKlick(page, "pvs1", "vpn1");
       await expect(page.locator(".tiv-toasts")).toContainText(
-        "Den VPN-Tunnel in die TI baut nur der Konnektor",
+        "Den VPN-Tunnel zum VPN-Zugangsdienst baut der Konnektor auf",
       );
       await expect(page.locator(".react-flow__edge")).toHaveCount(vorher);
     });
@@ -145,7 +145,7 @@ test.describe("build-and-connect", { tag: "@build-and-connect" }, () => {
       });
       await page.mouse.up();
       await expect(page.locator(".tiv-toasts")).toContainText(
-        "Den VPN-Tunnel in die TI baut nur der Konnektor",
+        "Den VPN-Tunnel zum VPN-Zugangsdienst baut der Konnektor auf",
       );
       await expect(page.locator(".react-flow__edge")).toHaveCount(vorher);
     });

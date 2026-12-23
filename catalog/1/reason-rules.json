@@ -19,7 +19,7 @@
     "b": {
       "types": ["vsdm", "erp", "kim", "epa", "dns", "ntp", "vzd", "tsl", "ksr"]
     },
-    "message": "Ein Primärsystem darf nicht direkt mit einem Fachdienst verbunden werden. Der Zugang zur TI läuft über Konnektor oder TI-Gateway.",
+    "message": "Ein Primärsystem lässt sich nicht direkt mit einem Fachdienst verbinden. Der Weg in die TI führt über Konnektor oder TI-Gateway.",
     "source": ["Arch", "gemILF_PS"],
     "status": "bestätigt"
   },
@@ -27,7 +27,7 @@
     "id": "V-5",
     "a": { "types": ["kt", "mkt", "leser", "cardlink"] },
     "b": { "types": ["vsdm", "erp", "kim", "tim", "epa"] },
-    "message": "Kartenterminals sprechen nie direkt mit einem Fachdienst. Dazwischen steht immer der Konnektor.",
+    "message": "Kartenterminals sprechen nie direkt mit einem Fachdienst. Verbinde sie mit Konnektor oder TI-Gateway.",
     "source": ["gemSpec_KT", "Arch"],
     "status": "bestätigt"
   },
@@ -79,7 +79,7 @@
         }
       }
     ],
-    "message": "Diese Systeme werden nicht direkt verkabelt.",
+    "message": "Diese Systeme werden nicht direkt verbunden. Verbinde ihre Rechner über den Switch.",
     "source": ["gemILF_PS", "KH"],
     "status": "plausibel"
   },
@@ -91,7 +91,7 @@
     "b": {
       "types": ["vsdm", "erp", "kim", "epa"]
     },
-    "message": "Das lokale Netz erreicht Fachdienste nur über Konnektor oder TI-Gateway.",
+    "message": "Das lokale Netz erreicht Fachdienste nur über Konnektor oder TI-Gateway. Verbinde den Fachdienst nicht mit einem Netzgerät.",
     "source": ["Arch"],
     "status": "bestätigt"
   },
@@ -103,7 +103,7 @@
     "b": {
       "types": ["vpn", "internet"]
     },
-    "message": "Nur der Router führt ins Internet. Switch und Access Point bleiben im lokalen Netz.",
+    "message": "Nur der Router führt ins Internet. Verbinde Switch und Access Point mit dem Router.",
     "source": ["Betriebsarten"],
     "status": "plausibel"
   },
@@ -127,7 +127,7 @@
     "b": {
       "types": ["gateway"]
     },
-    "message": "Konnektor und TI-Gateway kommen in diesem Lernmodell nicht im selben System vor.",
+    "message": "Konnektor und TI-Gateway kommen in diesem Lernmodell nicht im selben System vor. Entferne eines der beiden Geräte.",
     "source": ["FP_Konnektor", "gemF_TI-Gateway"],
     "status": "Vereinfachung"
   },
@@ -151,7 +151,7 @@
     "b": {
       "types": ["vpn"]
     },
-    "message": "Den VPN-Tunnel in die TI baut nur der Konnektor bzw. das TI-Gateway auf.",
+    "message": "Den VPN-Tunnel zum VPN-Zugangsdienst baut der Konnektor auf. Verbinde das Gerät mit dem Konnektor.",
     "source": ["Arch", "gemSpec_VPN_ZugD"],
     "status": "bestätigt"
   },
@@ -173,7 +173,7 @@
         "zentral"
       ]
     },
-    "message": "Das mobile Kartenterminal arbeitet offline, etwa beim Hausbesuch.",
+    "message": "Das mobile Kartenterminal arbeitet ohne Netz, etwa beim Hausbesuch. Verbinde es per USB mit einem Arbeitsplatz-PC.",
     "source": ["gemSpec_MobKT"],
     "status": "bestätigt"
   },
@@ -196,7 +196,7 @@
         "gateway"
       ]
     },
-    "message": "Versicherte nutzen ihre Apps über das Internet, nicht über die Infrastruktur der Praxis.",
+    "message": "Versicherte nutzen ihre Apps über das Internet, nicht über das Netz der Praxis. Verbinde die App mit dem Internet.",
     "source": ["gemSpec_eRp_FdV"],
     "status": "bestätigt"
   },
@@ -226,7 +226,7 @@
         }
       }
     ],
-    "message": "Eine Einrichtung nutzt ihre Konnektoren unabhängig voneinander. Sie werden nicht miteinander verbunden.",
+    "message": "Mehrere Konnektoren einer Einrichtung arbeiten unabhängig voneinander. Verbinde sie nicht miteinander, sondern jeden mit dem lokalen Netz.",
     "source": ["gemSpec_Kon"],
     "status": "plausibel"
   },
@@ -234,7 +234,7 @@
     "id": "V-18",
     "a": { "types": ["kt", "mkt", "leser", "cardlink"] },
     "b": { "types": ["kt", "mkt", "leser", "cardlink"] },
-    "message": "Kartenterminals werden nicht hintereinander geschaltet.",
+    "message": "Kartenterminals werden nicht hintereinander geschaltet. Verbinde jedes einzeln mit dem Switch.",
     "source": ["gemSpec_KT"],
     "status": "plausibel"
   },
@@ -246,7 +246,7 @@
     "b": {
       "types": ["vpn", "zentral"]
     },
-    "message": "Der TI-Messenger läuft über das Internet, nicht über den VPN-Zugangsdienst.",
+    "message": "Der TI-Messenger läuft über das Internet, nicht über den VPN-Zugangsdienst. Verbinde seinen Fachdienst mit dem Internet.",
     "source": ["gemSpec_TI-M_Basis"],
     "status": "plausibel"
   },
@@ -258,7 +258,7 @@
     "b": {
       "types": ["router"]
     },
-    "message": "Eine Einrichtung hat in diesem Modell einen Internet-Router. Weitere Netzgeräte hängen am Switch.",
+    "message": "Eine Einrichtung hat in diesem Modell einen Internet-Router. Verbinde weitere Netzgeräte mit dem Switch.",
     "source": ["DVO"],
     "status": "Vereinfachung"
   },

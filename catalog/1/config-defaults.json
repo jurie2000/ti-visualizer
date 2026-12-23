@@ -27,7 +27,7 @@
     "field": "gateway",
     "name": "Gateway der Clients",
     "default": null,
-    "rule": "Reihe: Zugang. Parallel: Router, der Zugang ist auch erlaubt",
+    "rule": "Reihe: Zugang. Parallel: Router oder Zugang",
     "source": ["Betriebsarten", "DVO", "gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -43,7 +43,7 @@
     "field": "dns",
     "name": "DNS der Clients",
     "default": null,
-    "rule": "TI-Namen löst der Zugang auf, ein eigener DNS-Server leitet *.telematik an ihn weiter. Wegen Rückbau von Split-DNS (C_12389) neu zu prüfen",
+    "rule": "Zugang. Ein eigener DNS-Server muss *.telematik an ihn weiterleiten",
     "source": ["gemILF_PS"],
     "status": "plausibel"
   },
@@ -51,7 +51,7 @@
     "field": "sis",
     "name": "SIS",
     "default": false,
-    "rule": "Reihe: Internet über SIS möglich. Parallel: SIS optional",
+    "rule": "SIS ist der sichere Internetzugang der TI. In Reihe und parallel möglich",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -83,7 +83,7 @@
     "field": "workplace",
     "name": "Arbeitsplatz",
     "default": null,
-    "rule": "jeder PC und jedes Tablet hat eine feste Arbeitsplatz-ID (AP-n, fortlaufend), das Kartenterminal wählt seinen Arbeitsplatz aus der Liste",
+    "rule": "Jeder PC und jedes Tablet hat eine feste Arbeitsplatz-ID (AP-1, AP-2, …). Das Kartenterminal wählt daraus seinen Arbeitsplatz",
     "source": ["gemILF_PS"],
     "status": "bestätigt"
   },
@@ -107,7 +107,7 @@
     "field": "certExpires",
     "name": "Zertifikat gSMC-K",
     "default": "2029-03-31",
-    "rule": "geprüft gegen simDate",
+    "rule": "wird mit dem Datum der Simulation verglichen",
     "source": ["Arch", "gemF_Laufzeitverlaengerung_gSMC-K"],
     "status": "bestätigt"
   },
@@ -115,7 +115,7 @@
     "field": "timeOffset",
     "name": "Zeitabweichung",
     "default": 0,
-    "rule": "Grenzwert NTP_MAX_TIMEDIFFERENCE = 3600 s",
+    "rule": "höchstens 3600 Sekunden (NTP_MAX_TIMEDIFFERENCE)",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -123,7 +123,7 @@
     "field": "lastTimeSync",
     "name": "Letzte Zeitsynchronisation",
     "default": null,
-    "rule": "gleich simDate; Warnung nach 30 Tagen, kritisch nach 50 Tagen",
+    "rule": "Datum der Simulation. Warnung nach 30 Tagen, kritisch nach 50 Tagen",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -131,7 +131,7 @@
     "field": "updateOk",
     "name": "Kritisches Update",
     "default": true,
-    "rule": "fehlt es nach Frist, baut der Zugang keinen VPN-Tunnel mehr auf",
+    "rule": "Fehlt es nach Ablauf der Frist, baut der Zugang keinen VPN-Tunnel mehr auf",
     "source": ["Arch"],
     "status": "bestätigt"
   },

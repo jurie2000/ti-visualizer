@@ -515,14 +515,19 @@ Verbindungsregeln aus Abschnitt 4.
 |---|---|---|---|---|
 | K-1 | Karten stecken nur in Geräten mit der Fähigkeit `cardSlots` (eHealth-KT, mobiles KT); das HSM-B ausgenommen (K-10). Je Gerät eine Karte pro Kartenart | keine | Vereinfachung (Anzahl der Slots ist herstellerabhängig) | gemSpec_KT, gemSpec_MobKT |
 | K-2 | „Karte stecken“ legt eine neue Karte einer Art an, die im Gerät noch fehlt. Der Kartenvorrat ist unbegrenzt. „Karte ziehen“ entfernt die Karte | Alle Kartenarten stecken bereits in diesem Terminal. | Vereinfachung | gemSpec_KT |
-| K-3 | Jede Karte hat ein Ablaufdatum (Zertifikatslaufzeit). Verglichen wird mit dem Simulationsdatum der Topologie (`simDate`), nicht mit der echten Uhr. Eine abgelaufene Karte zählt als nicht gesteckt | ‹Karte› ist seit ‹Datum› abgelaufen. | bestätigt | gemSpec_PKI |
+| K-3 | Jede Karte hat ein Ablaufdatum (Zertifikatslaufzeit). Verglichen wird mit dem Simulationsdatum der Topologie (`simDate`), nicht mit der echten Uhr. Eine abgelaufene Karte zählt als nicht gesteckt (Vereinfachung: in Wirklichkeit bleibt sie gesteckt, die Nutzung scheitert an der Zertifikatsprüfung) | ‹Karte› ist seit ‹Datum› abgelaufen. | bestätigt | gemSpec_PKI |
 | K-4 | HBA und SMC-B müssen per PIN freigeschaltet sein („erhöhter Sicherheitszustand“), sonst schlagen PIN-pflichtige Aktionen fehl | ‹Karte› ist nicht freigeschaltet. | bestätigt | gemILF_PS_AMTS, gemILF_PS |
-| K-5 | Die SMC-B ist im Infomodell einem Mandanten zugeordnet und steckt dauerhaft | keine | bestätigt | gemILF_PS |
-| K-6 | Geräte mit der Fähigkeit `nfcCard` (CardLink, Versicherten-Apps) lesen nur die eGK, ohne PIN, mit CAN | Über eHealth-CardLink wird nur die eGK gelesen, ohne PIN. HBA und SMC-B gehören in ein stationäres Kartenterminal. | bestätigt | gemSpec_eHealth-CardLink |
-| K-7 | Die eGK-PIN dient als Einwilligung für eMP/AMTS, sofern die versicherte Person sie nicht abgeschaltet hat (Feld `pinActive` an der eGK) | Für den Medikationsplan ist die PIN der eGK nötig. | bestätigt | gemILF_PS_AMTS |
-| K-8 | Karten gehören nie an Konnektor, Primärsystem oder Fachdienst; das HSM-B steckt im TI-Gateway (K-10) | Smartcards werden nur in ein Kartenterminal gesteckt, nie direkt an Konnektor, Primärsystem oder Fachdienst. | bestätigt | Arch |
+| K-5 | Die SMC-B ist im Infomodell einem Mandanten zugeordnet und steckt dauerhaft | keine | bestätigt („steckt dauerhaft“ plausibel) | gemILF_PS, gemSpec_Kon |
+| K-6 | Geräte mit der Fähigkeit `nfcCard` (CardLink, Versicherten-Apps, Dienst-Smartphone) lesen nur die eGK, mit CAN. „Ohne PIN“ gilt für CardLink (A_24593), die E-Rezept-App nutzt für die Anmeldung eGK und PIN | ‹Gerät› liest per NFC nur die eGK (bei CardLink: „, ohne PIN“). HBA und SMC-B gehören in ein stationäres Kartenterminal. | bestätigt | gemSpec_eHealth-CardLink, gemSpec_eRp_FdV |
+| K-7 | Die eGK-PIN dient als Einwilligung für eMP/AMTS, sofern die versicherte Person sie nicht abgeschaltet hat (Feld `pinActive` an der eGK) | Für den Medikationsplan ist die PIN der eGK nötig. | bestätigt | gemILF_PS_AMTS, gemSpec_Kon |
+| K-8 | Karten gehören nie an Konnektor, Primärsystem oder Fachdienst; das HSM-B steckt im TI-Gateway (K-10) | Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät. An Konnektor, Primärsystem oder Fachdienst gehören sie nie. | bestätigt | Arch, gemSpec_Kon |
 | K-9 | Eine Karte steckt in genau einem Gerät | Diese Karte steckt bereits in einem anderen Terminal. | bestätigt (physisch) | gemSpec_KT |
-| K-10 | Das HSM-B steckt nur in einem Gerät mit der Fähigkeit `hsmSlot` (TI-Gateway), dort steckt nur das HSM-B (andere Karten: „Im TI-Gateway steckt nur das HSM-B.“). Es hat keinen PIN-Zustand (K-4 gilt nicht) und ist genau einer Software zugeordnet (Kartenfeld `software`). Darstellung: „im TI-Gateway · für ‹Software›“ | Das HSM-B steckt nur im TI-Gateway. | plausibel | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
+| K-10 | Das HSM-B steckt nur in einem Gerät mit der Fähigkeit `hsmSlot` (TI-Gateway), dort steckt nur das HSM-B (andere Karten: „Im TI-Gateway steckt nur das HSM-B.“). Es hat keinen PIN-Zustand (K-4 gilt nicht), ein Aktivierungscode gibt es frei (gemF_Personalisierung_HSM-B A_23731). Es ist genau einer Software zugeordnet (Kartenfeld `software`, Vereinfachung: in Wirklichkeit einem Mandanten und einer oder mehreren Konnektor-Instanzen). Darstellung: „im TI-Gateway · für ‹Software›“ | Das HSM-B steckt nur im TI-Gateway. | plausibel | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
+
+Auslegung (2026-12-23, Issue #285): Eine per NFC gelesene eGK trägt im Modell
+immer `pinActive` „nein“, auch in der E-Rezept-App. Das Feld steht nur für die
+Einwilligung zum Medikationsplan (K-7), und die braucht ein Kartenterminal.
+Status: Vereinfachung.
 
 Darstellung: Eine gesteckte Karte erscheint als Chip im Terminal mit der
 Beschriftung „gesteckt · ISO 7816“, eine per NFC gelesene eGK mit

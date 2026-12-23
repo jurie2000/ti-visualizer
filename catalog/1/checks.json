@@ -22,7 +22,7 @@
     "name": "Gesteckte Karte ist abgelaufen",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Das Zertifikat einer abgelaufenen Karte wird nicht mehr akzeptiert. Die Karte zählt als nicht gesteckt, bis sie ersetzt ist.",
+    "explanation": "Das Zertifikat einer abgelaufenen Karte wird nicht mehr akzeptiert. Die Karte bleibt gesteckt, ist aber nicht nutzbar und zählt im Modell als nicht gesteckt.",
     "source": ["gemSpec_PKI"],
     "status": "bestätigt"
   },

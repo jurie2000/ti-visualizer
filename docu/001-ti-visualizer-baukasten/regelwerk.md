@@ -832,7 +832,8 @@ nur Karte stecken / ziehen. Mobiles KT und CardLink sind nicht betroffen.
 
 | Aktion | Voraussetzungen | Ablauf | Quelle |
 |---|---|---|---|
-| E-Rezept-App: Rezepte abrufen | E-Rezept-FD erreichbar (direkt oder über das Internet), GesundheitsID (sektoraler IDP\*) oder eGK per NFC | `app` | gemSpec_eRp_FdV, gemSpec_IDP_Sek |
+| E-Rezept-App: Rezepte mit GesundheitsID abrufen | E-Rezept-FD erreichbar (direkt oder über das Internet), GesundheitsID (sektoraler IDP\*) | `appErezept` | gemSpec_eRp_FdV, gemSpec_IDP_Sek |
+| E-Rezept-App: Rezepte mit eGK und PIN abrufen | E-Rezept-FD und IDP erreichbar (direkt oder über das Internet), eGK per NFC. Auslegung (2026-12-23, Issue #275): eigene Aktion, weil die Anmeldung einen anderen IDP nutzt | `appErezeptEgk` | gemSpec_eRp_FdV (Kap. 5.1.3.1) |
 | ePA-App: Akte ansehen, Befugnis verwalten | ePA erreichbar (direkt oder über das Internet), GesundheitsID (sektoraler IDP\*) | `app` | gemSpec_Aktensystem_ePAfueralle, gemSpec_IDP_Sek |
 
 ### 6.7 Alle Geräte und Verbindungen
@@ -857,7 +858,7 @@ Schritt stehen im Mockup und werden in den Katalog übernommen.
 
 | Ablauf | Schritte (Protokoll) | Status | Quelle |
 |---|---|---|---|
-| `erezept` | P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Verordnung einstellen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID | Vereinfachung | gemILF_PS_eRp, gemSpec_FD_eRp, gemSpec_KT |
+| `erezept` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Rezept anlegen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID · P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→E-Rezept-FD Rezept aktivieren | Vereinfachung | gemILF_PS_eRp (A_19274-01, A_19276, A_19273-01), gemSpec_FD_eRp, gemSpec_KT |
 | `vsdm` | P→K ReadVSD (SOAP) · K→T eGK lesen (SICCT) · T→K Kartendaten · K→V→VSDM Abgleich, Prüfziffer · K→P Daten und Prüfungsnachweis | bestätigt | gemSysL_VSDM, gemILF_PS |
 | `zeta` | P→K Signatur mit der SMC-B anfordern · K→T SMC-B ansprechen · T→K Signatur der SMC-B · K→P Signatur zurück · P→IDP Signatur der SMC-B, Identity-Token holen (über das Internet) · IDP→P Identity-/Refresh-Token · P→ZETA Guard Token vorlegen (über das Internet) · ZETA Guard→P Access Token | plausibel | gemSpec_ZETA, gemILF_PS, gemSpec_IDP_FD, Info_VSDM2_ZETA_PoPP |
 | `popp` | T→P eGK-Daten (je nach Auslöser: Kartenterminal über den Zugang K, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch) · P→PoPP-Service Token anfordern (über das Internet) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP |
@@ -873,10 +874,11 @@ Schritt stehen im Mockup und werden in den Katalog übernommen.
 | `tim` | Client→TI-Messenger-FD (Matrix, Internet) · FD→FD des Empfängers (Föderation über VZD) · Zustellung | plausibel | gemSpec_TI-M_Basis |
 | `erezeptEinloesen` | eGK-Weg: P→K ReadVSD mit eGK · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Abruf mit Prüfungsnachweis (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink |
 | `erezeptEinloesenCode` | Rezeptcode-Weg: wie `erezeptEinloesen` ohne eGK und ohne VSDM, also ab P→K Authentisierung mit der SMC-B | Vereinfachung | FP E-Rezept Apotheken |
-| `cardlinkErp` | eGK→Smartphone (NFC, CAN) · Smartphone→CardLink (Internet) · CardLink→K wie ein Kartenterminal · P→K ReadVSD · K→V→VSDM Prüfungsnachweis · P→E-Rezept-FD Abruf (über K→V) · E-Rezept-FD→P | bestätigt | FP eHealth-CardLink, gemSpec_eHealth-CardLink |
+| `cardlinkErp` | eGK→Smartphone (NFC, CAN) · Smartphone→CardLink (Internet) · CardLink→K wie ein Kartenterminal · P→K ReadVSD · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Abruf (über K→V) · E-Rezept-FD→P | bestätigt | FP eHealth-CardLink, gemSpec_eHealth-CardLink, gemILF_PS_eRp (A_23449-02) |
 | `cardlinkVsdm` | wie `cardlinkErp` bis zum Prüfungsnachweis | bestätigt | gemSpec_eHealth-CardLink |
 | `mobkt` | eGK→Mobiles KT (offline lesen, speichern) · später Mobiles KT→P per USB (CT-API) | bestätigt | gemSpec_MobKT |
 | `appErezept` | App→Internet→sektoraler IDP (GesundheitsID) · App→E-Rezept-FD | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek |
+| `appErezeptEgk` | eGK mit CAN und PIN am Smartphone (NFC) · App→Internet→IDP · IDP→App Token · App→E-Rezept-FD | bestätigt | gemSpec_eRp_FdV |
 | `appEpa` | App→Internet→sektoraler IDP (GesundheitsID) · App→ePA | bestätigt | gemSpec_Aktensystem_ePAfueralle, gemSpec_IDP_Sek |
 
 Auslegung (2026-11-22, Issue #238): In der TI 1.0 übernimmt der

@@ -6,6 +6,24 @@
       {
         "from": "P",
         "to": "K",
+        "label": "Authentisierung mit der SMC-B",
+        "text": "Das Primärsystem weist sich als Institution mit der SMC-B aus."
+      },
+      {
+        "from": "P",
+        "to": "erp",
+        "label": "Rezept anlegen (VAU, FHIR, über K→V)",
+        "text": "Das Primärsystem legt beim E-Rezept-Fachdienst ein neues, noch leeres Rezept an."
+      },
+      {
+        "from": "erp",
+        "to": "P",
+        "label": "Rezept-ID",
+        "text": "Der Fachdienst antwortet mit der Rezept-ID. Sie steht später in der signierten Verordnung."
+      },
+      {
+        "from": "P",
+        "to": "K",
         "label": "Signaturauftrag (SOAP)",
         "text": "Das Primärsystem schickt die Verordnung zum Signieren an den Zugang."
       },
@@ -23,21 +41,9 @@
       },
       {
         "from": "P",
-        "to": "K",
-        "label": "Authentisierung mit der SMC-B",
-        "text": "Das Primärsystem weist sich als Institution mit der SMC-B aus."
-      },
-      {
-        "from": "P",
         "to": "erp",
-        "label": "Verordnung einstellen (VAU, FHIR, über K→V)",
-        "text": "Die verschlüsselte Verordnung wird im E-Rezept-Fachdienst eingestellt."
-      },
-      {
-        "from": "erp",
-        "to": "P",
-        "label": "Rezept-ID",
-        "text": "Der Fachdienst bestätigt mit der Rezept-ID."
+        "label": "Rezept aktivieren (VAU, FHIR, über K→V)",
+        "text": "Das Primärsystem stellt die signierte Verordnung beim Fachdienst ein. Erst jetzt ist das Rezept einlösbar."
       }
     ],
     "source": ["gemILF_PS_eRp", "gemSpec_FD_eRp", "gemSpec_KT"],
@@ -447,6 +453,12 @@
       },
       {
         "from": "P",
+        "to": "K",
+        "label": "Authentisierung mit der SMC-B",
+        "text": "Die Apotheke weist sich mit der SMC-B aus."
+      },
+      {
+        "from": "P",
         "to": "erp",
         "label": "Abruf (über K→V)",
         "text": "Das AVS ruft die Verordnung beim E-Rezept-Fachdienst ab."
@@ -458,7 +470,11 @@
         "text": "Der Fachdienst liefert die Verordnung."
       }
     ],
-    "source": ["FP_eHealth-CardLink", "gemSpec_eHealth-CardLink"],
+    "source": [
+      "FP_eHealth-CardLink",
+      "gemSpec_eHealth-CardLink",
+      "gemILF_PS_eRp"
+    ],
     "status": "bestätigt"
   },
   {
@@ -531,6 +547,38 @@
       }
     ],
     "source": ["gemSpec_eRp_FdV", "gemSpec_IDP_Sek"],
+    "status": "bestätigt"
+  },
+  {
+    "id": "appErezeptEgk",
+    "name": "E-Rezept-App mit eGK und PIN",
+    "steps": [
+      {
+        "from": "P",
+        "to": "P",
+        "label": "eGK mit CAN und PIN (NFC)",
+        "text": "Die App liest die eGK per NFC. Die versicherte Person gibt CAN und PIN ein."
+      },
+      {
+        "from": "P",
+        "to": "idp",
+        "label": "Anmeldung mit der eGK (Internet)",
+        "text": "Die App meldet sich über das Internet mit der eGK beim IDP-Dienst an."
+      },
+      {
+        "from": "idp",
+        "to": "P",
+        "label": "Token",
+        "text": "Der IDP-Dienst prüft die eGK und stellt ein Token für den E-Rezept-Fachdienst aus."
+      },
+      {
+        "from": "P",
+        "to": "erp",
+        "label": "E-Rezept-FD",
+        "text": "Mit dem Token greift die App direkt auf den E-Rezept-Fachdienst zu."
+      }
+    ],
+    "source": ["gemSpec_eRp_FdV"],
     "status": "bestätigt"
   },
   {

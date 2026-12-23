@@ -285,6 +285,22 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       ).toBe(false);
   });
 
+  it("[#275] E-Rezept: Rezept-ID vor der QES, CardLink mit SMC-B, App mit eGK über den IDP", () => {
+    const steps = (id: string) =>
+      flow(id)?.steps.map((s) => `${s.from}>${s.to}`);
+    expect(steps("erezept")).toEqual([
+      "P>K",
+      "P>erp",
+      "erp>P",
+      "P>K",
+      "K>T",
+      "K>P",
+      "P>erp",
+    ]);
+    expect(steps("cardlinkErp")?.slice(-3)).toEqual(["P>K", "P>erp", "erp>P"]);
+    expect(steps("appErezeptEgk")).toEqual(["P>P", "P>idp", "idp>P", "P>erp"]);
+  });
+
   it("[#237] zeta: SMC-B → IDP → ZETA Guard, IDP in TI 2.0 nur am Internet", () => {
     expect(flow("zeta")?.steps.map((s) => `${s.from}>${s.to}`)).toEqual([
       "P>K",

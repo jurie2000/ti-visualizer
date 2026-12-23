@@ -2242,15 +2242,6 @@
           "fault": false
         },
         {
-          "id": "idp-1",
-          "type": "idp",
-          "position": {
-            "x": 306,
-            "y": 50
-          },
-          "fault": false
-        },
-        {
           "id": "zeta-1",
           "type": "zeta",
           "position": {
@@ -2420,20 +2411,6 @@
           ]
         },
         {
-          "id": "e-11",
-          "fault": false,
-          "ends": [
-            {
-              "node": "idp-1",
-              "port": "net"
-            },
-            {
-              "node": "internet-1",
-              "port": "netz"
-            }
-          ]
-        },
-        {
           "id": "e-12",
           "fault": false,
           "ends": [
@@ -2469,9 +2446,9 @@
           "tone": "sage",
           "area": {
             "x": 5,
-            "y": 19,
+            "y": 214,
             "w": 523,
-            "h": 534
+            "h": 339
           },
           "label": "TI 2.0"
         },

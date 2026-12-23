@@ -313,24 +313,17 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
     expect(steps("appErezeptEgk")).toEqual(["P>P", "P>idp", "idp>P", "P>erp"]);
   });
 
-  it("[#237] zeta: SMC-B → IDP → ZETA Guard, IDP in TI 2.0 nur am Internet", () => {
+  it("[#323] zeta: SMC-B → ZETA Guard ohne IDP, IDP nur am Internet", () => {
     expect(flow("zeta")?.steps.map((s) => `${s.from}>${s.to}`)).toEqual([
       "P>K",
       "K>T",
       "T>K",
       "K>P",
-      "P>idp",
-      "idp>P",
       "P>zeta",
       "zeta>P",
     ]);
     expect(action("zeta-anmelden")?.requires).toMatchObject({
-      all: [
-        { need: "zugang" },
-        { card: "smcb" },
-        { service: "idp" },
-        { service: "zeta" },
-      ],
+      all: [{ need: "zugang" }, { card: "smcb" }, { service: "zeta" }],
     });
     const idp = catalog.deviceTypes.find((t) => t.id === "idp");
     expect(idp?.category).toBe("ti2");

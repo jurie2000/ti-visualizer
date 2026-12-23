@@ -757,17 +757,17 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 | Medikationsplan erstellen/aktualisieren | Zugang, eGK (mit PIN, K-7), HBA oder SMC-B (freigeschaltet) | `emp` | gemILF_PS_AMTS, gemSysL_AMTS_A |
 | Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), HBA oder SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A |
 | VSDM-Prüfung anstoßen | Zugang, TI, eGK, SMC-B oder HBA, VSDM | `vsdm` | gemSysL_VSDM, gemILF_PS |
-| ZETA-Anmeldung (SMC-B) | Zugang, SMC-B (freigeschaltet), IDP erreichbar, ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zeta` | gemSpec_ZETA, gemILF_PS, Info_VSDM2_ZETA_PoPP (plausibel) |
+| ZETA-Anmeldung (SMC-B) | Zugang, SMC-B (freigeschaltet), ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zeta` | gemSpec_ZETA (Kap. 5.12.2.5, A_25645-01) |
 | PoPP-Token beantragen (eGK) | eGK (auch im Standardkartenleser am Rechner, K-13), SMC-B (freigeschaltet) oder HSM-B, PoPP-Service erreichbar. Stellt den PoPP-Token für die eGK aus | `popp` | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP (plausibel) |
 | VSDM-2.0-Prüfung | ZETA-Token, PoPP-Token, VSDM 2.0 erreichbar | `vsdm2` | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel) |
-| ZETA-Anmeldung (HSM-B) | HSM-B, ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zetaHsmb` | gemF_TI-Gateway, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel) |
+| ZETA-Anmeldung (HSM-B) | HSM-B, ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zetaHsmb` | gemF_TI-Gateway, gemSpec_ZETA (Kap. 5.12.2.5), gemSpec_PoPP_Service (AF_10402) |
 | ePA-Zugriff über TI-Gateway (PoPP) | HSM-B, Zugang, TI, PoPP-Token, IDP und ePA erreichbar | `epaGateway` | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA, gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
 
 **Auslegung (2026-11-26, Issue #254):** Mobiler Zugriff einer Hebamme. Das
 Dienst-Smartphone bietet die Aktionen der PS-App an. Reihenfolge:
 ZETA-Anmeldung (HSM-B), PoPP-Token beantragen, VSDM-2.0-Prüfung, ePA-Zugriff
-über das TI-Gateway, jede gesperrt, solange ihre Voraussetzung fehlt. Die ZETA-Anmeldung
-per HSM-B hat keinen IDP-Schritt; die SMC-B-Aktion `zeta-anmelden` bleibt.
+über das TI-Gateway, jede gesperrt, solange ihre Voraussetzung fehlt. Die SMC-B-Aktion
+`zeta-anmelden` bleibt, beide melden sich ohne IDP direkt am ZETA Guard an (Issue #323).
 Das HSM-B ist eine Karte (Kartenart `hsmb`, K-10) im TI-Gateway, einer
 Software zugeordnet. Es ersetzt die SMC-B bei der ZETA-Anmeldung und beim ePA-Zugriff
 über das TI-Gateway; alle anderen Aktionen, auch die klassischen ePA-Aktionen
@@ -886,9 +886,9 @@ verständlich, Protokolle und Wege stehen im Feld `tech`.
 |---|---|---|---|
 | `erezept` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Rezept anlegen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID · P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→E-Rezept-FD Rezept aktivieren · E-Rezept-FD→ePA Verordnungsdaten an die Medikationsliste (innerhalb der TI, entfällt ohne erreichbare ePA) | Vereinfachung | gemILF_PS_eRp (A_19274-01, A_19276, A_19273-01), gemSpec_FD_eRp (A_28691), gemSpec_KT, gemSpec_Aktensystem_ePAfueralle (A_24145) |
 | `vsdm` | P→K ReadVSD (SOAP) · K→T eGK lesen (SICCT) · T→K Kartendaten · K→V→VSDM Abgleich, Prüfziffer · K→P Daten und Prüfungsnachweis | bestätigt | gemSysL_VSDM, gemILF_PS |
-| `zeta` | P→K Signatur mit der SMC-B anfordern · K→T SMC-B ansprechen · T→K Signatur der SMC-B · K→P Signatur zurück · P→IDP Signatur der SMC-B, Identity-Token holen (über das Internet) · IDP→P Identity-/Refresh-Token · P→ZETA Guard Token vorlegen (über das Internet) · ZETA Guard→P Access Token | plausibel | gemSpec_ZETA, gemILF_PS, gemSpec_IDP_FD, Info_VSDM2_ZETA_PoPP |
+| `zeta` | P→K Signatur mit der SMC-B anfordern · K→T SMC-B ansprechen · T→K Signatur der SMC-B · K→P Signatur zurück · P→ZETA Guard signiertes Token vorlegen (Token Exchange, über das Internet) · ZETA Guard→P Access Token | Vereinfachung | gemSpec_ZETA (Kap. 3.3, 5.12.2.5, A_25645-01, A_25662), gemSpec_KT (A_22456) |
 | `popp` | T→P eGK-Daten (je nach Auslöser: Kartenterminal über den Zugang K, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch, mit Standardkartenleser am Rechner ebenso) · P→PoPP-Service Token anfordern (über das Internet) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP |
-| `zetaHsmb` | P→K Signatur mit dem HSM-B anfordern (über das Internet) · K→P Signatur · P→ZETA Guard Anmelden (über das Internet) · ZETA Guard→P Access Token | plausibel | gemF_TI-Gateway, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
+| `zetaHsmb` | P→K Signatur mit dem HSM-B anfordern (über das Internet, durch den VPN-Tunnel zum TI-Gateway) · K→P Signatur · P→ZETA Guard signiertes Token vorlegen (Token Exchange, über das Internet) · ZETA Guard→P Access Token | Vereinfachung | gemF_TI-Gateway (A_23353-01, Kap. 6.3.2), gemSpec_ZETA (Kap. 5.12.2.5, A_25645-01, A_25662), gemSpec_PoPP_Service (AF_10402) |
 | `epaGateway` | P→K Authentisierung mit dem HSM-B (über das Internet) · P→IDP Anmeldung (über das Internet) · IDP→P Token · P→ePA PoPP-Token als Befugnis einstellen · P→ePA Zugriff (über das Internet zum TI-Gateway, dann durch den VPN-Tunnel seines Zugangsmoduls zur ePA) · ePA→P Akteninhalt | plausibel | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA (Kap. 3.9, 6.1.1, A_27631), gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
 | `vsdm2` | P→ZETA Guard Zugriff mit Access Token und PoPP-Token (über das Internet) · ZETA Guard→VSDM 2.0 Abfrage · VSDM 2.0→P Versichertenstammdaten | plausibel | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
 | `notfalldaten` | P→K Fachmodul NFDM (SOAP) · K→T Schreib-/Leseauftrag (SICCT) · T→K eGK bestätigt · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSpec_FM_NFDM |
@@ -920,11 +920,17 @@ Vereinfachung, der Status der Aktionen bleibt (er hängt am Ergebnis, nicht
 an den Einzelschritten).
 
 Auslegung (2026-11-22, Issue #237): Der IDP gehört zur TI 2.0 und ist nur über
-das Internet erreichbar, auch aus der Cloud. `zeta` holt vor dem Access Token
-den Identity-Token beim IDP. Die Signatur macht im Modell die SMC-B im
+das Internet erreichbar, auch aus der Cloud. Die Signatur macht im Modell die SMC-B im
 Kartenterminal der Praxis (das HSM-B im TI-Gateway ist für diese Aktion nicht modelliert; `zetaHsmb` (Issue #254) nutzt es).
 Alte Dateien mit einer Kante am entfallenen Anschluss `ti` laden weiter, die
 Kante entfällt mit Hinweis. Status: plausibel (gemSpec_IDP_FD, gemSpec_ZETA).
+
+Auslegung (2026-12-23, Issue #323): `zeta` und `zetaHsmb` melden sich ohne IDP
+direkt am ZETA Guard an. Stationäre Clients tauschen dort das mit der SMC-B oder
+dem HSM-B signierte Token gegen ein Access Token (gemSpec_ZETA Kap. 5.12.2.5), nur
+mobile Clients nutzen einen IDP. Vereinfacht sind die Gültigkeit (in Wirklichkeit
+Minuten, im Modell bis Tagesende) und die weggelassenen Teile Nonce, DPoP und
+Attestierung.
 
 Auslegung (2026-12-23, Issue #281): Der E-Rezept-Fachdienst übermittelt die
 Verordnungsdaten an die Medikationsliste der ePA. Der Schritt steht am Ende von
@@ -1272,7 +1278,7 @@ Grundlage ist das Mockup, Abweichungen sind markiert.
 | Apotheke | Apotheke am Markt | 1 PC mit 1 AVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 CardLink. Dienste: **VSDM**, E-Rezept, **ePA** | KT: SMC-B, eGK | VSDM ergänzt (Prüfungsnachweis), ePA ergänzt (Medikationsliste), Router und CardLink ergänzt |
 | Krankenhaus | Kreiskrankenhaus Nord, TI 2.0 | 1 Server mit 1 KIS, 2 Arbeitsplatz-PCs (AP-1, AP-2), 2 eHealth-KT (je ein Arbeitsplatz), 2 Switches, **1 Router**, 1 TI-Gateway, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA | KT 1: eGK, SMC-B, HBA. KT 2: HBA, eGK, SMC-B | ein Router statt zwei (V-20). TI-Gateway am Router (LAN) ohne VPN-Zugangsdienst, direkt an den Diensten (#241). TI-Messenger-Client ergänzt. Zeigt das TI-Gateway statt Konnektor (X-1). Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213) |
 | Klinikum | Klinikum St. Anna | 3 Server (je einer für KIS, RIS und LIS), 6 Arbeitsplatz-PCs, 1 Visite-Tablet (AP-1 bis AP-7), 7 eHealth-KT (eines je Arbeitsplatz), 6 Switches, 1 Access Point, 1 Router, 1 TI-Gateway, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA. Zonen: Notaufnahme, Station Innere (WLAN), Radiologie, Labor | je KT eGK, HBA, SMC-B | Das TI-Gateway hängt per LAN am Router und direkt an den Diensten, ohne VPN-Zugangsdienst (#241). TI-Messenger-Client ergänzt. Je Arbeitsplatz ein KT ergänzt (4 neue) und Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213) |
-| Praxis TI 2.0 | Praxis, TI 2.0 im Parallelbetrieb | 1 PC (AP-1) mit 1 PVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway (LAN an Router und Cloud), Cloud. Dienste: VSDM (TI 1.0), IDP, ZETA, PoPP, VSDM 2 (TI 2.0). Vier Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset, im Editor gebaut (#244). `simDate` und ZETA-Token auf 2026-11-01 gesetzt |
+| Praxis TI 2.0 | Praxis, TI 2.0 im Parallelbetrieb | 1 PC (AP-1) mit 1 PVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway (LAN an Router und Cloud), Cloud. Dienste: VSDM (TI 1.0), ZETA, PoPP, VSDM 2 (TI 2.0). Vier Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset, im Editor gebaut (#244). `simDate` und ZETA-Token auf 2026-11-01 gesetzt |
 | Hebamme mobil | Hebamme, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 PVS, Internet, 1 TI-Gateway (nur WAN, HSM-B für das PVS), ePA (am TI-Gateway), IDP, ZETA Guard, PoPP-Service, VSDM 2.0. Drei Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#254). Ohne Token, `simDate` 2026-11-01 |
 | KIM Hebamme–Krankenhaus | KIM: Hebamme und Krankenhaus | Hebamme: 1 Dienst-Smartphone mit 1 PVS, 1 KIM-Clientmodul (am PVS), Internet. Rechenzentrum: 1 TI-Gateway (WAN am Internet, HSM-B für das PVS). Krankenhaus: 1 PC (AP-1), 1 KT (SMC-B), 1 Switch, 1 Router (WAN am Internet), 1 Server mit KIS, 1 KIM-Clientmodul (am KIS). TI: KIM-Fachdienst am TI-Gateway, Zentrales Netz mit VZD. Vier Zonen. Nur in der Bibliothek | SMC-B im KT, HSM-B im TI-Gateway, eGK im Smartphone (NFC) | kein Mockup-Preset (#256). Ohne Token und Nachricht, `simDate` 2026-11-01 |
 

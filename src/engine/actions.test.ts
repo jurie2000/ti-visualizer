@@ -386,16 +386,10 @@ describe("T-402 availableActions: je Aktion aktiv und ausgegraut", () => {
     },
   );
 
-  it("[#237] zeta-anmelden braucht einen vorhandenen, erreichbaren IDP", () => {
-    const t = full();
-    expect(state(without(t, "idp"), "pvs", "zeta-anmelden")).toMatchObject({
-      enabled: false,
-      disabledReason: "Identity Provider (IDP) fehlt in der Topologie.",
-    });
-    expect(state(faulty(t, "idp"), "pvs", "zeta-anmelden")).toMatchObject({
-      enabled: false,
-      disabledReason: expect.stringContaining("ausgefallen") as string,
-    });
+  it("[#323] zeta-anmelden läuft ohne IDP", () => {
+    expect(state(without(full(), "idp"), "pvs", "zeta-anmelden")).toMatchObject(
+      { enabled: true },
+    );
   });
 });
 
@@ -1014,7 +1008,7 @@ describe("TI-2.0-Aktionen (#204)", () => {
 
   it("jeder Ablauf bindet seine Stationen", () => {
     const schritte = {
-      "zeta-anmelden": 8,
+      "zeta-anmelden": 6,
       "popp-token-beantragen": 3,
       "vsdm2-pruefen": 3,
     };

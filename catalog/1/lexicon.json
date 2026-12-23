@@ -442,7 +442,7 @@
     "where": "Beim Anbieter des jeweiligen Dienstes. Jeder betreibt seinen eigenen ZETA Guard.",
     "connected": "Internet und VSDM-2.0-Dienst.",
     "fault": "Ist der ZETA Guard nicht erreichbar, erreicht die Einrichtung auch den Dienst dahinter nicht.",
-    "confusion": "VPN-Zugangsdienst (Eingang in die TI 1.0) und Konnektor (Gerät in der Einrichtung).",
+    "confusion": "VPN-Zugangsdienst (Eingang in die TI 1.0), Konnektor (Gerät in der Einrichtung) und IDP (Anmeldedienst, den die ZETA-Anmeldung der Einrichtung nicht braucht).",
     "model": "Es gibt nur einen ZETA Guard, und seine Anmeldung gilt bis zum Tagesende.",
     "related": ["vsdm2", "popp", "idp", "vpn"],
     "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
@@ -541,7 +541,7 @@
     "connected": "Internet.",
     "fault": "Ist der IDP nicht erreichbar oder die SMC-B nicht freigeschaltet, gibt es kein Token und damit keinen Zugriff auf den Dienst.",
     "confusion": "Sektoraler IDP (Anmeldung der Versicherten bei ihrer Krankenkasse) und PoPP-Service (belegt Anwesenheit, nicht Identität).",
-    "model": "Die ZETA-Anmeldung mit der SMC-B läuft in der App zuerst über den IDP. Die Spezifikation beschreibt sie direkt am ZETA Guard. In den Abläufen der TI 1.0 fehlt die Anmeldung beim IDP.",
+    "model": "In den Abläufen der TI 1.0 fehlt die Anmeldung beim IDP.",
     "related": ["idpsek", "popp", "zeta"],
     "source": ["gemSpec_IDP_FD", "gemSpec_ZETA", "gemSpec_eRp_FdV"],
     "status": "plausibel"

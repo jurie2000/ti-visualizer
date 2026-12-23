@@ -567,14 +567,19 @@
       "all": [
         { "need": "zugang" },
         { "card": "smcb", "unlocked": true },
-        { "service": "idp" },
         { "service": "zeta" }
       ]
     },
     "flow": "zeta",
     "issues": "zeta",
-    "source": ["gemSpec_ZETA", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
-    "status": "plausibel"
+    "source": ["gemSpec_ZETA"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_ZETA",
+        "at": "Kap. 5.12.2.5, A_25645-01"
+      }
+    ]
   },
   {
     "id": "popp-token-beantragen",
@@ -620,8 +625,18 @@
     "requires": { "all": [{ "need": "hsmb" }, { "service": "zeta" }] },
     "flow": "zetaHsmb",
     "issues": "zeta",
-    "source": ["gemF_TI-Gateway", "gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
-    "status": "plausibel"
+    "source": ["gemF_TI-Gateway", "gemSpec_ZETA", "gemSpec_PoPP_Service"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_ZETA",
+        "at": "Kap. 5.12.2.5"
+      },
+      {
+        "source": "gemSpec_PoPP_Service",
+        "at": "AF_10402"
+      }
+    ]
   },
   {
     "id": "epa-gateway",

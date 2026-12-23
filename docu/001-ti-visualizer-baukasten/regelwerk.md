@@ -943,6 +943,7 @@ Ausnahmen sind die Token (6.1) und die KIM-Nachricht (Issue #256).
 | Zeitabweichung | `timeOffset` (KonnektorConfig) | 0 s | Grenzwert NTP_MAX_TIMEDIFFERENCE = 3600 s | bestätigt | gemSpec_Kon |
 | Letzte Zeitsynchronisation | `lastTimeSync` (KonnektorConfig) | gleich `simDate` | Warnung nach 30 Tagen, kritisch nach 50 Tagen | bestätigt | gemSpec_Kon (NTP_WARN_PERIOD, NTP_GRACE_PERIOD) |
 | Kritisches Update | `updateOk` (KonnektorConfig) | ja | fehlt es nach Frist, baut der Zugang keinen VPN-Tunnel mehr auf | bestätigt | Arch |
+| TLS zum Primärsystem | `tlsClients` (KonnektorConfig) | ja | verschlüsselt die Verbindung zwischen Primärsystem und Zugang | bestätigt | gemILF_PS, gemSpec_Kon |
 | IPsec an der Router-Firewall | `ipsecAllowed` (RouterConfig) | erlaubt | UDP 500/4500 für den VPN-Tunnel | plausibel | gemSpec_VPN_ZugD |
 
 Auslegung (2026-11-19, #213): Jeder Rechner mit Fähigkeit `workplace` (PC,
@@ -1032,6 +1033,7 @@ Standardwert (Regelwerk 8), nicht als Verstoß.
 | P-13 | Gateway nicht im eigenen Subnetz | `gateway`, `ip`, `mask` | Fehler | Vereinfachung | keine |
 | P-14 | Gateway gibt es im Netz nicht | `gateway` | Fehler | Vereinfachung | keine |
 | P-15 | Gerät in anderem Subnetz als sein Zugang | `ip`, `mask` | Fehler | plausibel | DVO |
+| P-35 | Lokales Netz überschneidet sich mit der TI | `ip`, `mask` | Fehler | bestätigt | gemSpec_Kon, gemSpec_Net |
 
 P-8 bis P-14 sind allgemeine Netzwerkregeln ohne TI-Bezug. Sie brauchen
 keinen gematik-Beleg.
@@ -1073,6 +1075,8 @@ mit Konfiguration wird geprüft.
 | P-29 | Arbeitsplatz eines Rechners (Fähigkeit `workplace`) keinem Kartenterminal zugeordnet | `workplace` | Fehler | bestätigt | gemILF_PS |
 | P-30 | Kartenterminal nicht gepairt, Karten darin sind unsichtbar | `paired` | Fehler | bestätigt | gemSpec_KT |
 | P-34 | Kartenterminal keinem Arbeitsplatz-Rechner (Fähigkeit `workplace`) zugeordnet | `workplace` | Fehler | plausibel | gemILF_PS |
+| P-36 | Zertifikat der gSMC-K läuft in weniger als 180 Tagen ab | `certExpires`, `simDate` | Warnung | bestätigt | gemSpec_Kon |
+| P-37 | Verbindung zum Zugang ohne TLS | `tlsClients` | Warnung | bestätigt | gemILF_PS, gemSpec_Kon |
 
 Auslegung (2026-11-19, Issue #211): P-34 spiegelt P-29. Es meldet jedes
 Kartenterminal, dessen Arbeitsplatz (ungesetzt = keinem zugeordnet) kein
@@ -1081,6 +1085,15 @@ Topologie gibt es keinen Befund (sonst fehlt nur das Gerät), egal welcher
 Wert gesetzt ist. P-29 meldet entsprechend jeden Rechner mit ungesetztem
 Arbeitsplatz, sobald es ein Kartenterminal gibt. Nur im Modus Erweitert.
 Status: plausibel.
+
+Auslegung (2026-12-23, Issue #284): P-35 vergleicht das Netz jedes Geräts mit
+100.64.0.0/10, dem Adressbereich der TI-Produktivumgebung (gemSpec_Net,
+Tab_Adrkonzept_Produktiv). Die Testumgebung (172.16.0.0/12) ist ein üblicher
+privater Bereich und meldet nichts. P-36 gilt wie P-18 nur für den Konnektor und
+schweigt nach dem Ablauf. P-37 gilt für Konnektor und TI-Gateway und sperrt keine
+Aktion. Dateien ohne `tlsClients` gelten als verschlüsselt. Belege: P-35
+gemSpec_Kon TIP1-A_4759 und gemSpec_Net GS-A_4029-09, P-36 gemSpec_Kon Anhang F,
+P-37 gemILF_PS Kap. 4.1.1.1 und gemSpec_Kon Kap. 2.7.1.
 
 **Geändert gegenüber dem Mockup:** P-16 (statt „Firmware älter als 5“),
 P-17 (3600 s statt 5 Minuten), P-19 (SIS im Parallelbetrieb ist erlaubt,
@@ -1105,7 +1118,7 @@ Entschieden 2026-11-04, geändert 2026-11-13 (siehe unten).
 | **Verbindungen** | alle einzeln | alle einzeln |
 | **Palette** | alle Gerätetypen | alle Gerätetypen |
 | **Anschlüsse und Einstellungen** | Anschlüsse wählt das System (A-3), von den Geräteeinstellungen nur der Arbeitsplatz (PC, Tablet: ID lesen; Kartenterminal: wählen) | Anschlussauswahl beim Verbinden und Geräteeinstellungen (IP-Konfiguration, Abschnitt 8) |
-| **Prüfregeln** | Abschnitt 9 ohne „nur Erweitert“ | alle, auch die Prüfregeln „nur Erweitert“ (Adressierung P-8 bis P-15, Betrieb P-16 bis P-30 und P-34), die die Geräteeinstellungen auswerten |
+| **Prüfregeln** | Abschnitt 9 ohne „nur Erweitert“ | alle, auch die Prüfregeln „nur Erweitert“ (Adressierung P-8 bis P-15 und P-35, Betrieb P-16 bis P-30, P-34, P-36 und P-37), die die Geräteeinstellungen auswerten |
 | **Vereinfachte Direktverbindungen** | erlaubt | erlaubt, die Sicherheitsprüfung weist mit einem Hinweis auf den realen Weg hin |
 
 Entschieden 2026-11-13 (ersetzt die Entscheidung vom 2026-11-04): Beide Modi zeigen alle Geräte

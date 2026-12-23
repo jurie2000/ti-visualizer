@@ -136,6 +136,14 @@
     "status": "bestätigt"
   },
   {
+    "field": "tlsClients",
+    "name": "TLS zum Primärsystem",
+    "default": true,
+    "rule": "verschlüsselt die Verbindung zwischen Primärsystem und Zugang",
+    "source": ["gemILF_PS", "gemSpec_Kon"],
+    "status": "bestätigt"
+  },
+  {
     "field": "ipsecAllowed",
     "name": "IPsec an der Router-Firewall",
     "default": true,

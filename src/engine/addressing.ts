@@ -1,7 +1,7 @@
 import type { Catalog, Node, Topology } from "../schema";
 import { zugangOf } from "./paths";
 
-// Prüfregeln des Regelwerks 9, Teil Adressierung (P-8 bis P-15). Eigene Datei,
+// Prüfregeln des Regelwerks 9, Teil Adressierung (P-8 bis P-15, P-35). Eigene Datei,
 // `checks.ts` bindet sie in die Regeltabelle ein. Nur IPv4, ungesetzte
 // Felder sind kein Verstoß (Auslegung 2026-11-11, T-504).
 
@@ -58,6 +58,9 @@ function addressOf(n: Node, c: Catalog) {
   const prefix = prefixOf(maskOf(n, c));
   return ip === undefined || prefix === undefined ? undefined : { ip, prefix };
 }
+
+/** Adressbereich der TI-Produktivumgebung, 100.64.0.0/10 (gemSpec_Net, GS-A_4029). */
+const TI_NET = { ip: parseIp("100.64.0.0") as number, prefix: 10 };
 
 export const ADDRESSING: Record<string, Rule> = {
   "P-8": ({ t }) =>
@@ -147,4 +150,15 @@ export const ADDRESSING: Record<string, Rule> = {
         : [];
     });
   },
+
+  // Zwei Netze überschneiden sich, wenn eines im anderen liegt: Vergleich mit dem kürzeren Präfix.
+  "P-35": ({ t, c }) =>
+    t.nodes
+      .filter((n) => {
+        const a = addressOf(n, c);
+        if (!a) return false;
+        const p = Math.min(a.prefix, TI_NET.prefix);
+        return net(a.ip, p) === net(TI_NET.ip, p);
+      })
+      .map(hit),
 };

@@ -118,6 +118,26 @@ describe("Betrieb: Grundlagen", () => {
   });
 });
 
+describe("P-36, P-37 Konnektor (#284)", () => {
+  it("[P-36] warnt unter 180 Tagen, nach dem Ablauf meldet nur P-18", () => {
+    const am = (certExpires: string) => praxis({ kon: { certExpires } });
+    // simDate 2026-11-01
+    expect(hits(am("2027-04-29"), "P-36")).toHaveLength(1);
+    expect(hits(am("2027-04-30"), "P-36")).toEqual([]);
+    expect(hits(am("2026-10-31"), "P-36")).toEqual([]);
+    expect(hits(am("2026-10-31"), "P-18")).toHaveLength(1);
+    expect(hits(praxis(), "P-36")).toEqual([]);
+  });
+
+  it("[P-37] meldet nur ausgeschaltetes TLS, ungesetzt gilt als eingeschaltet", () => {
+    expect(hits(praxis({ kon: { tlsClients: false } }), "P-37")).toHaveLength(
+      1,
+    );
+    expect(hits(praxis({ kon: { tlsClients: true } }), "P-37")).toEqual([]);
+    expect(hits(praxis(), "P-37")).toEqual([]);
+  });
+});
+
 describe("P-16 bis P-17a Zugang", () => {
   it("[P-16] positiv und negativ", () => {
     expect(hits(praxis({ kon: { updateOk: false } }), "P-16")).toHaveLength(1);

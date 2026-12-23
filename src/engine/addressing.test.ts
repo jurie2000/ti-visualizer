@@ -175,6 +175,19 @@ describe("Adressierung P-8 bis P-15", () => {
     expect(only(u, "P-15")).toEqual([]);
   });
 
+  it("[P-35] Netz im Adressbereich der TI meldet, 192.168 und 172.16 nicht", () => {
+    expect(only(addressed(), "P-35")).toEqual([]);
+    expect(only(withCfg("pc", { ip: "172.16.1.10" }), "P-35")).toEqual([]);
+    expect(only(withCfg("pc", { ip: "100.128.0.10" }), "P-35")).toEqual([]);
+    expect(nodesOf(withCfg("pc", { ip: "100.102.0.10" }), "P-35")).toEqual([
+      ["pc"],
+    ]);
+    // ein größeres Netz, das den Bereich der TI einschließt
+    expect(
+      only(withCfg("pc", { ip: "100.1.0.10", mask: "255.0.0.0" }), "P-35"),
+    ).toHaveLength(1);
+  });
+
   it("[P-8] bis [P-15] melden im Modus Einfach nicht", () => {
     const t = withCfg("pc", { ip: "999.1.1.1", mask: "x", gateway: "y" });
     const pick = (mode: "simple" | "advanced") =>

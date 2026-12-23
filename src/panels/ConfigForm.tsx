@@ -34,6 +34,7 @@ const KIND: Record<string, Kind> = {
   routeTI: "bool",
   paired: "bool",
   updateOk: "bool",
+  tlsClients: "bool",
   ipsecAllowed: "bool",
   mode: "radio",
   pairedWith: "radio",

@@ -327,6 +327,9 @@ export function SimPlayer() {
               <strong>{step.label}</strong>: {step.text}
               {problem && ` ${problem}`}
               {sim.status === "done" && " Ablauf beendet."}
+              {step.tech && (
+                <span className="tiv-sim__tech">Technik: {step.tech}</span>
+              )}
             </>
           ) : null}
         </div>

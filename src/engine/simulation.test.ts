@@ -120,6 +120,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
     const primary = trigger === "mkt" ? "pvs" : trigger;
     const bound = bind(id, trigger);
     expect(bound.map((s) => s.label)).toEqual(flow?.steps.map((s) => s.label));
+    expect(bound.map((s) => s.tech)).toEqual(flow?.steps.map((s) => s.tech));
     const node = (r: string) => (r === "P" ? primary : (ROLE[r] ?? r));
     flow?.steps.forEach((s, i) => {
       const nodes = bound[i]?.nodes ?? [];

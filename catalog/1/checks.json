@@ -128,10 +128,10 @@
   {
     "id": "P-15",
     "name": "Gerät in anderem Subnetz als sein Zugang",
-    "severity": "Fehler",
+    "severity": "Hinweis",
     "onlyAdvanced": true,
-    "explanation": "Das Gerät liegt nicht im Subnetz seines Zugangs (Konnektor oder TI-Gateway) und erreicht ihn deshalb nicht direkt.",
-    "source": ["DVO"],
+    "explanation": "Das Gerät liegt nicht im Subnetz seines Zugangs (Konnektor oder TI-Gateway). Das ist erlaubt, braucht aber eine Route zwischen beiden Netzen.",
+    "source": ["DVO", "gemSpec_Kon"],
     "status": "plausibel"
   },
   {
@@ -140,7 +140,7 @@
     "severity": "Fehler",
     "onlyAdvanced": false,
     "explanation": "Die gSMC-K weist den Konnektor gegenüber der TI aus. Ist ihr Zertifikat abgelaufen, baut der Konnektor keine Verbindung mehr auf.",
-    "source": ["Arch", "gemF_Laufzeitverlaengerung_gSMC-K"],
+    "source": ["Arch", "gemF_Laufzeitverlaengerung_gSMC-K", "gemSpec_Kon"],
     "status": "bestätigt"
   },
   {
@@ -154,10 +154,10 @@
   },
   {
     "id": "P-31",
-    "name": "Kartenterminal mit mehr als einem Zugang gepairt",
+    "name": "Kartenterminal mit mehr als einem Zugang verbunden",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Ein Kartenterminal arbeitet immer nur mit einem Konnektor zusammen. Pairing und direkte Verbindungen dürfen nur auf einen Zugang zeigen.",
+    "explanation": "Ein Kartenterminal darf mit mehreren Konnektoren gepairt sein, aber nur mit einem davon verbunden. Hier hängt es direkt an mehreren Zugängen.",
     "source": ["gemSpec_KT"],
     "status": "bestätigt"
   },
@@ -185,7 +185,7 @@
     "severity": "Fehler",
     "onlyAdvanced": true,
     "explanation": "Fehlt ein kritisches Update nach Ablauf der Frist, baut der Zugang keinen VPN-Tunnel mehr auf. Alle Dienste der TI sind dann nicht erreichbar.",
-    "source": ["Arch"],
+    "source": ["Arch", "gemSpec_Kon"],
     "status": "bestätigt"
   },
   {
@@ -193,7 +193,7 @@
     "name": "Zeitabweichung des Zugangs über 3600 s",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Weicht die Uhr des Zugangs um mehr als 3600 Sekunden von der TI-Zeit ab (NTP_MAX_TIMEDIFFERENCE), geht der Zugang in den Fehlerzustand.",
+    "explanation": "Weicht die Uhr des Zugangs um mehr als 3600 Sekunden von der TI-Zeit ab (NTP_MAX_TIMEDIFFERENCE), geht der Zugang in den Fehlerzustand. Das gilt nur, wenn er online arbeitet.",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -202,7 +202,7 @@
     "name": "Keine Zeitsynchronisation seit 30 Tagen",
     "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "Nach 30 Tagen ohne Zeitsynchronisation warnt der Zugang (NTP_WARN_PERIOD), nach 50 Tagen ist es ein Fehler (NTP_GRACE_PERIOD).",
+    "explanation": "30 Tage nach der ersten erfolglosen Zeitsynchronisation warnt der Zugang (NTP_WARN_PERIOD), nach 50 Tagen ist es ein Fehler (NTP_GRACE_PERIOD). Das gilt nur, wenn er online arbeitet.",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
   },
@@ -229,9 +229,9 @@
     "name": "Router-Firewall blockiert IPsec, deshalb kein VPN-Tunnel",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Der VPN-Tunnel braucht UDP 500 und 4500 (IPsec). Blockiert die Firewall des Routers sie, kommt kein Tunnel zustande. Das TI-Gateway ist ausgenommen.",
+    "explanation": "Der VPN-Tunnel braucht UDP 500 und 4500 sowie ESP (IPsec). Blockiert die Firewall des Routers sie, kommt kein Tunnel zustande. Das TI-Gateway ist ausgenommen.",
     "source": ["gemSpec_VPN_ZugD"],
-    "status": "plausibel"
+    "status": "bestätigt"
   },
   {
     "id": "P-23",
@@ -245,10 +245,10 @@
   {
     "id": "P-24",
     "name": "Gerät in anderem VLAN als der Zugang",
-    "severity": "Fehler",
+    "severity": "Hinweis",
     "onlyAdvanced": true,
-    "explanation": "Geräte und Zugang müssen im selben Segment liegen. Ein anderes VLAN trennt sie, obwohl sie am selben Switch hängen.",
-    "source": ["DVO"],
+    "explanation": "Ein anderes VLAN trennt Gerät und Zugang, obwohl sie am selben Switch hängen. Das ist erlaubt, braucht aber eine Route zwischen den VLANs.",
+    "source": ["DVO", "gemSpec_Kon"],
     "status": "Vereinfachung"
   },
   {
@@ -257,16 +257,16 @@
     "severity": "Fehler",
     "onlyAdvanced": true,
     "explanation": "In Reihe liegt der Zugang zwischen LAN und Router. Das Gateway der Clients muss der Zugang sein, sonst läuft der Verkehr an ihm vorbei.",
-    "source": ["Betriebsarten"],
+    "source": ["Betriebsarten", "gemSpec_Kon"],
     "status": "bestätigt"
   },
   {
     "id": "P-26",
-    "name": "Parallelbetrieb: Gateway eines Clients ist nicht der Router",
+    "name": "Parallelbetrieb: Gateway eines Clients ist weder Router noch Zugang",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Im Parallelbetrieb führt der Router ins Internet. Das Gateway der Clients muss der Router sein.",
-    "source": ["Betriebsarten"],
+    "explanation": "Im Parallelbetrieb führt der Router ins Internet. Das Gateway der Clients ist der Router oder der Zugang, ein anderes Gerät leitet nicht weiter.",
+    "source": ["Betriebsarten", "gemSpec_Kon"],
     "status": "bestätigt"
   },
   {
@@ -274,7 +274,7 @@
     "name": "Parallelbetrieb: Client ohne Route 100.102.0.0/15 über den Zugang",
     "severity": "Fehler",
     "onlyAdvanced": true,
-    "explanation": "Im Parallelbetrieb braucht jeder Client die Route 100.102.0.0/15 über den Zugang, sonst erreicht er offene Fachdienste und WANDA nicht.",
+    "explanation": "Im Parallelbetrieb braucht jeder Client die Route 100.102.0.0/15 über den Zugang, eingetragen am Client oder zentral am Default-Gateway. Sonst erreicht er offene Fachdienste und WANDA nicht.",
     "source": ["gemILF_PS"],
     "status": "bestätigt"
   },
@@ -283,16 +283,16 @@
     "name": "DNS eines Clients ist nicht der Zugang",
     "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "TI-Namen löst der Zugang auf. Mit einem anderen DNS-Server scheitert die Namensauflösung der TI.",
+    "explanation": "TI-Namen löst der Zugang auf. Ein eigener DNS-Server geht nur, wenn er Anfragen nach *.telematik an den Zugang weiterleitet.",
     "source": ["gemILF_PS"],
     "status": "plausibel"
   },
   {
     "id": "P-29",
     "name": "Arbeitsplatz eines Clients keinem Kartenterminal zugeordnet",
-    "severity": "Fehler",
+    "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "Jedem Arbeitsplatz ist im Normalfall ein Kartenterminal zugeordnet. Ohne passendes Terminal findet der Client keine Karten.",
+    "explanation": "Jedem Arbeitsplatz ist im Normalfall ein Kartenterminal zugeordnet. Ohne Terminal arbeitet er weiter, kann aber keine Karten nutzen.",
     "source": ["gemILF_PS"],
     "status": "bestätigt"
   },
@@ -308,9 +308,9 @@
   {
     "id": "P-34",
     "name": "Kartenterminal keinem Arbeitsplatz-Rechner zugeordnet",
-    "severity": "Fehler",
+    "severity": "Hinweis",
     "onlyAdvanced": true,
-    "explanation": "Jedes Kartenterminal gehört zu einem Arbeitsplatz. Ohne Rechner an diesem Arbeitsplatz kann niemand seine Karten nutzen.",
+    "explanation": "Kein Arbeitsplatz-Rechner ist diesem Kartenterminal zugeordnet. Bei gemeinsam genutzten Terminals ist das gewollt, sonst fehlt die Zuordnung.",
     "source": ["gemILF_PS"],
     "status": "plausibel"
   }

@@ -485,7 +485,7 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
     }
   });
 
-  it("#221: TI 2.0 aus der Cloud braucht das Gateway nicht, aber die Internet-Anbindung", () => {
+  it("#221: Der Weg zu ZETA und PoPP aus der Cloud braucht das Gateway nicht, aber die Internet-Anbindung", () => {
     const t = rz();
     t.nodes = t.nodes.filter((n) => n.id !== "gw1");
     t.edges = t.edges.filter((e) => !e.id.includes("gw1"));
@@ -538,11 +538,11 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
       "kisB",
       "pvs1",
     ]);
-    expect(terminalFor(t, "pcB", catalog, "lan")).toEqual({
+    expect(terminalFor(t, "pcB", catalog)).toEqual({
       status: "one",
       terminal: "ktB",
     });
-    expect(terminalFor(t, "pc1", catalog, "lan")).toEqual({
+    expect(terminalFor(t, "pc1", catalog)).toEqual({
       status: "one",
       terminal: "kt1",
     });
@@ -553,15 +553,8 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
     });
     const own = resolvePath(t, "pc1", "kt1", catalog, "local");
     expect(own.ok).toBe(true);
-    expect(terminalFor(t, "pc1", catalog)).toEqual({
-      status: "one",
-      terminal: "kt1",
-    });
     // Die Cloud-Software hat keinen Arbeitsplatz im Netz und löst nichts aus: kein fremdes Terminal.
     expect(terminalFor(t, "pvs1", catalog)).toEqual({ status: "none" });
-    // Der LAN-Weg kreuzt das Internet nie: die Cloud erreicht kein Netz-Kartenterminal.
-    for (const id of ["pvs1", "cloud1"])
-      expect(terminalFor(t, id, catalog, "lan")).toEqual({ status: "none" });
   });
 
   it("#221: Ein nicht netzfähiges Kartenterminal gilt nicht als Netz-Terminal", () => {
@@ -570,7 +563,7 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
     t.edges.push(link("mkt1", "usb0", "pc1", "usb0"));
     t.nodes = t.nodes.filter((n) => n.id !== "kt1");
     t.edges = t.edges.filter((e) => e.id !== "kt1-sw1");
-    expect(terminalFor(t, "pc1", catalog, "lan")).toEqual({ status: "none" });
+    expect(terminalFor(t, "pc1", catalog)).toEqual({ status: "none" });
   });
 
   const flowSteps = (t: Topology, flowId: string, trigger: string) => {
@@ -580,11 +573,11 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
     return bindFlow(flow, from, t, catalog);
   };
 
-  it("[#254] PoPP-Ablauftext: Cloud-Software nennt den Weg über den Cloud-Server", () => {
-    expect(flowSteps(rz(), "popp", "pc1")[0]?.text).toContain("Cloud-Server");
+  it("[#254] PoPP-Ablauftext: Cloud-Software nennt den Weg über das TI-Gateway", () => {
+    expect(flowSteps(rz(), "popp", "pc1")[0]?.text).toContain("TI-Gateway");
   });
 
-  it("#226: Cloud-PVS erreicht das Kartenterminal für ZETA und PoPP über das Internet, ohne TI-Gateway", () => {
+  it("#226: Cloud-PVS erreicht das Kartenterminal für ZETA und PoPP über das TI-Gateway (#274)", () => {
     const t = rz();
     for (const id of ["zeta", "popp"]) {
       const steps = flowSteps(t, id, "pc1");
@@ -594,28 +587,25 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
       ).toEqual([]);
       for (const s of steps) expect(s.nodes.length).toBeGreaterThan(0);
     }
-    const [toKt, fromKt] = flowSteps(t, "zeta", "pc1");
-    const way = ["pvs1", "cloud1", "net", "rt1", "sw1", "kt1"];
-    expect(toKt?.nodes).toEqual(way);
-    expect(fromKt?.nodes).toEqual([...way].reverse());
+    expect(
+      flowSteps(t, "zeta", "pc1")
+        .slice(0, 2)
+        .map((s) => s.nodes),
+    ).toEqual([
+      ["pvs1", "cloud1", "gw1"],
+      ["gw1", "cloud1", "net", "rt1", "sw1", "kt1"],
+    ]);
   });
 
-  it("#226: ZETA und PoPP brauchen kein TI-Gateway am Cloud-Server", () => {
+  it("#274: Ohne TI-Gateway erreicht die Cloud-Software das Kartenterminal nicht", () => {
     const t = rz();
     t.nodes = t.nodes.filter((n) => n.id !== "gw1");
     t.edges = t.edges.filter((e) => !e.ends.some((x) => x.node === "gw1"));
-    for (const id of ["zeta", "popp"]) {
-      const steps = flowSteps(t, id, "pc1");
-      expect(steps.filter((s) => s.problem)).toEqual([]);
-    }
-    expect(flowSteps(t, "zeta", "pc1")[0]?.nodes).toEqual([
-      "pvs1",
-      "cloud1",
-      "net",
-      "rt1",
-      "sw1",
-      "kt1",
-    ]);
+    for (const id of ["zeta", "popp"])
+      expect(
+        flowSteps(t, id, "pc1").some((s) => s.problem),
+        id,
+      ).toBe(true);
   });
 
   it("#226: TI-1.0-Verkehr zum Terminal läuft über den Cloud-Server, auch wenn das Gateway mit dem WAN am Internet hängt", () => {
@@ -735,12 +725,13 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
       }
     });
 
-    it("vor Ort laufen ZETA und PoPP im LAN, ohne Internet und Gateway", () => {
+    it("vor Ort laufen ZETA und PoPP über den Konnektor, ohne Internet (#274)", () => {
       for (const id of ["zeta", "popp"]) {
         const [first] = flowSteps(vorOrt(), id, "pc1");
-        const way = ["pvs1", "pc1", "sw1", "kt1"];
         expect(first?.nodes, id).toEqual(
-          id === "zeta" ? way : [...way].reverse(),
+          id === "zeta"
+            ? ["pvs1", "pc1", "sw1", "kon1"]
+            : ["kt1", "sw1", "kon1", "sw1", "pc1", "pvs1"],
         );
       }
     });
@@ -785,21 +776,11 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
         );
         const nodes = (steps: typeof ort) => steps.flatMap((s) => s.nodes);
         for (const n of other) expect(nodes(rzSteps)).not.toContain(n);
-        // Terminalwege laufen über Internet und Router der Praxis; das Gateway nur, wenn der Ablauf einen Zugang (K) hat
-        const viaGateway = flow?.steps.some(
-          (x) => x.from === "K" || x.to === "K",
-        );
+        // Terminalwege laufen über Gateway, Internet und Router der Praxis (#274)
         for (const s of rzSteps.filter((x) => x.nodes.includes("kt1")))
           expect(s.nodes).toEqual(
-            expect.arrayContaining([
-              "net",
-              "rt1",
-              "sw1",
-              ...(viaGateway ? ["gw1"] : []),
-            ]),
+            expect.arrayContaining(["net", "rt1", "sw1", "gw1"]),
           );
-        if (!viaGateway)
-          for (const s of rzSteps) expect(s.nodes).not.toContain("gw1");
       },
     );
   });

@@ -559,15 +559,27 @@
     "steps": [
       {
         "from": "P",
+        "to": "K",
+        "label": "Signatur mit der SMC-B anfordern",
+        "text": "Das Primärsystem bittet den Konnektor oder das TI-Gateway um eine Signatur mit der SMC-B."
+      },
+      {
+        "from": "K",
         "to": "T",
-        "label": "Authentisierung mit der SMC-B",
-        "text": "Das Primärsystem fordert vom Kartenterminal die Authentisierung mit der SMC-B an: im Praxisnetz über das LAN, aus der Cloud über Cloud-Server und Internet."
+        "label": "SMC-B ansprechen",
+        "text": "Der Konnektor oder das TI-Gateway spricht die SMC-B im Kartenterminal an. Das Kartenterminal nimmt nur seinen gepairten Zugang als Gegenstelle an."
       },
       {
         "from": "T",
+        "to": "K",
+        "label": "Signatur der SMC-B",
+        "text": "Die SMC-B signiert, das Kartenterminal gibt die Signatur zurück."
+      },
+      {
+        "from": "K",
         "to": "P",
-        "label": "SMC-B bestätigt",
-        "text": "Das Kartenterminal bestätigt die Authentisierung gegenüber dem Primärsystem."
+        "label": "Signatur zurück",
+        "text": "Der Konnektor oder das TI-Gateway reicht die Signatur an das Primärsystem weiter."
       },
       {
         "from": "P",
@@ -594,7 +606,7 @@
         "text": "Der ZETA Guard prüft den Token und stellt einen Access Token aus. Er gilt bis Tagesende."
       }
     ],
-    "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
+    "source": ["gemSpec_ZETA", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
     "status": "plausibel"
   },
   {
@@ -605,15 +617,15 @@
         "from": "T",
         "to": "P",
         "label": "eGK-Daten",
-        "text": "Das Kartenterminal liefert die Daten der eGK über das LAN der Praxis an das Primärsystem.",
-        "textCloud": "Das Kartenterminal liefert die Daten der eGK an das Primärsystem im Rechenzentrum: über Router, Internet und Cloud-Server.",
+        "text": "Das Kartenterminal liefert die Daten der eGK über den Konnektor oder das TI-Gateway an das Primärsystem.",
+        "textCloud": "Das Kartenterminal liefert die Daten der eGK über Router, Internet und das TI-Gateway an das Primärsystem im Rechenzentrum.",
         "textNfc": "Die PS-App liest die eGK per NFC am Smartphone und reicht die Kartenkommunikation an den PoPP-Service durch."
       },
       {
         "from": "P",
         "to": "popp",
         "label": "Token anfordern (über das Internet)",
-        "text": "Das Primärsystem beantragt den PoPP-Token über das Internet beim PoPP-Service."
+        "text": "Das Primärsystem beantragt den PoPP-Token über das Internet beim PoPP-Service. Die Einrichtung weist sich mit SMC-B oder HSM-B aus."
       },
       {
         "from": "popp",
@@ -622,7 +634,7 @@
         "text": "Der PoPP-Service bestätigt den Behandlungsfall und stellt den PoPP-Token aus."
       }
     ],
-    "source": ["gemSpec_PoPP_Service", "Info_VSDM2_ZETA_PoPP"],
+    "source": ["gemSpec_PoPP_Service", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
     "status": "plausibel"
   },
   {

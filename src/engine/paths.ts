@@ -3,7 +3,7 @@ import type { Catalog, Node, Topology } from "../schema";
 // Pfadregel nach Regelwerk 6.0:
 // Auslöser → LAN → Zugang → Router/Internet → VPN → Zentrales Netz → Dienst.
 // TI-Gateway: Auslöser → LAN → Router → Gateway → (Zentrales Netz) → Dienst, ohne VPN (#241).
-// TI 2.0: Auslöser → LAN → (Zugang optional) → Router/Internet → ZETA Guard → VSDM 2.0.
+// TI 2.0: Auslöser → LAN → Router/Internet → ZETA Guard → VSDM 2.0, ohne VPN. Karten nur über den Zugang (#274).
 // Die Suche läuft als Breitensuche über (Knoten, Phase). Die Phase erzwingt die
 // Rollenfolge, deshalb kann kein Weg den Zugang oder das VPN auslassen.
 
@@ -20,7 +20,7 @@ export const INTERNET_PAIRS: Record<string, string[]> = {
 
 /**
  * `ti`: Weg bis zum Dienst. `local`: nur bis zur eGK im Kartenterminal (NFDM/eMP).
- * `lan`: nur über das LAN zu einem Netz-Kartenterminal, ohne Zugang (TI 2.0, #215).
+ * `lan`: Cloud-Software zurück zum Arbeitsplatz, ohne Zugang (#229).
  */
 export type PathKind = "ti" | "local" | "lan";
 
@@ -159,7 +159,7 @@ function search(
   const goal = byId.get(target);
   if (!start || !goal || trigger === target) return undefined;
   if (start.fault && !ignoreFaults) return undefined;
-  // Primärsystem und Rechner gehen über den Router ins Internet: TI 2.0 ohne Zugang (#215),
+  // Primärsystem und Rechner gehen über den Router ins Internet: ZETA und PoPP ohne VPN (#274),
   // Cloud-Software mit Gateway im Rechenzentrum, auch für den Weg zum Terminal (#221).
   const lokal = kind !== "lan" && roleOf(start, catalog) === "local";
   // Eigene Praxis: Geräte, die der Auslöser ohne Internet erreicht. Hinter dem Gateway
@@ -209,7 +209,8 @@ function search(
     const isGoal = n.id === target;
     switch (roleOf(n, catalog)) {
       case "local":
-        if (phase === LAN) return LAN;
+        // Ein Kartenterminal nimmt nur seinen Zugang als Gegenstelle an (#274).
+        if (phase === LAN) return isNetTerminal(start) ? -1 : LAN;
         // Cloud-Software zeigt ihre Daten am Arbeitsplatz über das Internet an (#229).
         return kind === "lan" && phase === INET && isGoal && home.has(n.id)
           ? LAN
@@ -260,10 +261,7 @@ function search(
         return phase === POST || (phase === INET && lokal) ? ZETA : -1;
       case "end":
         if (!isGoal) return -1;
-        if (kind === "lan")
-          return (phase === LAN || phase === INET) && isNetTerminal(n)
-            ? phase
-            : -1;
+        if (kind === "lan") return -1;
         if (kind === "local") return phase === POST ? phase : -1;
         if (direktTi(phase, from)) return ZENTRAL;
         if (phase === VPN || phase === ZENTRAL || phase === ZETA) return phase;
@@ -403,7 +401,6 @@ export function terminalFor(
   topology: Topology,
   trigger: string,
   catalog: Catalogue,
-  kind: "local" | "lan" = "local",
 ): TerminalChoice {
   const slots = new Set(
     catalog.deviceTypes
@@ -432,7 +429,7 @@ export function terminalFor(
     (n) => n.config?.workplace && wps.includes(n.config.workplace),
   );
   const pick = (assigned.length > 0 ? assigned : terminals).filter(
-    (n) => resolvePath(topology, trigger, n.id, catalog, kind).ok,
+    (n) => resolvePath(topology, trigger, n.id, catalog, "local").ok,
   );
   const [first] = pick;
   if (!first) return { status: "none" };
@@ -531,16 +528,4 @@ export function softwareOn(
         take(n.id, false);
     }
   return found;
-}
-
-/** Terminal des Auslösers über den Zugang, sonst über das LAN (TI 2.0 ohne Zugang, #215). */
-export function terminalOf(
-  topology: Topology,
-  trigger: string,
-  catalog: Catalogue,
-): TerminalChoice {
-  const viaZugang = terminalFor(topology, trigger, catalog);
-  return viaZugang.status === "none"
-    ? terminalFor(topology, trigger, catalog, "lan")
-    : viaZugang;
 }

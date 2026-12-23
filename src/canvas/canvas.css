@@ -726,6 +726,14 @@
   line-height: 1.55;
 }
 
+.tiv-sim__tech {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-neutral-700);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
 /* Anschluss-Punkte (T-501): gefüllt = belegt, hohl = frei; Zustand steht auch im Text */
 .tiv-ports-row {
   display: flex;

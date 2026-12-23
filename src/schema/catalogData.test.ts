@@ -358,7 +358,12 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       "mkt>mkt",
       "mkt>P",
     ]);
-    expect(flow("mobkt")?.steps[0]?.label).toContain("Card-to-Card");
+    expect(flow("mobkt")?.steps[0]?.tech).toBe("Card-to-Card");
+  });
+
+  it("[#316] Schritttitel ohne Klammern und Wegkürzel, die Technik steht in `tech`", () => {
+    for (const f of catalog.flows)
+      for (const s of f.steps) expect(s.label, f.id).not.toMatch(/[()→]/);
   });
 
   it("Regelwerk 7: eAU: QES durch das Primärsystem vor dem Versand, Quittung über das Clientmodul (#275)", () => {

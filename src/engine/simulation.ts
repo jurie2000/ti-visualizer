@@ -14,6 +14,7 @@ type Flow = Catalog["flows"][number];
 export interface BoundStep {
   label: string;
   text: string;
+  tech?: string;
   /** Knoten- und Kanten-IDs des Pfads, leer ohne Pfad (siehe `problem`). */
   nodes: string[];
   edges: string[];
@@ -262,6 +263,7 @@ export function bindFlow(
         (reader && s.textReader) ||
         (cloud && s.textCloud) ||
         s.text,
+      ...(s.tech && { tech: s.tech }),
     };
     if (s.from === "E" || s.to === "E") {
       const anchor = bind(s.from === "E" ? s.to : s.from);

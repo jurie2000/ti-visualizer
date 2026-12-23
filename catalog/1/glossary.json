@@ -18,6 +18,18 @@
     "status": "plausibel"
   },
   {
+    "term": "Card-to-Card",
+    "text": "gegenseitige Prüfung zweier Karten, zum Beispiel HBA und eGK",
+    "source": ["gemSpec_MobKT"],
+    "status": "plausibel"
+  },
+  {
+    "term": "CT-API",
+    "text": "Card Terminal Application Programming Interface, Schnittstelle zwischen Primärsystem und Kartenterminal",
+    "source": ["gemSpec_MobKT"],
+    "status": "plausibel"
+  },
+  {
     "term": "DNS",
     "text": "Domain Name System, Namensdienst",
     "source": ["FP"],
@@ -120,6 +132,12 @@
     "status": "plausibel"
   },
   {
+    "term": "ISO 7816",
+    "text": "internationale Norm für Chipkarten mit Kontakten",
+    "source": ["gemSpec_KT"],
+    "status": "plausibel"
+  },
+  {
     "term": "KIM",
     "text": "Kommunikation im Medizinwesen, sicherer E-Mail-Dienst",
     "source": ["FP"],
@@ -153,6 +171,18 @@
     "term": "LIS",
     "text": "Labor-Informationssystem",
     "source": ["FP"],
+    "status": "plausibel"
+  },
+  {
+    "term": "Matrix",
+    "text": "offenes Protokoll für Kurznachrichten, Grundlage des TI-Messengers",
+    "source": ["gemSpec_TI-M_Basis"],
+    "status": "plausibel"
+  },
+  {
+    "term": "mTLS",
+    "text": "Mutual Transport Layer Security, verschlüsselte Verbindung, bei der sich beide Seiten ausweisen",
+    "source": ["gemSpec_CM_KOMLE"],
     "status": "plausibel"
   },
   {
@@ -204,6 +234,12 @@
     "status": "plausibel"
   },
   {
+    "term": "POP3",
+    "text": "Post Office Protocol Version 3, Protokoll zum Abholen von E-Mails",
+    "source": ["gemSpec_CM_KOMLE"],
+    "status": "plausibel"
+  },
+  {
     "term": "PoPP",
     "text": "Proof of Patient Presence, Nachweis der Anwesenheit der versicherten Person",
     "source": ["FP"],
@@ -234,9 +270,27 @@
     "status": "plausibel"
   },
   {
+    "term": "SICCT",
+    "text": "Secure Interoperable ChipCard Terminal, Protokoll zwischen Zugang und Kartenterminal",
+    "source": ["gemSpec_KT"],
+    "status": "plausibel"
+  },
+  {
     "term": "SMC-B",
     "text": "Security Module Card Typ B, Institutionskarte",
     "source": ["FP"],
+    "status": "plausibel"
+  },
+  {
+    "term": "SMTP",
+    "text": "Simple Mail Transfer Protocol, Protokoll zum Senden von E-Mails",
+    "source": ["gemSpec_CM_KOMLE"],
+    "status": "plausibel"
+  },
+  {
+    "term": "SOAP",
+    "text": "Simple Object Access Protocol, Protokoll für Aufrufe zwischen Programmen, hier vom Primärsystem an den Zugang",
+    "source": ["gemSpec_Kon"],
     "status": "plausibel"
   },
   {
@@ -261,6 +315,12 @@
     "term": "USB",
     "text": "Universal Serial Bus, Steckverbindung für Zubehör",
     "source": ["FP"],
+    "status": "plausibel"
+  },
+  {
+    "term": "VAU",
+    "text": "Vertrauenswürdige Ausführungsumgebung, geschützter Bereich im Fachdienst, in dem Daten verarbeitet werden",
+    "source": ["gemSpec_FD_eRp"],
     "status": "plausibel"
   },
   {

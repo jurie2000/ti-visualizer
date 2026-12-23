@@ -6,7 +6,6 @@ import {
   resolvePath,
   softwareOn,
   terminalFor,
-  terminalOf,
   zugangOf,
   type PathResult,
 } from "./paths";
@@ -92,6 +91,15 @@ function needZugang(ctx: Ctx): string | undefined {
   );
 }
 
+const canHold = (ctx: Ctx) =>
+  ctx.terminals.length > 0 ||
+  caps(ctx.catalog, ctx.trigger).some(
+    (c) => c === "cardSlots" || c === "nfcCard",
+  );
+
+/** Ohne Zugang ist kein Kartenterminal nutzbar (#274): dann nennt die Begründung den Zugang. */
+const keinHalter = (ctx: Ctx) => (canHold(ctx) ? undefined : needZugang(ctx));
+
 // Karte X (6.1): steckt im Auslöser selbst (NFC, mobiles KT) oder in einem
 // Terminal des Zugangs. Karten dürfen auf verschiedene Terminals verteilt sein.
 function needCard(
@@ -112,14 +120,12 @@ function needCard(
     );
     if (hidden)
       return `${nameOf(ctx, hidden.id)} ist nicht gepairt, die ${CARD_NAMES[kind]} ist unsichtbar (P-30).`;
-    const canHold =
-      ctx.terminals.length > 0 ||
-      caps(ctx.catalog, ctx.trigger).some(
-        (c) => c === "cardSlots" || c === "nfcCard",
-      );
-    return canHold
-      ? `Keine ${CARD_NAMES[kind]} gesteckt.`
-      : "Kein Kartenterminal erreichbar.";
+    return (
+      keinHalter(ctx) ??
+      (canHold(ctx)
+        ? `Keine ${CARD_NAMES[kind]} gesteckt.`
+        : "Kein Kartenterminal erreichbar.")
+    );
   }
   const fits = plugged.filter(
     (h) =>
@@ -212,7 +218,7 @@ function unmet(ctx: Ctx, e: Expr): string | undefined {
           ),
         )
           ? undefined
-          : "Kein PoPP-Token für diese eGK ausgestellt.";
+          : (keinHalter(ctx) ?? "Kein PoPP-Token für diese eGK ausgestellt.");
       }
       case "hsmb": {
         // Regelwerk 6.1: HSM-B im TI-Gateway, der Software zugeordnet, Gateway erreichbar (K-10, #254)
@@ -362,22 +368,6 @@ export function availableActions(
     for (const n of topology.nodes)
       if (caps(catalog, n).includes("zugang")) groups.set(n.id, []);
   if (groups.size === 0) groups.set(undefined, []);
-  // Ohne Zugang erreicht der Auslöser Netz-Kartenterminals über das LAN (TI 2.0, #215).
-  // Die Gruppe kommt zuletzt, damit die Begründungen der anderen vorgehen.
-  if (choice?.status === "none") {
-    const lan = terminalFor(topology, node.id, catalog, "lan");
-    const lanIds =
-      lan.status === "one"
-        ? [lan.terminal]
-        : lan.status === "choose"
-          ? lan.candidates
-          : [];
-    const have = groups.get(undefined) ?? [];
-    const extra = topology.nodes.filter(
-      (n) => lanIds.includes(n.id) && !have.some((h) => h.id === n.id),
-    );
-    if (extra.length > 0) groups.set(undefined, [...have, ...extra]);
-  }
 
   return catalog.actions
     .filter((a) => types.some((t) => offers(a.offeredBy, catalog, t)))
@@ -456,7 +446,7 @@ export function issueToken(
       ...topology,
       tokens: { ...topology.tokens, zeta: topology.simDate },
     };
-  const choice = terminalOf(topology, trigger.id, catalog);
+  const choice = terminalFor(topology, trigger.id, catalog);
   const holders = [
     trigger.id,
     terminal ?? (choice.status === "one" ? choice.terminal : undefined),

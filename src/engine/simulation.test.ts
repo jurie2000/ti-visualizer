@@ -91,6 +91,7 @@ const TRIGGER: Record<string, string> = {
   cardlinkVsdm: "cardlink",
   mobkt: "mkt",
   appErezept: "erpapp",
+  appErezeptEgk: "erpapp",
   appEpa: "epaapp",
 };
 const ROLE: Record<string, string> = { K: "kon", T: "kt" };
@@ -130,9 +131,9 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
     });
   });
 
-  it("[#254] PoPP-Ablauftext am Arbeitsplatz mit Kartenterminal nennt das LAN, nicht NFC", () => {
+  it("[#254] PoPP-Ablauftext am Arbeitsplatz mit Kartenterminal nennt den Zugang, nicht NFC", () => {
     const text = bind("popp", "pvs")[0]?.text;
-    expect(text).toContain("LAN der Praxis");
+    expect(text).toContain("Konnektor oder das TI-Gateway");
     expect(text).not.toContain("NFC");
   });
 
@@ -168,7 +169,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
   });
 
   it("P→E-Rezept-FD läuft über Zugang und VPN-Zugangsdienst (6.0)", () => {
-    const step = bind("erezept", "pvs")[4];
+    const step = bind("erezept", "pvs")[1];
     expect(step?.nodes).toContain("kon");
     expect(step?.nodes).toContain("vpn");
     expect(step?.edges).toHaveLength((step?.nodes.length ?? 0) - 1);
@@ -241,7 +242,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
       ...t,
       nodes: t.nodes.map((n) => (n.id === "mkt" ? { ...n, fault: true } : n)),
     };
-    const direct = bind("erezept", "pvs", wired)[5];
+    const direct = bind("erezept", "pvs", wired)[2];
     expect(direct?.nodes).not.toEqual(["pvs", "erp"]);
     expect(bind("mobkt", "mkt", down)[1]?.nodes).toEqual([]);
   });

@@ -1017,14 +1017,6 @@
     "capabilities": [],
     "ports": [
       {
-        "id": "ti",
-        "name": "TI-Zugang",
-        "kind": "ti",
-        "multi": true,
-        "source": ["Arch", "gemSpec_Net"],
-        "status": "bestätigt"
-      },
-      {
         "id": "net",
         "name": "Internet",
         "kind": "net",
@@ -1133,14 +1125,6 @@
     "capabilities": [],
     "ports": [
       {
-        "id": "ti",
-        "name": "TI-Zugang",
-        "kind": "ti",
-        "multi": true,
-        "source": ["Arch", "gemSpec_Net"],
-        "status": "bestätigt"
-      },
-      {
         "id": "net",
         "name": "Internet",
         "kind": "net",
@@ -1225,14 +1209,6 @@
     "placeable": true,
     "capabilities": [],
     "ports": [
-      {
-        "id": "ti",
-        "name": "TI-Zugang",
-        "kind": "ti",
-        "multi": true,
-        "source": ["Arch", "gemSpec_Net"],
-        "status": "bestätigt"
-      },
       {
         "id": "net",
         "name": "Internet",

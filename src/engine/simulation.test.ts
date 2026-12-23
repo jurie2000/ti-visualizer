@@ -131,9 +131,9 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
     });
   });
 
-  it("[#254] PoPP-Ablauftext am Arbeitsplatz mit Kartenterminal nennt das LAN, nicht NFC", () => {
+  it("[#254] PoPP-Ablauftext am Arbeitsplatz mit Kartenterminal nennt den Zugang, nicht NFC", () => {
     const text = bind("popp", "pvs")[0]?.text;
-    expect(text).toContain("LAN der Praxis");
+    expect(text).toContain("Konnektor oder das TI-Gateway");
     expect(text).not.toContain("NFC");
   });
 

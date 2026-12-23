@@ -3,7 +3,7 @@ import { create } from "zustand";
 export type Theme = "light" | "dark";
 export type Mode = "simple" | "advanced";
 
-/** Einstellungen laut plan.md „Was gespeichert wird“. Speichern und Autosave folgen in P3. */
+/** Einstellungen, die auf Wunsch in der Datei mitgespeichert werden (Architektur 3.1). */
 export interface SettingsState {
   theme: Theme;
   mode: Mode;

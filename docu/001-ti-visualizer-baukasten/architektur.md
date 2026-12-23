@@ -1,6 +1,6 @@
 # Architektur 001: TI Visualizer
 
-**Stand:** 2026-11-04 · **Bezug:** [regelwerk.md](./regelwerk.md)
+**Stand:** 2026-12-23 · **Bezug:** [regelwerk.md](./regelwerk.md)
 
 Die Diagramme sind in [Mermaid](https://mermaid.js.org/) geschrieben.
 GitHub zeigt sie direkt als Grafik an. Lokal geht das zum Beispiel mit der
@@ -474,28 +474,33 @@ sequenceDiagram
 
 ## 5. CI/CD-Pipeline
 
-Stufen siehe `.github/workflows/`.
-Deploy nur auf `main` und nur, wenn alles grün ist.
-Die Browser-Tests laufen in CI und Deploy nur in Chromium und ohne Tests mit dem Tag `@nightly`. Der Nightly-Lauf (`nightly.yml`) führt zusätzlich Firefox, WebKit und die `@nightly`-Tests aus.
+Die Stufen stehen in `.github/workflows/`. `_pipeline.yml` enthält die
+Stufen 1 bis 5, `ci.yml` startet sie für jeden Pull Request, `deploy.yml` für
+jeden Push auf `main`. Veröffentlicht wird nur von `main` und nur, wenn alles
+grün ist.
+
+Die Browser-Tests laufen in CI und Deploy auf drei Jobs verteilt, nur in
+Chromium und ohne Tests mit dem Tag `@nightly`. `nightly.yml` führt jede Nacht
+zusätzlich Firefox, WebKit und die `@nightly`-Tests aus.
 
 ```mermaid
 flowchart LR
-    trigger(["Push / Pull Request"])
+    trigger(["Pull Request / Push auf main"])
 
     subgraph s1["1 Statische Prüfung"]
-        lint["ESLint · Prettier · tsc · gitleaks<br/>ab P1: dependency-cruiser"]
+        lint["ESLint · Prettier · tsc<br/>dependency-cruiser · gitleaks"]
     end
     subgraph s2["2 Unit-Tests"]
-        unit["Vitest + Coverage<br/>ab P1: Property-based Tests,<br/>jede Regel hat einen Test"]
+        unit["Vitest + Coverage<br/>Property-based Tests<br/>Abgleich Regelwerk und Katalog"]
     end
     subgraph s3["3 Sonar"]
         sonar["SonarQube Cloud<br/>Quality Gate"]
     end
     subgraph s4["4 Build-Test"]
-        build["vite build · CSP<br/>Bundle-Größe"]
+        build["vite build<br/>Bundle-Größe · CSP"]
     end
     subgraph s5["5 E2E"]
-        e2e["Playwright mit Axe<br/>ab P3: Injection-Suite"]
+        e2e["Playwright mit Axe<br/>Injection- und Fuzz-Tests"]
     end
     subgraph s6["6 Deploy (nur main)"]
         deploy["GitHub Pages<br/>+ Smoke-Test"]
@@ -513,8 +518,8 @@ flowchart LR
     gate -- "nein, PR" --> pr["Status am PR<br/>Merge gesperrt bis grün"]
 
     dependabot(["Dependabot wöchentlich"]) -.-> trigger
-    trigger -.-> codeql(["CodeQL extended<br/>parallel, kein Pflicht-Check"])
-    optional["optional nach P7:<br/>Stryker, Lighthouse,<br/>Dependency-Track, ZAP, Scorecard"]
+    trigger -.-> codeql(["CodeQL extended<br/>parallel zur Pipeline"])
+    nightly(["Nightly<br/>Chromium, Firefox, WebKit"])
 ```
 
 ## 6. Simulation

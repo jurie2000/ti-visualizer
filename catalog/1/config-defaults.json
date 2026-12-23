@@ -27,8 +27,8 @@
     "field": "gateway",
     "name": "Gateway der Clients",
     "default": null,
-    "rule": "Reihe: Zugang. Parallel: Router",
-    "source": ["Betriebsarten", "DVO"],
+    "rule": "Reihe: Zugang. Parallel: Router, der Zugang ist auch erlaubt",
+    "source": ["Betriebsarten", "DVO", "gemSpec_Kon"],
     "status": "bestätigt"
   },
   {
@@ -43,7 +43,7 @@
     "field": "dns",
     "name": "DNS der Clients",
     "default": null,
-    "rule": "TI-Namen löst der Zugang auf. Wegen Rückbau von Split-DNS (C_12389) neu zu prüfen",
+    "rule": "TI-Namen löst der Zugang auf, ein eigener DNS-Server leitet *.telematik an ihn weiter. Wegen Rückbau von Split-DNS (C_12389) neu zu prüfen",
     "source": ["gemILF_PS"],
     "status": "plausibel"
   },
@@ -75,8 +75,8 @@
     "field": "vlan",
     "name": "VLAN",
     "default": "TI",
-    "rule": "Geräte müssen im selben Segment wie der Zugang liegen",
-    "source": ["DVO"],
+    "rule": "Geräte liegen im selben Segment wie der Zugang, sonst brauchen sie eine Route",
+    "source": ["DVO", "gemSpec_Kon"],
     "status": "Vereinfachung"
   },
   {
@@ -139,8 +139,8 @@
     "field": "ipsecAllowed",
     "name": "IPsec an der Router-Firewall",
     "default": true,
-    "rule": "UDP 500/4500 für den VPN-Tunnel",
+    "rule": "UDP 500/4500 und ESP für den VPN-Tunnel",
     "source": ["gemSpec_VPN_ZugD"],
-    "status": "plausibel"
+    "status": "bestätigt"
   }
 ]

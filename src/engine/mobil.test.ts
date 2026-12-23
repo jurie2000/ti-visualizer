@@ -165,13 +165,16 @@ describe("Dienst-Smartphone (#254)", () => {
     );
     expect(steps.every((s) => !s.problem)).toBe(true);
     expect(steps[0]?.nodes.at(-1)).toBe("gateway-1");
-    expect(steps[1]?.nodes).toEqual([
-      "pvs-1",
-      "mobil-1",
-      "internet-1",
-      "gateway-1",
-      "epa-1",
-    ]);
+    expect(steps[1]?.nodes.at(-1)).toBe("idp-1");
+    // PoPP-Token als Befugnis einstellen, dann der Zugriff (#275)
+    for (const i of [3, 4])
+      expect(steps[i]?.nodes).toEqual([
+        "pvs-1",
+        "mobil-1",
+        "internet-1",
+        "gateway-1",
+        "epa-1",
+      ]);
   });
 
   it("[V-21] Smartphone direkt an ZETA Guard ist verboten, an das Internet erlaubt", () => {
@@ -251,6 +254,7 @@ describe("Dienst-Smartphone (#254)", () => {
         "Das HSM-B ist keiner Software dieses Geräts zugeordnet.",
       ],
       ["Gateway ausgefallen", faulty, "ist ausgefallen."],
+      ["IDP fehlt", without(basis, "idp-1"), "fehlt in der Topologie."],
       ["ePA fehlt", without(basis, "epa-1"), "fehlt in der Topologie."],
       [
         "Gateway ohne Internetkante",

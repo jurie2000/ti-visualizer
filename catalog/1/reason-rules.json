@@ -17,18 +17,7 @@
       ]
     },
     "b": {
-      "types": [
-        "vsdm",
-        "erp",
-        "kim",
-        "tim",
-        "epa",
-        "dns",
-        "ntp",
-        "vzd",
-        "tsl",
-        "idpsek"
-      ]
+      "types": ["vsdm", "erp", "kim", "epa", "dns", "ntp", "vzd", "tsl", "ksr"]
     },
     "message": "Ein Primärsystem darf nicht direkt mit einem Fachdienst verbunden werden. Der Zugang zur TI läuft über Konnektor oder TI-Gateway.",
     "source": ["Arch", "gemILF_PS"],
@@ -104,7 +93,7 @@
       "types": ["switch", "router", "ap", "fw"]
     },
     "b": {
-      "types": ["vsdm", "erp", "kim", "tim", "epa"]
+      "types": ["vsdm", "erp", "kim", "epa"]
     },
     "message": "Das lokale Netz erreicht Fachdienste nur über Konnektor oder TI-Gateway.",
     "source": ["Arch"],
@@ -130,8 +119,8 @@
     "b": {
       "types": ["vsdm", "erp", "kim", "tim", "epa", "popp"]
     },
-    "message": "Fachdienste werden nicht direkt miteinander verbunden. Sie hängen am Zentralen Netz.",
-    "source": ["Arch"],
+    "message": "Fachdienste werden nicht direkt miteinander verbunden. Sie sind über das Zentrale Netz oder das Internet erreichbar.",
+    "source": ["Arch", "gemSpec_PoPP_Service", "gemSpec_TI-Messenger-FD"],
     "status": "bestätigt"
   },
   {
@@ -217,13 +206,9 @@
   },
   {
     "id": "V-16",
-    "a": {
-      "types": ["dns", "ntp", "vzd", "tsl", "idpsek"]
-    },
-    "b": {
-      "types": ["switch", "router", "ap", "fw"]
-    },
-    "message": "Zentrale Dienste der TI liegen im Zentralen Netz und sind nur über den VPN-Zugangsdienst erreichbar.",
+    "a": { "types": ["dns", "ntp", "vzd", "tsl", "ksr"] },
+    "b": { "types": ["switch", "router", "ap", "fw"] },
+    "message": "Zentrale Dienste der TI liegen im Zentralen Netz und sind nur über Konnektor oder TI-Gateway erreichbar.",
     "source": ["Arch", "gemSpec_Net"],
     "status": "bestätigt"
   },
@@ -251,15 +236,11 @@
   },
   {
     "id": "V-18",
-    "a": {
-      "types": ["kt", "mkt", "cardlink"]
-    },
-    "b": {
-      "types": ["kt", "mkt", "cardlink"]
-    },
-    "message": "Kartenterminals werden nicht hintereinander geschaltet. Jedes spricht direkt mit dem Konnektor.",
+    "a": { "types": ["kt", "mkt", "cardlink"] },
+    "b": { "types": ["kt", "mkt", "cardlink"] },
+    "message": "Kartenterminals werden nicht hintereinander geschaltet.",
     "source": ["gemSpec_KT"],
-    "status": "bestätigt"
+    "status": "plausibel"
   },
   {
     "id": "V-19",
@@ -315,5 +296,33 @@
     "message": "Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet.",
     "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP", "gemSpec_PoPP_Service"],
     "status": "plausibel"
+  },
+  {
+    "id": "V-22",
+    "a": {
+      "types": [
+        "pvs",
+        "kis",
+        "avs",
+        "pflege",
+        "pc",
+        "server",
+        "tab",
+        "ris",
+        "lis",
+        "cloud",
+        "mobil",
+        "switch",
+        "router",
+        "ap",
+        "fw"
+      ]
+    },
+    "b": {
+      "types": ["tim", "idpsek"]
+    },
+    "message": "TI-Messenger-Fachdienst und sektoralen IDP erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet.",
+    "source": ["gemSpec_TI-Messenger-FD", "gemSpec_IDP_Sek"],
+    "status": "bestätigt"
   }
 ]

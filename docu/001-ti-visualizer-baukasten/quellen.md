@@ -77,6 +77,7 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 |---|---|---|
 | [Fachportal: VSDM](https://fachportal.gematik.de/anwendungen/versichertenstammdaten-management) | Versichertenstammdatenmanagement | `vsdm`, Ablauf `vsdm` |
 | [Systemlösung VSDM (gemSysL_VSDM V1.5.0)](https://www.ina.gematik.de/fileadmin/user_upload/gemSysL_VSDM_V1.5.0.pdf) | ReadVSD, Prüfungsnachweis, SMC-B/HBA als Eingabe | Ablauf `vsdm` |
+| [Schnittstellenspezifikation Transport VSDM (gemSpec_SST_VSDM)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_SST_VSDM/latest/) | Intermediär zwischen Zugang und VSDM-Fachdiensten | Protokoll Zugang ↔ VSDM |
 | [Spezifikation VSDM 2.0](https://gemspec.gematik.de/docs/gemSpec/gemSpec_VSDM_2/latest/) | VSDM 2.0, Abruf nur mit PoPP-Token, über Zero Trust | `vsdm`, PoPP |
 | [Spezifikation PoPP-Service](https://gemspec.gematik.de/docs/gemSpec/gemSpec_PoPP_Service/latest/) | Nachweis des Behandlungskontexts, löst VSDM-Prüfungsnachweis ab | PoPP (neu) |
 | [gematik News: Spezifikation PoPP-Dienst](https://www.gematik.de/newsroom/news-detail/gruenes-licht-fuer-spezifikation-des-popp-dienstes) | Einordnung PoPP | PoPP (neu) |
@@ -99,10 +100,12 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 | [Spezifikation KOM-LE-Fachdienst (gemSpec_FD_KOMLE)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_FD_KOMLE/latest/) | KIM-Fachdienst | `kim` |
 | [Fachverfahren und Dienstkennungen KIM](https://fachportal.gematik.de/test-und-serviceprodukte/fachverfahren-und-dienstkennungen-kim) | eAU-Dienstkennungen, Empfänger Krankenkasse | Ablauf `eau`, Krankenkasse (neu) |
 | [gematik-Pressemitteilung eAU](https://www.gematik.de/newsroom/news-detail/pressemitteilung-krankmeldung-an-krankenkasse-jetzt-digital) | eAU per KIM an die Krankenkasse, Adresse über IK | Ablauf `eau` |
+| [KBV: Technische Anlage eAU](https://update.kbv.de/ita-update/DigitaleMuster/eAU/KBV_ITA_VGEX_Technische_Anlage_eAU.pdf) | Signatur und Versand der eAU durch das Primärsystem (P4-01, P5-02) | Ablauf `eau` |
 | [gematik: TI-Messenger](https://www.gematik.de/anwendungen/ti-messenger) | TI-Messenger im Überblick | `tim` |
 | [Fachportal: TI-Messenger](https://fachportal.gematik.de/anwendungen/ti-messenger) | Registrierung von Organisationen per SMC-B | TIM-Aktion |
 | [gematik: Pflege-FAQ](https://www.gematik.de/pflege/faq) | TI-Anbindung und Anwendungen in der Pflege | `pflege` |
 | [Spezifikation TI-Messenger Basis (gemSpec_TI-M_Basis)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_Basis/latest/) | Matrix-Protokoll, Föderation über den VZD | `tim`, Ablauf `tim` |
+| [Spezifikation TI-Messenger-Fachdienst (gemSpec_TI-Messenger-FD)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-Messenger-FD/latest/) | Erreichbarkeit des Fachdienstes über das Internet | V-9, V-22 |
 
 ## 6. Identität, Verzeichnis und PKI
 

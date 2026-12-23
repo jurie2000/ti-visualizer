@@ -200,6 +200,11 @@
     "url": "https://www.ina.gematik.de/fileadmin/user_upload/gemSysL_VSDM_V1.5.0.pdf"
   },
   {
+    "id": "gemSpec_SST_VSDM",
+    "title": "Schnittstellenspezifikation Transport VSDM (gemSpec_SST_VSDM)",
+    "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_SST_VSDM/latest/"
+  },
+  {
     "id": "gemSpec_VSDM_2",
     "title": "Spezifikation VSDM 2.0",
     "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_VSDM_2/latest/"
@@ -310,6 +315,11 @@
     "url": "https://www.gematik.de/newsroom/news-detail/pressemitteilung-krankmeldung-an-krankenkasse-jetzt-digital"
   },
   {
+    "id": "KBV_eAU",
+    "title": "KBV: Technische Anlage eAU",
+    "url": "https://update.kbv.de/ita-update/DigitaleMuster/eAU/KBV_ITA_VGEX_Technische_Anlage_eAU.pdf"
+  },
+  {
     "id": "gematik_TIM",
     "title": "gematik: TI-Messenger",
     "url": "https://www.gematik.de/anwendungen/ti-messenger"
@@ -328,6 +338,11 @@
     "id": "gemSpec_TI-M_Basis",
     "title": "Spezifikation TI-Messenger Basis (gemSpec_TI-M_Basis)",
     "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_Basis/latest/"
+  },
+  {
+    "id": "gemSpec_TI-Messenger-FD",
+    "title": "Spezifikation TI-Messenger-Fachdienst (gemSpec_TI-Messenger-FD)",
+    "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-Messenger-FD/latest/"
   },
   {
     "id": "gemSpec_IDP_FD",

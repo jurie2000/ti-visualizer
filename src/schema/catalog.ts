@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Topology } from "./topology";
 
-// Zod-Schemas des Katalogs (D13, plan.md „Katalog“). Alle Objekte sind strikt,
+// Zod-Schemas des Katalogs (D13). Alle Objekte sind strikt,
 // damit Tippfehler in den JSON-Dateien auffallen (D5).
 
 const Id = z.string().min(1);
@@ -27,7 +27,7 @@ const Selector = z.union([
 ]);
 export type Selector = z.infer<typeof Selector>;
 
-/** Deklarativer Ausdruck für Voraussetzungen und Prüfregeln, kein Code (plan.md). */
+/** Deklarativer Ausdruck für Voraussetzungen und Prüfregeln, kein Code. */
 export type Expr =
   | { all: Expr[] }
   | { any: Expr[] }
@@ -281,7 +281,7 @@ export const checks = z.array(
   }),
 );
 
-/** Ein Preset ist eine fertige Topologie im Format der Dateien (plan.md, „Presets“). */
+/** Ein Preset ist eine fertige Topologie im Format der Dateien. */
 export const presets = z.array(
   z.strictObject({ id: Id, topology: Topology, ...sourced }),
 );

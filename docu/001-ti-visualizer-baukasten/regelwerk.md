@@ -1,13 +1,8 @@
 # Regelwerk 001: Kombinationsregeln der TI-Komponenten
 
-**Status:** Überarbeitet am 2026-11-04 nach dem Prüfbericht
-(Fable). Ausgangsbasis waren die
-Regeln aus dem Mockup (`design/mockup/TI Visualizer.dc.html`) und die
-freigegebene Matrix der ursprünglichen Spec. Alle Regeln sind jetzt mit
-mindestens einer offiziellen Quelle belegt oder ausdrücklich als
-Vereinfachung bzw. offen markiert. Fachlich freigegeben durch Justin am
-2026-11-05.
-**Bezug:** Spec FR-4, FR-7, FR-14, FR-17 bis FR-21, FR-23
+**Stand:** 2026-12-23. Jede Regel hat mindestens eine Quelle oder ist
+ausdrücklich als Vereinfachung oder offen markiert.
+**Bezug:** [architektur.md](./architektur.md) · [GitHub-Issues](https://github.com/jurie2000/ti-visualizer/issues)
 **Quellen:** [quellen.md](./quellen.md)
 
 ## Zweck und Aufbau
@@ -19,7 +14,7 @@ eine Quelle.
 | Status | Bedeutung |
 |---|---|
 | **bestätigt** | in einer gematik-Quelle ausdrücklich belegt |
-| **plausibel** | aus gematik-Quellen abgeleitet, aber nicht wörtlich belegt. Einträge bis zur Freigabe am 2026-11-05 von Justin fachlich geprüft; neue Einträge brauchen eine eigene Prüfung |
+| **plausibel** | aus gematik-Quellen abgeleitet, aber nicht wörtlich belegt |
 | **Vereinfachung** | für den Lernzweck vereinfacht. Die Quelle beschreibt den echten Sachverhalt |
 | **offen** | noch ohne Beleg oder zu entscheiden |
 
@@ -35,7 +30,8 @@ gematik-Fachportal-Seite zur jeweiligen Anwendung.
 Abschnitte: 1 Gerätetypen · 2 Anschlüsse · 3 Verbindungsarten ·
 4 Verbindungsregeln · 5 Karten · 6 Aktionen · 7 Abläufe ·
 8 Konfiguration · 9 Prüfregeln · 10 Herausforderungen (entfernt) · 11 Modus Einfach
-und Erweitert · 12 Offene Fragen · 13 Presets · 14 Linienführung
+und Erweitert · 12 Offene Fragen · 13 Presets · 14 Linienführung ·
+15 Rückgängig-Leiste · 16 Isometrische Ansicht
 
 ## 1. Gerätetypen
 
@@ -567,7 +563,7 @@ Beschriftung „gesteckt · ISO 7816“, eine per NFC gelesene eGK mit
 
 ### 6.0 Pfadregel
 
-Ein **TI-Pfad** hat immer diese Rollenfolge (Spec FR-8):
+Ein **TI-Pfad** hat immer diese Rollenfolge:
 
 Auslöser → lokale Netzgeräte und Arbeitsplatz (beliebig viele) → **Zugang**
 → Router und Internet (beliebig viele) → **VPN-Zugangsdienst** →
@@ -882,8 +878,9 @@ Topologie (Empfänger von `tim`, Smartphone der versicherten Person bei
 CardLink). Auslegung 2026-11-10: Bei `mobkt` ist `P` das per USB
 verbundene Primärsystem. Ohne Weg nach 6.0 hat ein Schritt keine Knoten.
 „über K→V“ heißt: Das Primärsystem spricht selbst mit dem Dienst, der
-Zugang leitet die Pakete nur durch den VPN-Tunnel weiter. Erklärtexte je
-Schritt stehen im Mockup und werden in den Katalog übernommen.
+Zugang leitet die Pakete nur durch den VPN-Tunnel weiter. Die Texte je
+Schritt stehen in `flows.json`: Titel und Erklärung sind allgemein
+verständlich, Protokolle und Wege stehen im Feld `tech`.
 
 | Ablauf | Schritte (Protokoll) | Status | Quelle |
 |---|---|---|---|
@@ -1318,8 +1315,7 @@ Auslegung (2026-11-14, Issue #168): Der Fokus wandert nach Einfügen auf den neu
 Auslegung (2026-11-14): `waypoints` ist ein optionales Feld, daher bleibt
 `schemaVersion` 1 und eine Migration entfällt. Ältere Dateien sind gültig,
 ältere Programmstände verwerfen das Feld beim Öffnen. Die Koordinaten
-unterliegen demselben Limit wie Geräte (`LIMITS.coord`). `spec.md` und
-`plan.md` liegen nicht im Repo; die Anforderung steht hier und im Issue #137.
+unterliegen demselben Limit wie Geräte (`LIMITS.coord`).
 
 ## 15. Rückgängig-Leiste (Issue #173)
 

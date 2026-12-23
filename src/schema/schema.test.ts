@@ -74,7 +74,7 @@ const nodes = (n: number) =>
   Array.from({ length: n }, (_, i) => ({ ...sw, id: `n${String(i)}` }));
 
 describe("TivFile", () => {
-  it("nimmt die Beispieldatei aus plan.md an", () => {
+  it("nimmt eine vollständige Beispieldatei an", () => {
     const r = TivFile.safeParse(file);
     expect(r.success).toBe(true);
     expect(r.data?.settings?.pinnedPanels).toEqual([]);

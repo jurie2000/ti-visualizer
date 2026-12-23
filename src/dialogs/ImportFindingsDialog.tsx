@@ -2,7 +2,7 @@ import { useOpen } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 
-/** Importbefunde nach dem Öffnen: nichts verschwindet stillschweigend (plan.md). */
+/** Importbefunde nach dem Öffnen: nichts verschwindet stillschweigend. */
 export function ImportFindingsDialog() {
   const findings = useOpen((s) => s.findings);
   const close = () => {

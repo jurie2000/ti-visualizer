@@ -17,7 +17,7 @@
       ]
     },
     "b": {
-      "types": ["vsdm", "erp", "kim", "epa", "dns", "ntp", "vzd", "tsl"]
+      "types": ["vsdm", "erp", "kim", "epa", "dns", "ntp", "vzd", "tsl", "ksr"]
     },
     "message": "Ein Primärsystem darf nicht direkt mit einem Fachdienst verbunden werden. Der Zugang zur TI läuft über Konnektor oder TI-Gateway.",
     "source": ["Arch", "gemILF_PS"],
@@ -206,12 +206,8 @@
   },
   {
     "id": "V-16",
-    "a": {
-      "types": ["dns", "ntp", "vzd", "tsl"]
-    },
-    "b": {
-      "types": ["switch", "router", "ap", "fw"]
-    },
+    "a": { "types": ["dns", "ntp", "vzd", "tsl", "ksr"] },
+    "b": { "types": ["switch", "router", "ap", "fw"] },
     "message": "Zentrale Dienste der TI liegen im Zentralen Netz und sind nur über Konnektor oder TI-Gateway erreichbar.",
     "source": ["Arch", "gemSpec_Net"],
     "status": "bestätigt"
@@ -240,15 +236,11 @@
   },
   {
     "id": "V-18",
-    "a": {
-      "types": ["kt", "mkt", "cardlink"]
-    },
-    "b": {
-      "types": ["kt", "mkt", "cardlink"]
-    },
+    "a": { "types": ["kt", "mkt", "cardlink"] },
+    "b": { "types": ["kt", "mkt", "cardlink"] },
     "message": "Kartenterminals werden nicht hintereinander geschaltet.",
     "source": ["gemSpec_KT"],
-    "status": "bestätigt"
+    "status": "plausibel"
   },
   {
     "id": "V-19",

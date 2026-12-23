@@ -18,6 +18,7 @@ import {
 } from "../store";
 import type { Catalog, Node } from "../schema";
 import { Button } from "../ui/Button";
+import { SourceRefs } from "../ui/SourceRefs";
 
 type Issues = NonNullable<Catalog["actions"][number]["issues"]>;
 
@@ -319,19 +320,24 @@ export function SimPlayer() {
             <Button onClick={closePlayer}>Schließen</Button>
           )}
         </div>
-        <div aria-live="polite" aria-atomic="true" className="tiv-sim__text">
-          {sim.status === "cancelled" ? (
-            "Simulation abgebrochen."
-          ) : step ? (
-            <>
-              <strong>{step.label}</strong>: {step.text}
-              {problem && ` ${problem}`}
-              {sim.status === "done" && " Ablauf beendet."}
-              {step.tech && (
-                <span className="tiv-sim__tech">Technik: {step.tech}</span>
-              )}
-            </>
-          ) : null}
+        <div className="tiv-sim__info">
+          <div aria-live="polite" aria-atomic="true" className="tiv-sim__text">
+            {sim.status === "cancelled" ? (
+              "Simulation abgebrochen."
+            ) : step ? (
+              <>
+                <strong>{step.label}</strong>: {step.text}
+                {problem && ` ${problem}`}
+                {sim.status === "done" && " Ablauf beendet."}
+                {step.tech && (
+                  <span className="tiv-sim__tech">Technik: {step.tech}</span>
+                )}
+              </>
+            ) : null}
+          </div>
+          {step?.refs && sim.status !== "cancelled" && (
+            <SourceRefs refs={step.refs} sources={catalog.sources} />
+          )}
         </div>
       </div>
     </div>

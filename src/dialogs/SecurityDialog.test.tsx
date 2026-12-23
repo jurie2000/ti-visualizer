@@ -127,6 +127,24 @@ describe("SecurityDialog", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  it("[#333] nennt je Befund die Quelle und kennzeichnet Editorregeln", () => {
+    const zugang = praxis.nodes.find((n) => n.type === "kon")?.id ?? "";
+    // Der Ausfall meldet P-1 (Editorregel), die gesperrten Karten melden P-22
+    const t = withNodeFault(zugang);
+    load({
+      ...t,
+      nodes: t.nodes.map((n) => ({
+        ...n,
+        cards: n.cards?.map((c) => ({ ...c, unlocked: false })),
+      })),
+    });
+    render(<SecurityDialog />);
+    const findings = screen.getAllByRole("listitem");
+    const refs = findings.map((x) => x.querySelector(".tiv-refs")?.textContent);
+    expect(refs).toContain("Editorregel ohne externe Quelle");
+    expect(refs.some((r) => r?.startsWith("Quelle: "))).toBe(true);
+  });
+
   it("Direktverbindung im Dialog wählt die Kante", async () => {
     load(praxis);
     render(<SecurityDialog />);

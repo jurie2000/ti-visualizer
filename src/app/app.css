@@ -719,6 +719,13 @@ a.tiv-btn {
   line-height: 1.6;
   color: var(--color-neutral-800);
 }
+/* Quellenzeile zu Schritt oder Regel */
+.tiv-refs {
+  margin: 4px 0 0;
+  color: var(--color-neutral-700);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
 .tiv-detail__list {
   margin: 4px 0 12px;
   padding-left: 18px;

@@ -18,6 +18,16 @@ describe("Echter Katalog: Geräte, Anschlüsse, Quellen (T-103)", () => {
     expect(checkReferences(catalog)).toEqual([]);
   });
 
+  it("[#333] meldet Fundstellen zu Dokumenten, die der Eintrag nicht nennt", () => {
+    const refs = [{ source: "gibt-es-nicht", at: "Kap. 1" }];
+    const flows = catalog.flows.map((f, i) =>
+      i === 0 ? { ...f, refs, steps: f.steps.map((s) => ({ ...s, refs })) } : f,
+    );
+    const errors = checkReferences({ ...catalog, flows });
+    expect(errors).toHaveLength(1 + (flows[0]?.steps.length ?? 0));
+    expect(errors[0]).toMatch(/Quelle zur Fundstelle „gibt-es-nicht“ fehlt/);
+  });
+
   it("jeder Gerätetyp hat genau einen Lexikon-Eintrag (#189)", () => {
     expect(catalog.lexicon.map((e) => e.id).sort()).toEqual(
       catalog.deviceTypes.map((t) => t.id).sort(),

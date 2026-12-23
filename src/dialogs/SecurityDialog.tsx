@@ -4,6 +4,8 @@ import { runChecks, type Finding, type Severity } from "../engine/checks";
 import { useCatalog, useOpen, useSettings, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
+import { SourceRefs } from "../ui/SourceRefs";
+import { refsOf } from "../schema";
 
 // Icon und Wort, nie nur Farbe (D10)
 const ICON: Record<Severity, typeof Info> = {
@@ -62,6 +64,7 @@ function Befunde({ onClose }: { onClose: () => void }) {
       <ul>
         {findings.map((f) => {
           const Icon = ICON[f.severity];
+          const rule = catalog.checks.find((c) => c.id === f.id);
           return (
             <li key={f.key} className="tiv-dwarn" data-severity={f.severity}>
               <Icon aria-hidden="true" />
@@ -71,6 +74,9 @@ function Befunde({ onClose }: { onClose: () => void }) {
                 </strong>
                 <p>{f.explanation}</p>
                 {affected(f) && <p>Betrifft: {affected(f)}</p>}
+                {rule && (
+                  <SourceRefs refs={refsOf(rule)} sources={catalog.sources} />
+                )}
                 {(f.nodes.length > 0 || f.edges.length > 0) && (
                   <Button
                     aria-label={`Auswählen: ${[f.name, affected(f)].filter(Boolean).join(", ")}`}

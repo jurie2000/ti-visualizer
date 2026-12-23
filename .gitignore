@@ -17,3 +17,7 @@ docu/*/spec.md
 docu/*/plan.md
 docu/*/tasks.md
 docu/*/ki-workflow.md
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/

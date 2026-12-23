@@ -103,6 +103,7 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 | [Fachportal: TI-Messenger](https://fachportal.gematik.de/anwendungen/ti-messenger) | Registrierung von Organisationen per SMC-B | TIM-Aktion |
 | [gematik: Pflege-FAQ](https://www.gematik.de/pflege/faq) | TI-Anbindung und Anwendungen in der Pflege | `pflege` |
 | [Spezifikation TI-Messenger Basis (gemSpec_TI-M_Basis)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_Basis/latest/) | Matrix-Protokoll, Föderation über den VZD | `tim`, Ablauf `tim` |
+| [Spezifikation TI-Messenger-Fachdienst (gemSpec_TI-Messenger-FD)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-Messenger-FD/latest/) | Erreichbarkeit des Fachdienstes über das Internet | V-9, V-22 |
 
 ## 6. Identität, Verzeichnis und PKI
 

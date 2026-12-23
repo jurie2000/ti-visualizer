@@ -336,6 +336,8 @@ export const lexicon = z.array(
     connected: Text,
     fault: Text,
     confusion: Text,
+    /** Was die App anders macht als die echte TI (#318). */
+    model: Text.optional(),
     /** Gerätetypen, auf die „Nicht verwechseln mit“ verweist. */
     related: z.array(Id),
     ...sourced,

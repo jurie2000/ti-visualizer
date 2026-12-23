@@ -315,7 +315,7 @@ export const tutorial = z.strictObject({
         ...sourced,
       })
       .refine((st) => st.devices.length > 0 || st.action !== undefined, {
-        message: "Schritt braucht ein Gerät oder eine Aktion",
+        error: "Schritt braucht ein Gerät oder eine Aktion",
       }),
   ),
 });

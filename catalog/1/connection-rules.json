@@ -289,7 +289,7 @@
       "types": ["zentral"]
     },
     "b": {
-      "types": ["dns", "ntp", "vzd", "tsl", "vsdm", "erp", "kim", "epa"]
+      "types": ["dns", "ntp", "vzd", "tsl", "ksr", "vsdm", "erp", "kim", "epa"]
     },
     "source": ["gemSpec_Net", "Arch"],
     "status": "bestätigt"

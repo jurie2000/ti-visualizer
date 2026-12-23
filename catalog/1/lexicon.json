@@ -492,6 +492,18 @@
     "status": "plausibel"
   },
   {
+    "id": "ksr",
+    "short": "Das Lager für Updates von Konnektor und Kartenterminal.",
+    "purpose": "Stellt Update-Pakete für Konnektoren und Kartenterminals bereit. Der Konnektor fragt dort nach neuen Paketen und lädt sie herunter, auch für die mit ihm verbundenen Kartenterminals.",
+    "where": "Zentral in der TI.",
+    "connected": "Zentrales Netz der TI. Der Konnektor erreicht ihn durch den VPN-Tunnel.",
+    "fault": "Neue Updates kommen nicht an. Fehlt ein kritisches Update nach Ablauf der Frist, baut der Konnektor keinen VPN-Tunnel mehr auf.",
+    "confusion": "TSL-Dienst (liefert Vertrauenslisten, keine Updates).",
+    "related": ["kon", "kt", "tsl"],
+    "source": ["gemSpec_Kon", "gemSpec_KT"],
+    "status": "bestätigt"
+  },
+  {
     "id": "idp",
     "short": "Der Anmeldedienst der TI 2.0.",
     "purpose": "Stellt der Praxis den Identity- und Refresh-Token aus, wenn sie sich mit der SMC-B-Signatur ausweist. Mit diesem Token holt sie beim ZETA Guard das Access Token (TI 2.0). Versicherte melden sich über den sektoralen IDP an.",

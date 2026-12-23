@@ -980,6 +980,29 @@
     "status": "bestätigt"
   },
   {
+    "id": "ksr",
+    "abbr": "KSR",
+    "name": "Konfigurationsdienst (KSR)",
+    "description": "Der Konfigurationsdienst stellt Updates für Konnektor und Kartenterminals bereit. Der Konnektor ruft sie über die TI ab.",
+    "category": "zentral",
+    "icon": "layers",
+    "onlyAdvanced": true,
+    "placeable": true,
+    "capabilities": [],
+    "ports": [
+      {
+        "id": "ti",
+        "name": "TI-Zugang",
+        "kind": "ti",
+        "multi": true,
+        "source": ["Arch", "gemSpec_Net"],
+        "status": "bestätigt"
+      }
+    ],
+    "source": ["gemSpec_Kon", "gemSpec_KT"],
+    "status": "bestätigt"
+  },
+  {
     "id": "idp",
     "abbr": "IDP",
     "name": "Identity Provider (IDP)",

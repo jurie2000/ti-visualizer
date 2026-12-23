@@ -129,6 +129,7 @@ Status: Vereinfachung.
 | `ntp` | Zeitdienst | bestätigt | gemSpec_Net |
 | `vzd` | Verzeichnisdienst (FHIR-Directory) | bestätigt | gemSpec_VZD, gemSpec_VZD_FHIR_Directory |
 | `tsl` | TSL-Dienst mit OCSP-Responder | bestätigt | gemSpec_TSL, gemSpec_PKI |
+| `ksr` | Konfigurationsdienst (KSR), liefert Updates für Konnektor und Kartenterminals. Palette nur Erweitert (Abschnitt 11) | bestätigt | gemSpec_Kon (TIP1-A_4834-02, TIP1-A_5153, TIP1-A_6025), gemSpec_KT (TIP1-A_6481) |
 | `idpsek` | Sektoraler IDP (GesundheitsID) | bestätigt | gemSpec_IDP_Sek |
 
 ### 1.7 Fachdienste
@@ -448,7 +449,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
-| Zentrales Netz | DNS, NTP, VZD, TSL/OCSP, VSDM, E-Rezept, KIM, ePA | bestätigt | gemSpec_Net, Arch |
+| Zentrales Netz | DNS, NTP, VZD, TSL/OCSP, KSR, VSDM, E-Rezept, KIM, ePA | bestätigt | gemSpec_Net, Arch |
 | KIM-Fachdienst | Krankenkasse | plausibel (Krankenkasse hat eigenen KIM-Zugang) | KIM-DK, PM eAU |
 | E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | Internet | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis |
 | E-Rezept-App | E-Rezept-FD (direkt) | Vereinfachung: in Wirklichkeit über das Internet | gemSpec_eRp_FdV |
@@ -1103,7 +1104,7 @@ Entschieden 2026-11-04, geändert 2026-11-13 (siehe unten).
 | **Topologie** | dieselbe | dieselbe |
 | **Geräte** | alle | alle |
 | **Verbindungen** | alle einzeln | alle einzeln |
-| **Palette** | alle Gerätetypen | alle Gerätetypen |
+| **Palette** | alle Gerätetypen außer dem KSR | alle Gerätetypen |
 | **Anschlüsse und Einstellungen** | Anschlüsse wählt das System (A-3), von den Geräteeinstellungen nur der Arbeitsplatz (PC, Tablet: ID lesen; Kartenterminal: wählen) | Anschlussauswahl beim Verbinden und Geräteeinstellungen (IP-Konfiguration, Abschnitt 8) |
 | **Prüfregeln** | Abschnitt 9 ohne „nur Erweitert“ | alle, auch die Prüfregeln „nur Erweitert“ (Adressierung P-8 bis P-15, Betrieb P-16 bis P-30 und P-34), die die Geräteeinstellungen auswerten |
 | **Vereinfachte Direktverbindungen** | erlaubt | erlaubt, die Sicherheitsprüfung weist mit einem Hinweis auf den realen Weg hin |
@@ -1119,6 +1120,11 @@ jedem Modus öffnen.
 Auslegung (2026-11-19, #213): Das Feld Arbeitsplatz zeigt auch Einfach, weil
 sonst der Weg PC → Arbeitsplatz → Kartenterminal nicht erklärbar ist. Die
 Prüfregeln P-29 und P-34 bleiben nur Erweitert.
+
+Auslegung (2026-12-23, Issue #279): Der Konfigurationsdienst (KSR) ist die
+einzige Ausnahme bei den Geräten. Die Palette bietet ihn nur in Erweitert an,
+weil er nur für die Prüfregel P-16 (kritisches Update) eine Rolle spielt. Ein
+platzierter KSR bleibt in Einfach sichtbar, der Modus ändert die Topologie nicht.
 
 ## 12. Offene Fragen
 

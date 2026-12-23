@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { categoryColor } from "../canvas/deviceStyle";
-import { useCatalog } from "../store";
+import { useCatalog, useSettings } from "../store";
 import { PaletteGroup } from "./PaletteGroup";
 import { PaletteItem } from "./PaletteItem";
 import "./palette.css";
@@ -23,6 +23,7 @@ const toggled = (set: Set<string>, id: string) => {
 /** Gerätepalette: nach Kategorie gruppiert, einklappbar, anpinnbar, mit Suche. */
 export function Palette({ onAdd, reveal }: Props) {
   const catalog = useCatalog((s) => s.catalog);
+  const advanced = useSettings((s) => s.mode === "advanced");
   const [query, setQuery] = useState("");
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [pinned, setPinned] = useState<Set<string>>(new Set());
@@ -47,6 +48,7 @@ export function Palette({ onAdd, reveal }: Props) {
     const devices = catalog.deviceTypes.filter(
       (d) =>
         d.placeable &&
+        (advanced || !d.onlyAdvanced) &&
         (!q ||
           d.name.toLowerCase().includes(q) ||
           d.abbr.toLowerCase().includes(q)),
@@ -66,7 +68,7 @@ export function Palette({ onAdd, reveal }: Props) {
         : []),
       ...byCategory,
     ].filter((g) => g.devices.length > 0);
-  }, [catalog, query, pinned]);
+  }, [catalog, advanced, query, pinned]);
 
   return (
     <div className="tiv-palette__root">

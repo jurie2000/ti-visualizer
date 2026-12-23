@@ -27,6 +27,7 @@
         "ntp",
         "vzd",
         "tsl",
+        "ksr",
         "idpsek"
       ]
     },
@@ -218,7 +219,7 @@
   {
     "id": "V-16",
     "a": {
-      "types": ["dns", "ntp", "vzd", "tsl", "idpsek"]
+      "types": ["dns", "ntp", "vzd", "tsl", "ksr", "idpsek"]
     },
     "b": {
       "types": ["switch", "router", "ap", "fw"]

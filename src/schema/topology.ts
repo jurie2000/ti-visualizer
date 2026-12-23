@@ -48,7 +48,7 @@ export const PinCard = z.object({
   expires: date,
   unlocked: z.boolean().optional(),
 });
-/** HSM-B (K-10): steckt im TI-Gateway und gehört einer Software (`software`), ohne PIN. */
+/** HSM-B (K-10): steckt im TI-Gateway und gehört einer Software (`software`), ohne PIN-Zustand. */
 export const HsmCard = z.object({
   kind: z.literal("hsmb"),
   id: key.optional(),

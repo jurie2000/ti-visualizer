@@ -121,6 +121,11 @@ und kein eigenes Gerät. Alte Dateien laden `hskon` als `gateway`
 (Anschluss `lan0`/`lan1` wird `lan`), der Import meldet das als Hinweis.
 Status: Vereinfachung.
 
+Auslegung (2026-12-23, Issue #277): Das TI-Gateway gehört nicht zur
+Zero-Trust-Architektur der TI 2.0. Es fasst den Zugang und Teile des Konnektors
+in einem Dienst des Anbieters zusammen und bietet die Schnittstellen der TI 1.0
+(gemF_TI-Gateway Kap. 1, 2). Status: bestätigt.
+
 ### 1.6 Zentrale Dienste (neu)
 
 | Schlüssel | Name | Status | Quelle |
@@ -297,12 +302,13 @@ das Internet und haben Art `inet` (Regel 3). Die Strecke ZETA Guard ↔
 VSDM 2.0 liegt in Wirklichkeit hinter dem Zugangspunkt; sie zeigt
 ebenfalls `inet`, weil das Modell keine eigene Art dafür führt.
 
-Auslegung (2026-11-19, Issue #211): Das TI-Gateway öffnet den Tunnel
-zur TI hinter dem Praxisnetz. Eine Kante zwischen Switch und TI-Gateway
+Auslegung (2026-11-19, Issue #211, berichtigt 2026-12-23, Issue #277): Die
+Praxis baut ein VPN zum Zugangsmodul des TI-Gateways auf, das beim Anbieter
+steht (gemF_TI-Gateway Kap. 5.1, 5.2). Eine Kante zwischen Switch und TI-Gateway
 zeigt daher den Tunnel (`vpn`, Regel 2a) und nicht das Kabel. Eine Kante
 Switch ↔ Konnektor bleibt `phys`. Status: plausibel.
 
-Auslegung (2026-11-23, Issue #241): Regel 2a gilt auch für Router ↔ TI-Gateway (LAN-Anschluss des Gateways), weil auch diese Kante den Tunnel des Gateways zeigt.
+Auslegung (2026-11-23, Issue #241): Regel 2a gilt auch für Router ↔ TI-Gateway (LAN-Anschluss des Gateways), weil auch diese Kante das VPN der Praxis zum Gateway zeigt.
 
 Auslegung (2026-11-26, Issue #254): Regel 2b: Der Weg des Zugangsmoduls im TI-Gateway zum Fachdienst (z. B. ePA) ist sein VPN-Tunnel; die Kante zeigt `vpn`. Ein VPN-Zugangsdienst-Knoten steht nicht im Pfad (Auslegung #241), nur die Kantenart ändert sich. Die Kante zum Zentralen Netz bleibt `tcp`: sein Anschluss „Netz“ hat die Art `ti`, Regel 4 greift, Regel 2b nimmt es aus (#241). Regel 2b gilt in allen Presets mit so einer Kante und wechselt dort von `tcp` auf `vpn`: Praxis TI 2.0 (VSDM), Krankenhaus und Klinikum (je VSDM, E-Rezept, KIM, ePA) und Hebamme mobil (ePA). Status: Vereinfachung.
 
@@ -519,14 +525,19 @@ Verbindungsregeln aus Abschnitt 4.
 |---|---|---|---|---|
 | K-1 | Karten stecken nur in Geräten mit der Fähigkeit `cardSlots` (eHealth-KT, mobiles KT); das HSM-B ausgenommen (K-10). Je Gerät eine Karte pro Kartenart | keine | Vereinfachung (Anzahl der Slots ist herstellerabhängig) | gemSpec_KT, gemSpec_MobKT |
 | K-2 | „Karte stecken“ legt eine neue Karte einer Art an, die im Gerät noch fehlt. Der Kartenvorrat ist unbegrenzt. „Karte ziehen“ entfernt die Karte | Alle Kartenarten stecken bereits in diesem Terminal. | Vereinfachung | gemSpec_KT |
-| K-3 | Jede Karte hat ein Ablaufdatum (Zertifikatslaufzeit). Verglichen wird mit dem Simulationsdatum der Topologie (`simDate`), nicht mit der echten Uhr. Eine abgelaufene Karte zählt als nicht gesteckt | ‹Karte› ist seit ‹Datum› abgelaufen. | bestätigt | gemSpec_PKI |
+| K-3 | Jede Karte hat ein Ablaufdatum (Zertifikatslaufzeit). Verglichen wird mit dem Simulationsdatum der Topologie (`simDate`), nicht mit der echten Uhr. Eine abgelaufene Karte zählt als nicht gesteckt (Vereinfachung: in Wirklichkeit bleibt sie gesteckt, die Nutzung scheitert an der Zertifikatsprüfung) | ‹Karte› ist seit ‹Datum› abgelaufen. | bestätigt | gemSpec_PKI |
 | K-4 | HBA und SMC-B müssen per PIN freigeschaltet sein („erhöhter Sicherheitszustand“), sonst schlagen PIN-pflichtige Aktionen fehl | ‹Karte› ist nicht freigeschaltet. | bestätigt | gemILF_PS_AMTS, gemILF_PS |
-| K-5 | Die SMC-B ist im Infomodell einem Mandanten zugeordnet und steckt dauerhaft | keine | bestätigt | gemILF_PS |
-| K-6 | Geräte mit der Fähigkeit `nfcCard` (CardLink, Versicherten-Apps) lesen nur die eGK, ohne PIN, mit CAN | Über eHealth-CardLink wird nur die eGK gelesen, ohne PIN. HBA und SMC-B gehören in ein stationäres Kartenterminal. | bestätigt | gemSpec_eHealth-CardLink |
-| K-7 | Die eGK-PIN dient als Einwilligung für eMP/AMTS, sofern die versicherte Person sie nicht abgeschaltet hat (Feld `pinActive` an der eGK) | Für den Medikationsplan ist die PIN der eGK nötig. | bestätigt | gemILF_PS_AMTS |
-| K-8 | Karten gehören nie an Konnektor, Primärsystem oder Fachdienst; das HSM-B steckt im TI-Gateway (K-10) | Smartcards werden nur in ein Kartenterminal gesteckt, nie direkt an Konnektor, Primärsystem oder Fachdienst. | bestätigt | Arch |
+| K-5 | Die SMC-B ist im Infomodell einem Mandanten zugeordnet und steckt dauerhaft | keine | bestätigt („steckt dauerhaft“ plausibel) | gemILF_PS, gemSpec_Kon |
+| K-6 | Geräte mit der Fähigkeit `nfcCard` (CardLink, Versicherten-Apps, Dienst-Smartphone) lesen nur die eGK, mit CAN. „Ohne PIN“ gilt für CardLink (A_24593), die E-Rezept-App nutzt für die Anmeldung eGK und PIN | ‹Gerät› liest per NFC nur die eGK (bei CardLink: „, ohne PIN“). HBA und SMC-B gehören in ein stationäres Kartenterminal. | bestätigt | gemSpec_eHealth-CardLink, gemSpec_eRp_FdV |
+| K-7 | Die eGK-PIN dient als Einwilligung für eMP/AMTS, sofern die versicherte Person sie nicht abgeschaltet hat (Feld `pinActive` an der eGK) | Für den Medikationsplan ist die PIN der eGK nötig. | bestätigt | gemILF_PS_AMTS, gemSpec_Kon |
+| K-8 | Karten gehören nie an Konnektor, Primärsystem oder Fachdienst; das HSM-B steckt im TI-Gateway (K-10) | Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät. An Konnektor, Primärsystem oder Fachdienst gehören sie nie. | bestätigt | Arch, gemSpec_Kon |
 | K-9 | Eine Karte steckt in genau einem Gerät | Diese Karte steckt bereits in einem anderen Terminal. | bestätigt (physisch) | gemSpec_KT |
-| K-10 | Das HSM-B steckt nur in einem Gerät mit der Fähigkeit `hsmSlot` (TI-Gateway), dort steckt nur das HSM-B (andere Karten: „Im TI-Gateway steckt nur das HSM-B.“). Es hat keinen PIN-Zustand (K-4 gilt nicht) und ist genau einer Software zugeordnet (Kartenfeld `software`). Darstellung: „im TI-Gateway · für ‹Software›“ | Das HSM-B steckt nur im TI-Gateway. | plausibel | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
+| K-10 | Das HSM-B steckt nur in einem Gerät mit der Fähigkeit `hsmSlot` (TI-Gateway), dort steckt nur das HSM-B (andere Karten: „Im TI-Gateway steckt nur das HSM-B.“). Es hat keinen PIN-Zustand (K-4 gilt nicht), ein Aktivierungscode gibt es frei (gemF_Personalisierung_HSM-B A_23731). Es ist genau einer Software zugeordnet (Kartenfeld `software`, Vereinfachung: in Wirklichkeit einem Mandanten und einer oder mehreren Konnektor-Instanzen). Darstellung: „im TI-Gateway · für ‹Software›“ | Das HSM-B steckt nur im TI-Gateway. | plausibel | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
+
+Auslegung (2026-12-23, Issue #285): Eine per NFC gelesene eGK trägt im Modell
+immer `pinActive` „nein“, auch in der E-Rezept-App. Das Feld steht nur für die
+Einwilligung zum Medikationsplan (K-7), und die braucht ein Kartenterminal.
+Status: Vereinfachung.
 
 Darstellung: Eine gesteckte Karte erscheint als Chip im Terminal mit der
 Beschriftung „gesteckt · ISO 7816“, eine per NFC gelesene eGK mit

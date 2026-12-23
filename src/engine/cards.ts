@@ -17,10 +17,10 @@ export interface CardState {
 export const MESSAGES = {
   // K-8
   noSlot:
-    "Smartcards werden nur in ein Kartenterminal gesteckt, nie direkt an Konnektor, Primärsystem oder Fachdienst.",
+    "Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät. An Konnektor, Primärsystem oder Fachdienst gehören sie nie.",
   // K-6
-  nfcOnlyEgk:
-    "Über eHealth-CardLink wird nur die eGK gelesen, ohne PIN. HBA und SMC-B gehören in ein stationäres Kartenterminal.",
+  nfcOnlyEgk: (gerät: string, ohnePin: boolean) =>
+    `${gerät} liest per NFC nur die eGK${ohnePin ? ", ohne PIN" : ""}. HBA und SMC-B gehören in ein stationäres Kartenterminal.`,
   // K-10
   hsmOnly: "Das HSM-B steckt nur im TI-Gateway.",
   gatewayOnlyHsm: "Im TI-Gateway steckt nur das HSM-B.",
@@ -50,8 +50,8 @@ export function plugCard(
 ): CardResult {
   const node = topology.nodes.find((n) => n.id === nodeId);
   if (!node) return { ok: false, message: "Gerät nicht gefunden." };
-  const caps =
-    catalog.deviceTypes.find((t) => t.id === node.type)?.capabilities ?? [];
+  const type = catalog.deviceTypes.find((t) => t.id === node.type);
+  const caps = type?.capabilities ?? [];
   const slots = caps.includes("cardSlots");
   // K-10: HSM-B nur im TI-Gateway, dort nur das HSM-B
   const hsm = caps.includes("hsmSlot");
@@ -62,8 +62,14 @@ export function plugCard(
   if (!slots && !hsm && !caps.includes("nfcCard"))
     return { ok: false, message: MESSAGES.noSlot };
   if (!slots && !hsm && card.kind !== "egk")
-    return { ok: false, message: MESSAGES.nfcOnlyEgk };
-  // K-6: per NFC (CAN) gibt es keine PIN, also auch keine Einwilligung für eMP (K-7).
+    return {
+      ok: false,
+      message: MESSAGES.nfcOnlyEgk(
+        type?.name ?? node.type,
+        node.type === "cardlink",
+      ),
+    };
+  // K-6: der Medikationsplan braucht ein Kartenterminal, daher nie Einwilligung per NFC (K-7, Vereinfachung).
   if (!slots && card.kind === "egk") card = { ...card, pinActive: false };
   const cards = node.cards ?? [];
   if (cards.some((c) => c.kind === card.kind))

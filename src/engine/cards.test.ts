@@ -135,7 +135,7 @@ describe("Karten-Engine (T-106)", () => {
     ).toBe(true);
   });
 
-  it("[K-6] NFC-Geräte nehmen nur die eGK, ohne PIN", () => {
+  it("[K-6] NFC-Geräte nehmen nur die eGK, die Meldung nennt das Gerät (#285)", () => {
     const t = topo(node("cl", "cardlink"), node("app", "erpapp"));
     const noPin = { ...egk, pinActive: false };
     expect(plugged(t, "cl", egk).nodes[0]?.cards).toEqual([noPin]);
@@ -144,9 +144,11 @@ describe("Karten-Engine (T-106)", () => {
       MESSAGES.emp,
     );
     expect(fail(t, "cl", hba)).toBe(
-      "Über eHealth-CardLink wird nur die eGK gelesen, ohne PIN. HBA und SMC-B gehören in ein stationäres Kartenterminal.",
+      "eHealth-CardLink liest per NFC nur die eGK, ohne PIN. HBA und SMC-B gehören in ein stationäres Kartenterminal.",
     );
-    expect(fail(t, "app", smcb)).toBe(MESSAGES.nfcOnlyEgk);
+    expect(fail(t, "app", smcb)).toBe(
+      "E-Rezept-App der Versicherten liest per NFC nur die eGK. HBA und SMC-B gehören in ein stationäres Kartenterminal.",
+    );
   });
 
   it("[K-7] abgeschaltete eGK-PIN: Meldung für den Medikationsplan", () => {
@@ -166,7 +168,7 @@ describe("Karten-Engine (T-106)", () => {
   it("[K-8] Karten nie an Konnektor, Primärsystem oder Fachdienst", () => {
     const t = topo(node("k", "kon"), node("p", "pvs"));
     const msg =
-      "Smartcards werden nur in ein Kartenterminal gesteckt, nie direkt an Konnektor, Primärsystem oder Fachdienst.";
+      "Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät. An Konnektor, Primärsystem oder Fachdienst gehören sie nie.";
     expect(fail(t, "k", smcb)).toBe(msg);
     expect(fail(t, "p", egk)).toBe(msg);
   });

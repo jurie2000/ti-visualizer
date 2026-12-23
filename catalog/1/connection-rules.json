@@ -37,13 +37,9 @@
   },
   {
     "id": "erl-cardlink-internet",
-    "a": {
-      "types": ["cardlink"]
-    },
-    "b": {
-      "types": ["internet"]
-    },
-    "source": ["FP_eHealth-CardLink"],
+    "a": { "types": ["cardlink"] },
+    "b": { "types": ["internet"] },
+    "source": ["FP_eHealth-CardLink", "gemSpec_eHealth-CardLink"],
     "status": "bestätigt"
   },
   {
@@ -81,17 +77,11 @@
   },
   {
     "id": "erl-ps-lan",
-    "a": {
-      "types": ["pc", "server"]
-    },
-    "b": {
-      "types": ["switch", "router"]
-    },
+    "a": { "types": ["pc", "server"] },
+    "b": { "types": ["switch", "router"] },
     "source": ["DVO"],
-    "status": "plausibel",
-    "kinds": {
-      "b": ["eth"]
-    }
+    "status": "bestätigt",
+    "kinds": { "b": ["eth"] }
   },
   {
     "id": "erl-tab-wlan",
@@ -175,24 +165,16 @@
   },
   {
     "id": "erl-switch-zugang",
-    "a": {
-      "types": ["switch"]
-    },
-    "b": {
-      "capability": "zugang"
-    },
-    "source": ["DVO"],
-    "status": "plausibel"
+    "a": { "types": ["switch"] },
+    "b": { "capability": "zugang" },
+    "source": ["DVO", "Betriebsarten"],
+    "status": "bestätigt"
   },
   {
     "id": "erl-router-internet",
-    "a": {
-      "types": ["router"]
-    },
-    "b": {
-      "types": ["internet"]
-    },
-    "source": ["Betriebsarten"],
+    "a": { "types": ["router"] },
+    "b": { "types": ["internet"] },
+    "source": ["Betriebsarten", "gemSpec_Kon"],
     "status": "bestätigt"
   },
   {
@@ -211,14 +193,10 @@
   },
   {
     "id": "erl-fw-zugang",
-    "a": {
-      "types": ["fw"]
-    },
-    "b": {
-      "capability": "zugang"
-    },
+    "a": { "types": ["fw"] },
+    "b": { "capability": "zugang" },
     "source": ["Betriebsarten"],
-    "status": "bestätigt"
+    "status": "plausibel"
   },
   {
     "id": "erl-zugang-router",
@@ -237,17 +215,10 @@
   },
   {
     "id": "erl-zugang-vpn",
-    "a": {
-      "capability": "zugang"
-    },
-    "b": {
-      "types": ["vpn"]
-    },
-    "kinds": {
-      "a": ["tun"],
-      "b": ["tun"]
-    },
-    "source": ["Arch"],
+    "a": { "capability": "zugang" },
+    "b": { "types": ["vpn"] },
+    "kinds": { "a": ["tun"], "b": ["tun"] },
+    "source": ["Arch", "gemSpec_Kon"],
     "status": "Vereinfachung"
   },
   {
@@ -285,12 +256,8 @@
   },
   {
     "id": "erl-zentral-dienste",
-    "a": {
-      "types": ["zentral"]
-    },
-    "b": {
-      "types": ["dns", "ntp", "vzd", "tsl", "ksr", "vsdm", "erp", "kim", "epa"]
-    },
+    "a": {"types": ["zentral"]},
+    "b": {"types": ["dns", "ntp", "vzd", "tsl", "ksr", "vsdm", "erp", "kim", "epa"]},
     "source": ["gemSpec_Net", "Arch"],
     "status": "bestätigt"
   },
@@ -307,41 +274,30 @@
   },
   {
     "id": "erl-dienste-internet",
-    "a": {
-      "types": ["erp", "epa", "idpsek", "popp", "tim"]
-    },
-    "b": {
-      "types": ["internet"]
-    },
+    "a": { "types": ["erp", "epa", "idpsek", "popp", "tim"] },
+    "b": { "types": ["internet"] },
     "source": [
       "gemSpec_eRp_FdV",
       "gemSpec_IDP_Sek",
       "gemSpec_PoPP_Service",
-      "gemSpec_TI-M_Basis"
+      "gemSpec_TI-M_Basis",
+      "gemSpec_TI-Messenger-FD"
     ],
     "status": "bestätigt"
   },
   {
     "id": "erl-internet-idp",
-    "a": {
-      "types": ["internet"]
-    },
-    "b": {
-      "types": ["idp"]
-    },
-    "source": ["gemSpec_IDP_FD", "gemSpec_ZETA"],
-    "status": "plausibel"
+    "a": { "types": ["internet"] },
+    "b": { "types": ["idp"] },
+    "source": ["gemSpec_IDP_FD", "gemSpec_ZETA", "gemSpec_eRp_FdV"],
+    "status": "bestätigt"
   },
   {
     "id": "erl-internet-zeta",
-    "a": {
-      "types": ["internet"]
-    },
-    "b": {
-      "types": ["zeta"]
-    },
-    "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
-    "status": "plausibel"
+    "a": { "types": ["internet"] },
+    "b": { "types": ["zeta"] },
+    "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP", "gemSpec_PoPP_Service"],
+    "status": "bestätigt"
   },
   {
     "id": "erl-mobil-internet",
@@ -356,14 +312,10 @@
   },
   {
     "id": "erl-zeta-vsdm2",
-    "a": {
-      "types": ["zeta"]
-    },
-    "b": {
-      "types": ["vsdm2"]
-    },
+    "a": { "types": ["zeta"] },
+    "b": { "types": ["vsdm2"] },
     "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP", "gemSpec_VSDM_2"],
-    "status": "plausibel"
+    "status": "bestätigt"
   },
   {
     "id": "erl-erpapp-erp",

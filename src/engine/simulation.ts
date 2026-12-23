@@ -4,7 +4,7 @@ import {
   isCloudHosted,
   resolvePath,
   softwareOn,
-  terminalOf,
+  terminalFor,
   zugangOf,
 } from "./paths";
 
@@ -63,15 +63,11 @@ function between(
   a: string,
   b: string,
   catalog: Cat,
-  lan: boolean,
   origin: string,
 ): Path | Problem {
   if (a === b) return { nodes: [a], edges: [] };
   let problem: Problem = { kind: "kein-weg" };
-  // Der LAN-Weg gilt nur für Abläufe ohne Zugang (#215); sonst verdeckte er dessen Ausfall.
-  for (const kind of lan
-    ? (["lan", "ti", "local"] as const)
-    : (["ti", "local"] as const)) {
+  for (const kind of ["ti", "local"] as const) {
     for (const [x, y] of [
       [a, b],
       [b, a],
@@ -126,10 +122,9 @@ function roleBinder(
   catalog: Cat,
   terminal: string | undefined,
   flowId: string,
-  lan: boolean,
 ): (role: string) => string | undefined {
   const own = caps(catalog, trigger);
-  const choice = terminalOf(topology, trigger.id, catalog);
+  const choice = terminalFor(topology, trigger.id, catalog);
   const term =
     own.includes("cardSlots") ||
     own.includes("netConfig:terminal") ||
@@ -164,8 +159,7 @@ function roleBinder(
   const reached = (candidates: Node[], anchors: (string | undefined)[]) =>
     candidates.find((c) =>
       anchors.some(
-        (a) =>
-          a && "nodes" in between(topology, a, c.id, catalog, lan, trigger.id),
+        (a) => a && "nodes" in between(topology, a, c.id, catalog, trigger.id),
       ),
     ) ?? (candidates.length === 1 ? candidates[0] : undefined);
   // Signatur und ePA-Zugriff laufen über das TI-Gateway mit HSM-B (#254), das Terminal bestimmt K dort nicht.
@@ -224,10 +218,9 @@ export function bindFlow(
   catalog: Cat,
   terminal?: string,
 ): BoundStep[] {
-  const lan = !flow.steps.some((s) => s.from === "K" || s.to === "K");
-  const bind = roleBinder(trigger, topology, catalog, terminal, flow.id, lan);
+  const bind = roleBinder(trigger, topology, catalog, terminal, flow.id);
   const choosing =
-    !terminal && terminalOf(topology, trigger.id, catalog).status === "choose";
+    !terminal && terminalFor(topology, trigger.id, catalog).status === "choose";
   const p = bind("P");
   // NFC geht vor Cloud: ein Smartphone liest die eGK selbst, auch wenn seine Software im Rechenzentrum läuft.
   const nfc = caps(catalog, trigger).includes("nfcCard");
@@ -246,7 +239,7 @@ export function bindFlow(
     const open = [s.from, s.to].some((x) => x === "T" || x === "K");
     const r: Path | Problem =
       a && b
-        ? between(topology, a, b, catalog, lan, trigger.id)
+        ? between(topology, a, b, catalog, trigger.id)
         : { kind: open && choosing ? "terminal-waehlen" : "fehlt" };
     return "nodes" in r
       ? { ...base, ...r }

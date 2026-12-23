@@ -9,6 +9,8 @@ async function schalteIso(page: Page) {
   await öffneDetails(page);
   await page.getByRole("button", { name: "Isometrische Ansicht" }).click();
   await räumePanelsAuf(page);
+  // Das zuklappende Panel liegt sonst noch über Etiketten am rechten Rand (#290)
+  await expect(page.locator(".tiv-detail")).toBeHidden({ timeout: 10_000 });
 }
 
 /** Wartet, bis die Kippung (I-6) beendet ist; flach heißt, die Projektion ist ausgehängt. */

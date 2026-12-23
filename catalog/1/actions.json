@@ -485,6 +485,7 @@
     "offeredBy": { "types": ["pvs", "kis"] },
     "requires": {
       "all": [
+        { "need": "zugang" },
         { "card": "smcb", "unlocked": true },
         { "service": "idp" },
         { "service": "zeta" }
@@ -492,7 +493,7 @@
     },
     "flow": "zeta",
     "issues": "zeta",
-    "source": ["gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
+    "source": ["gemSpec_ZETA", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
     "status": "plausibel"
   },
   {
@@ -502,11 +503,15 @@
     "section": "lokal",
     "offeredBy": { "types": ["pvs", "kis"] },
     "requires": {
-      "all": [{ "card": "egk" }, { "service": "popp" }]
+      "all": [
+        { "card": "egk" },
+        { "any": [{ "card": "smcb", "unlocked": true }, { "need": "hsmb" }] },
+        { "service": "popp" }
+      ]
     },
     "flow": "popp",
     "issues": "popp",
-    "source": ["gemSpec_PoPP_Service", "Info_VSDM2_ZETA_PoPP"],
+    "source": ["gemSpec_PoPP_Service", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
     "status": "plausibel"
   },
   {

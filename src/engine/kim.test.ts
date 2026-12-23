@@ -3,6 +3,7 @@ import type { Node, Topology } from "../schema";
 import { loadCatalog } from "../schema/loadCatalog";
 import { availableActions, issueToken } from "./actions";
 import { runChecks } from "./checks";
+import { validateConnection } from "./rules";
 import { bindFlow } from "./simulation";
 
 // KIM-Nachricht ablegen und abholen, Hebamme und Krankenhaus am selben TI-Gateway (Issue #256)
@@ -160,5 +161,35 @@ describe("KIM-Nachricht senden und abholen (#256)", () => {
     const klinik = steps(preset, "pc-1", "kim-abholen")[0]?.nodes;
     expect(klinik).toContain("kimcm-2");
     expect(klinik).not.toContain("kimcm-1");
+  });
+
+  it("[#280] Verzeichnisdienst am Internet erlaubt, KIM findet ihn weiter über den Zugang", () => {
+    const port = (type: string, kind: string) =>
+      catalog.deviceTypes
+        .find((d) => d.id === type)
+        ?.ports.find((p) => p.kind === kind)?.id as string;
+    const ends = [
+      { node: "vzd-1", port: port("vzd", "net") },
+      { node: "internet-1", port: port("internet", "net") },
+    ] as const;
+    expect(
+      validateConnection(
+        preset,
+        ends[0].node,
+        ends[0].port,
+        ends[1].node,
+        ends[1].port,
+        catalog,
+      ),
+    ).toMatchObject({ ok: true });
+    const t: Topology = {
+      ...preset,
+      edges: [...preset.edges, { id: "vzd-net", fault: false, ends }] as never,
+    };
+    const suche = steps(t, "pc-1", "kim-senden").find((s) =>
+      s.nodes.includes("vzd-1"),
+    );
+    expect(suche?.problem).toBeUndefined();
+    expect(suche?.nodes).toContain("gateway-1");
   });
 });

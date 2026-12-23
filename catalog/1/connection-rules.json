@@ -288,6 +288,13 @@
     "status": "bestätigt"
   },
   {
+    "id": "erl-vzd-internet",
+    "a": { "types": ["vzd"] },
+    "b": { "types": ["internet"] },
+    "source": ["gemSpec_VZD_FHIR_Directory", "gemSpec_eRp_FdV"],
+    "status": "bestätigt"
+  },
+  {
     "id": "erl-internet-idp",
     "a": { "types": ["internet"] },
     "b": { "types": ["idp"] },

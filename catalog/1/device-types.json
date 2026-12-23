@@ -953,6 +953,14 @@
         "multi": true,
         "source": ["Arch", "gemSpec_Net"],
         "status": "bestätigt"
+      },
+      {
+        "id": "net",
+        "name": "Internet",
+        "kind": "net",
+        "multi": true,
+        "source": ["gemSpec_VZD_FHIR_Directory", "gemSpec_eRp_FdV"],
+        "status": "bestätigt"
       }
     ],
     "source": ["gemSpec_VZD", "gemSpec_VZD_FHIR_Directory"],

@@ -1,4 +1,4 @@
-import { Panel, useReactFlow, useStore } from "@xyflow/react";
+import { Panel, useReactFlow, useViewportStore } from "@xyflow/react";
 import { LayoutGrid, Minus, Plus } from "lucide-react";
 import { arrange } from "../engine/layout";
 import { useCatalog, useTopology } from "../store";
@@ -10,7 +10,7 @@ import { useEditLocked, useFit } from "./iso";
 export function ZoomBar() {
   const { zoomIn, zoomOut, getNodes } = useReactFlow();
   const catalog = useCatalog((s) => s.catalog);
-  const zoom = useStore((s) => s.transform[2]);
+  const zoom = useViewportStore((s) => s.transform[2]);
   const locked = useEditLocked();
   const fit = useFit();
   return (

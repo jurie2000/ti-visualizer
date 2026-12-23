@@ -1,5 +1,12 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IDLE } from "../engine/simulation";
@@ -166,7 +173,13 @@ describe("Palette", () => {
       items: [],
     };
     useUi.setState({ selection: undefined });
-    fireEvent.drop(pane, { dataTransfer, clientX: 200, clientY: 100 });
+    const drop = createEvent.drop(pane, { dataTransfer });
+    // jsdom kennt DragEvent nicht: ohne echte Koordinaten wäre die Position NaN
+    Object.defineProperties(drop, {
+      clientX: { value: 200 },
+      clientY: { value: 100 },
+    });
+    fireEvent(pane, drop);
     expect(count()).toBe(1);
     expect(pvsCount()).toBe(1);
     expect(useUi.getState().selection).toBeUndefined(); // #234

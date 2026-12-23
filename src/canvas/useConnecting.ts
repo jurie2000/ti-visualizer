@@ -1,5 +1,5 @@
 import {
-  useStoreApi,
+  useReactFlowStoreApi,
   type Connection,
   type OnConnectEnd,
   type OnConnectStart,
@@ -35,14 +35,15 @@ export function useConnecting() {
   // React Flow liefert im Klick-Modus kein Prüfergebnis an `onClickConnectEnd`.
   const clickFrom = useRef<string>(undefined);
   const clickConnected = useRef(false);
-  const flow = useStoreApi();
+  const { connectionStore } = useReactFlowStoreApi();
   const connectPort = useUi((s) => s.connectPort);
 
   /** Bricht einen Klick-Zug ab (Punkt angeklickt, Ziel noch offen). */
   const cancelClick = () => {
     useUi.getState().setConnectPort(undefined);
-    if (flow.getState().connectionClickStartHandle === null) return false;
-    flow.setState({ connectionClickStartHandle: null });
+    if (connectionStore.getState().connectionClickStartHandle === null)
+      return false;
+    connectionStore.setState({ connectionClickStartHandle: null });
     toast.show("Verbinden abgebrochen.");
     return true;
   };
@@ -90,7 +91,7 @@ export function useConnecting() {
     if (!connectPort) return;
     clickFrom.current = connectPort.node;
     clickConnected.current = false;
-    flow.setState({
+    connectionStore.setState({
       connectionClickStartHandle: {
         nodeId: connectPort.node,
         type: "source",
@@ -161,9 +162,10 @@ export function useConnecting() {
     onNodeClick: (event: MouseEvent, node: { id: string }) => {
       // Treffer auf einen Punkt behandelt React Flow selbst
       if ((event.target as Element).closest(".react-flow__handle")) return;
-      const from = flow.getState().connectionClickStartHandle?.nodeId;
+      const from =
+        connectionStore.getState().connectionClickStartHandle?.nodeId;
       if (!from) return;
-      flow.setState({ connectionClickStartHandle: null });
+      connectionStore.setState({ connectionClickStartHandle: null });
       clickFrom.current = undefined;
       if (from === node.id) toast.show("Verbinden abgebrochen.");
       else tryConnect(from, node.id);

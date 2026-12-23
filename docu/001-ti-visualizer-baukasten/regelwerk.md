@@ -940,20 +940,20 @@ Ausnahmen sind die Token (6.1) und die KIM-Nachricht (Issue #256).
 | IP-Adresse | `ip` | Router .1, Konnektor .2, sonst ab .10 im Netz 192.168.10.0/24 | Beispielwerte | Vereinfachung | DVO |
 | Netzmaske | `mask` | 255.255.255.0 | keine | Vereinfachung | DVO |
 | Betriebsart | `mode` (KonnektorConfig) | Reihe | Reihe: Zugang zwischen LAN und Router, der Router führt ins Internet. Parallel: Zugang als Gerät im LAN, Router führt ins Internet. In beiden Fällen braucht der Zugang einen Weg ins Internet (P-33) | bestätigt | Betriebsarten, gemSpec_Kon (ANLW_ANBINDUNGS_MODUS) |
-| Gateway der Clients | `gateway` | Reihe: Zugang. Parallel: Router | keine | bestätigt | Betriebsarten, DVO |
+| Gateway der Clients | `gateway` | Reihe: Zugang. Parallel: Router | Parallel: der Zugang ist auch erlaubt (P-26) | bestätigt | Betriebsarten, DVO, gemSpec_Kon |
 | Route in die TI (Parallel) | `routeTI` (ClientConfig) | gesetzt | 100.102.0.0/15 über den Zugang, für offene Fachdienste und WANDA | bestätigt | gemILF_PS (Abschnitt 3.2.3), gemSpec_Net |
-| DNS der Clients | `dns` | Zugang | TI-Namen löst der Zugang auf | plausibel, wegen Rückbau von Split-DNS (C_12389) neu zu prüfen | gemILF_PS |
+| DNS der Clients | `dns` | Zugang | TI-Namen löst der Zugang auf, ein eigener DNS-Server leitet *.telematik an ihn weiter | plausibel, wegen Rückbau von Split-DNS (C_12389) neu zu prüfen | gemILF_PS |
 | SIS | `sis` (KonnektorConfig) | aus | Reihe: Internet über SIS möglich. Parallel: SIS optional (ANLW_INTERNET_MODUS) | bestätigt | gemSpec_Kon |
 | DHCP-Client | `dhcp` | aus | bezieht die Adresse von einem DHCP-Server im Segment | Vereinfachung | gemSpec_Kon |
 | DHCP-Server | `dhcpServer` (KonnektorConfig, RouterConfig) | aus | Zugang oder Router kann DHCP-Server sein | plausibel | gemSpec_Kon |
-| VLAN | `vlan` | „TI“ | Geräte müssen im selben Segment wie der Zugang liegen | Vereinfachung | DVO |
+| VLAN | `vlan` | „TI“ | Geräte liegen im selben Segment wie der Zugang, sonst brauchen sie eine Route | Vereinfachung | DVO, gemSpec_Kon |
 | Arbeitsplatz | `workplace` (Client, Terminal) | PC und Tablet: nächste freie ID (höchste vergebene AP-Nummer + 1). Kartenterminal: kleinster Arbeitsplatz ohne Terminal, sonst ungesetzt | jedem Arbeitsplatz ist im Normalfall ein Kartenterminal zugeordnet. Das Terminal wählt seinen Arbeitsplatz aus der Liste, sein Name trägt die ID | bestätigt | gemILF_PS |
 | Pairing | `paired`, `pairedWith` (TerminalConfig) | ja, mit dem verbundenen Zugang | ohne Pairing führt der Konnektor nur eingeschränkte Kommandos aus | bestätigt | gemSpec_KT |
 | Zertifikat gSMC-K | `certExpires` (KonnektorConfig) | 31.03.2029 | geprüft gegen `simDate` | bestätigt | Arch, gemF_Laufzeitverlängerung_gSMC-K |
 | Zeitabweichung | `timeOffset` (KonnektorConfig) | 0 s | Grenzwert NTP_MAX_TIMEDIFFERENCE = 3600 s | bestätigt | gemSpec_Kon |
 | Letzte Zeitsynchronisation | `lastTimeSync` (KonnektorConfig) | gleich `simDate` | Warnung nach 30 Tagen, kritisch nach 50 Tagen | bestätigt | gemSpec_Kon (NTP_WARN_PERIOD, NTP_GRACE_PERIOD) |
 | Kritisches Update | `updateOk` (KonnektorConfig) | ja | fehlt es nach Frist, baut der Zugang keinen VPN-Tunnel mehr auf | bestätigt | Arch |
-| IPsec an der Router-Firewall | `ipsecAllowed` (RouterConfig) | erlaubt | UDP 500/4500 für den VPN-Tunnel | plausibel | gemSpec_VPN_ZugD |
+| IPsec an der Router-Firewall | `ipsecAllowed` (RouterConfig) | erlaubt | UDP 500/4500 und ESP für den VPN-Tunnel | bestätigt | gemSpec_VPN_ZugD |
 
 Auslegung (2026-11-19, #213): Jeder Rechner mit Fähigkeit `workplace` (PC,
 Tablet) hat seine eigene feste ID „AP-n“. Vergeben wird die höchste
@@ -993,9 +993,9 @@ dort einstellbar sind. Alle anderen gelten in beiden Modi.
 | P-5 | Kartenterminal erreicht seinen Zugang nicht (6.0) | Kanten, `pairedWith` | Warnung | bestätigt | gemSpec_KT |
 | P-6 | WLAN im selben Segment wie Kartenterminal oder Zugang | Kanten, `vlan` | Warnung | plausibel | DVO |
 | P-7 | Gerät ist mit nichts verbunden | Kanten | Hinweis | Vereinfachung | keine |
-| P-18 | Zertifikat der gSMC-K abgelaufen | `certExpires`, `simDate` | Fehler | bestätigt | Arch, gemF_Laufzeitverlängerung_gSMC-K |
+| P-18 | Zertifikat der gSMC-K abgelaufen | `certExpires`, `simDate` | Fehler | bestätigt | Arch, gemF_Laufzeitverlängerung_gSMC-K, gemSpec_Kon |
 | P-22 | HBA oder SMC-B nicht freigeschaltet | PinCard `unlocked` | Fehler | bestätigt | gemILF_PS_AMTS, gemILF_PS |
-| P-31 | Kartenterminal mit mehr als einem Zugang gepairt | `pairedWith`, Kanten | Fehler | bestätigt | gemSpec_KT |
+| P-31 | Kartenterminal mit mehr als einem Zugang verbunden | Kanten | Fehler | bestätigt | gemSpec_KT |
 | P-32 | Konnektor und TI-Gateway im selben System | Node `type` | Fehler | Vereinfachung | X-1 |
 | P-33 | Zugang ohne Weg ins Internet (weder zum Router noch direkt zum VPN-Zugangsdienst) | Kanten | Fehler | bestätigt | Betriebsarten |
 
@@ -1022,8 +1022,9 @@ Standardwert (Regelwerk 8), nicht als Verstoß.
 - P-7: eine unterbrochene Kante zählt als Verbindung, eine Kante zu einem
   unbekannten Knoten nicht.
 - P-18: nur der Konnektor. Das TI-Gateway hat keine gSMC-K.
-- P-31: gepairt heißt `pairedWith` plus jede direkte Verbindung zu einem
-  Zugang. Mehr als ein verschiedener Zugang ergibt den Fehler.
+- P-31: zählt die direkten Verbindungen zu Zugängen. Mehrere Pairings sind
+  erlaubt (gemSpec_KT TIP1-A_3007), nur gleichzeitige Verbindungen nicht
+  (TIP1-A_3067). Auslegung (2026-12-23, Issue #276).
 - P-32: ein Befund je System, mit allen Zugängen beider Seiten
   (Ausschlussregel X-1).
 - P-33: Weg über Switches, Access Points und Firewalls zu Router oder
@@ -1041,7 +1042,7 @@ Standardwert (Regelwerk 8), nicht als Verstoß.
 | P-12 | Ungültiges Gateway | `gateway` | Fehler | Vereinfachung | keine |
 | P-13 | Gateway nicht im eigenen Subnetz | `gateway`, `ip`, `mask` | Fehler | Vereinfachung | keine |
 | P-14 | Gateway gibt es im Netz nicht | `gateway` | Fehler | Vereinfachung | keine |
-| P-15 | Gerät in anderem Subnetz als sein Zugang | `ip`, `mask` | Fehler | plausibel | DVO |
+| P-15 | Gerät in anderem Subnetz als sein Zugang (braucht eine Route) | `ip`, `mask` | Hinweis | plausibel | DVO, gemSpec_Kon |
 
 P-8 bis P-14 sind allgemeine Netzwerkregeln ohne TI-Bezug. Sie brauchen
 keinen gematik-Beleg.
@@ -1068,21 +1069,21 @@ mit Konfiguration wird geprüft.
 
 | ID | Regel | Feld | Schwere | Status | Quelle |
 |---|---|---|---|---|---|
-| P-16 | Kritisches Update nicht eingespielt, deshalb kein VPN-Tunnel | `updateOk` | Fehler | bestätigt | Arch |
+| P-16 | Kritisches Update nicht eingespielt, deshalb kein VPN-Tunnel | `updateOk` | Fehler | bestätigt | Arch, gemSpec_Kon |
 | P-17 | Zeitabweichung des Zugangs über 3600 s (NTP_MAX_TIMEDIFFERENCE) führt zum Fehlerzustand | `timeOffset` | Fehler | bestätigt | gemSpec_Kon |
 | P-17a | Keine Zeitsynchronisation seit 30 Tagen (Warnung) bzw. 50 Tagen (Fehler) | `lastTimeSync`, `simDate` | Warnung / Fehler | bestätigt | gemSpec_Kon |
 | P-19 | Parallelbetrieb ohne Firewall. Der Zugang schützt das LAN dann nicht vor dem Internet | `mode`, Firewall-Knoten | Warnung | bestätigt | Betriebsarten |
 | P-20 | Parallelbetrieb ohne Router | `mode`, Router-Knoten | Fehler | bestätigt | Betriebsarten |
-| P-21 | Router-Firewall blockiert IPsec, deshalb kein VPN-Tunnel (nicht für das TI-Gateway, Auslegung 2026-11-23, #241) | `ipsecAllowed` | Fehler | plausibel | gemSpec_VPN_ZugD |
+| P-21 | Router-Firewall blockiert IPsec (UDP 500, UDP 4500, ESP), deshalb kein VPN-Tunnel (nicht für das TI-Gateway, Auslegung 2026-11-23, #241) | `ipsecAllowed` | Fehler | bestätigt | gemSpec_VPN_ZugD |
 | P-23 | DHCP aktiv, aber kein DHCP-Server im Segment | `dhcp`, `dhcpServer` | Fehler | Vereinfachung | gemSpec_Kon |
-| P-24 | Gerät in anderem VLAN als der Zugang | `vlan` | Fehler | Vereinfachung | DVO |
-| P-25 | Reihenbetrieb: Gateway eines Clients ist nicht der Zugang | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten |
-| P-26 | Parallelbetrieb: Gateway eines Clients ist nicht der Router | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten |
+| P-24 | Gerät in anderem VLAN als der Zugang (braucht eine Route) | `vlan` | Hinweis | Vereinfachung | DVO, gemSpec_Kon |
+| P-25 | Reihenbetrieb: Gateway eines Clients ist nicht der Zugang | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten, gemSpec_Kon |
+| P-26 | Parallelbetrieb: Gateway eines Clients ist weder Router noch Zugang | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten, gemSpec_Kon |
 | P-27 | Parallelbetrieb: Client ohne Route 100.102.0.0/15 über den Zugang | `routeTI` | Fehler | bestätigt | gemILF_PS |
 | P-28 | DNS eines Clients ist nicht der Zugang | `dns` | Warnung | plausibel, wegen C_12389 neu zu prüfen | gemILF_PS |
-| P-29 | Arbeitsplatz eines Rechners (Fähigkeit `workplace`) keinem Kartenterminal zugeordnet | `workplace` | Fehler | bestätigt | gemILF_PS |
+| P-29 | Arbeitsplatz eines Rechners (Fähigkeit `workplace`) keinem Kartenterminal zugeordnet | `workplace` | Warnung | bestätigt | gemILF_PS |
 | P-30 | Kartenterminal nicht gepairt, Karten darin sind unsichtbar | `paired` | Fehler | bestätigt | gemSpec_KT |
-| P-34 | Kartenterminal keinem Arbeitsplatz-Rechner (Fähigkeit `workplace`) zugeordnet | `workplace` | Fehler | plausibel | gemILF_PS |
+| P-34 | Kartenterminal keinem Arbeitsplatz-Rechner (Fähigkeit `workplace`) zugeordnet | `workplace` | Hinweis | plausibel | gemILF_PS |
 
 Auslegung (2026-11-19, Issue #211): P-34 spiegelt P-29. Es meldet jedes
 Kartenterminal, dessen Arbeitsplatz (ungesetzt = keinem zugeordnet) kein
@@ -1091,6 +1092,16 @@ Topologie gibt es keinen Befund (sonst fehlt nur das Gerät), egal welcher
 Wert gesetzt ist. P-29 meldet entsprechend jeden Rechner mit ungesetztem
 Arbeitsplatz, sobald es ein Kartenterminal gibt. Nur im Modus Erweitert.
 Status: plausibel.
+
+Auslegung (2026-12-23, Issue #276): Die Spezifikationen kennen keine
+Schweregrade. Ein zulässiger Aufbau ist kein Fehler: Der Konnektor kennt Routen
+in andere Netze (P-15, P-24: gemSpec_Kon TIP1-A_4761), er darf auch im
+Parallelbetrieb das Gateway sein (P-26: gemSpec_Kon Kap. 2.7.2), ein
+Arbeitsplatz kann ohne Kartenterminal arbeiten (P-29: gemILF_PS Kap. 3.2.1), und
+gemeinsam genutzte Terminals sind vorgesehen (P-34: gemILF_PS Kap. 4.4.2.2). Ist
+der Zugang das Gateway des Clients, verlangt P-27 keine eigene Route. P-17 und
+P-17a gelten nur für einen Zugang, der online arbeitet (gemSpec_Kon
+TIP1-A_4789), die Tage zählen ab der ersten erfolglosen Synchronisierung.
 
 **Geändert gegenüber dem Mockup:** P-16 (statt „Firmware älter als 5“),
 P-17 (3600 s statt 5 Minuten), P-19 (SIS im Parallelbetrieb ist erlaubt,

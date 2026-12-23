@@ -14,9 +14,16 @@ export const Status = z.enum([
   "offen",
 ]);
 
+/** Fundstellen: Dokument (ID aus `sources.json`) und Anforderung oder Kapitel darin (#333). */
+const refs = z
+  .array(z.strictObject({ source: Id, at: Text }))
+  .min(1)
+  .optional();
+
 /** Jeder fachliche Eintrag trägt Quelle(n) (IDs aus `sources.json`) und Status. */
 const sourced = {
   source: z.array(Id).min(1),
+  refs,
   status: Status,
 };
 
@@ -253,6 +260,8 @@ export const flows = z.array(
         protocol: Id.optional(),
         /** Entfällt, wenn das Gerät fehlt oder nicht erreichbar ist (#281). */
         optional: z.boolean().optional(),
+        /** Fundstellen des Schritts; sonst gelten die des Ablaufs. */
+        refs,
       }),
     ),
     ...sourced,
@@ -371,6 +380,16 @@ export const catalogSchema = z.strictObject({
 });
 export type Catalog = z.infer<typeof catalogSchema>;
 
+export type SourceRef = { source: string; at?: string };
+
+/** Fundstellen eines Eintrags, ohne sie nur seine Dokumente. Leer bei Editorregeln (Quelle „editor“). */
+export const refsOf = (x: {
+  source: string[];
+  refs?: SourceRef[] | undefined;
+}): SourceRef[] =>
+  x.refs ??
+  x.source.filter((s) => s !== "editor").map((source) => ({ source }));
+
 function exprTypes(e: Expr, out: string[]) {
   if ("all" in e)
     e.all.forEach((x) => {
@@ -385,7 +404,13 @@ function exprTypes(e: Expr, out: string[]) {
   else if ("present" in e) out.push(e.present);
 }
 
-type Row = { id?: string; term?: string; field?: string; source: string[] };
+type Row = {
+  id?: string;
+  term?: string;
+  field?: string;
+  source: string[];
+  refs?: SourceRef[] | undefined;
+};
 
 /** Prüft Verweise zwischen den Dateien. Liefert eine Meldung je kaputtem Verweis. */
 export function checkReferences(c: Catalog): string[] {
@@ -420,8 +445,13 @@ export function checkReferences(c: Catalog): string[] {
   };
   const withSource = (what: string, xs: Row[]) => {
     xs.forEach((x) => {
+      const w = `${what} ${x.id ?? x.term ?? x.field ?? ""}`;
       x.source.forEach((s) => {
-        ref(`${what} ${x.id ?? x.term ?? x.field ?? ""}`, s, srcs, "Quelle");
+        ref(w, s, srcs, "Quelle");
+      });
+      // Die Fundstelle präzisiert eine genannte Quelle, sie führt keine neue ein.
+      x.refs?.forEach((r) => {
+        ref(w, r.source, new Set(x.source), "Quelle zur Fundstelle");
       });
     });
   };
@@ -553,6 +583,16 @@ export function checkReferences(c: Catalog): string[] {
   ]);
   withSource("Aktion", c.actions);
   withSource("Ablauf", c.flows);
+  withSource(
+    "Schritt",
+    c.flows.flatMap((f) =>
+      f.steps.map((s) => ({
+        id: `${f.id}: ${s.label}`,
+        source: f.source,
+        refs: s.refs,
+      })),
+    ),
+  );
   withSource("Konfiguration", c.configDefaults);
   withSource("Prüfregel", c.checks);
   withSource("Preset", c.presets);

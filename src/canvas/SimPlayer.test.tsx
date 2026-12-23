@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnyCard, Topology } from "../schema";
-import { useSettings, useSim, useTopology, useUi } from "../store";
+import { useCatalog, useSettings, useSim, useTopology, useUi } from "../store";
 import { PalettePanel } from "../panels/PalettePanel";
 import { ToastProvider } from "../ui/Toast";
 import { Canvas } from "./Canvas";
@@ -179,6 +179,40 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     await user.click(screen.getByRole("button", { name: "Schließen" }));
     expect(screen.queryByRole("group", { name: /Simulation/ })).toBeNull();
     expect(node("pvs")).toHaveFocus();
+  });
+
+  it("[#333] zeigt zu jedem Schritt die Quelle: Fundstelle des Schritts, sonst Dokumente des Ablaufs", () => {
+    const catalog = useCatalog.getState().catalog;
+    const flows = catalog.flows.map((f) =>
+      f.id === "erezept"
+        ? {
+            ...f,
+            steps: f.steps.map((s, i) =>
+              i === 0
+                ? { ...s, refs: [{ source: "gemSpec_KT", at: "Kap. 1" }] }
+                : s,
+            ),
+          }
+        : f,
+    );
+    useCatalog.setState({ catalog: { ...catalog, flows } });
+    try {
+      render(<Canvas />, { wrapper });
+      start();
+      const refs = () => document.querySelector(".tiv-sim .tiv-refs");
+      expect(refs()).toHaveTextContent(/^Quelle: gemSpec_KT, Kap. 1$/);
+      act(() => {
+        useSim.getState().send("next");
+      });
+      expect(refs()).toHaveTextContent(
+        /^Quelle: gemILF_PS_eRp; gemSpec_FD_eRp/,
+      );
+      expect(
+        screen.getByRole("link", { name: "gemILF_PS_eRp" }),
+      ).toHaveAttribute("href", expect.stringMatching(/^https:/));
+    } finally {
+      useCatalog.setState({ catalog });
+    }
   });
 
   it("[#316] zeigt die Technikzeile nur bei Schritten mit Technik, nach der Störung und nicht nach Abbruch", () => {

@@ -12,6 +12,7 @@ import {
   type MouseEvent,
 } from "react";
 import { validateConnection } from "../engine/rules";
+import { refsOf } from "../schema";
 import { useCatalog, useSettings, useTopology, useUi } from "../store";
 import type { PickPair } from "../dialogs/PortPicker";
 import { useToast } from "../ui/Toast";
@@ -67,8 +68,18 @@ export function useConnecting() {
     );
 
   const reject = (reason: string, ruleId?: string) => {
-    if (ruleId && EXCLUSION_RULES.includes(ruleId)) setExclusion(reason);
-    else toast.show(reason, "error");
+    const { baseChecks, exclusionRules, reasonRules } =
+      useCatalog.getState().catalog;
+    const rule = [...baseChecks, ...exclusionRules, ...reasonRules].find(
+      (r) => r.id === ruleId,
+    );
+    const refs = rule ? refsOf(rule) : [];
+    const text =
+      refs.length > 0
+        ? `${reason} Quelle: ${refs.map((r) => [r.source, r.at].filter(Boolean).join(", ")).join("; ")}.`
+        : reason;
+    if (ruleId && EXCLUSION_RULES.includes(ruleId)) setExclusion(text);
+    else toast.show(text, "error");
   };
 
   const tryConnect = (a: string, b: string) => {

@@ -1,4 +1,10 @@
-import type { Catalog, Node, Topology } from "../schema";
+import {
+  refsOf,
+  type Catalog,
+  type Node,
+  type SourceRef,
+  type Topology,
+} from "../schema";
 import { hsmbGateways, offers } from "./actions";
 import {
   isCloudHosted,
@@ -15,6 +21,8 @@ export interface BoundStep {
   label: string;
   text: string;
   tech?: string;
+  /** Fundstellen des Schritts, sonst des Ablaufs. Ohne: Schritt der App, nicht aus einer Quelle. */
+  refs?: SourceRef[];
   /** Knoten- und Kanten-IDs des Pfads, leer ohne Pfad (siehe `problem`). */
   nodes: string[];
   edges: string[];
@@ -264,6 +272,7 @@ export function bindFlow(
         (cloud && s.textCloud) ||
         s.text,
       ...(s.tech && { tech: s.tech }),
+      refs: s.refs ?? refsOf(flow),
     };
     if (s.from === "E" || s.to === "E") {
       const anchor = bind(s.from === "E" ? s.to : s.from);

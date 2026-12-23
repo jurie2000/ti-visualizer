@@ -59,7 +59,9 @@ describe("Verbinden per Tastatur", () => {
     const before = useTopology.getState().topology.edges.length;
     await verbinden("pvs1", "vpn1");
     expect(useTopology.getState().topology.edges).toHaveLength(before);
-    expect(screen.getByRole("status")).toHaveTextContent(/VPN-Tunnel/);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /VPN-Tunnel.*Quelle: Arch; gemSpec_VPN_ZugD\./,
+    );
   });
 
   it("[X-1] erklärt im ExclusionDialog, warum Konnektor und TI-Gateway sich ausschließen", async () => {

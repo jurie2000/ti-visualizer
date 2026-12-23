@@ -293,6 +293,13 @@ describe("Regel-Engine: Begründungsregeln (T-105)", () => {
     },
   );
 
+  it.each(["pvs", "mobil", "switch", "router"])(
+    "[V-22] %s direkt an TI-Messenger oder sektoralen IDP verweist auf das Internet",
+    (local) => {
+      for (const svc of ["tim", "idpsek"]) rejected("V-22", local, svc);
+    },
+  );
+
   it("[V-9] erp an kim wird mit der Regelmeldung abgelehnt", () => {
     rejected("V-9", "erp", "kim");
   });

@@ -123,6 +123,8 @@ export const deviceTypes = z.array(
     description: Text.optional(),
     // false für Smartcards: Karten sind keine Knoten (D12), nicht in der Palette
     placeable: z.boolean().default(true),
+    // Palette bietet den Typ nur im Modus Erweitert an (Regelwerk 11)
+    onlyAdvanced: z.boolean().optional(),
     icon: Id,
     capabilities: z.array(Id),
     ports: z.array(Port),

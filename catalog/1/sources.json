@@ -340,6 +340,11 @@
     "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-M_Basis/latest/"
   },
   {
+    "id": "gemSpec_TI-Messenger-FD",
+    "title": "Spezifikation TI-Messenger-Fachdienst (gemSpec_TI-Messenger-FD)",
+    "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-Messenger-FD/latest/"
+  },
+  {
     "id": "gemSpec_IDP_FD",
     "title": "Spezifikation IDP für Fachdienste (gemSpec_IDP_FD)",
     "url": "https://gemspec.gematik.de/downloads/gemSpec/gemSpec_IDP_FD/gemSpec_IDP_FD_V2.1.0.pdf"

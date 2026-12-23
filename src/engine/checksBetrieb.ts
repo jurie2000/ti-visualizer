@@ -22,6 +22,7 @@ const DAY = 86_400_000;
 const NTP_MAX_TIMEDIFFERENCE = 3600;
 const NTP_WARN_PERIOD = 30;
 const NTP_GRACE_PERIOD = 50;
+const CERT_WARN_DAYS = 180;
 
 const has = (c: Cat, n: Node, capability: string) =>
   c.deviceTypes
@@ -288,6 +289,23 @@ export const BETRIEB: Record<string, Rule> = {
           )
           .map((k) => ({ subject: k.id, nodes: [k.id] }));
   },
+
+  // Vorstufe zu P-18: abgelaufene Zertifikate meldet nur P-18. Das TI-Gateway hat keine gSMC-K.
+  "P-36": ({ t, c, zugaenge }) =>
+    zugaenge
+      .filter((z) => {
+        const tage =
+          (Date.parse(z.config?.certExpires ?? standard(c, "certExpires")) -
+            Date.parse(t.simDate)) /
+          DAY;
+        return z.type !== "gateway" && tage >= 0 && tage < CERT_WARN_DAYS;
+      })
+      .map((z) => ({ subject: z.id, nodes: [z.id] })),
+
+  "P-37": ({ zugaenge }) =>
+    zugaenge
+      .filter((z) => z.config?.tlsClients === false)
+      .map((z) => ({ subject: z.id, nodes: [z.id] })),
 };
 
 function gatewayHits(t: Topology, c: Catalog, id: "P-25" | "P-26") {

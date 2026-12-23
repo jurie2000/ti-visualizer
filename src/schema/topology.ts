@@ -73,6 +73,7 @@ export const KonnektorConfig = NetConfig.extend({
   timeOffset: z.number().min(-1e9).max(1e9).optional(),
   certExpires: date.optional(),
   updateOk: z.boolean().optional(),
+  tlsClients: z.boolean().optional(),
   lastTimeSync: date.optional(),
   dhcpServer: z.boolean().optional(),
 });

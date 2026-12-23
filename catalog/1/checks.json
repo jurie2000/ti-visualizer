@@ -313,5 +313,32 @@
     "explanation": "Kein Arbeitsplatz-Rechner ist diesem Kartenterminal zugeordnet. Bei gemeinsam genutzten Terminals ist das gewollt, sonst fehlt die Zuordnung.",
     "source": ["gemILF_PS"],
     "status": "plausibel"
+  },
+  {
+    "id": "P-35",
+    "name": "Lokales Netz überschneidet sich mit der TI",
+    "severity": "Fehler",
+    "onlyAdvanced": true,
+    "explanation": "Die TI nutzt den Adressbereich 100.64.0.0/10. Liegt ein Gerät der Praxis in einem Netz aus diesem Bereich, sind Ziele im lokalen Netz und in der TI nicht mehr zu unterscheiden.",
+    "source": ["gemSpec_Kon", "gemSpec_Net"],
+    "status": "bestätigt"
+  },
+  {
+    "id": "P-36",
+    "name": "Zertifikat der gSMC-K läuft in weniger als 180 Tagen ab",
+    "severity": "Warnung",
+    "onlyAdvanced": true,
+    "explanation": "Ohne gültiges Zertifikat baut der Konnektor keine Verbindung zur TI mehr auf. Laufzeitverlängerung oder Austausch rechtzeitig planen.",
+    "source": ["gemSpec_Kon"],
+    "status": "bestätigt"
+  },
+  {
+    "id": "P-37",
+    "name": "Verbindung zum Zugang ohne TLS",
+    "severity": "Warnung",
+    "onlyAdvanced": true,
+    "explanation": "Ohne TLS laufen Aufrufe des Primärsystems und Patientendaten unverschlüsselt durch das lokale Netz.",
+    "source": ["gemILF_PS", "gemSpec_Kon"],
+    "status": "bestätigt"
   }
 ]

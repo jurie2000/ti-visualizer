@@ -858,7 +858,7 @@ Schritt stehen im Mockup und werden in den Katalog übernommen.
 
 | Ablauf | Schritte (Protokoll) | Status | Quelle |
 |---|---|---|---|
-| `erezept` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Rezept anlegen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID · P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→E-Rezept-FD Rezept aktivieren | Vereinfachung | gemILF_PS_eRp (A_19274-01, A_19276, A_19273-01), gemSpec_FD_eRp, gemSpec_KT |
+| `erezept` | P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Rezept anlegen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID · P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→E-Rezept-FD Rezept aktivieren · E-Rezept-FD→ePA Verordnungsdaten an die Medikationsliste (innerhalb der TI, entfällt ohne erreichbare ePA) | Vereinfachung | gemILF_PS_eRp (A_19274-01, A_19276, A_19273-01), gemSpec_FD_eRp (A_28691), gemSpec_KT, gemSpec_Aktensystem_ePAfueralle (A_24145) |
 | `vsdm` | P→K ReadVSD (SOAP) · K→T eGK lesen (SICCT) · T→K Kartendaten · K→V→VSDM Abgleich, Prüfziffer · K→P Daten und Prüfungsnachweis | bestätigt | gemSysL_VSDM, gemILF_PS |
 | `zeta` | P→K Signatur mit der SMC-B anfordern · K→T SMC-B ansprechen · T→K Signatur der SMC-B · K→P Signatur zurück · P→IDP Signatur der SMC-B, Identity-Token holen (über das Internet) · IDP→P Identity-/Refresh-Token · P→ZETA Guard Token vorlegen (über das Internet) · ZETA Guard→P Access Token | plausibel | gemSpec_ZETA, gemILF_PS, gemSpec_IDP_FD, Info_VSDM2_ZETA_PoPP |
 | `popp` | T→P eGK-Daten (je nach Auslöser: Kartenterminal über den Zugang K, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch) · P→PoPP-Service Token anfordern (über das Internet) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP |
@@ -896,6 +896,12 @@ den Identity-Token beim IDP. Die Signatur macht im Modell die SMC-B im
 Kartenterminal der Praxis (das HSM-B im TI-Gateway ist für diese Aktion nicht modelliert; `zetaHsmb` (Issue #254) nutzt es).
 Alte Dateien mit einer Kante am entfallenen Anschluss `ti` laden weiter, die
 Kante entfällt mit Hinweis. Status: plausibel (gemSpec_IDP_FD, gemSpec_ZETA).
+
+Auslegung (2026-12-23, Issue #281): Der E-Rezept-Fachdienst übermittelt die
+Verordnungsdaten an die Medikationsliste der ePA. Der Schritt steht am Ende von
+`erezept` und läuft über das Gerät, an dem beide Dienste hängen (Zentrales Netz,
+VPN-Zugangsdienst oder TI-Gateway, Vereinfachung). Fehlt die ePA oder ist sie
+nicht erreichbar, entfällt er, das E-Rezept läuft wie bisher.
 
 Auslegung (2026-12-23, Issue #275): `epaGateway` läuft in der TI 2.0 und meldet
 sich deshalb beim IDP an, die Aktion verlangt ihn. Das Preset „Hebamme mobil“

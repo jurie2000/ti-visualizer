@@ -241,6 +241,8 @@ export const flows = z.array(
         textNfc: Text.optional(),
         textCloud: Text.optional(),
         protocol: Id.optional(),
+        /** Entfällt, wenn das Gerät fehlt oder nicht erreichbar ist (#281). */
+        optional: z.boolean().optional(),
       }),
     ),
     ...sourced,

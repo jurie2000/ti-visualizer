@@ -296,6 +296,7 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       "K>T",
       "K>P",
       "P>erp",
+      "erp>epa",
     ]);
     expect(steps("cardlinkErp")?.slice(-3)).toEqual(["P>K", "P>erp", "erp>P"]);
     expect(steps("appErezeptEgk")).toEqual(["P>P", "P>idp", "idp>P", "P>erp"]);

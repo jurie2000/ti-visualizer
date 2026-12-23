@@ -109,7 +109,34 @@ function between(
     (DIRECT[na.type]?.includes(nb.type) || DIRECT[nb.type]?.includes(na.type))
   )
     return { nodes: [a, b], edges: [direct.id] };
-  return problem;
+  return (na && nb && viaTi(topology, na, nb, catalog)) || problem;
+}
+
+/** Zwei Fachdienste erreichen sich innerhalb der TI über das Gerät, an dem beide hängen (#281). */
+function viaTi(
+  topology: Topology,
+  a: Node,
+  b: Node,
+  catalog: Cat,
+): Path | undefined {
+  const isService = (n: Node) =>
+    !n.fault &&
+    catalog.deviceTypes.find((d) => d.id === n.type)?.category === "service";
+  if (!isService(a) || !isService(b)) return undefined;
+  const link = (n: Node, hub: Node) =>
+    topology.edges.find(
+      (e) =>
+        !e.fault &&
+        e.ends.some((x) => x.node === n.id) &&
+        e.ends.some((x) => x.node === hub.id),
+    )?.id;
+  for (const hub of topology.nodes) {
+    if (hub.fault || !["zentral", "vpn", "gateway"].includes(hub.type))
+      continue;
+    const [x, y] = [link(a, hub), link(b, hub)];
+    if (x && y) return { nodes: [a.id, hub.id, b.id], edges: [x, y] };
+  }
+  return undefined;
 }
 
 // Token-Abläufe zeigen nichts am Arbeitsplatz an.
@@ -225,7 +252,7 @@ export function bindFlow(
   // NFC geht vor Cloud: ein Smartphone liest die eGK selbst, auch wenn seine Software im Rechenzentrum läuft.
   const nfc = caps(catalog, trigger).includes("nfcCard");
   const cloud = p !== undefined && isCloudHosted(topology, p, catalog);
-  const steps = flow.steps.map((s) => {
+  const bindStep = (s: Flow["steps"][number]): BoundStep => {
     const base = {
       label: s.label,
       text: (nfc && s.textNfc) || (cloud && s.textCloud) || s.text,
@@ -248,6 +275,10 @@ export function bindFlow(
           ...(r.kind === "ausgefallen" ? r.reached : { nodes: [], edges: [] }),
           problem: r,
         };
+  };
+  const steps = flow.steps.flatMap((s) => {
+    const step = bindStep(s);
+    return s.optional && step.problem ? [] : [step];
   });
   // Läuft die Software in der Cloud, zeigt sie die Daten am Arbeitsplatz an, über das Internet (#229).
   if (

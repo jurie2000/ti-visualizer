@@ -476,6 +476,7 @@ sequenceDiagram
 
 Stufen siehe `.github/workflows/`.
 Deploy nur auf `main` und nur, wenn alles grün ist.
+Die Browser-Tests laufen in CI und Deploy nur in Chromium und ohne Tests mit dem Tag `@nightly`. Der Nightly-Lauf (`nightly.yml`) führt zusätzlich Firefox, WebKit und die `@nightly`-Tests aus.
 
 ```mermaid
 flowchart LR

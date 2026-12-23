@@ -1,0 +1,44 @@
+name: Nightly
+
+# Browser-Tests in allen Browsern (Chromium, Firefox, WebKit).
+# CI und Deploy prüfen nur Chromium.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-alle-browser:
+    name: e2e-alle-browser
+    runs-on: ubuntu-latest
+    # Der Tag muss zu @playwright/test passen (Schritt „Playwright-Version abgleichen“).
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    timeout-minutes: 30
+    env:
+      BASE_PATH: /ti-visualizer/
+      E2E_ALLE_BROWSER: "1"
+      # Firefox braucht im Container ein beschreibbares HOME.
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Workspace für git freigeben (Container-Nutzer weicht ab)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/playwright-version
+      - run: pnpm build
+      - run: pnpm e2e
+      - name: Bericht, Trace und Video bei Fehlern
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-fehler
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

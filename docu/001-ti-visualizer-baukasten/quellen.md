@@ -80,6 +80,7 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 |---|---|---|
 | [Fachportal: VSDM](https://fachportal.gematik.de/anwendungen/versichertenstammdaten-management) | Versichertenstammdatenmanagement | `vsdm`, Ablauf `vsdm` |
 | [Systemlösung VSDM (gemSysL_VSDM V1.5.0)](https://www.ina.gematik.de/fileadmin/user_upload/gemSysL_VSDM_V1.5.0.pdf) | ReadVSD, Prüfungsnachweis, SMC-B/HBA als Eingabe | Ablauf `vsdm` |
+| [Spezifikation Fachmodul VSDM (gemSpec_FM_VSDM)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_FM_VSDM/latest/) | ReadVSD, Prüfziffer und Prüfungsnachweis | `vsdm` |
 | [Schnittstellenspezifikation Transport VSDM (gemSpec_SST_VSDM)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_SST_VSDM/latest/) | Intermediär zwischen Zugang und VSDM-Fachdiensten | Protokoll Zugang ↔ VSDM |
 | [Spezifikation VSDM 2.0](https://gemspec.gematik.de/docs/gemSpec/gemSpec_VSDM_2/latest/) | VSDM 2.0, Abruf nur mit PoPP-Token, über Zero Trust | `vsdm`, PoPP |
 | [Spezifikation PoPP-Service](https://gemspec.gematik.de/docs/gemSpec/gemSpec_PoPP_Service/latest/) | Nachweis des Behandlungskontexts, löst VSDM-Prüfungsnachweis ab | PoPP (neu) |

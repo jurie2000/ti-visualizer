@@ -758,12 +758,12 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 | KIM-Nachricht abholen | wie Senden, dazu KIM-Nachricht eines anderen Absenders. Löscht sie auf dem Fachdienst | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 | eAU-Kopie in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemILF_PS_ePA (Kap. 6.1.6), KBV (nur auf Wunsch) |
 | Befund in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemILF_PS_ePA |
-| ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemSpec_Aktensystem_ePAfueralle |
+| ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA |
 | Notfalldatensatz schreiben | Zugang, eGK, HBA (QES) | `notfalldatenSchreiben` | gemSpec_FM_NFDM (NFDM-A_2113, NFDM-A_2115), gemILF_PS_NFDM (NFDM-A_2298), KH |
 | Persönliche Erklärungen schreiben | Zugang, eGK, SMC-B oder HBA | `notfalldaten` | gemILF_PS_NFDM (Kap. 5.2.6), KH (Schreiben mit SMC-B) |
 | Notfalldaten lesen | Zugang, eGK, HBA oder SMC-B (freigeschaltet) | `notfalldaten` | gemSpec_FM_NFDM (NFDM-A_2110, NFDM-A_2112), KH |
-| Medikationsplan erstellen/aktualisieren | Zugang, eGK (mit PIN, K-7), HBA oder SMC-B (freigeschaltet) | `emp` | gemILF_PS_AMTS, gemSysL_AMTS_A |
-| Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), HBA oder SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A |
+| Medikationsplan erstellen/aktualisieren | Zugang, eGK (mit PIN, K-7), HBA oder SMC-B (freigeschaltet) | `emp` | gemILF_PS_AMTS, gemSysL_AMTS_A, gemILF_PS_AMTS_V1.7.0 (Kap. 4.2.1, 5.4) |
+| Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), HBA oder SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A, gemILF_PS_AMTS_V1.7.0 (Kap. 4.2.1, 5.4) |
 | VSDM-Prüfung anstoßen | Zugang, TI, eGK, SMC-B oder HBA, VSDM | `vsdm` | gemSysL_VSDM, gemILF_PS |
 | ZETA-Anmeldung (SMC-B) | Zugang, SMC-B (freigeschaltet), ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zeta` | gemSpec_ZETA (Kap. 5.12.2.5, A_25645-01) |
 | PoPP-Token beantragen (eGK) | eGK (auch im Standardkartenleser am Rechner, K-13), SMC-B (freigeschaltet) oder HSM-B, ZETA-Token, PoPP-Service erreichbar. Stellt den PoPP-Token für die eGK aus | `popp` | gemSpec_PoPP_Service (Kap. 4.2, 4.3, AF_10402), gemILF_PS, Info_VSDM2_ZETA_PoPP (plausibel) |
@@ -822,17 +822,17 @@ KH).
 
 | Aktion | Voraussetzungen | Ablauf | Quelle |
 |---|---|---|---|
-| eRezept einlösen (eGK einlesen) | Zugang, TI, SMC-B, eGK, Prüfungsnachweis, IDP, E-Rezept | `erezeptEinloesen` | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink |
-| eRezept einlösen (Rezeptcode scannen) | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptEinloesenCode` | FP E-Rezept Apotheken |
+| eRezept einlösen (eGK einlesen) | Zugang, TI, SMC-B, eGK, Prüfungsnachweis, IDP, E-Rezept | `erezeptEinloesen` | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink, gemILF_PS_eRp (Kap. 5.3.1) |
+| eRezept einlösen (Rezeptcode scannen) | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptEinloesenCode` | FP E-Rezept Apotheken, gemILF_PS_eRp (Kap. 5.3.3) |
 | eRezept per CardLink einlösen (Fernversorgung) | Zugang, TI, CardLink am Zugang, eGK per NFC, SMC-B, Prüfungsnachweis, E-Rezept | `cardlinkErp` | FP eHealth-CardLink, gemSpec_eHealth-CardLink |
 | E-Rezept einlösen (PoPP-Token) | Zugang, TI, SMC-B, PoPP-Token, IDP, E-Rezept | `erezeptEinloesenPopp` | gemILF_PS_eRp (A_22434-02, A_22437-02) |
 | Quittung zum E-Rezept abrufen | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptQuittung` | gemILF_PS_eRp (A_19287-02) |
 | E-Rezept zurückgeben | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptZurueckgeben` | gemILF_PS_eRp (A_19249) |
 | ZETA-Anmeldung (SMC-B oder HSM-B) | wie in 6.2 | `zeta`, `zetaHsmb` | gemSpec_ZETA (Kap. 5.12.2.5), gemSpec_PoPP_Service (AF_10402) |
 | PoPP-Token beantragen (eGK) | wie in 6.2 | `popp` | gemSpec_PoPP_Service (plausibel) |
-| Medikationsplan aktualisieren | Zugang, eGK (mit PIN, K-7), SMC-B (freigeschaltet) | `emp` | gemILF_PS_AMTS (Kap. 4.1) |
-| Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A |
-| ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis (3 Tage), IDP, ePA | `epa` | gemSpec_Aktensystem_ePAfueralle, gematik ePA für alle Apotheken |
+| Medikationsplan aktualisieren | Zugang, eGK (mit PIN, K-7), SMC-B (freigeschaltet) | `emp` | gemILF_PS_AMTS (Kap. 4.1), gemILF_PS_AMTS_V1.7.0 (Kap. 4.2.1, 5.4) |
+| Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A, gemILF_PS_AMTS_V1.7.0 (Kap. 4.2.1, 5.4) |
+| ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis (3 Tage), IDP, ePA | `epa` | gemSpec_Aktensystem_ePAfueralle, gematik ePA für alle Apotheken, gemILF_PS_ePA |
 
 Auslegung (2026-12-23, Issue #282): Damit die Apotheke mit dem PoPP-Token
 einlösen kann, beantragt auch das AVS den Token. Quittung und Rückgabe setzen in
@@ -843,7 +843,7 @@ Wirklichkeit ein abgerufenes Rezept voraus, das Modell merkt sich das nicht
 
 | Aktion | Voraussetzungen | Ablauf | Quelle |
 |---|---|---|---|
-| Dokument in die ePA hochladen / einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gematik Pflege-FAQ, gemSpec_Aktensystem_ePAfueralle |
+| Dokument in die ePA hochladen / einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gematik Pflege-FAQ, gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA |
 | KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM | `kim` | gematik Pflege-FAQ, gemSpec_CM_KOMLE |
 | KIM-Nachricht abholen | wie Senden, dazu KIM-Nachricht eines anderen Absenders | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 
@@ -894,17 +894,17 @@ verständlich, Protokolle und Wege stehen im Feld `tech`.
 | Ablauf | Schritte (Protokoll) | Status | Quelle |
 |---|---|---|---|
 | `erezept` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Rezept anlegen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID · P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→E-Rezept-FD Rezept aktivieren · E-Rezept-FD→ePA Verordnungsdaten an die Medikationsliste (innerhalb der TI, entfällt ohne erreichbare ePA) | Vereinfachung | gemILF_PS_eRp (A_19274-01, A_19276, A_19273-01), gemSpec_FD_eRp (A_28691), gemSpec_KT, gemSpec_Aktensystem_ePAfueralle (A_24145) |
-| `vsdm` | P→K ReadVSD (SOAP) · K→T eGK lesen (SICCT) · T→K Kartendaten · K→V→VSDM Abgleich, Prüfziffer · K→P Daten und Prüfungsnachweis | bestätigt | gemSysL_VSDM, gemILF_PS |
+| `vsdm` | P→K ReadVSD (SOAP) · K→T eGK lesen (SICCT) · T→K Kartendaten · K→V→VSDM Abgleich, Prüfziffer · K→P Daten und Prüfungsnachweis | bestätigt | gemSysL_VSDM, gemILF_PS, gemSpec_FM_VSDM |
 | `zeta` | P→K Signatur mit der SMC-B anfordern · K→T SMC-B ansprechen · T→K Signatur der SMC-B · K→P Signatur zurück · P→ZETA Guard signiertes Token vorlegen (Token Exchange, über das Internet) · ZETA Guard→P Access Token | Vereinfachung | gemSpec_ZETA (Kap. 3.3, 5.12.2.5, A_25645-01, A_25662), gemSpec_KT (A_22456) |
 | `popp` | P→PoPP-Service Verbindung mit dem Access Token der ZETA-Anmeldung (über das Internet) · T→P eGK-Daten (je nach Auslöser: Kartenterminal über den Zugang K, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch, mit Standardkartenleser am Rechner ebenso) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service (Kap. 4.2, 4.3), gemILF_PS, Info_VSDM2_ZETA_PoPP |
 | `zetaHsmb` | P→K Signatur mit dem HSM-B anfordern (über das Internet, durch den VPN-Tunnel zum TI-Gateway) · K→P Signatur · P→ZETA Guard signiertes Token vorlegen (Token Exchange, über das Internet) · ZETA Guard→P Access Token | Vereinfachung | gemF_TI-Gateway (A_23353-01, Kap. 6.3.2), gemSpec_ZETA (Kap. 5.12.2.5, A_25645-01, A_25662), gemSpec_PoPP_Service (AF_10402) |
 | `epaGateway` | P→K Authentisierung mit dem HSM-B (über das Internet) · P→IDP Anmeldung (über Internet und TI-Gateway) · IDP→P Token · P→ePA PoPP-Token als Befugnis einstellen · P→ePA Zugriff (über das Internet zum TI-Gateway, dann durch den VPN-Tunnel seines Zugangsmoduls zur ePA) · ePA→P Akteninhalt | plausibel | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA (Kap. 3.9, 6.1.1, A_27631), gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
-| `vsdm2` | P→ZETA Guard Zugriff mit Access Token und PoPP-Token (über das Internet) · ZETA Guard→VSDM 2.0 Abfrage · VSDM 2.0→P Versichertenstammdaten | plausibel | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
+| `vsdm2` | P→ZETA Guard Zugriff mit Access Token und PoPP-Token (über das Internet) · ZETA Guard→VSDM 2.0 Abfrage · VSDM 2.0→P Versichertenstammdaten und Prüfziffer | plausibel | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
 | `notfalldaten` | P→K Fachmodul NFDM (SOAP) · K→T C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN je nach Fall · K→T Schreib-/Leseauftrag (SICCT) · T→K eGK bestätigt · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSpec_FM_NFDM (Kap. 6.1.1.2.1, NFDM-A_2112), gemILF_PS_NFDM (Kap. 4.2.1, 5.2.6) |
 | `notfalldatenSchreiben` | P→K Signaturauftrag (SOAP) · K→T QES mit dem HBA · K→P signierter Notfalldatensatz · P→K Fachmodul NFDM (WriteNFD) · K→T C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN falls aktiviert · K→T schreiben (SICCT) · T→K eGK bestätigt · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSpec_FM_NFDM (Kap. 6.1.1.2.2, NFDM-A_2113, NFDM-A_2115), gemILF_PS_NFDM (Kap. 4.2.1, 5.1.5, NFDM-A_2298) |
-| `emp` | P→K Fachmodul AMTS (ReadMP/WriteMP) · K→T C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN · T→K · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSysL_AMTS_A, gemILF_PS_AMTS |
-| `eau` | P→K Signaturauftrag · K→T QES mit dem HBA · K→P signierte eAU · P→VZD KIM-Adresse der Krankenkasse (über K→V) · P→CM eAU (SMTP) · CM→K Nachricht mit der SMC-B signieren und mit den Zertifikaten von Empfänger und Absender verschlüsseln · CM→KIM (mTLS, über K→V) · KIM→Krankenkasse · Krankenkasse→KIM→CM→P Quittung | bestätigt | gemSpec_CM_KOMLE, KBV Technische Anlage eAU, PM eAU, KIM-DK |
-| `kim` | P→K QES mit dem HBA, nur beim eArztbrief · P→CM Nachricht (SMTP) · CM→VZD Empfänger · CM→K signieren mit der SMC-B (bei der KIM-Nachricht auch mit dem HSM-B) und verschlüsseln wie bei `eau` · CM→KIM durch den VPN-Tunnel des Zugangs (beim TI-Gateway das integrierte Zugangsmodul) | plausibel | gemSpec_CM_KOMLE, gemSpec_VZD_FHIR_Directory |
+| `emp` | P→K Fachmodul AMTS (ReadMP/WriteMP) · K→T C2C-Authentisierung HBA/SMC-B mit eGK, eGK-PIN · T→K · K→P, **ohne VPN und ohne Fachdienst** | bestätigt | gemSysL_AMTS_A, gemILF_PS_AMTS, gemILF_PS_AMTS_V1.7.0, gemSpec_Kon |
+| `eau` | P→K Signaturauftrag · K→T QES mit dem HBA · K→P signierte eAU · P→VZD KIM-Adresse der Krankenkasse (über K→V) · P→CM eAU (SMTP) · CM→K Nachricht mit der SMC-B signieren und mit den Zertifikaten von Empfänger und Absender verschlüsseln · CM→KIM (mTLS, über K→V) · KIM→Krankenkasse · Krankenkasse→KIM→CM→P Quittung | bestätigt | gemSpec_CM_KOMLE, KBV Technische Anlage eAU, PM eAU, KIM-DK, gemSpec_Kon, gemSpec_FD_KOMLE |
+| `kim` | P→K QES mit dem HBA, nur beim eArztbrief · P→CM Nachricht (SMTP) · CM→VZD Empfänger · CM→K signieren mit der SMC-B (bei der KIM-Nachricht auch mit dem HSM-B) und verschlüsseln wie bei `eau` · CM→KIM durch den VPN-Tunnel des Zugangs (beim TI-Gateway das integrierte Zugangsmodul) | plausibel | gemSpec_CM_KOMLE, gemSpec_VZD_FHIR_Directory, gemSpec_Kon |
 | `kimAbholen` | P→CM Abruf (POP3) · KIM→CM Nachricht durch den VPN-Tunnel, der Fachdienst löscht sie (Vereinfachung, belegt ist nur das Löschen nach Fristablauf: gemSpec_FD_KOMLE Kap. 3.8) · CM→K Entschlüsseln mit SMC-B oder HSM-B · CM→P Übergabe | plausibel | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 | `epa` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Token · Befugnis prüfen (Prüfungsnachweis oder PoPP) · P→ePA Dokument bzw. Abfrage (VAU, FHIR, über K→V) · ePA→P | Vereinfachung | gemILF_PS_ePA, gemSpec_Aktensystem_ePAfueralle |
 | `tim` | Client→TI-Messenger-FD (Matrix, Internet) · FD→FD des Empfängers (Föderationsliste, regelmäßig vom VZD bezogen: AF_10064-02, A_25637-01) · Zustellung | plausibel | gemSpec_TI-M_Basis |

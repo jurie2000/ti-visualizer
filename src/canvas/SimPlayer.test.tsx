@@ -191,7 +191,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
             steps: f.steps.map((s, i) =>
               i === 0
                 ? { ...s, refs: [{ source: "gemSpec_KT", at: "Kap. 1" }] }
-                : s,
+                : { ...s, refs: undefined },
             ),
           }
         : f,

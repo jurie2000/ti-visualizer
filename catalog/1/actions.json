@@ -19,7 +19,13 @@
     },
     "flow": "erezept",
     "source": ["gemILF_PS_eRp", "gemSpec_FD_eRp", "KH"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_eRp",
+        "at": "Kap. 5.2.1, 5.2.2, A_19276, A_19273-01"
+      }
+    ]
   },
   {
     "id": "eau-senden",
@@ -39,7 +45,13 @@
     },
     "flow": "eau",
     "source": ["PM_eAU", "gemSpec_CM_KOMLE"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_CM_KOMLE",
+        "at": "Kap. 3.3"
+      }
+    ]
   },
   {
     "id": "earztbrief-kim",
@@ -59,7 +71,13 @@
     },
     "flow": "kim",
     "source": ["gemSpec_CM_KOMLE", "KIM-DK", "KH"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_CM_KOMLE",
+        "at": "Kap. 3.3.4.1.1, KOM-LE-A_2020-01"
+      }
+    ]
   },
   {
     "id": "kim-senden",
@@ -79,7 +97,13 @@
     "flow": "kim",
     "issues": "kimAblegen",
     "source": ["gemSpec_CM_KOMLE", "Pflege-FAQ"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_CM_KOMLE",
+        "at": "Kap. 3.3.4.1.1, KOM-LE-A_2020-01"
+      }
+    ]
   },
   {
     "id": "kim-abholen",
@@ -100,7 +124,17 @@
     "flow": "kimAbholen",
     "issues": "kimAbholen",
     "source": ["gemSpec_CM_KOMLE", "gemSpec_FD_KOMLE"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_CM_KOMLE",
+        "at": "Kap. 3.4"
+      },
+      {
+        "source": "gemSpec_FD_KOMLE",
+        "at": "Kap. 3.8"
+      }
+    ]
   },
   {
     "id": "eau-epa-hochladen",
@@ -122,7 +156,13 @@
     },
     "flow": "epa",
     "source": ["gemILF_PS_ePA", "KBV_ePA"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemILF_PS_ePA",
+        "at": "Kap. 2.2.2.2, 6.1.6"
+      }
+    ]
   },
   {
     "id": "befund-epa-hochladen",
@@ -144,7 +184,13 @@
     },
     "flow": "epa",
     "source": ["gemILF_PS_ePA", "KH"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemILF_PS_ePA",
+        "at": "Kap. 3.11.3"
+      }
+    ]
   },
   {
     "id": "epa-medikationsliste-einsehen",
@@ -165,8 +211,18 @@
       ]
     },
     "flow": "epa",
-    "source": ["gemSpec_Aktensystem_ePAfueralle", "ePA_Apotheken"],
-    "status": "plausibel"
+    "source": [
+      "gemSpec_Aktensystem_ePAfueralle",
+      "ePA_Apotheken",
+      "gemILF_PS_ePA"
+    ],
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemILF_PS_ePA",
+        "at": "Kap. 3.10.2"
+      }
+    ]
   },
   {
     "id": "notfalldaten-schreiben",
@@ -270,8 +326,14 @@
       ]
     },
     "flow": "emp",
-    "source": ["gemILF_PS_AMTS", "gemSysL_AMTS_A"],
-    "status": "bestätigt"
+    "source": ["gemILF_PS_AMTS", "gemSysL_AMTS_A", "gemILF_PS_AMTS_V1.7.0"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_AMTS_V1.7.0",
+        "at": "Kap. 4.2.1, 5.4"
+      }
+    ]
   },
   {
     "id": "medikationsplan-lesen",
@@ -292,8 +354,14 @@
       ]
     },
     "flow": "emp",
-    "source": ["gemSysL_AMTS_A"],
-    "status": "bestätigt"
+    "source": ["gemSysL_AMTS_A", "gemILF_PS_AMTS_V1.7.0"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_AMTS_V1.7.0",
+        "at": "Kap. 4.2.1, 5.4"
+      }
+    ]
   },
   {
     "id": "medikationsplan-schreiben-avs",
@@ -309,8 +377,14 @@
       ]
     },
     "flow": "emp",
-    "source": ["gemILF_PS_AMTS"],
-    "status": "bestätigt"
+    "source": ["gemILF_PS_AMTS", "gemILF_PS_AMTS_V1.7.0"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_AMTS_V1.7.0",
+        "at": "Kap. 4.2.1, 5.4"
+      }
+    ]
   },
   {
     "id": "medikationsplan-lesen-avs",
@@ -326,8 +400,14 @@
       ]
     },
     "flow": "emp",
-    "source": ["gemSysL_AMTS_A"],
-    "status": "bestätigt"
+    "source": ["gemSysL_AMTS_A", "gemILF_PS_AMTS_V1.7.0"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_AMTS_V1.7.0",
+        "at": "Kap. 4.2.1, 5.4"
+      }
+    ]
   },
   {
     "id": "vsdm-pruefen",
@@ -351,7 +431,13 @@
     },
     "flow": "vsdm",
     "source": ["gemSysL_VSDM", "gemILF_PS"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS",
+        "at": "Kap. 4.3.4.5"
+      }
+    ]
   },
   {
     "id": "erezept-einloesen-egk",
@@ -373,8 +459,18 @@
       ]
     },
     "flow": "erezeptEinloesen",
-    "source": ["gemF_eRp_Autorisierung_Apo", "FP_eHealth-CardLink"],
-    "status": "bestätigt"
+    "source": [
+      "gemF_eRp_Autorisierung_Apo",
+      "FP_eHealth-CardLink",
+      "gemILF_PS_eRp"
+    ],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_eRp",
+        "at": "Kap. 5.3.1, A_23449-02"
+      }
+    ]
   },
   {
     "id": "erezept-einloesen-code",
@@ -394,8 +490,14 @@
       ]
     },
     "flow": "erezeptEinloesenCode",
-    "source": ["gematik_eRp_Apotheken"],
-    "status": "bestätigt"
+    "source": ["gematik_eRp_Apotheken", "gemILF_PS_eRp"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_eRp",
+        "at": "Kap. 5.3.3, A_19558-01"
+      }
+    ]
   },
   {
     "id": "erezept-cardlink-einloesen",
@@ -419,7 +521,13 @@
     },
     "flow": "cardlinkErp",
     "source": ["FP_eHealth-CardLink", "gemSpec_eHealth-CardLink"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_eHealth-CardLink",
+        "at": "Kap. 2.1.1"
+      }
+    ]
   },
   {
     "id": "erezept-popp-einloesen",
@@ -441,7 +549,13 @@
     },
     "flow": "erezeptEinloesenPopp",
     "source": ["gemILF_PS_eRp"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_eRp",
+        "at": "Kap. 5.3.2, A_22437-02"
+      }
+    ]
   },
   {
     "id": "erezept-quittung-abrufen",
@@ -462,7 +576,13 @@
     },
     "flow": "erezeptQuittung",
     "source": ["gemILF_PS_eRp"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_eRp",
+        "at": "Kap. 5.3.5.3, A_19289-03"
+      }
+    ]
   },
   {
     "id": "erezept-zurueckgeben",
@@ -483,7 +603,13 @@
     },
     "flow": "erezeptZurueckgeben",
     "source": ["gemILF_PS_eRp"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_eRp",
+        "at": "Kap. 5.3.7, A_19250"
+      }
+    ]
   },
   {
     "id": "epa-dokument-pflege",
@@ -504,8 +630,18 @@
       ]
     },
     "flow": "epa",
-    "source": ["Pflege-FAQ", "gemSpec_Aktensystem_ePAfueralle"],
-    "status": "plausibel"
+    "source": [
+      "Pflege-FAQ",
+      "gemSpec_Aktensystem_ePAfueralle",
+      "gemILF_PS_ePA"
+    ],
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemILF_PS_ePA",
+        "at": "Kap. 3.11.3"
+      }
+    ]
   },
   {
     "id": "mkt-egk-offline-einlesen",
@@ -526,7 +662,13 @@
     },
     "flow": "mobkt",
     "source": ["gemSpec_MobKT"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_MobKT",
+        "at": "Kap. 2.1.2, 5.3.2"
+      }
+    ]
   },
   {
     "id": "mkt-daten-uebergeben",
@@ -544,7 +686,13 @@
     },
     "flow": "mobkt",
     "source": ["gemSpec_MobKT"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_MobKT",
+        "at": "Kap. 2.4, TIP1-A_3689"
+      }
+    ]
   },
   {
     "id": "cardlink-vsdm-pruefen",
@@ -564,7 +712,13 @@
     },
     "flow": "cardlinkVsdm",
     "source": ["gemSpec_eHealth-CardLink"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_eHealth-CardLink",
+        "at": "Kap. 2.1.1"
+      }
+    ]
   },
   {
     "id": "tim-senden",
@@ -575,7 +729,13 @@
     "requires": { "service": "tim" },
     "flow": "tim",
     "source": ["gemSpec_TI-M_Basis", "FP_TIM"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_TI-M_Basis",
+        "at": "Kap. 3.1.3, A_25396"
+      }
+    ]
   },
   {
     "id": "erezept-app-abrufen",
@@ -617,7 +777,13 @@
     },
     "flow": "appErezeptEgk",
     "source": ["gemSpec_eRp_FdV"],
-    "status": "bestätigt"
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_eRp_FdV",
+        "at": "Kap. 5.1.3.1, A_20167-02"
+      }
+    ]
   },
   {
     "id": "epa-app-ansehen",
@@ -704,7 +870,13 @@
     },
     "flow": "vsdm2",
     "source": ["gemSpec_VSDM_2", "gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemSpec_VSDM_2",
+        "at": "Kap. 4.1.2.1, A_26711-01"
+      }
+    ]
   },
   {
     "id": "zeta-anmelden-hsmb",
@@ -753,6 +925,12 @@
       "gemF_TI-Gateway",
       "Info_VSDM2_ZETA_PoPP"
     ],
-    "status": "plausibel"
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemILF_PS_ePA",
+        "at": "Kap. 2.1, 2.2.1, 3.9"
+      }
+    ]
   }
 ]

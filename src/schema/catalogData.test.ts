@@ -336,6 +336,17 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
       expect(flow(id)?.steps.every((s) => s.refs)).toBe(true);
   });
 
+  // Ohne belegte Stelle: eAU-Adresssuche und Quittung (nur KBV-Anlage), Aufruf und
+  // Ergebnis beim Medikationsplan. Neue Schritte brauchen eine Fundstelle.
+  it("[#344] jede Aktion und jeder Schritt nennt eine Fundstelle", () => {
+    expect(catalog.actions.filter((a) => !a.refs).map((a) => a.id)).toEqual([]);
+    expect(
+      catalog.flows.flatMap((f) =>
+        f.steps.flatMap((s, i) => (s.refs ? [] : `${f.id} ${String(i + 1)}`)),
+      ),
+    ).toEqual(["emp 1", "emp 3", "emp 4", "eau 4", "eau 9", "eau 11"]);
+  });
+
   it("[#323] zeta: SMC-B → ZETA Guard ohne IDP", () => {
     expect(flow("zeta")?.steps.map((s) => `${s.from}>${s.to}`)).toEqual([
       "P>K",

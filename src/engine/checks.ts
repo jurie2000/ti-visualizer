@@ -175,23 +175,18 @@ const RULES: Record<string, Rule> = {
         .map((k) => ({ subject: `${n.id}/${k.kind}`, nodes: [n.id] })),
     ),
 
-  // Pairing ist `pairedWith` plus jede direkte Verbindung zu einem Zugang (6.0).
-  "P-31": ({ t, zugaenge, terminals }) => {
-    const isZugang = new Set(zugaenge.map((z) => z.id));
-    return terminals.flatMap((k) => {
-      const set = new Set<string>();
-      const paired = k.config?.pairedWith;
-      if (paired !== undefined && isZugang.has(paired)) set.add(paired);
-      for (const e of t.edges) {
-        const other = ends(e).find((id) => id !== k.id);
-        if (ends(e).includes(k.id) && other && isZugang.has(other))
-          set.add(other);
-      }
-      return set.size > 1
-        ? [{ subject: k.id, nodes: sorted([k.id, ...set]) }]
+  // Mehrere Pairings sind erlaubt, verboten ist nur die gleichzeitige Verbindung (#276).
+  "P-31": ({ t, zugaenge, terminals }) =>
+    terminals.flatMap((k) => {
+      const verbunden = zugaenge
+        .map((z) => z.id)
+        .filter((z) =>
+          t.edges.some((e) => ends(e).includes(k.id) && ends(e).includes(z)),
+        );
+      return verbunden.length > 1
+        ? [{ subject: k.id, nodes: sorted([k.id, ...verbunden]) }]
         : [];
-    });
-  },
+    }),
 
   // Ausschlussregel X-1 aus dem Katalog: je System ein Befund, wenn beide Seiten darin vorkommen.
   "P-32": ({ t, c }) => {

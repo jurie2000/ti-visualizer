@@ -433,7 +433,7 @@ describe("P-22 HBA oder SMC-B nicht freigeschaltet", () => {
   });
 });
 
-describe("P-31 Terminal mit mehr als einem Zugang gepairt", () => {
+describe("P-31 Terminal mit mehr als einem Zugang verbunden", () => {
   const twoDirect = () => {
     const t = healthy();
     t.nodes.push(node("kon2", "kon"));
@@ -445,11 +445,11 @@ describe("P-31 Terminal mit mehr als einem Zugang gepairt", () => {
     expect(f).toHaveLength(1);
     expect(f[0]?.nodes).toEqual(["kon", "kon2", "kt"]);
   });
-  it("[P-31] positiv: gepairt mit A, direkt verbunden mit B", () => {
+  it("[P-31] negativ: gepairt mit A, direkt verbunden nur mit B (#276)", () => {
     const t = healthy();
     t.nodes.push(node("kon2", "kon"));
     t.edges.push(edge("e9", "kt", "kon2"));
-    expect(ids(run(t))).toContain("P-31");
+    expect(ids(run(t))).not.toContain("P-31");
   });
   it("[P-31] negativ: ein Zugang, direkt und gepairt (derselbe)", () => {
     const t = healthy();

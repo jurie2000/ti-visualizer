@@ -121,6 +121,11 @@ und kein eigenes Gerät. Alte Dateien laden `hskon` als `gateway`
 (Anschluss `lan0`/`lan1` wird `lan`), der Import meldet das als Hinweis.
 Status: Vereinfachung.
 
+Auslegung (2026-12-23, Issue #277): Das TI-Gateway gehört nicht zur
+Zero-Trust-Architektur der TI 2.0. Es fasst den Zugang und Teile des Konnektors
+in einem Dienst des Anbieters zusammen und bietet die Schnittstellen der TI 1.0
+(gemF_TI-Gateway Kap. 1, 2). Status: bestätigt.
+
 ### 1.6 Zentrale Dienste (neu)
 
 | Schlüssel | Name | Status | Quelle |
@@ -129,6 +134,7 @@ Status: Vereinfachung.
 | `ntp` | Zeitdienst | bestätigt | gemSpec_Net |
 | `vzd` | Verzeichnisdienst (FHIR-Directory) | bestätigt | gemSpec_VZD, gemSpec_VZD_FHIR_Directory |
 | `tsl` | TSL-Dienst mit OCSP-Responder | bestätigt | gemSpec_TSL, gemSpec_PKI |
+| `ksr` | Konfigurationsdienst (KSR), liefert Updates für Konnektor und Kartenterminals. Palette nur Erweitert (Abschnitt 11) | bestätigt | gemSpec_Kon (TIP1-A_4834-02, TIP1-A_5153, TIP1-A_6025), gemSpec_KT (TIP1-A_6481) |
 | `idpsek` | Sektoraler IDP (GesundheitsID) | bestätigt | gemSpec_IDP_Sek |
 
 ### 1.7 Fachdienste
@@ -297,12 +303,13 @@ das Internet und haben Art `inet` (Regel 3). Die Strecke ZETA Guard ↔
 VSDM 2.0 liegt in Wirklichkeit hinter dem Zugangspunkt; sie zeigt
 ebenfalls `inet`, weil das Modell keine eigene Art dafür führt.
 
-Auslegung (2026-11-19, Issue #211): Das TI-Gateway öffnet den Tunnel
-zur TI hinter dem Praxisnetz. Eine Kante zwischen Switch und TI-Gateway
+Auslegung (2026-11-19, Issue #211, berichtigt 2026-12-23, Issue #277): Die
+Praxis baut ein VPN zum Zugangsmodul des TI-Gateways auf, das beim Anbieter
+steht (gemF_TI-Gateway Kap. 5.1, 5.2). Eine Kante zwischen Switch und TI-Gateway
 zeigt daher den Tunnel (`vpn`, Regel 2a) und nicht das Kabel. Eine Kante
 Switch ↔ Konnektor bleibt `phys`. Status: plausibel.
 
-Auslegung (2026-11-23, Issue #241): Regel 2a gilt auch für Router ↔ TI-Gateway (LAN-Anschluss des Gateways), weil auch diese Kante den Tunnel des Gateways zeigt.
+Auslegung (2026-11-23, Issue #241): Regel 2a gilt auch für Router ↔ TI-Gateway (LAN-Anschluss des Gateways), weil auch diese Kante das VPN der Praxis zum Gateway zeigt.
 
 Auslegung (2026-11-26, Issue #254): Regel 2b: Der Weg des Zugangsmoduls im TI-Gateway zum Fachdienst (z. B. ePA) ist sein VPN-Tunnel; die Kante zeigt `vpn`. Ein VPN-Zugangsdienst-Knoten steht nicht im Pfad (Auslegung #241), nur die Kantenart ändert sich. Die Kante zum Zentralen Netz bleibt `tcp`: sein Anschluss „Netz“ hat die Art `ti`, Regel 4 greift, Regel 2b nimmt es aus (#241). Regel 2b gilt in allen Presets mit so einer Kante und wechselt dort von `tcp` auf `vpn`: Praxis TI 2.0 (VSDM), Krankenhaus und Klinikum (je VSDM, E-Rezept, KIM, ePA) und Hebamme mobil (ePA). Status: Vereinfachung.
 
@@ -383,7 +390,7 @@ alte Verweise eindeutig bleiben.
 | G-1 | Keine Verbindung eines Geräts mit sich selbst | Ein Gerät kann nicht mit sich selbst verbunden werden. | Vereinfachung | keine (Editorregel) |
 | G-2 | Keine doppelte Verbindung zwischen denselben Geräten | Diese beiden Geräte sind bereits verbunden. | Vereinfachung | keine (Editorregel) |
 | G-3 | Es gibt ein freies, verträgliches Anschlusspaar (2.3) | ‹Gerät› hat keinen freien passenden Anschluss mehr. | Vereinfachung | DVO |
-| G-4 | Ein eHealth-KT ist mit höchstens **einem** Zugang gepairt | Ein Kartenterminal arbeitet immer nur mit einem Konnektor zusammen. | bestätigt | gemSpec_KT |
+| G-4 | Ein eHealth-KT ist mit höchstens **einem** Zugang gepairt (ein zusätzliches Wartungs-Pairing nach gemSpec_KT Kap. 2.5.2.4 ist nicht modelliert) | Ein Kartenterminal arbeitet immer nur mit einem Konnektor zusammen. | bestätigt | gemSpec_KT |
 
 ### 4.2 Erlaubnisliste
 
@@ -401,7 +408,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 | eHealth-KT | Zugang | bestätigt | gemSpec_KT, gemSpec_Kon |
 | eHealth-KT | Switch, Router-LAN | bestätigt (KT im LAN) | gemSpec_KT, DVO |
 | eHealth-CardLink | Zugang | bestätigt (verhält sich wie ein Kartenterminal) | gemSpec_eHealth-CardLink (A_24769) |
-| eHealth-CardLink | Internet | bestätigt (Dienst im Internet) | FP eHealth-CardLink |
+| eHealth-CardLink | Internet | bestätigt (Dienst im Internet) | FP eHealth-CardLink, gemSpec_eHealth-CardLink (A_24600) |
 | Mobiles KT | PVS, KIS, AVS, Pflege (logisch `app`; Kurzweg im Modus Einfach, zur Datenübergabe) | bestätigt | gemSpec_MobKT |
 | Mobiles KT | PC (USB) | bestätigt | gemSpec_MobKT |
 
@@ -410,7 +417,7 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
 | PVS, KIS, AVS, Pflege | Zugang | bestätigt | gemILF_PS, KH |
-| PC, Server | Switch, Router-LAN | plausibel | DVO |
+| PC, Server | Switch, Router-LAN | bestätigt | DVO (Kap. 4.2.1) |
 | PVS, KIS, AVS, Pflege, RIS, LIS | PC, Server, Cloud-Server, Dienst-Smartphone (läuft auf) | Vereinfachung | gemILF_PS |
 | PC | Cloud-Server (Zugriff über das Internet, SaaS) | Vereinfachung | gemILF_PS |
 | Cloud-Server | Internet | Vereinfachung (Issue #221) | CGM_ManagedTI, Concat_TIaaS |
@@ -428,16 +435,18 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
-| Switch | Switch, Router-LAN, Access Point, Firewall, Zugang | plausibel | DVO |
-| Router (WAN) | Internet | bestätigt | Betriebsarten |
-| Firewall | Router-LAN, Switch, Zugang | bestätigt (Parallelbetrieb) | Betriebsarten |
+| Switch | Switch, Router-LAN, Access Point, Firewall | plausibel | DVO |
+| Switch | Zugang | bestätigt | DVO, Betriebsarten |
+| Router (WAN) | Internet | bestätigt | Betriebsarten, gemSpec_Kon (TIP1-A_4736-02) |
+| Firewall | Router-LAN, Switch | bestätigt (Parallelbetrieb) | Betriebsarten |
+| Firewall | Zugang | plausibel (die Quelle fordert die Firewall, nennt aber keinen Platz direkt am Zugang) | Betriebsarten |
 
 **Zugang zur TI**
 
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
 | Zugang (WAN) | Router (Weg ins Internet, im Reihenbetrieb zwischen LAN und Router) | bestätigt | Betriebsarten, gemSpec_Kon |
-| Zugang | VPN-Zugangsdienst (direkt, über `tun`; Auslegung 2026-11-21, Issue #221: nur `tun` an `tun`, damit der WAN-Anschluss des Zugangs für das Internet frei bleibt) | Vereinfachung: in Wirklichkeit über Router und Internet | Arch |
+| Zugang | VPN-Zugangsdienst (direkt, über `tun`; Auslegung 2026-11-21, Issue #221: nur `tun` an `tun`, damit der WAN-Anschluss des Zugangs für das Internet frei bleibt) | Vereinfachung: in Wirklichkeit über Router und Internet | Arch, gemSpec_Kon (TIP1-A_4778) |
 | VPN-Zugangsdienst | Internet | bestätigt | Arch |
 | VPN-Zugangsdienst | Zentrales Netz | bestätigt | Arch |
 | VPN-Zugangsdienst | VSDM, E-Rezept, KIM, ePA (direkt) | Vereinfachung: in Wirklichkeit über das Zentrale Netz | Arch |
@@ -449,9 +458,9 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
-| Zentrales Netz | DNS, NTP, VZD, TSL/OCSP, VSDM, E-Rezept, KIM, ePA | bestätigt | gemSpec_Net, Arch |
+| Zentrales Netz | DNS, NTP, VZD, TSL/OCSP, KSR, VSDM, E-Rezept, KIM, ePA | bestätigt | gemSpec_Net, Arch |
 | KIM-Fachdienst | Krankenkasse | plausibel (Krankenkasse hat eigenen KIM-Zugang) | KIM-DK, PM eAU |
-| E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | Internet | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis |
+| E-Rezept-FD, ePA, IDP, sektoraler IDP, PoPP, TI-Messenger-FD | Internet | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek, gemSpec_PoPP_Service, gemSpec_TI-M_Basis, gemSpec_TI-Messenger-FD |
 | E-Rezept-App | E-Rezept-FD (direkt) | Vereinfachung: in Wirklichkeit über das Internet | gemSpec_eRp_FdV |
 | ePA-App | ePA (direkt) | Vereinfachung: in Wirklichkeit über das Internet | gemSpec_Aktensystem_ePAfueralle |
 | E-Rezept-App, ePA-App | Internet, sektoraler IDP | bestätigt | gemSpec_eRp_FdV, gemSpec_IDP_Sek |
@@ -460,9 +469,9 @@ Regel in `kinds` fest. Ohne Angabe zählt jedes verträgliche Anschlusspaar
 
 | Von | Nach | Status | Quelle |
 |---|---|---|---|
-| Internet | ZETA Guard | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
-| Internet | IDP | plausibel | gemSpec_IDP_FD, gemSpec_ZETA |
-| ZETA Guard | VSDM 2.0 | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_VSDM_2 |
+| Internet | ZETA Guard | bestätigt | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service (Kap. 2.3) |
+| Internet | IDP | bestätigt | gemSpec_IDP_FD, gemSpec_ZETA, gemSpec_eRp_FdV (Kap. 3.2, 5.1.6) |
+| ZETA Guard | VSDM 2.0 | bestätigt | gemSpec_ZETA (Kap. 5.18), Info_VSDM2_ZETA_PoPP, gemSpec_VSDM_2 (Kap. 4.2) |
 
 Internet ↔ PoPP steht schon in der Zeile der Dienste mit Internetzugang
 (oben), Internet ↔ IDP ist die Zeile in der Tabelle. Auslegung (2026-11-19): ZETA Guard und PoPP sind ohne VPN über
@@ -482,22 +491,23 @@ und K-6 in Abschnitt 5.
 
 | ID | Fehlversuch | Meldung | Status | Quelle |
 |---|---|---|---|---|
-| V-4 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS) direkt an Fachdienst oder zentralen Dienst | Ein Primärsystem darf nicht direkt mit einem Fachdienst verbunden werden. Der Zugang zur TI läuft über Konnektor oder TI-Gateway. | bestätigt | Arch, gemILF_PS |
+| V-4 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS) direkt an Fachdienst oder zentralen Dienst (TI-Messenger und sektoraler IDP: V-22) | Ein Primärsystem darf nicht direkt mit einem Fachdienst verbunden werden. Der Zugang zur TI läuft über Konnektor oder TI-Gateway. | bestätigt | Arch, gemILF_PS |
 | V-5 | Kartenterminal direkt an Fachdienst | Kartenterminals sprechen nie direkt mit einem Fachdienst. Dazwischen steht immer der Konnektor. | bestätigt | gemSpec_KT, Arch |
 | V-6 | Primärsysteme (auch Dienst-Smartphone) untereinander außerhalb der erlaubten Paare | Diese Systeme werden nicht direkt verkabelt. | plausibel | gemILF_PS, KH |
-| V-7 | Lokales Netz direkt an Fachdienst | Das lokale Netz erreicht Fachdienste nur über Konnektor oder TI-Gateway. | bestätigt | Arch |
+| V-7 | Lokales Netz direkt an Fachdienst (TI-Messenger: V-22) | Das lokale Netz erreicht Fachdienste nur über Konnektor oder TI-Gateway. | bestätigt | Arch |
 | V-8 | Switch oder Access Point an VPN-Zugangsdienst oder Internet | Nur der Router führt ins Internet. Switch und Access Point bleiben im lokalen Netz. | plausibel | Betriebsarten |
-| V-9 | Fachdienste untereinander | Fachdienste werden nicht direkt miteinander verbunden. Sie hängen am Zentralen Netz. | bestätigt | Arch |
+| V-9 | Fachdienste untereinander | Fachdienste werden nicht direkt miteinander verbunden. Sie sind über das Zentrale Netz oder das Internet erreichbar. | bestätigt | Arch, gemSpec_PoPP_Service, gemSpec_TI-Messenger-FD |
 | V-10 | Konnektor an TI-Gateway | Konnektor und TI-Gateway kommen in diesem Lernmodell nicht im selben System vor. | Vereinfachung | siehe X-1 |
 | V-12 | Primärsystem (auch Dienst-Smartphone) oder Kartenterminal direkt an VPN-Zugangsdienst | Den VPN-Tunnel in die TI baut nur der Konnektor bzw. das TI-Gateway auf. | bestätigt | Arch, gemSpec_VPN_ZugD |
 | V-14 | Mobiles KT an Zugang oder Netzwerk | Das mobile Kartenterminal arbeitet offline, etwa beim Hausbesuch. | bestätigt | gemSpec_MobKT |
 | V-15 | Versicherten-App an Zugang oder Primärsystem | Versicherte nutzen ihre Apps über das Internet, nicht über die Infrastruktur der Praxis. | bestätigt | gemSpec_eRp_FdV |
-| V-16 | Zentrale Dienste direkt ins lokale Netz | Zentrale Dienste der TI liegen im Zentralen Netz und sind nur über den VPN-Zugangsdienst erreichbar. | bestätigt | Arch, gemSpec_Net |
+| V-16 | Zentrale Dienste direkt ins lokale Netz | Zentrale Dienste der TI liegen im Zentralen Netz und sind nur über Konnektor oder TI-Gateway erreichbar. | bestätigt | Arch, gemSpec_Net |
 | V-17 | Zugang an Zugang | Eine Einrichtung nutzt ihre Konnektoren unabhängig voneinander. Sie werden nicht miteinander verbunden. | plausibel | gemSpec_Kon |
-| V-18 | Kartenterminal an Kartenterminal | Kartenterminals werden nicht hintereinander geschaltet. Jedes spricht direkt mit dem Konnektor. | bestätigt | gemSpec_KT |
+| V-18 | Kartenterminal an Kartenterminal | Kartenterminals werden nicht hintereinander geschaltet. | plausibel (indirekt, TIP1-A_3067) | gemSpec_KT |
 | V-19 | TI-Messenger-FD an VPN-Zugangsdienst oder Zentrales Netz | Der TI-Messenger läuft über das Internet, nicht über den VPN-Zugangsdienst. | plausibel | gemSpec_TI-M_Basis |
 | V-20 | Router an Router | Eine Einrichtung hat in diesem Modell einen Internet-Router. Weitere Netzgeräte hängen am Switch. | Vereinfachung | DVO |
 | V-21 | Primärsystem (PVS, KIS, AVS, Pflege, PC, Server, Cloud-Server, Tablet, Dienst-Smartphone, RIS, LIS), Kartenterminal (auch mobil, CardLink) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an ZETA Guard, PoPP-Service, IDP oder VSDM 2.0 | Dienste der TI 2.0 erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | plausibel | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP, gemSpec_PoPP_Service |
+| V-22 | Primärsystem (wie V-4) oder Gerät des lokalen Netzes (Switch, Router, Access Point, Firewall) direkt an TI-Messenger-Fachdienst oder sektoralen IDP | TI-Messenger-Fachdienst und sektoralen IDP erreicht kein Gerät der Einrichtung direkt, sondern nur über Router und Internet. | bestätigt | gemSpec_TI-Messenger-FD, gemSpec_IDP_Sek |
 
 ### 4.4 Ausschlüsse
 
@@ -516,14 +526,19 @@ Verbindungsregeln aus Abschnitt 4.
 |---|---|---|---|---|
 | K-1 | Karten stecken nur in Geräten mit der Fähigkeit `cardSlots` (eHealth-KT, mobiles KT); das HSM-B ausgenommen (K-10). Je Gerät eine Karte pro Kartenart | keine | Vereinfachung (Anzahl der Slots ist herstellerabhängig) | gemSpec_KT, gemSpec_MobKT |
 | K-2 | „Karte stecken“ legt eine neue Karte einer Art an, die im Gerät noch fehlt. Der Kartenvorrat ist unbegrenzt. „Karte ziehen“ entfernt die Karte | Alle Kartenarten stecken bereits in diesem Terminal. | Vereinfachung | gemSpec_KT |
-| K-3 | Jede Karte hat ein Ablaufdatum (Zertifikatslaufzeit). Verglichen wird mit dem Simulationsdatum der Topologie (`simDate`), nicht mit der echten Uhr. Eine abgelaufene Karte zählt als nicht gesteckt | ‹Karte› ist seit ‹Datum› abgelaufen. | bestätigt | gemSpec_PKI |
+| K-3 | Jede Karte hat ein Ablaufdatum (Zertifikatslaufzeit). Verglichen wird mit dem Simulationsdatum der Topologie (`simDate`), nicht mit der echten Uhr. Eine abgelaufene Karte zählt als nicht gesteckt (Vereinfachung: in Wirklichkeit bleibt sie gesteckt, die Nutzung scheitert an der Zertifikatsprüfung) | ‹Karte› ist seit ‹Datum› abgelaufen. | bestätigt | gemSpec_PKI |
 | K-4 | HBA und SMC-B müssen per PIN freigeschaltet sein („erhöhter Sicherheitszustand“), sonst schlagen PIN-pflichtige Aktionen fehl | ‹Karte› ist nicht freigeschaltet. | bestätigt | gemILF_PS_AMTS, gemILF_PS |
-| K-5 | Die SMC-B ist im Infomodell einem Mandanten zugeordnet und steckt dauerhaft | keine | bestätigt | gemILF_PS |
-| K-6 | Geräte mit der Fähigkeit `nfcCard` (CardLink, Versicherten-Apps) lesen nur die eGK, ohne PIN, mit CAN | Über eHealth-CardLink wird nur die eGK gelesen, ohne PIN. HBA und SMC-B gehören in ein stationäres Kartenterminal. | bestätigt | gemSpec_eHealth-CardLink |
-| K-7 | Die eGK-PIN dient als Einwilligung für eMP/AMTS, sofern die versicherte Person sie nicht abgeschaltet hat (Feld `pinActive` an der eGK) | Für den Medikationsplan ist die PIN der eGK nötig. | bestätigt | gemILF_PS_AMTS |
-| K-8 | Karten gehören nie an Konnektor, Primärsystem oder Fachdienst; das HSM-B steckt im TI-Gateway (K-10) | Smartcards werden nur in ein Kartenterminal gesteckt, nie direkt an Konnektor, Primärsystem oder Fachdienst. | bestätigt | Arch |
+| K-5 | Die SMC-B ist im Infomodell einem Mandanten zugeordnet und steckt dauerhaft | keine | bestätigt („steckt dauerhaft“ plausibel) | gemILF_PS, gemSpec_Kon |
+| K-6 | Geräte mit der Fähigkeit `nfcCard` (CardLink, Versicherten-Apps, Dienst-Smartphone) lesen nur die eGK, mit CAN. „Ohne PIN“ gilt für CardLink (A_24593), die E-Rezept-App nutzt für die Anmeldung eGK und PIN | ‹Gerät› liest per NFC nur die eGK (bei CardLink: „, ohne PIN“). HBA und SMC-B gehören in ein stationäres Kartenterminal. | bestätigt | gemSpec_eHealth-CardLink, gemSpec_eRp_FdV |
+| K-7 | Die eGK-PIN dient als Einwilligung für eMP/AMTS, sofern die versicherte Person sie nicht abgeschaltet hat (Feld `pinActive` an der eGK) | Für den Medikationsplan ist die PIN der eGK nötig. | bestätigt | gemILF_PS_AMTS, gemSpec_Kon |
+| K-8 | Karten gehören nie an Konnektor, Primärsystem oder Fachdienst; das HSM-B steckt im TI-Gateway (K-10) | Smartcards werden in ein Kartenterminal gesteckt, die eGK liest auch ein NFC-Gerät. An Konnektor, Primärsystem oder Fachdienst gehören sie nie. | bestätigt | Arch, gemSpec_Kon |
 | K-9 | Eine Karte steckt in genau einem Gerät | Diese Karte steckt bereits in einem anderen Terminal. | bestätigt (physisch) | gemSpec_KT |
-| K-10 | Das HSM-B steckt nur in einem Gerät mit der Fähigkeit `hsmSlot` (TI-Gateway), dort steckt nur das HSM-B (andere Karten: „Im TI-Gateway steckt nur das HSM-B.“). Es hat keinen PIN-Zustand (K-4 gilt nicht) und ist genau einer Software zugeordnet (Kartenfeld `software`). Darstellung: „im TI-Gateway · für ‹Software›“ | Das HSM-B steckt nur im TI-Gateway. | plausibel | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
+| K-10 | Das HSM-B steckt nur in einem Gerät mit der Fähigkeit `hsmSlot` (TI-Gateway), dort steckt nur das HSM-B (andere Karten: „Im TI-Gateway steckt nur das HSM-B.“). Es hat keinen PIN-Zustand (K-4 gilt nicht), ein Aktivierungscode gibt es frei (gemF_Personalisierung_HSM-B A_23731). Es ist genau einer Software zugeordnet (Kartenfeld `software`, Vereinfachung: in Wirklichkeit einem Mandanten und einer oder mehreren Konnektor-Instanzen). Darstellung: „im TI-Gateway · für ‹Software›“ | Das HSM-B steckt nur im TI-Gateway. | plausibel | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
+
+Auslegung (2026-12-23, Issue #285): Eine per NFC gelesene eGK trägt im Modell
+immer `pinActive` „nein“, auch in der E-Rezept-App. Das Feld steht nur für die
+Einwilligung zum Medikationsplan (K-7), und die braucht ein Kartenterminal.
+Status: Vereinfachung.
 
 Darstellung: Eine gesteckte Karte erscheint als Chip im Terminal mit der
 Beschriftung „gesteckt · ISO 7816“, eine per NFC gelesene eGK mit
@@ -952,20 +967,20 @@ Ausnahmen sind die Token (6.1) und die KIM-Nachricht (Issue #256).
 | IP-Adresse | `ip` | Router .1, Konnektor .2, sonst ab .10 im Netz 192.168.10.0/24 | Beispielwerte | Vereinfachung | DVO |
 | Netzmaske | `mask` | 255.255.255.0 | keine | Vereinfachung | DVO |
 | Betriebsart | `mode` (KonnektorConfig) | Reihe | Reihe: Zugang zwischen LAN und Router, der Router führt ins Internet. Parallel: Zugang als Gerät im LAN, Router führt ins Internet. In beiden Fällen braucht der Zugang einen Weg ins Internet (P-33) | bestätigt | Betriebsarten, gemSpec_Kon (ANLW_ANBINDUNGS_MODUS) |
-| Gateway der Clients | `gateway` | Reihe: Zugang. Parallel: Router | keine | bestätigt | Betriebsarten, DVO |
+| Gateway der Clients | `gateway` | Reihe: Zugang. Parallel: Router | Parallel: der Zugang ist auch erlaubt (P-26) | bestätigt | Betriebsarten, DVO, gemSpec_Kon |
 | Route in die TI (Parallel) | `routeTI` (ClientConfig) | gesetzt | 100.102.0.0/15 über den Zugang, für offene Fachdienste und WANDA | bestätigt | gemILF_PS (Abschnitt 3.2.3), gemSpec_Net |
-| DNS der Clients | `dns` | Zugang | TI-Namen löst der Zugang auf | plausibel, wegen Rückbau von Split-DNS (C_12389) neu zu prüfen | gemILF_PS |
+| DNS der Clients | `dns` | Zugang | TI-Namen löst der Zugang auf, ein eigener DNS-Server leitet *.telematik an ihn weiter | plausibel, wegen Rückbau von Split-DNS (C_12389) neu zu prüfen | gemILF_PS |
 | SIS | `sis` (KonnektorConfig) | aus | Reihe: Internet über SIS möglich. Parallel: SIS optional (ANLW_INTERNET_MODUS) | bestätigt | gemSpec_Kon |
 | DHCP-Client | `dhcp` | aus | bezieht die Adresse von einem DHCP-Server im Segment | Vereinfachung | gemSpec_Kon |
 | DHCP-Server | `dhcpServer` (KonnektorConfig, RouterConfig) | aus | Zugang oder Router kann DHCP-Server sein | plausibel | gemSpec_Kon |
-| VLAN | `vlan` | „TI“ | Geräte müssen im selben Segment wie der Zugang liegen | Vereinfachung | DVO |
+| VLAN | `vlan` | „TI“ | Geräte liegen im selben Segment wie der Zugang, sonst brauchen sie eine Route | Vereinfachung | DVO, gemSpec_Kon |
 | Arbeitsplatz | `workplace` (Client, Terminal) | PC und Tablet: nächste freie ID (höchste vergebene AP-Nummer + 1). Kartenterminal: kleinster Arbeitsplatz ohne Terminal, sonst ungesetzt | jedem Arbeitsplatz ist im Normalfall ein Kartenterminal zugeordnet. Das Terminal wählt seinen Arbeitsplatz aus der Liste, sein Name trägt die ID | bestätigt | gemILF_PS |
 | Pairing | `paired`, `pairedWith` (TerminalConfig) | ja, mit dem verbundenen Zugang | ohne Pairing führt der Konnektor nur eingeschränkte Kommandos aus | bestätigt | gemSpec_KT |
 | Zertifikat gSMC-K | `certExpires` (KonnektorConfig) | 31.03.2029 | geprüft gegen `simDate` | bestätigt | Arch, gemF_Laufzeitverlängerung_gSMC-K |
 | Zeitabweichung | `timeOffset` (KonnektorConfig) | 0 s | Grenzwert NTP_MAX_TIMEDIFFERENCE = 3600 s | bestätigt | gemSpec_Kon |
 | Letzte Zeitsynchronisation | `lastTimeSync` (KonnektorConfig) | gleich `simDate` | Warnung nach 30 Tagen, kritisch nach 50 Tagen | bestätigt | gemSpec_Kon (NTP_WARN_PERIOD, NTP_GRACE_PERIOD) |
 | Kritisches Update | `updateOk` (KonnektorConfig) | ja | fehlt es nach Frist, baut der Zugang keinen VPN-Tunnel mehr auf | bestätigt | Arch |
-| IPsec an der Router-Firewall | `ipsecAllowed` (RouterConfig) | erlaubt | UDP 500/4500 für den VPN-Tunnel | plausibel | gemSpec_VPN_ZugD |
+| IPsec an der Router-Firewall | `ipsecAllowed` (RouterConfig) | erlaubt | UDP 500/4500 und ESP für den VPN-Tunnel | bestätigt | gemSpec_VPN_ZugD |
 
 Auslegung (2026-11-19, #213): Jeder Rechner mit Fähigkeit `workplace` (PC,
 Tablet) hat seine eigene feste ID „AP-n“. Vergeben wird die höchste
@@ -1005,9 +1020,9 @@ dort einstellbar sind. Alle anderen gelten in beiden Modi.
 | P-5 | Kartenterminal erreicht seinen Zugang nicht (6.0) | Kanten, `pairedWith` | Warnung | bestätigt | gemSpec_KT |
 | P-6 | WLAN im selben Segment wie Kartenterminal oder Zugang | Kanten, `vlan` | Warnung | plausibel | DVO |
 | P-7 | Gerät ist mit nichts verbunden | Kanten | Hinweis | Vereinfachung | keine |
-| P-18 | Zertifikat der gSMC-K abgelaufen | `certExpires`, `simDate` | Fehler | bestätigt | Arch, gemF_Laufzeitverlängerung_gSMC-K |
+| P-18 | Zertifikat der gSMC-K abgelaufen | `certExpires`, `simDate` | Fehler | bestätigt | Arch, gemF_Laufzeitverlängerung_gSMC-K, gemSpec_Kon |
 | P-22 | HBA oder SMC-B nicht freigeschaltet | PinCard `unlocked` | Fehler | bestätigt | gemILF_PS_AMTS, gemILF_PS |
-| P-31 | Kartenterminal mit mehr als einem Zugang gepairt | `pairedWith`, Kanten | Fehler | bestätigt | gemSpec_KT |
+| P-31 | Kartenterminal mit mehr als einem Zugang verbunden | Kanten | Fehler | bestätigt | gemSpec_KT |
 | P-32 | Konnektor und TI-Gateway im selben System | Node `type` | Fehler | Vereinfachung | X-1 |
 | P-33 | Zugang ohne Weg ins Internet (weder zum Router noch direkt zum VPN-Zugangsdienst) | Kanten | Fehler | bestätigt | Betriebsarten |
 
@@ -1034,8 +1049,9 @@ Standardwert (Regelwerk 8), nicht als Verstoß.
 - P-7: eine unterbrochene Kante zählt als Verbindung, eine Kante zu einem
   unbekannten Knoten nicht.
 - P-18: nur der Konnektor. Das TI-Gateway hat keine gSMC-K.
-- P-31: gepairt heißt `pairedWith` plus jede direkte Verbindung zu einem
-  Zugang. Mehr als ein verschiedener Zugang ergibt den Fehler.
+- P-31: zählt die direkten Verbindungen zu Zugängen. Mehrere Pairings sind
+  erlaubt (gemSpec_KT TIP1-A_3007), nur gleichzeitige Verbindungen nicht
+  (TIP1-A_3067). Auslegung (2026-12-23, Issue #276).
 - P-32: ein Befund je System, mit allen Zugängen beider Seiten
   (Ausschlussregel X-1).
 - P-33: Weg über Switches, Access Points und Firewalls zu Router oder
@@ -1053,7 +1069,7 @@ Standardwert (Regelwerk 8), nicht als Verstoß.
 | P-12 | Ungültiges Gateway | `gateway` | Fehler | Vereinfachung | keine |
 | P-13 | Gateway nicht im eigenen Subnetz | `gateway`, `ip`, `mask` | Fehler | Vereinfachung | keine |
 | P-14 | Gateway gibt es im Netz nicht | `gateway` | Fehler | Vereinfachung | keine |
-| P-15 | Gerät in anderem Subnetz als sein Zugang | `ip`, `mask` | Fehler | plausibel | DVO |
+| P-15 | Gerät in anderem Subnetz als sein Zugang (braucht eine Route) | `ip`, `mask` | Hinweis | plausibel | DVO, gemSpec_Kon |
 
 P-8 bis P-14 sind allgemeine Netzwerkregeln ohne TI-Bezug. Sie brauchen
 keinen gematik-Beleg.
@@ -1080,21 +1096,21 @@ mit Konfiguration wird geprüft.
 
 | ID | Regel | Feld | Schwere | Status | Quelle |
 |---|---|---|---|---|---|
-| P-16 | Kritisches Update nicht eingespielt, deshalb kein VPN-Tunnel | `updateOk` | Fehler | bestätigt | Arch |
+| P-16 | Kritisches Update nicht eingespielt, deshalb kein VPN-Tunnel | `updateOk` | Fehler | bestätigt | Arch, gemSpec_Kon |
 | P-17 | Zeitabweichung des Zugangs über 3600 s (NTP_MAX_TIMEDIFFERENCE) führt zum Fehlerzustand | `timeOffset` | Fehler | bestätigt | gemSpec_Kon |
 | P-17a | Keine Zeitsynchronisation seit 30 Tagen (Warnung) bzw. 50 Tagen (Fehler) | `lastTimeSync`, `simDate` | Warnung / Fehler | bestätigt | gemSpec_Kon |
 | P-19 | Parallelbetrieb ohne Firewall. Der Zugang schützt das LAN dann nicht vor dem Internet | `mode`, Firewall-Knoten | Warnung | bestätigt | Betriebsarten |
 | P-20 | Parallelbetrieb ohne Router | `mode`, Router-Knoten | Fehler | bestätigt | Betriebsarten |
-| P-21 | Router-Firewall blockiert IPsec, deshalb kein VPN-Tunnel (nicht für das TI-Gateway, Auslegung 2026-11-23, #241) | `ipsecAllowed` | Fehler | plausibel | gemSpec_VPN_ZugD |
+| P-21 | Router-Firewall blockiert IPsec (UDP 500, UDP 4500, ESP), deshalb kein VPN-Tunnel (nicht für das TI-Gateway, Auslegung 2026-11-23, #241) | `ipsecAllowed` | Fehler | bestätigt | gemSpec_VPN_ZugD |
 | P-23 | DHCP aktiv, aber kein DHCP-Server im Segment | `dhcp`, `dhcpServer` | Fehler | Vereinfachung | gemSpec_Kon |
-| P-24 | Gerät in anderem VLAN als der Zugang | `vlan` | Fehler | Vereinfachung | DVO |
-| P-25 | Reihenbetrieb: Gateway eines Clients ist nicht der Zugang | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten |
-| P-26 | Parallelbetrieb: Gateway eines Clients ist nicht der Router | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten |
+| P-24 | Gerät in anderem VLAN als der Zugang (braucht eine Route) | `vlan` | Hinweis | Vereinfachung | DVO, gemSpec_Kon |
+| P-25 | Reihenbetrieb: Gateway eines Clients ist nicht der Zugang | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten, gemSpec_Kon |
+| P-26 | Parallelbetrieb: Gateway eines Clients ist weder Router noch Zugang | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten, gemSpec_Kon |
 | P-27 | Parallelbetrieb: Client ohne Route 100.102.0.0/15 über den Zugang | `routeTI` | Fehler | bestätigt | gemILF_PS |
 | P-28 | DNS eines Clients ist nicht der Zugang | `dns` | Warnung | plausibel, wegen C_12389 neu zu prüfen | gemILF_PS |
-| P-29 | Arbeitsplatz eines Rechners (Fähigkeit `workplace`) keinem Kartenterminal zugeordnet | `workplace` | Fehler | bestätigt | gemILF_PS |
+| P-29 | Arbeitsplatz eines Rechners (Fähigkeit `workplace`) keinem Kartenterminal zugeordnet | `workplace` | Warnung | bestätigt | gemILF_PS |
 | P-30 | Kartenterminal nicht gepairt, Karten darin sind unsichtbar | `paired` | Fehler | bestätigt | gemSpec_KT |
-| P-34 | Kartenterminal keinem Arbeitsplatz-Rechner (Fähigkeit `workplace`) zugeordnet | `workplace` | Fehler | plausibel | gemILF_PS |
+| P-34 | Kartenterminal keinem Arbeitsplatz-Rechner (Fähigkeit `workplace`) zugeordnet | `workplace` | Hinweis | plausibel | gemILF_PS |
 
 Auslegung (2026-11-19, Issue #211): P-34 spiegelt P-29. Es meldet jedes
 Kartenterminal, dessen Arbeitsplatz (ungesetzt = keinem zugeordnet) kein
@@ -1103,6 +1119,16 @@ Topologie gibt es keinen Befund (sonst fehlt nur das Gerät), egal welcher
 Wert gesetzt ist. P-29 meldet entsprechend jeden Rechner mit ungesetztem
 Arbeitsplatz, sobald es ein Kartenterminal gibt. Nur im Modus Erweitert.
 Status: plausibel.
+
+Auslegung (2026-12-23, Issue #276): Die Spezifikationen kennen keine
+Schweregrade. Ein zulässiger Aufbau ist kein Fehler: Der Konnektor kennt Routen
+in andere Netze (P-15, P-24: gemSpec_Kon TIP1-A_4761), er darf auch im
+Parallelbetrieb das Gateway sein (P-26: gemSpec_Kon Kap. 2.7.2), ein
+Arbeitsplatz kann ohne Kartenterminal arbeiten (P-29: gemILF_PS Kap. 3.2.1), und
+gemeinsam genutzte Terminals sind vorgesehen (P-34: gemILF_PS Kap. 4.4.2.2). Ist
+der Zugang das Gateway des Clients, verlangt P-27 keine eigene Route. P-17 und
+P-17a gelten nur für einen Zugang, der online arbeitet (gemSpec_Kon
+TIP1-A_4789), die Tage zählen ab der ersten erfolglosen Synchronisierung.
 
 **Geändert gegenüber dem Mockup:** P-16 (statt „Firmware älter als 5“),
 P-17 (3600 s statt 5 Minuten), P-19 (SIS im Parallelbetrieb ist erlaubt,
@@ -1125,7 +1151,7 @@ Entschieden 2026-11-04, geändert 2026-11-13 (siehe unten).
 | **Topologie** | dieselbe | dieselbe |
 | **Geräte** | alle | alle |
 | **Verbindungen** | alle einzeln | alle einzeln |
-| **Palette** | alle Gerätetypen | alle Gerätetypen |
+| **Palette** | alle Gerätetypen außer dem KSR | alle Gerätetypen |
 | **Anschlüsse und Einstellungen** | Anschlüsse wählt das System (A-3), von den Geräteeinstellungen nur der Arbeitsplatz (PC, Tablet: ID lesen; Kartenterminal: wählen) | Anschlussauswahl beim Verbinden und Geräteeinstellungen (IP-Konfiguration, Abschnitt 8) |
 | **Prüfregeln** | Abschnitt 9 ohne „nur Erweitert“ | alle, auch die Prüfregeln „nur Erweitert“ (Adressierung P-8 bis P-15, Betrieb P-16 bis P-30 und P-34), die die Geräteeinstellungen auswerten |
 | **Vereinfachte Direktverbindungen** | erlaubt | erlaubt, die Sicherheitsprüfung weist mit einem Hinweis auf den realen Weg hin |
@@ -1141,6 +1167,11 @@ jedem Modus öffnen.
 Auslegung (2026-11-19, #213): Das Feld Arbeitsplatz zeigt auch Einfach, weil
 sonst der Weg PC → Arbeitsplatz → Kartenterminal nicht erklärbar ist. Die
 Prüfregeln P-29 und P-34 bleiben nur Erweitert.
+
+Auslegung (2026-12-23, Issue #279): Der Konfigurationsdienst (KSR) ist die
+einzige Ausnahme bei den Geräten. Die Palette bietet ihn nur in Erweitert an,
+weil er nur für die Prüfregel P-16 (kritisches Update) eine Rolle spielt. Ein
+platzierter KSR bleibt in Einfach sichtbar, der Modus ändert die Topologie nicht.
 
 ## 12. Offene Fragen
 

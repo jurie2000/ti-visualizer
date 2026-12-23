@@ -178,6 +178,7 @@ describe("Echter Katalog: Verbindungsregeln und Protokolle (T-104)", () => {
       "V-19",
       "V-20",
       "V-21",
+      "V-22",
       "X-1",
     ]);
   });

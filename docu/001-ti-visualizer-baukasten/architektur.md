@@ -602,3 +602,5 @@ flowchart LR
     spa <--> db
     spa <--> files
 ```
+
+Die Mac- und Windows-App (`src-tauri/`) packt denselben Build in ein Systemfenster. Ein Tag `v<Version>` löst `release.yml` aus, das die `.dmg`-Dateien und den Windows-Installer an ein GitHub Release hängt. Die Web-Version bleibt der Standardweg.

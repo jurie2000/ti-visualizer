@@ -39,7 +39,10 @@ const haertung = (): Plugin => ({
 });
 
 export default defineConfig({
-  base: process.env["BASE_PATH"] ?? "/ti-visualizer/",
+  // Die Tauri-App liefert die Dateien von der Wurzel aus (kein Unterpfad wie bei GitHub Pages).
+  base:
+    process.env["BASE_PATH"] ??
+    (process.env["TAURI_ENV_PLATFORM"] ? "/" : "/ti-visualizer/"),
   plugins: [react(), haertung()],
   build: {
     // Schriften nie als data:-URL einbetten, sonst blockiert `font-src 'self'` sie.

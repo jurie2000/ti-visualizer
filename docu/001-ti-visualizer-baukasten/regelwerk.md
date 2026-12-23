@@ -566,16 +566,16 @@ zeigt daher `vpn` (Regel 2c, ersetzt `inet` aus Auslegung 2026-11-21, Issue
 ist auch Ziel der Signatur mit dem HSM-B. Status: Vereinfachung.
 
 **TI-2.0-Pfad** (ZETA-Anmeldung, PoPP, VSDM 2.0): Primärsystem oder Rechner
-→ LAN → (**Zugang** optional) → Router und Internet (beliebig viele) →
-**ZETA Guard** → Dienst. Ohne VPN-Zugangsdienst und ohne Zentrales Netz.
-Das Primärsystem spricht das Kartenterminal direkt über das LAN an, ein
-Zugang ist nicht nötig. Bei Cloud-Software erreicht das Primärsystem das
-Terminal über Cloud-Server, Internet und den Router der Praxis, ohne
-TI-Gateway (#226). Der VPN-Pfad oben gilt unverändert.
+→ LAN → Router und Internet (beliebig viele) → **ZETA Guard** → Dienst.
+Ohne VPN-Zugangsdienst und ohne Zentrales Netz. Der Weg darf über den Zugang
+führen, muss es aber nicht. Karten im eHealth-Kartenterminal erreicht das
+Primärsystem auch hier nur über seinen Zugang (#274). Der VPN-Pfad oben gilt
+unverändert.
 
 - Wege im VPN-Pfad, die den Zugang oder den VPN-Zugangsdienst auslassen,
   zählen nicht als TI-Pfad, auch wenn sie über das Internet zum Dienst
-  führen. Im TI-2.0-Pfad ist der Zugang optional, der ZETA Guard nicht.
+  führen. Im TI-2.0-Pfad ist der Zugang auf dem Netzweg optional, der ZETA
+  Guard nicht.
 - Wege nur über das Internet gelten ausschließlich für
   Versicherten-Apps, TI-Messenger, CardLink und PoPP, und zwar nur für
   diese Paare (Vereinfachung, abgeleitet aus 4.2):
@@ -615,15 +615,17 @@ TI-Gateway (#226). Der VPN-Pfad oben gilt unverändert.
   Arbeitsplatz des Auslösers zugeordnet ist (P-29). Gibt es keine
   Zuordnung, fragt die App, welches Terminal genutzt wird.
 
-Auslegung (2026-11-20, Issue #215): TI 2.0 braucht weder TI-Gateway noch
-Konnektor. Das Primärsystem erreicht das Kartenterminal über das LAN und
-den ZETA Guard über Router und Internet; die Kartenauthentisierung läuft
-im Primärsystem. Konnektor und TI-Gateway bleiben für TI 1.0 (VPN-Pfad).
-Ein Internet-Auslöser (Apps) erreicht ZETA weiterhin nicht. PoPP bleibt in
-der Paarliste. Das Pfadziel hinter dem ZETA Guard ist nicht auf VSDM 2.0
-beschränkt, die Erlaubnisliste (4.2) legt es fest.
-Status: plausibel (Entwurfsstände und Folien, Quellen: gemSpec_ZETA,
-Info_VSDM2_ZETA_PoPP, gemSpec_VSDM_2).
+Auslegung (2026-12-23, Issue #274, ersetzt #215): ZETA Guard und PoPP-Service
+sind über Router und Internet erreichbar, ohne VPN. SMC-B und eGK im
+eHealth-Kartenterminal nutzt das Primärsystem aber auch bei TI 2.0 nur über
+Konnektor oder TI-Gateway: Der Konnektor übernimmt die Kommunikation mit den
+Kartenterminals (gemILF_PS Kap. 2), das Terminal nimmt nur Gegenstellen an, die
+sich als Konnektor ausweisen (gemSpec_KT A_22456), und die Signatur mit der
+SMC-B läuft über Konnektor oder TI-Gateway (gemSpec_ZETA Kap. 3.3). Liest das
+Dienst-Smartphone die eGK per NFC, braucht es kein Kartenterminal. Ein
+Internet-Auslöser (Apps) erreicht ZETA weiterhin nicht. PoPP bleibt in der
+Paarliste. Das Pfadziel hinter dem ZETA Guard ist nicht auf VSDM 2.0
+beschränkt, die Erlaubnisliste (4.2) legt es fest. Status: plausibel.
 
 Auslegung (2026-11-21, Issue #221): Cloud-Software im Rechenzentrum. Das
 Internet zwischen Praxis und Rechenzentrum zählt zum Weg vor dem Zugang:
@@ -634,20 +636,17 @@ TI 2.0 geht von der Cloud-Software über Internet zu ZETA Guard und
 PoPP-Service. Das Kartenterminal in der Praxis erreicht seinen Zugang im
 Rechenzentrum über Router, Internet und Cloud-Server (LAN-Anschluss des
 Gateways), nicht über das WAN des Gateways; der Gegenweg PC → Gateway →
-Kartenterminal läuft ebenso. CardLink verhält sich wie das Kartenterminal. Der LAN-Weg zu einem
-Netz-Kartenterminal (`lan`) kreuzt das Internet nie, sonst erreichte die
-Cloud fremde Praxen. Hinter dem Internet sucht die Software-Zuordnung
+Kartenterminal läuft ebenso. CardLink verhält sich wie das Kartenterminal. Hinter dem Internet sucht die Software-Zuordnung
 (Arbeitsplatz → Cloud-Server) nicht weiter und betritt keine fremden Router.
 Status: Vereinfachung nach Arch und gemILF_PS (Cloud: CGM_ManagedTI,
 Concat_TIaaS).
 
-Auslegung (2026-11-21, Issue #226): Läuft das Primärsystem in der Cloud,
-ist der TI-2.0-Weg Primärsystem ↔ Terminal (ZETA, PoPP): Cloud-Software →
-Cloud-Server → Internet → Router → Switch → Kartenterminal, ohne TI-Gateway.
-Der TI-1.0-Verkehr (Zugang K) läuft ebenfalls über den Cloud-Server:
-Kartenterminal ↔ TI-Gateway über Router, Internet und Cloud-Server, auch
-wenn der WAN-Anschluss des Gateways am Internet hängt. Ein Gateway am
-Cloud-Server nutzt sein WAN nicht für den Weg zum Terminal.
+Auslegung (2026-11-21, Issue #226, angepasst mit #274): Läuft das
+Primärsystem in der Cloud, läuft der Verkehr zwischen Zugang (K) und
+Kartenterminal über den Cloud-Server: Kartenterminal ↔ TI-Gateway über Router,
+Internet und Cloud-Server, auch wenn der WAN-Anschluss des Gateways am Internet
+hängt. Ein Gateway am Cloud-Server nutzt sein WAN nicht für den Weg zum
+Terminal. Das gilt für TI 1.0 und TI 2.0.
 Eigen sind die Netzgeräte der Praxis des auslösenden Arbeitsplatzes (der
 Rechner, der die Aktion auslöst), nicht die der Cloud-Software, die mehrere
 Praxen bedient. Fremde Praxen am selben Internet bleiben außen vor.
@@ -659,7 +658,7 @@ Status: Vereinfachung.
 |---|---|---|
 | **Zugang** | Ein Zugang ist vom Auslöser aus nach 6.0 erreichbar und nicht ausgefallen | Arch |
 | **TI** | Der Zugang hat einen Weg zum VPN-Zugangsdienst (direkt oder über Router und Internet). Beim TI-Gateway entfällt die Bedingung (Issue #241) | Arch |
-| **Karte X** | Karte steckt in einem Terminal dieses Zugangs, ist zum `simDate` gültig (K-3) und, bei HBA/SMC-B, freigeschaltet (K-4). Bei Aktionen ohne Baustein „Zugang“ (TI 2.0) zählt auch ein Netz-Kartenterminal, das der Auslöser über das LAN ohne Zugang erreicht (#215) | gemSpec_KT, gemILF_PS |
+| **Karte X** | Karte steckt in einem Terminal dieses Zugangs, ist zum `simDate` gültig (K-3) und, bei HBA/SMC-B, freigeschaltet (K-4). Eine per NFC gelesene eGK steckt im Auslöser selbst und braucht keinen Zugang | gemSpec_KT, gemILF_PS |
 | **Dienst X** | Dienst X ist über einen TI-Pfad erreichbar | Arch |
 | **HSM-B** | Ein gültiges HSM-B (K-3) steckt in einem TI-Gateway, ist einer Software des Auslösers zugeordnet (K-10), und das Gateway ist als Zugang erreichbar (6.0, nicht ausgefallen) | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
 | **Prüfungsnachweis** | VSDM-Prüfung mit eGK und SMC-B über die TI ist möglich, der VSDM-Fachdienst ist erreichbar | gemSysL_VSDM, FP eHealth-CardLink |
@@ -672,11 +671,14 @@ Status: Vereinfachung.
 Die erste nicht erfüllte Bedingung liefert die Begründung im
 ausgegrauten Menüeintrag.
 
-**Auslegung (2026-11-20, Issue #215):** TI 2.0 (ZETA-Anmeldung,
-PoPP-Token, VSDM-2.0-Prüfung) braucht keinen Zugang. Der Baustein
-„TI-2.0-Zugang“ und die Fähigkeit `zugangTi2` entfallen (ersetzt die
-Auslegung #211). VSDM 1.0 mit dem Konnektor bleibt unberührt. Status:
-plausibel (Info_VSDM2_ZETA_PoPP, gemSpec_ZETA).
+**Auslegung (2026-12-23, Issue #274, ersetzt #215):** Die ZETA-Anmeldung mit
+der SMC-B braucht den Baustein Zugang. Der PoPP-Token braucht eine
+freigeschaltete SMC-B oder ein HSM-B (gemSpec_PoPP_Service AF_10402). Den
+Zugang braucht er nur, wenn die eGK in einem eHealth-Kartenterminal steckt.
+Die VSDM-2.0-Prüfung läuft ohne Zugang über das Internet. Ihr PoPP-Token hängt
+im Modell aber an der eGK, steckt diese in einem Kartenterminal, muss der Zugang
+erreichbar sein (Vereinfachung). VSDM 1.0 mit dem Konnektor bleibt
+unberührt. Status: plausibel (gemILF_PS, gemSpec_ZETA, gemSpec_PoPP_Service).
 
 **Auslegung (2026-11-19, Token):** „Einmal am Tag“ wird zu „bis Tagesende
 von `simDate`“ vereinfacht; der ZETA-Token ist nur erfüllt, wenn
@@ -724,8 +726,8 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 | Medikationsplan erstellen/aktualisieren | Zugang, eGK (mit PIN, K-7), HBA oder SMC-B (freigeschaltet) | `emp` | gemILF_PS_AMTS, gemSysL_AMTS_A |
 | Medikationsplan auslesen | Zugang, eGK (mit PIN, K-7), HBA oder SMC-B (freigeschaltet) | `emp` | gemSysL_AMTS_A |
 | VSDM-Prüfung anstoßen | Zugang, TI, eGK, SMC-B oder HBA, VSDM | `vsdm` | gemSysL_VSDM, gemILF_PS |
-| ZETA-Anmeldung (SMC-B) | SMC-B (freigeschaltet), IDP erreichbar, ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zeta` | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel) |
-| PoPP-Token beantragen (eGK) | eGK, PoPP-Service erreichbar. Stellt den PoPP-Token für die eGK aus | `popp` | gemSpec_PoPP_Service, Info_VSDM2_ZETA_PoPP (plausibel) |
+| ZETA-Anmeldung (SMC-B) | Zugang, SMC-B (freigeschaltet), IDP erreichbar, ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zeta` | gemSpec_ZETA, gemILF_PS, Info_VSDM2_ZETA_PoPP (plausibel) |
+| PoPP-Token beantragen (eGK) | eGK, SMC-B (freigeschaltet) oder HSM-B, PoPP-Service erreichbar. Stellt den PoPP-Token für die eGK aus | `popp` | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP (plausibel) |
 | VSDM-2.0-Prüfung | ZETA-Token, PoPP-Token, VSDM 2.0 erreichbar | `vsdm2` | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel) |
 | ZETA-Anmeldung (HSM-B) | HSM-B, ZETA Guard erreichbar. Stellt den ZETA-Token aus | `zetaHsmb` | gemF_TI-Gateway, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (plausibel) |
 | ePA-Zugriff über TI-Gateway (PoPP) | HSM-B, Zugang, TI, PoPP-Token, ePA erreichbar | `epaGateway` | gemSpec_Aktensystem_ePAfueralle, gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
@@ -757,8 +759,8 @@ Problem hat; ein abgebrochener Ablauf stellt nichts aus. Die Ausstellung
 ist ein Schritt für Rückgängig. (b) `vsdm` (VPN, VSDM 1.0) bleibt
 unverändert und steht neben VSDM 2.0; beide sind einzeln wählbar (X-1
 bleibt). (c) Eine eGK ohne `id` bekommt bei der PoPP-Ausstellung eine freie
-`id`, damit der Token an ihr hängen kann. (d) Alle drei Aktionen laufen ohne Zugang (Auslegung 2026-11-20, Issue #215,
-siehe 6.0 und 6.1). P-30 gilt auf dem LAN-Weg ohne Zugang nicht, P-4 bleibt.
+`id`, damit der Token an ihr hängen kann. (d) Karten im eHealth-Kartenterminal nutzen die Aktionen über den Zugang
+(Auslegung 2026-12-23, Issue #274, siehe 6.0 und 6.1). P-30 und P-4 gelten.
 (e) Der Schritt ZETA Guard→VSDM 2.0 im Ablauf `vsdm2` folgt der direkten
 Verbindung (Regelwerk 4.2), weil die Pfadregel nur Wege vom Auslöser kennt.
 Status: plausibel.
@@ -841,8 +843,8 @@ Schritt stehen im Mockup und werden in den Katalog übernommen.
 |---|---|---|---|
 | `erezept` | P→K Signaturauftrag (SOAP) · K→T HBA signiert, QES (SICCT, ISO 7816) · K→P signierte Verordnung · P→K Authentisierung mit der SMC-B · P→E-Rezept-FD Verordnung einstellen (VAU, FHIR, über K→V) · E-Rezept-FD→P Rezept-ID | Vereinfachung | gemILF_PS_eRp, gemSpec_FD_eRp, gemSpec_KT |
 | `vsdm` | P→K ReadVSD (SOAP) · K→T eGK lesen (SICCT) · T→K Kartendaten · K→V→VSDM Abgleich, Prüfziffer · K→P Daten und Prüfungsnachweis | bestätigt | gemSysL_VSDM, gemILF_PS |
-| `zeta` | P→T Authentisierung mit der SMC-B anfordern (im Praxisnetz über das LAN, aus der Cloud über Cloud-Server und Internet) · T→P SMC-B bestätigt · P→IDP Signatur der SMC-B, Identity-Token holen (über das Internet) · IDP→P Identity-/Refresh-Token · P→ZETA Guard Token vorlegen (über das Internet) · ZETA Guard→P Access Token | plausibel | gemSpec_ZETA, gemSpec_IDP_FD, Info_VSDM2_ZETA_PoPP |
-| `popp` | T→P eGK-Daten (je nach Auslöser: Kartenterminal im Praxisnetz über das LAN, aus der Cloud über Router, Internet und Cloud-Server, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch) · P→PoPP-Service Token anfordern (über das Internet) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service, Info_VSDM2_ZETA_PoPP |
+| `zeta` | P→K Signatur mit der SMC-B anfordern · K→T SMC-B ansprechen · T→K Signatur der SMC-B · K→P Signatur zurück · P→IDP Signatur der SMC-B, Identity-Token holen (über das Internet) · IDP→P Identity-/Refresh-Token · P→ZETA Guard Token vorlegen (über das Internet) · ZETA Guard→P Access Token | plausibel | gemSpec_ZETA, gemILF_PS, gemSpec_IDP_FD, Info_VSDM2_ZETA_PoPP |
+| `popp` | T→P eGK-Daten (je nach Auslöser: Kartenterminal über den Zugang K, am Dienst-Smartphone liest die PS-App die eGK per NFC und reicht die Kartenkommunikation an den PoPP-Service durch) · P→PoPP-Service Token anfordern (über das Internet) · PoPP-Service→P PoPP-Token | plausibel | gemSpec_PoPP_Service, gemILF_PS, Info_VSDM2_ZETA_PoPP |
 | `zetaHsmb` | P→K Signatur mit dem HSM-B anfordern (über das Internet) · K→P Signatur · P→ZETA Guard Anmelden (über das Internet) · ZETA Guard→P Access Token | plausibel | gemF_TI-Gateway, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |
 | `epaGateway` | P→K Authentisierung mit dem HSM-B (über das Internet) · P→ePA Zugriff mit PoPP-Token (über das Internet zum TI-Gateway, dann durch den VPN-Tunnel seines Zugangsmoduls zur ePA) · ePA→P Akteninhalt | plausibel | gemSpec_Aktensystem_ePAfueralle, gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP |
 | `vsdm2` | P→ZETA Guard Zugriff mit Access Token und PoPP-Token (über das Internet) · ZETA Guard→VSDM 2.0 Abfrage · VSDM 2.0→P Versichertenstammdaten | plausibel | gemSpec_VSDM_2, gemSpec_ZETA, Info_VSDM2_ZETA_PoPP |

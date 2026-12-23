@@ -13,7 +13,7 @@
   },
   {
     "term": "CAN",
-    "text": "Card Access Number, auf der eGK gedruckte Nummer für das kontaktlose Lesen",
+    "text": "Card Access Number, auf der eGK aufgedruckte Nummer für das kontaktlose Lesen",
     "source": ["FP"],
     "status": "plausibel"
   },
@@ -21,6 +21,12 @@
     "term": "Card-to-Card",
     "text": "gegenseitige Prüfung zweier Karten, zum Beispiel HBA und eGK",
     "source": ["gemSpec_MobKT"],
+    "status": "plausibel"
+  },
+  {
+    "term": "CardLink",
+    "text": "Dienst, der die eGK über das Smartphone der versicherten Person liest",
+    "source": ["gemSpec_eHealth-CardLink"],
     "status": "plausibel"
   },
   {
@@ -78,6 +84,12 @@
     "status": "plausibel"
   },
   {
+    "term": "GesundheitsID",
+    "text": "digitale Identität der Versicherten, ausgegeben von der Krankenkasse",
+    "source": ["gemSpec_IDP_Sek"],
+    "status": "plausibel"
+  },
+  {
     "term": "gSMC-K",
     "text": "Sicherheitsmodul-Karte im Konnektor",
     "source": ["FP"],
@@ -108,9 +120,15 @@
     "status": "plausibel"
   },
   {
+    "term": "HSM",
+    "text": "Hardware Security Module, geschützter Speicher für Schlüssel",
+    "source": ["gemSpec_Kon"],
+    "status": "plausibel"
+  },
+  {
     "term": "HSM-B",
-    "text": "Hardware-Sicherheitsmodul im Highspeed-Konnektor",
-    "source": ["FP"],
+    "text": "Hardware Security Module Typ B, Institutionsausweis ohne Plastikkarte im TI-Gateway",
+    "source": ["gemSpec_Kon"],
     "status": "plausibel"
   },
   {
@@ -153,6 +171,12 @@
     "term": "KOM-LE",
     "text": "Kommunikation Leistungserbringer, älterer Name für KIM",
     "source": ["FP"],
+    "status": "plausibel"
+  },
+  {
+    "term": "KSR",
+    "text": "Konfigurations- und Software-Repository, Lager für Updates",
+    "source": ["gemSpec_Kon"],
     "status": "plausibel"
   },
   {
@@ -241,8 +265,8 @@
   },
   {
     "term": "PoPP",
-    "text": "Proof of Patient Presence, Nachweis der Anwesenheit der versicherten Person",
-    "source": ["FP"],
+    "text": "Proof of Patient Presence, Nachweis, dass die versicherte Person da ist",
+    "source": ["gemSpec_PoPP_Service"],
     "status": "plausibel"
   },
   {
@@ -306,6 +330,12 @@
     "status": "plausibel"
   },
   {
+    "term": "Token",
+    "text": "digitale Eintrittskarte, die ein Anmeldedienst ausstellt",
+    "source": ["gemSpec_IDP_FD"],
+    "status": "plausibel"
+  },
+  {
     "term": "TSL",
     "text": "Trust Service Status List, Liste vertrauenswürdiger Zertifikatsaussteller",
     "source": ["FP"],
@@ -354,9 +384,15 @@
     "status": "plausibel"
   },
   {
+    "term": "XDS",
+    "text": "Cross-Enterprise Document Sharing, Verfahren zum Austausch von Dokumenten, hier mit der ePA",
+    "source": ["gemSpec_Aktensystem_ePAfueralle"],
+    "status": "plausibel"
+  },
+  {
     "term": "ZETA",
-    "text": "Zero-Trust-Architektur der TI 2.0",
-    "source": ["FP"],
+    "text": "Zero Trust Access, Zugang zur TI 2.0 mit Prüfung jeder Anfrage",
+    "source": ["gemSpec_ZETA"],
     "status": "plausibel"
   }
 ]

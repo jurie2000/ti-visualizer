@@ -80,6 +80,20 @@ describe("Lexikon-Seite (#188)", () => {
     ).toHaveLength(4);
   });
 
+  it("[#318] zeigt „Im Modell vereinfacht“ nur bei Einträgen mit Modellhinweis und findet ihn in der Suche", async () => {
+    const user = userEvent.setup();
+    const heading = () =>
+      screen.queryByRole("heading", { name: "Im Modell vereinfacht" });
+    await open("#/lexikon/vpn");
+    expect(heading()).toBeVisible();
+    go("#/lexikon/hba");
+    expect(heading()).toBeNull();
+    // steht beim Switch nur im Modellhinweis
+    await user.type(screen.getByLabelText("Begriff suchen"), "acht Anschlüsse");
+    const list = screen.getByRole("region", { name: "Begriffe" });
+    expect(within(list).getAllByRole("button")).toHaveLength(1);
+  });
+
   it("zeigt das Abkürzungsglossar als Tabelle", async () => {
     const user = userEvent.setup();
     await open();

@@ -399,14 +399,14 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
   };
 
   it("ZETA-Anmeldung stellt den Token nach dem Ende einmal aus, ohne abzubrechen (#204)", () => {
-    ti2(["kt"], ["idp", "zeta"]);
+    ti2(["kt"], ["zeta"]);
     render(<Canvas />, { wrapper });
     act(() => {
       useUi
         .getState()
         .startAction({ nodeId: "pvs", actionId: "zeta-anmelden" });
     });
-    nexts(7);
+    nexts(5);
     expect(useTopology.getState().topology.tokens).toBeUndefined();
     nexts(1);
     expect(useSim.getState().sim.status).toBe("done");
@@ -427,7 +427,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
   });
 
   it("Abbruch vor dem Ende und ein Ablauf mit Problem stellen keinen Token aus (#204)", () => {
-    ti2(["kt"], ["idp", "zeta"]);
+    ti2(["kt"], ["zeta"]);
     render(<Canvas />, { wrapper });
     act(() => {
       useUi
@@ -439,14 +439,14 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
       useSim.getState().send("cancel");
     });
     expect(useTopology.getState().topology.tokens).toBeUndefined();
-    // IDP und ZETA Guard fehlen erst nach dem Start: die Schritte haben kein Ziel
+    // Der ZETA Guard fehlt erst nach dem Start: die Schritte haben kein Ziel
     ti2(["kt"], []);
     act(() => {
       useUi
         .getState()
         .startAction({ nodeId: "pvs", actionId: "zeta-anmelden" });
     });
-    nexts(8);
+    nexts(6);
     expect(useSim.getState().sim.status).toBe("done");
     expect(useTopology.getState().topology.tokens).toBeUndefined();
   });

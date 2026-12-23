@@ -763,58 +763,80 @@
         "from": "P",
         "to": "K",
         "label": "Signatur anfordern",
-        "text": "Das Primärsystem will die Einrichtung für die TI 2.0 anmelden. Es bittet den Zugang (Konnektor oder TI-Gateway) um eine Signatur mit der SMC-B."
+        "text": "Das Primärsystem will die Einrichtung für die TI 2.0 anmelden. Es bittet den Zugang (Konnektor oder TI-Gateway) um eine Signatur mit der SMC-B.",
+        "refs": [
+          {
+            "source": "gemSpec_ZETA",
+            "at": "Kap. 3.3, 5.12.2.5.1"
+          }
+        ]
       },
       {
         "from": "K",
         "to": "T",
         "label": "SMC-B ansprechen",
         "text": "Der Zugang spricht die SMC-B im Kartenterminal an. Das Kartenterminal antwortet nur dem Zugang, mit dem es gekoppelt ist.",
-        "tech": "Pairing, SICCT"
+        "tech": "Pairing, SICCT",
+        "refs": [
+          {
+            "source": "gemSpec_KT",
+            "at": "A_22456"
+          }
+        ]
       },
       {
         "from": "T",
         "to": "K",
         "label": "Mit der SMC-B signieren",
-        "text": "Die SMC-B signiert, das Kartenterminal gibt die Signatur zurück. Sie belegt, welche Einrichtung sich anmeldet."
+        "text": "Die SMC-B signiert, das Kartenterminal gibt die Signatur zurück. Sie belegt, welche Einrichtung sich anmeldet.",
+        "refs": [
+          {
+            "source": "gemSpec_ZETA",
+            "at": "A_25645-01"
+          }
+        ]
       },
       {
         "from": "K",
         "to": "P",
         "label": "Signatur erhalten",
-        "text": "Der Zugang reicht die Signatur an das Primärsystem weiter. Danach läuft alles über das Internet."
-      },
-      {
-        "from": "P",
-        "to": "idp",
-        "label": "Beim IDP anmelden",
-        "text": "Das Primärsystem schickt die Signatur an den IDP. Im Modell steht der IDP vor dem ZETA Guard, die Spezifikation beschreibt die Anmeldung direkt am ZETA Guard.",
-        "tech": "über das Internet"
-      },
-      {
-        "from": "idp",
-        "to": "P",
-        "label": "Token des IDP erhalten",
-        "text": "Der IDP prüft die Einrichtung und stellt ein Token aus. Im Modell ist das ein eigener Schritt.",
-        "tech": "Identity-Token, Refresh-Token"
+        "text": "Der Zugang reicht die Signatur an das Primärsystem weiter. Danach läuft alles über das Internet.",
+        "refs": [
+          {
+            "source": "gemSpec_ZETA",
+            "at": "Kap. 3.3"
+          }
+        ]
       },
       {
         "from": "P",
         "to": "zeta",
-        "label": "Token vorlegen",
-        "text": "Das Primärsystem legt das Token beim ZETA Guard vor, dem Türsteher der TI 2.0.",
-        "tech": "über das Internet"
+        "label": "Beim ZETA Guard anmelden",
+        "text": "Das Primärsystem legt das mit der SMC-B signierte Token beim ZETA Guard vor, dem Türsteher der TI 2.0. Einen eigenen Anmeldedienst braucht es dafür nicht.",
+        "tech": "Token Exchange, über das Internet",
+        "refs": [
+          {
+            "source": "gemSpec_ZETA",
+            "at": "Kap. 5.12.2.5, A_25645-01"
+          }
+        ]
       },
       {
         "from": "zeta",
         "to": "P",
         "label": "Zugang zur TI 2.0",
-        "text": "Der ZETA Guard prüft das Token und stellt ein Access Token aus. Im Modell gilt es bis zum Tagesende.",
-        "tech": "Access Token"
+        "text": "Der ZETA Guard prüft die Anmeldung und stellt ein Access Token aus. In Wirklichkeit gilt es nur wenige Minuten und wird erneuert, im Modell gilt es bis zum Tagesende.",
+        "tech": "Access Token, Refresh Token",
+        "refs": [
+          {
+            "source": "gemSpec_ZETA",
+            "at": "Kap. 5.12.2.5.1, A_25662"
+          }
+        ]
       }
     ],
-    "source": ["gemSpec_ZETA", "gemILF_PS", "Info_VSDM2_ZETA_PoPP"],
-    "status": "plausibel"
+    "source": ["gemSpec_ZETA", "gemSpec_KT"],
+    "status": "Vereinfachung"
   },
   {
     "id": "popp",
@@ -882,32 +904,56 @@
         "from": "P",
         "to": "K",
         "label": "Signatur anfordern",
-        "text": "Das Primärsystem bittet das TI-Gateway über das Internet um eine Signatur. Das TI-Gateway signiert hier nur, der Weg in die TI führt nicht hindurch.",
-        "tech": "über das Internet"
+        "text": "Das Primärsystem bittet das TI-Gateway um eine Signatur. Es erreicht das TI-Gateway über das Internet, geschützt durch einen VPN-Tunnel.",
+        "tech": "VPN-Tunnel zum TI-Gateway",
+        "refs": [
+          {
+            "source": "gemF_TI-Gateway",
+            "at": "A_23353-01, Kap. 6.3.2"
+          }
+        ]
       },
       {
         "from": "K",
         "to": "P",
         "label": "Mit dem HSM-B signieren",
-        "text": "Das TI-Gateway signiert mit dem HSM-B der Einrichtung, einer SMC-B ohne Plastikkarte. Ein Kartenterminal ist nicht nötig."
+        "text": "Das TI-Gateway signiert mit dem HSM-B der Einrichtung, einer SMC-B ohne Plastikkarte. Ein Kartenterminal ist nicht nötig.",
+        "refs": [
+          {
+            "source": "gemSpec_PoPP_Service",
+            "at": "AF_10402"
+          }
+        ]
       },
       {
         "from": "P",
         "to": "zeta",
         "label": "Beim ZETA Guard anmelden",
-        "text": "Das Primärsystem legt die Signatur beim ZETA Guard vor, dem Türsteher der TI 2.0.",
-        "tech": "über das Internet"
+        "text": "Das Primärsystem legt das mit dem HSM-B signierte Token direkt beim ZETA Guard vor, dem Türsteher der TI 2.0.",
+        "tech": "Token Exchange, über das Internet",
+        "refs": [
+          {
+            "source": "gemSpec_ZETA",
+            "at": "Kap. 5.12.2.5, A_25645-01"
+          }
+        ]
       },
       {
         "from": "zeta",
         "to": "P",
         "label": "Zugang zur TI 2.0",
-        "text": "Der ZETA Guard prüft die Signatur und stellt ein Access Token aus. Im Modell gilt es bis zum Tagesende.",
-        "tech": "Access Token"
+        "text": "Der ZETA Guard prüft die Anmeldung und stellt ein Access Token aus. In Wirklichkeit gilt es nur wenige Minuten und wird erneuert, im Modell gilt es bis zum Tagesende.",
+        "tech": "Access Token, Refresh Token",
+        "refs": [
+          {
+            "source": "gemSpec_ZETA",
+            "at": "Kap. 5.12.2.5.1, A_25662"
+          }
+        ]
       }
     ],
-    "source": ["gemF_TI-Gateway", "gemSpec_ZETA", "Info_VSDM2_ZETA_PoPP"],
-    "status": "plausibel"
+    "source": ["gemF_TI-Gateway", "gemSpec_ZETA", "gemSpec_PoPP_Service"],
+    "status": "Vereinfachung"
   },
   {
     "id": "epaGateway",

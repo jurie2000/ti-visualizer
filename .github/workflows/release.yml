@@ -67,7 +67,13 @@ jobs:
           pattern: app-*
           path: app/
           merge-multiple: true
-      - name: Release anlegen
+      - name: Release anlegen und Dateien anhängen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" app/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          GH_REPO: ${{ github.repository }}
+        # Die Artefakte liegen in Unterordnern (dmg/, nsis/), Dateinamen enthalten Leerzeichen.
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          find app -type f \( -name '*.dmg' -o -name '*.exe' \) -print0 |
+            xargs -0 gh release upload "$GITHUB_REF_NAME" --clobber

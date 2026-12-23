@@ -369,6 +369,26 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
     expect(flow("mobkt")?.steps[0]?.tech).toBe("Card-to-Card");
   });
 
+  it("[#336] Notfalldaten: Card-to-Card vor dem Zugriff, Signatur nur beim Schreiben des Datensatzes", () => {
+    const labels = (id: string) => flow(id)?.steps.map((x) => x.label);
+    expect(labels("notfalldaten")?.slice(1, 3)).toEqual([
+      "Karten prüfen",
+      "eGK ansprechen",
+    ]);
+    expect(labels("notfalldatenSchreiben")?.slice(1, 6)).toEqual([
+      "Notfalldatensatz unterschreiben",
+      "Unterschriebenen Datensatz erhalten",
+      "Schreibauftrag erteilen",
+      "Karten prüfen",
+      "Auf die eGK schreiben",
+    ]);
+    expect(action("notfalldaten-schreiben")?.flow).toBe(
+      "notfalldatenSchreiben",
+    );
+    for (const id of ["notfalldaten-lesen", "erklaerungen-schreiben"])
+      expect(action(id)?.flow, id).toBe("notfalldaten");
+  });
+
   it("[#316] Schritttitel ohne Klammern und Wegkürzel, die Technik steht in `tech`", () => {
     for (const f of catalog.flows)
       for (const s of f.steps) expect(s.label, f.id).not.toMatch(/[()→]/);

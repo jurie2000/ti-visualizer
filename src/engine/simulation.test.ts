@@ -178,7 +178,7 @@ describe("bindFlow (Regelwerk 7, FR-8)", () => {
     expect(step?.edges).toHaveLength((step?.nodes.length ?? 0) - 1);
   });
 
-  it.each(["notfalldaten", "emp"])(
+  it.each(["notfalldaten", "notfalldatenSchreiben", "emp"])(
     "Ablauf %s läuft ohne VPN und Fachdienst",
     (id) => {
       const t = build(["vpn", "zentral", "vsdm", "erp", "idp", "epa", "kim"]);

@@ -181,9 +181,19 @@
         { "card": "hba", "unlocked": true }
       ]
     },
-    "flow": "notfalldaten",
-    "source": ["gemSpec_FM_NFDM", "KH"],
-    "status": "bestätigt"
+    "flow": "notfalldatenSchreiben",
+    "source": ["gemSpec_FM_NFDM", "gemILF_PS_NFDM", "KH"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_FM_NFDM",
+        "at": "NFDM-A_2113, NFDM-A_2115"
+      },
+      {
+        "source": "gemILF_PS_NFDM",
+        "at": "NFDM-A_2298"
+      }
+    ]
   },
   {
     "id": "erklaerungen-schreiben",
@@ -204,8 +214,14 @@
       ]
     },
     "flow": "notfalldaten",
-    "source": ["KH"],
-    "status": "bestätigt"
+    "source": ["gemILF_PS_NFDM", "KH"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS_NFDM",
+        "at": "Kap. 5.2.6"
+      }
+    ]
   },
   {
     "id": "notfalldaten-lesen",
@@ -226,8 +242,14 @@
       ]
     },
     "flow": "notfalldaten",
-    "source": ["KH"],
-    "status": "bestätigt"
+    "source": ["gemSpec_FM_NFDM", "KH"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemSpec_FM_NFDM",
+        "at": "NFDM-A_2110, NFDM-A_2112"
+      }
+    ]
   },
   {
     "id": "medikationsplan-schreiben",

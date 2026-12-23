@@ -345,6 +345,11 @@
     "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_TI-Messenger-FD/latest/"
   },
   {
+    "id": "gemSpec_IDP_Dienst",
+    "title": "Spezifikation Identity Provider-Dienst (gemSpec_IDP_Dienst)",
+    "url": "https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_Dienst/latest/"
+  },
+  {
     "id": "gemSpec_IDP_FD",
     "title": "Spezifikation IDP für Fachdienste (gemSpec_IDP_FD)",
     "url": "https://gemspec.gematik.de/downloads/gemSpec/gemSpec_IDP_FD/gemSpec_IDP_FD_V2.1.0.pdf"

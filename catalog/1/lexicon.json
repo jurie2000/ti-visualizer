@@ -463,7 +463,7 @@
   {
     "id": "popp",
     "short": "Der Dienst, der bestätigt, dass die versicherte Person gerade da ist.",
-    "purpose": "Er prüft die eGK und stellt einen PoPP-Token aus (PoPP: Proof of Patient Presence). Dieser Nachweis löst in der TI 2.0 den Prüfungsnachweis ab, für Stammdaten, ePA und E-Rezept. Die Einrichtung erreicht den Dienst über das Internet. Die eGK liest sie mit Kartenterminal, Standardkartenleser oder Smartphone.",
+    "purpose": "Er prüft die eGK und stellt einen PoPP-Token aus (PoPP: Proof of Patient Presence). Dieser Nachweis löst in der TI 2.0 den Prüfungsnachweis ab, für Stammdaten, ePA und E-Rezept. Die Einrichtung meldet sich vorher mit ZETA an und erreicht den Dienst über das Internet. Die eGK liest sie mit Kartenterminal, Standardkartenleser oder Smartphone.",
     "where": "Zentral, betrieben im Auftrag der gematik.",
     "connected": "Internet.",
     "fault": "Ohne PoPP-Token lassen sich in der TI 2.0 keine Stammdaten abrufen.",
@@ -536,7 +536,7 @@
   {
     "id": "idp",
     "short": "Der zentrale Anmeldedienst der TI.",
-    "purpose": "Er prüft, wer sich anmeldet, und stellt dafür ein Token aus, eine digitale Eintrittskarte. Einrichtungen erreichen ihn über Konnektor oder TI-Gateway und weisen sich mit der SMC-B oder dem HSM-B aus, Versicherte in der E-Rezept-App mit eGK und PIN. IDP steht für Identity Provider.",
+    "purpose": "Er prüft, wer sich anmeldet, und stellt dafür ein Token aus, eine digitale Eintrittskarte. Einrichtungen erreichen ihn über Konnektor oder TI-Gateway und weisen sich mit der SMC-B oder dem HSM-B aus, Versicherte in der E-Rezept-App mit eGK und PIN oder über den IDP ihrer Krankenkasse. IDP steht für Identity Provider.",
     "where": "Zentral, betrieben im Auftrag der gematik.",
     "connected": "Zentrales Netz der TI, VPN-Zugangsdienst, TI-Gateway, Internet.",
     "fault": "Ist der IDP nicht erreichbar oder die SMC-B nicht freigeschaltet, gibt es kein Token und damit keinen Zugriff auf den Dienst.",

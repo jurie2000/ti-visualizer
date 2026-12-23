@@ -574,7 +574,7 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
   };
 
   it("[#254] PoPP-Ablauftext: Cloud-Software nennt den Weg über das TI-Gateway", () => {
-    expect(flowSteps(rz(), "popp", "pc1")[0]?.text).toContain("TI-Gateway");
+    expect(flowSteps(rz(), "popp", "pc1")[1]?.text).toContain("TI-Gateway");
   });
 
   it("#226: Cloud-PVS erreicht das Kartenterminal für ZETA und PoPP über das TI-Gateway (#274)", () => {
@@ -726,14 +726,20 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
     });
 
     it("vor Ort laufen ZETA und PoPP über den Konnektor, ohne Internet (#274)", () => {
-      for (const id of ["zeta", "popp"]) {
-        const [first] = flowSteps(vorOrt(), id, "pc1");
-        expect(first?.nodes, id).toEqual(
-          id === "zeta"
-            ? ["pvs1", "pc1", "sw1", "kon1"]
-            : ["kt1", "sw1", "kon1", "sw1", "pc1", "pvs1"],
-        );
-      }
+      expect(flowSteps(vorOrt(), "zeta", "pc1")[0]?.nodes).toEqual([
+        "pvs1",
+        "pc1",
+        "sw1",
+        "kon1",
+      ]);
+      expect(flowSteps(vorOrt(), "popp", "pc1")[1]?.nodes).toEqual([
+        "kt1",
+        "sw1",
+        "kon1",
+        "sw1",
+        "pc1",
+        "pvs1",
+      ]);
     });
 
     it("fällt der Router der Praxis aus, führt der Weg aus der Cloud nicht über Praxis B", () => {

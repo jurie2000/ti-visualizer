@@ -352,9 +352,22 @@ describe("T-402 availableActions: je Aktion aktiv und ausgegraut", () => {
   });
 
   it.each(cases)("%s ist in der vollen Praxis aktiv", (action, trigger) => {
-    expect(state(full(), trigger, action)).toMatchObject({
+    // Der PoPP-Token setzt die ZETA-Anmeldung voraus (#342)
+    const t =
+      action === "popp-token-beantragen"
+        ? { ...full(), tokens: { zeta: full().simDate } }
+        : full();
+    expect(state(t, trigger, action)).toMatchObject({
       enabled: true,
     });
+  });
+
+  it("[#342] E-Rezept-App mit GesundheitsID verlangt auch den IDP-Dienst", () => {
+    for (const idp of ["idp", "idpsek"])
+      expect(
+        state(without(full(), idp), "erpapp", "erezept-app-abrufen")?.enabled,
+        idp,
+      ).toBe(false);
   });
 
   it("[#338] E-Rezept und ePA verlangen den IDP", () => {
@@ -746,7 +759,7 @@ describe("TI-2.0-Aktionen (#204)", () => {
       ["kt", "sw", "kon"],
       ["kon", "sw", "pvs"],
     ]);
-    expect(nodes("popp")[0]).toEqual(["kt", "sw", "kon", "sw", "pvs"]);
+    expect(nodes("popp")[1]).toEqual(["kt", "sw", "kon", "sw", "pvs"]);
   });
 
   it("PoPP-Token: braucht eine freigeschaltete SMC-B oder ein HSM-B (#274)", () => {
@@ -796,15 +809,15 @@ describe("TI-2.0-Aktionen (#204)", () => {
     const pc = (t: Topology) => t.nodes.find((n) => n.id === "pc") as Node;
 
     it("eGK im Leser genügt für PoPP, der Ablauf startet am Leser und der Token gilt für seine eGK", () => {
-      const t = noTokens(ohneEgk());
+      const t = { ...ohneEgk(), tokens: { zeta: ohneEgk().simDate } };
       const a = state(t, "pc", popp);
       expect(a).toMatchObject({ enabled: true, terminal: "leser" });
       const flow = catalog.flows.find((f) => f.id === "popp") as NonNullable<
         (typeof catalog.flows)[number]
       >;
-      const [first] = bindFlow(flow, pc(t), t, catalog, a?.terminal);
-      expect(first?.nodes).toEqual(["leser", "pc", "pvs"]);
-      expect(first?.text).toContain("Standardkartenleser");
+      const egkSchritt = bindFlow(flow, pc(t), t, catalog, a?.terminal)[1];
+      expect(egkSchritt?.nodes).toEqual(["leser", "pc", "pvs"]);
+      expect(egkSchritt?.text).toContain("Standardkartenleser");
       const danach = issueToken("popp", pc(t), t, catalog, a?.terminal);
       expect(danach.tokens?.popp).toHaveLength(1);
       expect(
@@ -915,9 +928,15 @@ describe("TI-2.0-Aktionen (#204)", () => {
   );
 
   it("[#282] Apotheke: PoPP-Token beantragen, dann das E-Rezept damit einlösen", () => {
-    const t = noTokens(full());
+    const ohne = noTokens(full());
     const id = "erezept-popp-einloesen";
-    expect(state(t, "avs", id)?.disabledReason).toContain("PoPP-Token");
+    expect(state(ohne, "avs", id)?.disabledReason).toContain("PoPP-Token");
+    // Issue #342: Die ZETA-Anmeldung geht voraus, auch in der Apotheke.
+    expect(state(ohne, "avs", "popp-token-beantragen")?.disabledReason).toBe(
+      "Kein gültiger ZETA-Token für diesen Simulationstag.",
+    );
+    expect(state(ohne, "avs", "zeta-anmelden")?.enabled).toBe(true);
+    const t = issueToken("zeta", pvs(ohne), ohne, catalog);
     expect(state(t, "avs", "popp-token-beantragen")?.enabled).toBe(true);
     const avs = t.nodes.find((n) => n.id === "avs") as Node;
     const mitToken = issueToken("popp", avs, t, catalog);
@@ -975,8 +994,11 @@ describe("TI-2.0-Aktionen (#204)", () => {
     };
     // Die Software löst nichts selbst aus
     expect(state(t, "pvs", "zeta-anmelden")).toBeUndefined();
-    for (const id of ["zeta-anmelden", "popp-token-beantragen"])
-      expect(state(t, "pc", id)?.enabled, id).toBe(true);
+    expect(state(t, "pc", "zeta-anmelden")?.enabled).toBe(true);
+    const angemeldet = { ...t, tokens: { zeta: t.simDate } };
+    expect(state(angemeldet, "pc", "popp-token-beantragen")?.enabled).toBe(
+      true,
+    );
     expect(state(t, "pc", "vsdm2-pruefen")?.disabledReason).toContain(
       "ZETA-Token",
     );

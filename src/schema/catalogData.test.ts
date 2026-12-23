@@ -321,6 +321,21 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
     expect(steps("appErezeptEgk")).toEqual(["P>P", "P>idp", "idp>P", "P>erp"]);
   });
 
+  it("[#342] PoPP nach der ZETA-Anmeldung, Apps über IDP-Dienst und Aktensystem", () => {
+    const steps = (id: string) =>
+      flow(id)?.steps.map((s) => `${s.from}>${s.to}`);
+    expect(steps("popp")).toEqual(["P>popp", "T>P", "popp>P"]);
+    expect(steps("appErezept")).toEqual([
+      "P>idp",
+      "P>idpsek",
+      "idp>P",
+      "P>erp",
+    ]);
+    expect(steps("appEpa")).toEqual(["P>epa", "P>idpsek", "P>epa"]);
+    for (const id of ["popp", "appErezept", "appEpa"])
+      expect(flow(id)?.steps.every((s) => s.refs)).toBe(true);
+  });
+
   it("[#323] zeta: SMC-B → ZETA Guard ohne IDP", () => {
     expect(flow("zeta")?.steps.map((s) => `${s.from}>${s.to}`)).toEqual([
       "P>K",

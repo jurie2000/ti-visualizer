@@ -687,7 +687,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px 16px;
-  align-items: flex-start;
+  /* Knöpfe bleiben unter der Tutorial-Karte frei, auch wenn der Text höher wird (#327) */
+  align-items: flex-end;
 }
 .tiv-sim__controls {
   display: flex;

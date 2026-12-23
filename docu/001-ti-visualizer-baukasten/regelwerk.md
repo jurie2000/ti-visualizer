@@ -121,6 +121,11 @@ und kein eigenes Gerät. Alte Dateien laden `hskon` als `gateway`
 (Anschluss `lan0`/`lan1` wird `lan`), der Import meldet das als Hinweis.
 Status: Vereinfachung.
 
+Auslegung (2026-12-23, Issue #277): Das TI-Gateway gehört nicht zur
+Zero-Trust-Architektur der TI 2.0. Es fasst den Zugang und Teile des Konnektors
+in einem Dienst des Anbieters zusammen und bietet die Schnittstellen der TI 1.0
+(gemF_TI-Gateway Kap. 1, 2). Status: bestätigt.
+
 ### 1.6 Zentrale Dienste (neu)
 
 | Schlüssel | Name | Status | Quelle |
@@ -297,12 +302,13 @@ das Internet und haben Art `inet` (Regel 3). Die Strecke ZETA Guard ↔
 VSDM 2.0 liegt in Wirklichkeit hinter dem Zugangspunkt; sie zeigt
 ebenfalls `inet`, weil das Modell keine eigene Art dafür führt.
 
-Auslegung (2026-11-19, Issue #211): Das TI-Gateway öffnet den Tunnel
-zur TI hinter dem Praxisnetz. Eine Kante zwischen Switch und TI-Gateway
+Auslegung (2026-11-19, Issue #211, berichtigt 2026-12-23, Issue #277): Die
+Praxis baut ein VPN zum Zugangsmodul des TI-Gateways auf, das beim Anbieter
+steht (gemF_TI-Gateway Kap. 5.1, 5.2). Eine Kante zwischen Switch und TI-Gateway
 zeigt daher den Tunnel (`vpn`, Regel 2a) und nicht das Kabel. Eine Kante
 Switch ↔ Konnektor bleibt `phys`. Status: plausibel.
 
-Auslegung (2026-11-23, Issue #241): Regel 2a gilt auch für Router ↔ TI-Gateway (LAN-Anschluss des Gateways), weil auch diese Kante den Tunnel des Gateways zeigt.
+Auslegung (2026-11-23, Issue #241): Regel 2a gilt auch für Router ↔ TI-Gateway (LAN-Anschluss des Gateways), weil auch diese Kante das VPN der Praxis zum Gateway zeigt.
 
 Auslegung (2026-11-26, Issue #254): Regel 2b: Der Weg des Zugangsmoduls im TI-Gateway zum Fachdienst (z. B. ePA) ist sein VPN-Tunnel; die Kante zeigt `vpn`. Ein VPN-Zugangsdienst-Knoten steht nicht im Pfad (Auslegung #241), nur die Kantenart ändert sich. Die Kante zum Zentralen Netz bleibt `tcp`: sein Anschluss „Netz“ hat die Art `ti`, Regel 4 greift, Regel 2b nimmt es aus (#241). Regel 2b gilt in allen Presets mit so einer Kante und wechselt dort von `tcp` auf `vpn`: Praxis TI 2.0 (VSDM), Krankenhaus und Klinikum (je VSDM, E-Rezept, KIM, ePA) und Hebamme mobil (ePA). Status: Vereinfachung.
 

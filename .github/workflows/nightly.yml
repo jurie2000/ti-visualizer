@@ -15,7 +15,7 @@ jobs:
     name: e2e-alle-browser
     runs-on: ubuntu-latest
     # Der Tag muss zu @playwright/test passen (Schritt „Playwright-Version abgleichen“).
-    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
     timeout-minutes: 30
     env:
       BASE_PATH: /ti-visualizer/

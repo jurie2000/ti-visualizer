@@ -55,7 +55,7 @@ jobs:
     needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
     env:
       HOME: /root
     steps:

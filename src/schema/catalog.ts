@@ -32,7 +32,12 @@ export type Expr =
   | { all: Expr[] }
   | { any: Expr[] }
   | { not: Expr }
-  | { card: string; unlocked?: boolean | undefined; pin?: boolean | undefined }
+  | {
+      card: string;
+      unlocked?: boolean | undefined;
+      pin?: boolean | undefined;
+      reader?: boolean | undefined;
+    }
   | {
       need:
         | "zugang"
@@ -62,6 +67,8 @@ export const Expr: z.ZodType<Expr> = z.lazy(() =>
       unlocked: z.boolean().optional(),
       // K-7: eGK-PIN als Einwilligung für eMP/AMTS
       pin: z.boolean().optional(),
+      // K-13: die eGK darf auch im Standardkartenleser am Rechner stecken
+      reader: z.boolean().optional(),
     }),
     z.strictObject({
       need: z.enum([
@@ -239,6 +246,7 @@ export const flows = z.array(
         text: Text,
         /** Text für Auslöser mit NFC (Dienst-Smartphone) bzw. Software im Rechenzentrum; sonst gilt `text`. */
         textNfc: Text.optional(),
+        textReader: Text.optional(),
         textCloud: Text.optional(),
         protocol: Id.optional(),
         /** Entfällt, wenn das Gerät fehlt oder nicht erreichbar ist (#281). */

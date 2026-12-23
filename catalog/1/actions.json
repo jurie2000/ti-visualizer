@@ -584,7 +584,7 @@
     "offeredBy": { "types": ["pvs", "kis", "avs"] },
     "requires": {
       "all": [
-        { "card": "egk" },
+        { "card": "egk", "reader": true },
         { "any": [{ "card": "smcb", "unlocked": true }, { "need": "hsmb" }] },
         { "service": "popp" }
       ]

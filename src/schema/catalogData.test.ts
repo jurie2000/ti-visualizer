@@ -112,6 +112,7 @@ describe("Echter Katalog: Geräte, Anschlüsse, Quellen (T-103)", () => {
       "erpapp",
       "mobil",
     ]);
+    expect(owners("egkReader")).toEqual(["leser"]);
     expect(owners("hsmSlot")).toEqual(["gateway"]);
     expect(owners("zugang")).toEqual(["gateway", "kon"]);
     expect(owners("netConfig:konnektor")).toEqual(["gateway", "kon"]);

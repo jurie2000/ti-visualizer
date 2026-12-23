@@ -251,11 +251,17 @@ export function bindFlow(
   const p = bind("P");
   // NFC geht vor Cloud: ein Smartphone liest die eGK selbst, auch wenn seine Software im Rechenzentrum läuft.
   const nfc = caps(catalog, trigger).includes("nfcCard");
+  const t = topology.nodes.find((n) => n.id === bind("T"));
+  const reader = t && caps(catalog, t).includes("egkReader");
   const cloud = p !== undefined && isCloudHosted(topology, p, catalog);
   const bindStep = (s: Flow["steps"][number]): BoundStep => {
     const base = {
       label: s.label,
-      text: (nfc && s.textNfc) || (cloud && s.textCloud) || s.text,
+      text:
+        (nfc && s.textNfc) ||
+        (reader && s.textReader) ||
+        (cloud && s.textCloud) ||
+        s.text,
     };
     if (s.from === "E" || s.to === "E") {
       const anchor = bind(s.from === "E" ? s.to : s.from);

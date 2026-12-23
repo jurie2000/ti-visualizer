@@ -760,6 +760,83 @@ describe("TI-2.0-Aktionen (#204)", () => {
     });
   });
 
+  describe("[K-13] Standardkartenleser am Rechner (#283)", () => {
+    // PVS läuft auf dem PC, der Leser hängt per USB daran
+    const mitLeser = (t: Topology, leserKarten = [egk(false)]): Topology => ({
+      ...t,
+      nodes: [
+        ...t.nodes,
+        {
+          id: "leser",
+          type: "leser",
+          position: { x: 0, y: 0 },
+          fault: false,
+          cards: leserKarten,
+        },
+      ],
+      edges: [
+        ...t.edges.filter((e) => e.id !== "sw-pvs"),
+        ...(
+          [
+            ["sw", "p", "pc", "eth0"],
+            ["pc", "soft", "pvs", "host"],
+            ["leser", "usb0", "pc", "usb0"],
+          ] as const
+        ).map(([a, pa, b, pb]) => ({
+          id: `${a}-${b}`,
+          fault: false,
+          ends: [
+            { node: a, port: pa },
+            { node: b, port: pb },
+          ] as Topology["edges"][number]["ends"],
+        })),
+      ],
+    });
+    const popp = "popp-token-beantragen";
+    const ohneEgk = () => mitLeser(drop(ready(), "kt", "egk"));
+    const pc = (t: Topology) => t.nodes.find((n) => n.id === "pc") as Node;
+
+    it("eGK im Leser genügt für PoPP, der Ablauf startet am Leser und der Token gilt für seine eGK", () => {
+      const t = noTokens(ohneEgk());
+      const a = state(t, "pc", popp);
+      expect(a).toMatchObject({ enabled: true, terminal: "leser" });
+      const flow = catalog.flows.find((f) => f.id === "popp") as NonNullable<
+        (typeof catalog.flows)[number]
+      >;
+      const [first] = bindFlow(flow, pc(t), t, catalog, a?.terminal);
+      expect(first?.nodes).toEqual(["leser", "pc", "pvs"]);
+      expect(first?.text).toContain("Standardkartenleser");
+      const danach = issueToken("popp", pc(t), t, catalog, a?.terminal);
+      expect(danach.tokens?.popp).toHaveLength(1);
+      expect(
+        state(
+          { ...danach, tokens: { ...danach.tokens, zeta: t.simDate } },
+          "pc",
+          "vsdm2-pruefen",
+        )?.enabled,
+      ).toBe(true);
+    });
+
+    it("SMC-B oder HSM-B bleibt nötig, die VSDM-Prüfung nimmt den Leser nicht", () => {
+      expect(
+        state(mitLeser(drop(ready(), "kt", "egk", "smcb")), "pc", popp)
+          ?.disabledReason,
+      ).toContain("Keine SMC-B gesteckt.");
+      expect(state(ohneEgk(), "pc", "vsdm-pruefen")?.enabled).toBe(false);
+    });
+
+    it("leerer Leser: Begründung nennt die Karte; eGK in Leser und Terminal: die App fragt", () => {
+      expect(
+        state(mitLeser(drop(ready(), "kt", "egk"), []), "pc", popp)
+          ?.disabledReason,
+      ).toBe("Keine eGK gesteckt.");
+      expect(state(mitLeser(ready()), "pc", popp)?.chooseTerminal).toEqual([
+        "kt",
+        "leser",
+      ]);
+    });
+  });
+
   it("Router ausgefallen oder fehlt: TI 2.0 gesperrt (#215)", () => {
     for (const t of [faulty(ready(), "rt"), without(ready(), "rt")])
       for (const id of ["zeta-anmelden", "popp-token-beantragen"])

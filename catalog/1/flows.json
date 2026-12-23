@@ -151,6 +151,30 @@
     "steps": [
       {
         "from": "P",
+        "to": "K",
+        "label": "Signaturauftrag (SOAP)",
+        "text": "Das Primärsystem schickt die eAU vor dem Versand zum Signieren an den Zugang."
+      },
+      {
+        "from": "K",
+        "to": "T",
+        "label": "QES mit dem HBA (SICCT, ISO 7816)",
+        "text": "Der Zugang lässt die eAU vom HBA im Kartenterminal qualifiziert signieren."
+      },
+      {
+        "from": "K",
+        "to": "P",
+        "label": "signierte eAU",
+        "text": "Die signierte eAU geht zurück ans Primärsystem."
+      },
+      {
+        "from": "P",
+        "to": "vzd",
+        "label": "KIM-Adresse der Krankenkasse",
+        "text": "Das Primärsystem sucht die KIM-Adresse der Krankenkasse im Verzeichnisdienst."
+      },
+      {
+        "from": "P",
         "to": "kimcm",
         "label": "eAU (SMTP)",
         "text": "Das Primärsystem übergibt die eAU an das KIM-Clientmodul."
@@ -158,14 +182,8 @@
       {
         "from": "kimcm",
         "to": "K",
-        "label": "QES mit dem HBA über das Kartenterminal",
-        "text": "Das Clientmodul lässt die eAU mit dem HBA qualifiziert signieren."
-      },
-      {
-        "from": "kimcm",
-        "to": "K",
-        "label": "Verschlüsselung mit der SMC-B",
-        "text": "Das Clientmodul verschlüsselt die Nachricht mit der SMC-B."
+        "label": "Nachricht signieren und verschlüsseln",
+        "text": "Das Clientmodul lässt die Nachricht mit der SMC-B signieren (keine QES) und verschlüsselt sie mit den Zertifikaten von Empfänger und Absender."
       },
       {
         "from": "kimcm",
@@ -187,18 +205,30 @@
       },
       {
         "from": "kim",
+        "to": "kimcm",
+        "label": "Quittung (POP3)",
+        "text": "Das KIM-Clientmodul holt die Empfangsquittung vom KIM-Fachdienst ab."
+      },
+      {
+        "from": "kimcm",
         "to": "P",
         "label": "Quittung (KIM→P)",
-        "text": "Der KIM-Fachdienst liefert die Empfangsquittung zurück ans Primärsystem."
+        "text": "Das Clientmodul übergibt die Quittung an das Primärsystem."
       }
     ],
-    "source": ["gemSpec_CM_KOMLE", "PM_eAU", "KIM-DK"],
+    "source": ["gemSpec_CM_KOMLE", "KBV_eAU", "PM_eAU", "KIM-DK"],
     "status": "bestätigt"
   },
   {
     "id": "kim",
     "name": "KIM-Nachricht senden",
     "steps": [
+      {
+        "from": "P",
+        "to": "K",
+        "label": "QES mit dem HBA — nur beim eArztbrief",
+        "text": "Einen eArztbrief lässt das Primärsystem vor dem Versand über den Zugang mit dem HBA qualifiziert signieren. Eine einfache KIM-Nachricht braucht das nicht."
+      },
       {
         "from": "P",
         "to": "kimcm",
@@ -214,14 +244,8 @@
       {
         "from": "kimcm",
         "to": "K",
-        "label": "QES mit dem HBA — nur beim eArztbrief",
-        "text": "Nur ein eArztbrief wird mit dem HBA qualifiziert signiert, eine einfache KIM-Nachricht nicht."
-      },
-      {
-        "from": "kimcm",
-        "to": "K",
-        "label": "Verschlüsselung mit der SMC-B (KIM-Nachricht auch mit dem HSM-B)",
-        "text": "Das Clientmodul verschlüsselt die Nachricht mit der SMC-B. Eine einfache KIM-Nachricht kann beim TI-Gateway stattdessen das HSM-B verschlüsseln, der eArztbrief bleibt bei der SMC-B."
+        "label": "Nachricht signieren und verschlüsseln",
+        "text": "Das Clientmodul lässt die Nachricht mit der SMC-B signieren (keine QES) und verschlüsselt sie mit den Zertifikaten von Empfänger und Absender. Eine einfache KIM-Nachricht kann beim TI-Gateway das HSM-B signieren, der eArztbrief bleibt bei der SMC-B."
       },
       {
         "from": "kimcm",
@@ -247,7 +271,7 @@
         "from": "kim",
         "to": "kimcm",
         "label": "Nachricht (mTLS, durch den VPN-Tunnel)",
-        "text": "Das Clientmodul holt die Nachricht durch den VPN-Tunnel des Zugangs vom KIM-Fachdienst ab. Der Fachdienst löscht sie danach."
+        "text": "Das Clientmodul holt die Nachricht durch den VPN-Tunnel des Zugangs vom KIM-Fachdienst ab. Im Modell löscht der Fachdienst sie danach (Vereinfachung)."
       },
       {
         "from": "kimcm",

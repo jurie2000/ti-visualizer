@@ -326,11 +326,22 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
     expect(action("mkt-egk-offline-einlesen")?.status).toBe("plausibel");
   });
 
-  it("Regelwerk 7: eAU-Quittung läuft KK→KIM→P", () => {
+  it("Regelwerk 7: eAU: QES durch das Primärsystem vor dem Versand, Quittung über das Clientmodul (#275)", () => {
     const steps = flow("eau")?.steps ?? [];
-    expect(steps.slice(-2).map((s) => `${s.from}>${s.to}`)).toEqual([
+    expect(steps.map((s) => `${s.from}>${s.to}`)).toEqual([
+      "P>K",
+      "K>T",
+      "K>P",
+      "P>vzd",
+      "P>kimcm",
+      "kimcm>K",
+      "kimcm>kim",
+      "kim>kk",
       "kk>kim",
-      "kim>P",
+      "kim>kimcm",
+      "kimcm>P",
     ]);
+    // eArztbrief: auch hier signiert das Primärsystem
+    expect(flow("kim")?.steps[0]).toMatchObject({ from: "P", to: "K" });
   });
 });

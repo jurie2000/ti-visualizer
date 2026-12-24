@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { KIND_NAME, TONE_NAME } from "../canvas/toFlow";
-import { LIMITS, Tone, ZoneKind, type Zone } from "../schema";
+import { DEFAULT_DOOR } from "../engine/zones";
+import { LIMITS, Tone, type Zone } from "../schema";
 import { simLocked, useSim, useTopology, type ActionResult } from "../store";
 
 /** Eingabe, die erst bei Verlassen oder Enter übernommen wird (ein Rückgängig-Schritt je Änderung). */
@@ -82,7 +83,64 @@ const SHAPES = [
   ["ellipse", "Ellipse"],
 ] as const;
 
-const KINDS = ["zone", ...ZoneKind.options] as const;
+const SIDES = [
+  ["top", "Oben"],
+  ["right", "Rechts"],
+  ["bottom", "Unten"],
+  ["left", "Links"],
+] as const;
+const ALONG_X = [
+  ["start", "Links"],
+  ["middle", "Mitte"],
+  ["end", "Rechts"],
+] as const;
+const ALONG_Y = [
+  ["start", "Oben"],
+  ["middle", "Mitte"],
+  ["end", "Unten"],
+] as const;
+
+/** Auswahl aus festen Werten als Segment. */
+function Choice<T extends string>({
+  legend,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string;
+  name: string;
+  options: readonly (readonly [T, string])[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <fieldset className="tiv-config__field">
+      <legend>{legend}</legend>
+      <div className="tiv-seg">
+        {options.map(([option, label]) => (
+          <label key={option}>
+            <input
+              type="radio"
+              name={name}
+              checked={value === option}
+              onChange={() => {
+                onChange(option);
+              }}
+            />{" "}
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+const KINDS = [
+  ["zone", "Zone"],
+  ["raum", KIND_NAME.raum],
+  ["stockwerk", KIND_NAME.stockwerk],
+] as const;
 
 const MOVES = [
   [false, "Nur Zone"],
@@ -93,6 +151,7 @@ const MOVES = [
 export function ZoneForm({ zone }: { zone: Zone }) {
   const setZone = useTopology((s) => s.setZone);
   const locked = simLocked(useSim((s) => s.sim));
+  const door = zone.door ?? DEFAULT_DOOR;
   return (
     <details className="tiv-fold">
       <summary>Zone bearbeiten</summary>
@@ -114,24 +173,15 @@ export function ZoneForm({ zone }: { zone: Zone }) {
           multiline
           onCommit={(raw) => setZone(zone.id, { description: raw })}
         />
-        <fieldset className="tiv-config__field">
-          <legend>Art</legend>
-          <div className="tiv-seg">
-            {KINDS.map((kind) => (
-              <label key={kind}>
-                <input
-                  type="radio"
-                  name={`zone-${zone.id}-kind`}
-                  checked={(zone.kind ?? "zone") === kind}
-                  onChange={() => {
-                    setZone(zone.id, { kind });
-                  }}
-                />{" "}
-                {kind === "zone" ? "Zone" : KIND_NAME[kind]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <Choice
+          legend="Art"
+          name={`zone-${zone.id}-kind`}
+          options={KINDS}
+          value={zone.kind ?? "zone"}
+          onChange={(kind) => {
+            setZone(zone.id, { kind });
+          }}
+        />
         {zone.kind === "stockwerk" && (
           <Field
             id={`zone-${zone.id}-level`}
@@ -143,25 +193,42 @@ export function ZoneForm({ zone }: { zone: Zone }) {
             }
           />
         )}
+        {zone.kind === "raum" && (
+          <>
+            <Choice
+              legend="Tür an der Wand"
+              name={`zone-${zone.id}-door-side`}
+              options={SIDES}
+              value={door.side}
+              onChange={(side) => {
+                setZone(zone.id, { door: { ...door, side } });
+              }}
+            />
+            <Choice
+              legend="Lage der Tür"
+              name={`zone-${zone.id}-door-at`}
+              options={
+                door.side === "top" || door.side === "bottom"
+                  ? ALONG_X
+                  : ALONG_Y
+              }
+              value={door.at}
+              onChange={(at) => {
+                setZone(zone.id, { door: { ...door, at } });
+              }}
+            />
+          </>
+        )}
         {!zone.kind && (
-          <fieldset className="tiv-config__field">
-            <legend>Form</legend>
-            <div className="tiv-seg">
-              {SHAPES.map(([shape, name]) => (
-                <label key={shape}>
-                  <input
-                    type="radio"
-                    name={`zone-${zone.id}-shape`}
-                    checked={(zone.shape ?? "rect") === shape}
-                    onChange={() => {
-                      setZone(zone.id, { shape });
-                    }}
-                  />{" "}
-                  {name}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <Choice
+            legend="Form"
+            name={`zone-${zone.id}-shape`}
+            options={SHAPES}
+            value={zone.shape ?? "rect"}
+            onChange={(shape) => {
+              setZone(zone.id, { shape });
+            }}
+          />
         )}
         <fieldset className="tiv-config__field">
           <legend>Beim Verschieben</legend>

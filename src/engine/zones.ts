@@ -1,4 +1,4 @@
-import type { Node, Point, Rect, Topology, Zone } from "../schema";
+import type { Door, Node, Point, Rect, Topology, Zone } from "../schema";
 
 /**
  * Geräte einer Zone (FR-15): Die Zugehörigkeit ergibt sich aus der Lage, die
@@ -145,4 +145,88 @@ export function corridorPaths(
     ]);
   }
   return paths;
+}
+
+/** Tür ohne eigene Angabe (B-14): unten rechts, zum Flur. */
+export const DEFAULT_DOOR: Door = { side: "bottom", at: "end" };
+
+const FLIP = {
+  top: "bottom",
+  bottom: "top",
+  left: "right",
+  right: "left",
+  start: "end",
+  middle: "middle",
+  end: "start",
+} as const;
+
+/** Ein Gelenkpunkt hat keine Ausdehnung. */
+const POINT = { width: 0, height: 0 };
+
+/** Spiegelt die Tür: `x` vertauscht links und rechts, `y` oben und unten. */
+function mirrorDoor({ side, at }: Door, axis: "x" | "y"): Door {
+  const across = (side === "left" || side === "right") === (axis === "x");
+  return across ? { side: FLIP[side], at } : { side, at: FLIP[at] };
+}
+
+/**
+ * Spiegelt einen Raum samt Tür und Geräten oder den Inhalt eines Stockwerks (B-14).
+ * Flur und Steigschacht eines Stockwerks bleiben, deshalb nur mit Achse `x` und
+ * ohne Geräte im Schacht.
+ */
+export function mirrorZone(
+  t: Topology,
+  zone: Zone,
+  axis: "x" | "y",
+  size: { width: number; height: number },
+  sizeOf: (n: Node) => { width: number; height: number },
+): Topology {
+  const floor = zone.kind === "stockwerk";
+  const { x, y, w, h } = zone.area;
+  const rooms = containedZones(zone, t.zones);
+  const width = floor ? w - SHAFT : w;
+  // Beim Stockwerk tauschen die Räume ihre Plätze innerhalb ihrer gemeinsamen Breite
+  const left = floor ? Math.min(...rooms.map((r) => r.area.x)) : x;
+  const right = Math.max(...rooms.map((r) => r.area.x + r.area.w));
+  const sum =
+    axis === "y" ? 2 * y + h : rooms.length > 0 ? left + right : 2 * x + width;
+  const flip = (p: Point, s = POINT): Point =>
+    axis === "x"
+      ? { x: sum - p.x - s.width, y: p.y }
+      : // Eine Kachel, höher als der Raum, bleibt an seiner oberen Wand
+        { x: p.x, y: Math.max(y, sum - p.y - s.height) };
+  const zones = new Set([
+    ...(floor ? [] : [zone.id]),
+    ...rooms.map((r) => r.id),
+  ]);
+  const nodes = new Set(
+    containedNodes({ area: { x, y, w: width, h } }, t.nodes, size).map(
+      (n) => n.id,
+    ),
+  );
+  return {
+    ...t,
+    zones: t.zones.map((z) =>
+      zones.has(z.id)
+        ? {
+            ...z,
+            area: {
+              ...z.area,
+              ...flip(z.area, { width: z.area.w, height: z.area.h }),
+            },
+            ...(z.kind === "raum" && {
+              door: mirrorDoor(z.door ?? DEFAULT_DOOR, axis),
+            }),
+          }
+        : z,
+    ),
+    nodes: t.nodes.map((n) =>
+      nodes.has(n.id) ? { ...n, position: flip(n.position, sizeOf(n)) } : n,
+    ),
+    edges: t.edges.map((e) =>
+      e.waypoints && e.ends.every((end) => nodes.has(end.node))
+        ? { ...e, waypoints: e.waypoints.map((p) => flip(p)) }
+        : e,
+    ),
+  };
 }

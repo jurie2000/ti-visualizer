@@ -242,6 +242,7 @@ classDiagram
         tone: Tone
         kind?: raum | stockwerk
         level?: int
+        door?: side, at
     }
     Topology *-- "*" Node : nodes
     Topology *-- "*" Edge : edges

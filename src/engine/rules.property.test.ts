@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { loadCatalog, type Selector, type Topology } from "../schema";
 import { validateConnection } from "./rules";
@@ -70,8 +70,8 @@ const scenario = fc
   );
 
 describe("Regel-Engine: Eigenschaften (T-110)", () => {
-  it("Verbinden ist symmetrisch: (a,b) und (b,a) liefern dasselbe ok und ruleId", () => {
-    fc.assert(
+  it("Verbinden ist symmetrisch: (a,b) und (b,a) liefern dasselbe ok und ruleId", async () => {
+    await fc.assert(
       fc.property(scenario, ({ x, y, extra, px, py, links }) => {
         const nodes: [string, string][] = [
           ["a", x],
@@ -102,8 +102,8 @@ describe("Regel-Engine: Eigenschaften (T-110)", () => {
     );
   });
 
-  it("Erlaubnis- und Begründungsliste überschneiden sich nie (je Typpaar)", () => {
-    fc.assert(
+  it("Erlaubnis- und Begründungsliste überschneiden sich nie (je Typpaar)", async () => {
+    await fc.assert(
       fc.property(typeArb, typeArb, (x, y) => {
         expect(allowed(x, y) && reasoned(x, y)).toBe(false);
       }),
@@ -111,8 +111,8 @@ describe("Regel-Engine: Eigenschaften (T-110)", () => {
     );
   });
 
-  it("eine Begründungsregel als ruleId nur ohne Erlaubnisregel, ein ok nie mit Begründungsregel", () => {
-    fc.assert(
+  it("eine Begründungsregel als ruleId nur ohne Erlaubnisregel, ein ok nie mit Begründungsregel", async () => {
+    await fc.assert(
       fc.property(scenario, ({ x, y, px, py }) => {
         const r = validateConnection(
           topo([

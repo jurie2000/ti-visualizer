@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { loadCatalog, type Topology } from "../schema";
 import { runChecks, type Finding } from "./checks";
@@ -132,7 +132,7 @@ describe("runChecks Grundlagen", () => {
     ]);
   });
 
-  it("Property: Ergebnis hängt nicht von der Reihenfolge der Knoten und Kanten ab", () => {
+  it("Property: Ergebnis hängt nicht von der Reihenfolge der Knoten und Kanten ab", async () => {
     const base = topo(
       [
         node("pvs", "pvs", { fault: true }),
@@ -156,7 +156,7 @@ describe("runChecks Grundlagen", () => {
     );
     const expected = run(base);
     expect(expected.length).toBeGreaterThan(5);
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.shuffledSubarray(base.nodes, {
           minLength: base.nodes.length,

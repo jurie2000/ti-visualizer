@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../schema";
 import { useSettings, useTopology } from "./index";
@@ -38,8 +38,8 @@ beforeEach(() => {
 });
 
 describe("Modus (Regelwerk 11, D36)", () => {
-  it("Topologie ist in beiden Modi dieselbe", () => {
-    fc.assert(
+  it("Topologie ist in beiden Modi dieselbe", async () => {
+    await fc.assert(
       fc.property(fc.array(step, { maxLength: 20 }), (steps) => {
         expect(run("simple", steps)).toEqual(run("advanced", steps));
       }),

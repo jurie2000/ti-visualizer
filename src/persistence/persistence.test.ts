@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { plugCard } from "../engine/cards";
 import { autoPorts, validateConnection } from "../engine/rules";
@@ -124,8 +124,8 @@ function build(ops: Op[], name: string): Topology {
 }
 
 describe("Speichern und Öffnen", () => {
-  it("Speichern → Öffnen ergibt dieselbe Topologie (Property)", () => {
-    fc.assert(
+  it("Speichern → Öffnen ergibt dieselbe Topologie (Property)", async () => {
+    await fc.assert(
       fc.property(
         fc.array(opArb, { maxLength: 60 }),
         fc.string({ maxLength: 50 }),
@@ -184,8 +184,8 @@ describe("Migration", () => {
     1: (f) => ({ ...f, a: 1 }),
     2: (f) => ({ ...f, b: (f.a as number) + 1 }),
   };
-  it("Migration ist idempotent (Property)", () => {
-    fc.assert(
+  it("Migration ist idempotent (Property)", async () => {
+    await fc.assert(
       fc.property(
         fc.dictionary(fc.string({ maxLength: 6 }), fc.jsonValue(), {
           maxKeys: 5,
@@ -768,8 +768,8 @@ describe("Eingabeprüfung an der Vertrauensgrenze", () => {
     expect(r.findings.map((f) => f.code)).toEqual(["ungueltig"]);
   });
 
-  it("zufälliger Text wirft nie (Fuzz)", () => {
-    fc.assert(
+  it("zufälliger Text wirft nie (Fuzz)", async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.string(), fc.json()), (text) => {
         expect(() => parse(text, catalog)).not.toThrow();
       }),
@@ -777,7 +777,7 @@ describe("Eingabeprüfung an der Vertrauensgrenze", () => {
     );
   });
 
-  it("zufällig verfälschte gültige Dateien werfen nie und liefern eine gültige Topologie", () => {
+  it("zufällig verfälschte gültige Dateien werfen nie und liefern eine gültige Topologie", async () => {
     const valid = JSON.parse(
       serialize(catalog.presets[0]?.topology ?? base(), catalog),
     ) as unknown;
@@ -797,7 +797,7 @@ describe("Eingabeprüfung an der Vertrauensgrenze", () => {
       }
       return pick % 2 ? null : 12345;
     };
-    fc.assert(
+    await fc.assert(
       fc.property(fc.nat(10_000), (pick) => {
         const r = parseData(mutate(valid, pick), catalog);
         if (r.ok) expect(r.topology.nodes.length).toBeLessThanOrEqual(500);

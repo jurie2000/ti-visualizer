@@ -2,7 +2,7 @@ import { NodeResizer, type NodeProps } from "@xyflow/react";
 import { CircleCheck } from "lucide-react";
 import { useTopology, useUi } from "../store";
 import { MIN_ZONE } from "./ZoneTools";
-import type { ZoneFlowNode } from "./toFlow";
+import { KIND_NAME, type ZoneFlowNode } from "./toFlow";
 import "./zone.css";
 import { useEditLocked } from "./iso";
 
@@ -25,7 +25,7 @@ export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
   });
   return (
     <div
-      className={`tiv-zone tiv-zone--${zone.tone}${zone.shape === "ellipse" ? " is-ellipse" : ""}${selected ? " is-selected" : ""}`}
+      className={`tiv-zone tiv-zone--${zone.tone}${zone.shape === "ellipse" ? " is-ellipse" : ""}${zone.kind ? ` is-${zone.kind}` : ""}${selected ? " is-selected" : ""}`}
     >
       {/* Anfasser an Ecken und Kanten nur bei gewählter Zone, per Maus; Form bleibt (T-716) */}
       <NodeResizer
@@ -51,11 +51,19 @@ export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
         }}
       />
       <span className="tiv-zone__name">
-        {zone.label ?? "Zone"}
+        {zone.label ?? (zone.kind ? KIND_NAME[zone.kind] : "Zone")}
         {selected && (
           <CircleCheck size={14} aria-hidden="true" className="tiv-zone__sel" />
         )}
       </span>
+      {zone.kind === "raum" && (
+        <span className="tiv-zone__door" aria-hidden="true" />
+      )}
+      {zone.kind === "stockwerk" && (
+        <span className="tiv-zone__shaft" aria-hidden="true">
+          Steigschacht
+        </span>
+      )}
     </div>
   );
 }

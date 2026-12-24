@@ -1,18 +1,24 @@
 import { Panel, useReactFlow } from "@xyflow/react";
-import { Circle, Square } from "lucide-react";
+import { Building2, Circle, DoorOpen, Square } from "lucide-react";
 import { useEffect, useState, type PointerEvent } from "react";
-import type { ZoneShape } from "../schema";
 import { useTopology, useUi } from "../store";
+import type { ZoneTool } from "../store/uiStore";
 import { useToast } from "../ui/Toast";
 import { useEditLocked } from "./iso";
+import { KIND_NAME } from "./toFlow";
 
 /** Mindestgröße einer aufgezogenen Zone in Flusskoordinaten (Mockup `zdraw`: 40 × 30). */
 export const MIN_ZONE = { w: 40, h: 30 };
 
-const TOOLS: { shape: ZoneShape; label: string; Icon: typeof Square }[] = [
+const TOOLS: { shape: ZoneTool; label: string; Icon: typeof Square }[] = [
   { shape: "rect", label: "Rechteck", Icon: Square },
   { shape: "ellipse", label: "Ellipse", Icon: Circle },
+  { shape: "raum", label: "Raum", Icon: DoorOpen },
+  { shape: "stockwerk", label: "Stockwerk", Icon: Building2 },
 ];
+
+const hint = (tool: ZoneTool, label: string) =>
+  `${label}${tool in KIND_NAME ? "" : " als Zone"} aufziehen`;
 
 interface Drag {
   /** Ecken in Bildschirmkoordinaten (Vorschau) und Flusskoordinaten (Ergebnis). */
@@ -108,8 +114,8 @@ export function ZoneTools() {
               className="tiv-drawbar__btn"
               aria-pressed={tool === shape}
               disabled={locked}
-              title={`${label} als Zone aufziehen`}
-              aria-label={`${label} als Zone aufziehen`}
+              title={hint(shape, label)}
+              aria-label={hint(shape, label)}
               onClick={() => {
                 useUi
                   .getState()

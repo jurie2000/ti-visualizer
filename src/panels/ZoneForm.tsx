@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { TONE_NAME } from "../canvas/toFlow";
-import { LIMITS, Tone, type Zone } from "../schema";
+import { KIND_NAME, TONE_NAME } from "../canvas/toFlow";
+import { LIMITS, Tone, ZoneKind, type Zone } from "../schema";
 import {
   simLocked,
   useSim,
@@ -89,6 +89,8 @@ const SHAPES = [
   ["ellipse", "Ellipse"],
 ] as const;
 
+const KINDS = ["zone", ...ZoneKind.options] as const;
+
 const MOVES = [
   [false, "Nur Zone"],
   [true, "Zone mit Elementen"],
@@ -121,23 +123,54 @@ export function ZoneForm({ zone }: { zone: Zone }) {
           onCommit={(raw) => setZone(zone.id, { description: raw })}
         />
         <fieldset className="tiv-config__field">
-          <legend>Form</legend>
+          <legend>Art</legend>
           <div className="tiv-seg">
-            {SHAPES.map(([shape, name]) => (
-              <label key={shape}>
+            {KINDS.map((kind) => (
+              <label key={kind}>
                 <input
                   type="radio"
-                  name={`zone-${zone.id}-shape`}
-                  checked={(zone.shape ?? "rect") === shape}
+                  name={`zone-${zone.id}-kind`}
+                  checked={(zone.kind ?? "zone") === kind}
                   onChange={() => {
-                    setZone(zone.id, { shape });
+                    setZone(zone.id, { kind });
                   }}
                 />{" "}
-                {name}
+                {kind === "zone" ? "Zone" : KIND_NAME[kind]}
               </label>
             ))}
           </div>
         </fieldset>
+        {zone.kind === "stockwerk" && (
+          <Field
+            id={`zone-${zone.id}-level`}
+            label="Ebene"
+            stored={String(zone.level ?? 0)}
+            hint="0 ist das Erdgeschoss, negative Zahlen sind Untergeschosse"
+            onCommit={(raw) =>
+              setZone(zone.id, { level: raw.trim() ? Number(raw) : NaN })
+            }
+          />
+        )}
+        {!zone.kind && (
+          <fieldset className="tiv-config__field">
+            <legend>Form</legend>
+            <div className="tiv-seg">
+              {SHAPES.map(([shape, name]) => (
+                <label key={shape}>
+                  <input
+                    type="radio"
+                    name={`zone-${zone.id}-shape`}
+                    checked={(zone.shape ?? "rect") === shape}
+                    onChange={() => {
+                      setZone(zone.id, { shape });
+                    }}
+                  />{" "}
+                  {name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <fieldset className="tiv-config__field">
           <legend>Beim Verschieben</legend>
           <div className="tiv-seg">

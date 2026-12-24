@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { Node } from "../schema";
-import { containedNodes } from "./zones";
+import type { Edge, Node, Zone } from "../schema";
+import {
+  containedNodes,
+  containedZones,
+  corridorPaths,
+  floorName,
+} from "./zones";
 
 const size = { width: 100, height: 40 };
 const node = (id: string, x: number, y: number): Node => ({
@@ -28,5 +33,91 @@ describe("FR-15 Geräte einer Zone", () => {
 
   it("liefert nichts bei leerer Zone", () => {
     expect(containedNodes(zone, [], size)).toEqual([]);
+  });
+});
+
+const floor = (id: string, level: number, y: number): Zone => ({
+  id,
+  kind: "stockwerk",
+  level,
+  tone: "neutral",
+  area: { x: 0, y, w: 1000, h: 400 },
+});
+const room = (id: string, x: number, y: number): Zone => ({
+  id,
+  kind: "raum",
+  tone: "sage",
+  area: { x, y, w: 300, h: 300 },
+});
+const edge = (a: string, b: string, waypoints?: Edge["waypoints"]): Edge => ({
+  id: `${a}-${b}`,
+  ends: [
+    { node: a, port: "p" },
+    { node: b, port: "p" },
+  ],
+  fault: false,
+  ...(waypoints && { waypoints }),
+});
+
+describe("Räume und Stockwerke (B-2 bis B-4)", () => {
+  const zones = [
+    floor("og", 1, 0),
+    floor("eg", 0, 500),
+    room("r1", 10, 10),
+    room("r2", 400, 10),
+    room("r3", 10, 510),
+  ];
+  const nodes = [
+    node("a", 50, 50),
+    node("a2", 50, 150),
+    node("b", 450, 50),
+    node("c", 50, 550),
+    node("draussen", 2000, 50),
+  ];
+
+  it("[B-2] benennt die Ebenen", () => {
+    expect([2, 1, 0, -1, -2].map(floorName)).toEqual([
+      "2. OG",
+      "1. OG",
+      "EG",
+      "UG",
+      "2. UG",
+    ]);
+  });
+
+  it("[B-3] ein Stockwerk enthält seine Räume, ein Raum keine", () => {
+    const ids = (z: Zone) => containedZones(z, zones).map((r) => r.id);
+    expect(zones.map(ids)).toEqual([["r1", "r2"], ["r3"], [], [], []]);
+  });
+
+  it("[B-4] führt Kanten zwischen Räumen durch den Flur und zwischen Stockwerken durch den Schacht", () => {
+    const paths = corridorPaths(
+      {
+        zones,
+        nodes,
+        edges: [
+          edge("a", "a2"),
+          edge("a", "b"),
+          edge("a", "c"),
+          edge("b", "c", [{ x: 1, y: 1 }]),
+          edge("a", "draussen"),
+        ],
+      },
+      size,
+    );
+    expect([...paths.keys()]).toEqual(["a-b", "a-c"]);
+    const flur = paths.get("a-b") ?? [];
+    expect(flur.map((p) => p.x)).toEqual([100, 500]);
+    expect(flur.every((p) => p.y > 330 && p.y < 400)).toBe(true);
+    const [von, oben, unten, nach] = paths.get("a-c") ?? [];
+    expect(von?.x).toBe(100);
+    expect(nach?.x).toBe(100);
+    expect(oben?.x).toBeGreaterThan(890);
+    expect(unten).toEqual({ x: oben?.x, y: (oben?.y ?? 0) + 500 });
+  });
+
+  it("[B-4] ohne Stockwerk gibt es keine Wege", () => {
+    const t = { zones: [room("r1", 10, 10)], nodes, edges: [edge("a", "b")] };
+    expect(corridorPaths(t, size).size).toBe(0);
   });
 });

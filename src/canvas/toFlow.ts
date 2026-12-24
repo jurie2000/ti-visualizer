@@ -1,5 +1,5 @@
 import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
-import { containedNodes } from "../engine/zones";
+import { containedNodes, corridorPaths } from "../engine/zones";
 import type {
   Catalog,
   Node as TopoNode,
@@ -7,6 +7,7 @@ import type {
   Tone,
   Topology,
   Zone,
+  ZoneKind,
 } from "../schema";
 import type { Selection } from "../store";
 import { NODE_SIZE } from "./deviceStyle";
@@ -30,6 +31,8 @@ export interface ConnectionEdgeData extends Record<string, unknown> {
   /** Ende mit den meisten Kanten: dort läuft die Schiene der Kantenführung „Gebündelt“. */
   hub: "a" | "b";
   waypoints: Point[];
+  /** Weg durch Flur und Steigschacht (B-4), wenn keine eigenen Gelenkpunkte gesetzt sind. */
+  via: Point[];
 }
 
 export type ZoneFlowNode = FlowNode<ZoneNodeData, "zone">;
@@ -41,6 +44,13 @@ export const TONE_NAME: Record<Tone, string> = {
   accent: "Akzent",
   neutral: "Neutral",
 };
+
+export const KIND_NAME: Record<ZoneKind, string> = {
+  raum: "Raum",
+  stockwerk: "Stockwerk",
+};
+/** Stockwerke liegen unter Räumen, Räume unter Zonen. React Flow hebt gewählte Knoten um 1000: der Abstand hält die Reihenfolge. */
+const KIND_Z: Record<ZoneKind, number> = { raum: -4000, stockwerk: -6000 };
 
 /**
  * Bildet die Topologie auf React-Flow-Elemente ab. Die Topologie bleibt die
@@ -69,11 +79,10 @@ export function toFlow(
       height: zone.area.h,
       // Die Größe steht fest; der Anfasser rechnet damit (T-716)
       measured: { width: zone.area.w, height: zone.area.h },
-      // React Flow hebt gewählte Knoten um 1000: so bleibt auch eine gewählte Zone hinter den Geräten
-      zIndex: -2000,
+      zIndex: zone.kind ? KIND_Z[zone.kind] : -2000,
       selected,
       domAttributes: { "aria-roledescription": "Zone" },
-      ariaLabel: `Zone: ${zone.label ?? "ohne Namen"}, ${TONE_NAME[zone.tone]}, ${zone.shape === "ellipse" ? "Ellipse, " : ""}${String(count)} Geräte${selected ? ", ausgewählt" : ""}`,
+      ariaLabel: `${zone.kind ? KIND_NAME[zone.kind] : "Zone"}: ${zone.label ?? "ohne Namen"}, ${TONE_NAME[zone.tone]}, ${zone.shape === "ellipse" ? "Ellipse, " : ""}${String(count)} Geräte${selected ? ", ausgewählt" : ""}`,
       data: { zone },
     });
   }
@@ -103,6 +112,20 @@ export function toFlow(
     });
   }
 
+  const paths = corridorPaths(
+    {
+      ...topology,
+      nodes: topology.nodes.map((n) => {
+        const position = drag[n.id];
+        return position ? { ...n, position } : n;
+      }),
+      zones: topology.zones.map((z) => ({
+        ...z,
+        area: { ...z.area, ...drag[z.id] },
+      })),
+    },
+    NODE_SIZE,
+  );
   const edges: ConnectionFlowEdge[] = topology.edges.map(
     (edge): ConnectionFlowEdge => {
       const selected = selection?.kind === "edge" && selection.id === edge.id;
@@ -129,6 +152,8 @@ export function toFlow(
           fault: edge.fault,
           hub: degree(b.node) >= degree(a.node) ? "b" : "a",
           waypoints: edge.waypoints ?? [],
+          // Funk läuft nicht durch den Flur
+          via: kind === "wlan" ? [] : (paths.get(edge.id) ?? []),
         },
       };
     },

@@ -5,6 +5,7 @@ import { stepDelayMs } from "../engine/simulation";
 import { useSim, useTopology, useUi } from "../store";
 import { boxOf } from "./ConnectionEdge";
 import { routePath } from "./route";
+import type { ConnectionFlowEdge, DeviceFlowNode } from "./toFlow";
 
 /**
  * Paket der Simulation (FR-9, D6): wandert je Schritt Verbindung für
@@ -21,7 +22,10 @@ export function SimPacket({
   hop: number;
   onHop: (hop: number) => void;
 }) {
-  const { getInternalNode } = useReactFlow();
+  const { getInternalNode, getEdge } = useReactFlow<
+    DeviceFlowNode,
+    ConnectionFlowEdge
+  >();
   const { sim, steps } = useSim();
   const route = useUi((s) => s.view.route);
   const edges = useTopology((s) => s.topology.edges);
@@ -56,7 +60,7 @@ export function SimPacket({
       x.ends.some((end) => end.node === from) &&
       x.ends.some((end) => end.node === ids[hop + 1]),
   );
-  const wp = e?.waypoints ?? [];
+  const wp = e?.waypoints ?? (e && getEdge(e.id)?.data?.via) ?? [];
   const { d } = routePath(
     a,
     b,

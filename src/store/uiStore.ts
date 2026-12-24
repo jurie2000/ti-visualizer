@@ -1,11 +1,14 @@
 import { create } from "zustand";
-import type { ZoneShape } from "../schema";
+import type { ZoneKind, ZoneShape } from "../schema";
 
 export type Selection =
   | { kind: "node" | "edge" | "zone"; id: string }
   /** Mehrere Geräte, aufgezogen oder mit Umschalt/Strg angeklickt (Issue #220). */
   | { kind: "multi"; ids: string[] }
   | undefined;
+
+/** Werkzeug der Zonenleiste: Form einer einfachen Zone oder bauliche Art (B-1). */
+export type ZoneTool = ZoneShape | ZoneKind;
 
 /** Gewählte Aktion aus dem Kontextmenü; der Player (T-405) spielt sie ab. */
 export interface PendingAction {
@@ -58,8 +61,8 @@ export const useUi = create<{
   played: string[];
   /** Anschluss, von dem ein Klick im Detailpanel das Verbinden gestartet hat (A-3: der PortPicker wählt ihn vor). */
   connectPort: { node: string; port: string } | undefined;
-  /** Gewähltes Zonen-Werkzeug (T-715): Form der Zone, die als Nächstes aufgezogen wird. */
-  zoneTool: ZoneShape | undefined;
+  /** Gewähltes Zonen-Werkzeug (T-715): Form oder Art der Zone, die als Nächstes aufgezogen wird. */
+  zoneTool: ZoneTool | undefined;
   /** Zone, deren Anfasser gerade gezogen wird (T-716), samt vorläufiger Lage und Größe bis zum Loslassen. */
   zoneResize:
     { id: string; x: number; y: number; w: number; h: number } | undefined;
@@ -72,7 +75,7 @@ export const useUi = create<{
   view: ViewSettings;
   setView: (patch: Partial<ViewSettings>) => void;
   select: (selection: Selection) => void;
-  setZoneTool: (tool: ZoneShape | undefined) => void;
+  setZoneTool: (tool: ZoneTool | undefined) => void;
   startAction: (action: PendingAction | undefined) => void;
   openDialog: (dialog: string | undefined) => void;
   /** Ein- und Ausschalten setzt die gespielten Aktionen zurück und schließt die Begleitkarte. */

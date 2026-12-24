@@ -4,8 +4,9 @@ import { NODE_SIZE } from "../canvas/deviceStyle";
 import { defaultConfig, workplaceLabel } from "../engine/config";
 import { plugCard, unplugCard, type CardKind } from "../engine/cards";
 import { autoPorts, validateConnection } from "../engine/rules";
-import { containedNodes } from "../engine/zones";
+import { containedNodes, containedZones, floorName } from "../engine/zones";
 import { strip } from "../persistence";
+import type { ZoneTool } from "./uiStore";
 import {
   configVariantOf,
   configVariants,
@@ -16,6 +17,8 @@ import {
   type Rect,
   type Tone,
   type Topology,
+  Zone,
+  type ZoneKind,
   type ZoneShape,
 } from "../schema";
 import { useCatalog } from "./catalogStore";
@@ -64,7 +67,7 @@ interface TopologyState {
   setConfig: (nodeId: string, patch: Record<string, unknown>) => ActionResult;
   /** Legt eine Zone an (FR-15); die Geräte darin ergeben sich aus der Lage. */
   /** `label` nur für feste Namen aus dem Code (Tutorial), ein Rückgängig-Schritt. */
-  addZone: (area: Rect, label?: string, shape?: ZoneShape) => ActionResult;
+  addZone: (area: Rect, label?: string, tool?: ZoneTool) => ActionResult;
   /** Name (leer löscht ihn), Farbe aus festen Tönen, Größe. */
   setZone: (
     id: string,
@@ -72,6 +75,10 @@ interface TopologyState {
       label?: string;
       tone?: Tone;
       shape?: ZoneShape;
+      /** Bauliche Art (B-1), `zone` für die einfache Zone. */
+      kind?: ZoneKind | "zone";
+      /** Ebene eines Stockwerks (B-2); ein Name aus der Vorgabe zieht mit. */
+      level?: number;
       /** Eigener Beschreibungstext (leer löscht ihn, dann gilt die Standardbeschreibung). */
       description?: string;
       /** Verschieben mit den Geräten in der Zone. */
@@ -83,7 +90,7 @@ interface TopologyState {
       h?: number;
     },
   ) => ActionResult;
-  /** Setzt die obere linke Ecke; mit `withContents` ziehen die Geräte in der Zone als ein Schritt mit. */
+  /** Setzt die obere linke Ecke; mit `withContents` ziehen die Geräte in der Zone als ein Schritt mit, beim Stockwerk auch seine Räume (B-3). */
   moveZone: (id: string, to: Point) => void;
   /** Entfernt nur die Zone, die Geräte bleiben. */
   removeZone: (id: string) => void;
@@ -99,6 +106,16 @@ interface TopologyState {
 
 const MAX_SIDE = 100_000;
 const clamp = (v: number) => Math.max(-LIMITS.coord, Math.min(LIMITS.coord, v));
+
+/** Ein neues Stockwerk kommt oben drauf, das erste ist das Erdgeschoss. */
+const nextLevel = (zones: readonly Zone[]) =>
+  Math.min(
+    99,
+    Math.max(
+      -1,
+      ...zones.flatMap((z) => (z.kind === "stockwerk" ? [z.level ?? 0] : [])),
+    ) + 1,
+  );
 
 export const freeId = (prefix: string, t: Topology) => {
   const used = new Set([...t.nodes, ...t.edges, ...t.zones].map((e) => e.id));
@@ -258,22 +275,29 @@ export const useTopology = create<TopologyState>((set, get) => {
       commit(unplugCard(get().topology, nodeId, kind));
     },
 
-    addZone: (area, label, shape) => {
+    addZone: (area, label, tool) => {
       const t = get().topology;
       if (t.zones.length >= LIMITS.zones)
         return fail(
           `Mehr als ${String(LIMITS.zones)} Zonen sind nicht möglich.`,
         );
       const id = freeId("zone", t);
+      const kind = tool === "raum" || tool === "stockwerk" ? tool : undefined;
+      const shape = kind ? undefined : (tool as ZoneShape | undefined);
+      const level = kind === "stockwerk" ? nextLevel(t.zones) : undefined;
+      const name =
+        label ?? (level === undefined ? undefined : floorName(level));
       commit({
         ...t,
         zones: [
           ...t.zones,
           {
             id,
-            ...(label && { label }),
+            ...(name && { label: name }),
             ...(shape && { shape }),
-            tone: "sage",
+            ...(kind && { kind, withContents: true }),
+            ...(level !== undefined && { level }),
+            tone: kind ? "neutral" : "sage",
             area: {
               x: clamp(area.x),
               y: clamp(area.y),
@@ -312,10 +336,27 @@ export const useTopology = create<TopologyState>((set, get) => {
         label: oldLabel,
         withContents: oldWith,
         description: oldText,
+        shape: oldShape,
+        kind: oldKind,
+        level: oldLevel,
         ...rest
       } = zone;
+      const newKind = patch.kind ?? oldKind;
+      const kind = newKind === "zone" ? undefined : newKind;
+      const keptShape = kind ? undefined : (shape ?? oldShape);
+      const level =
+        kind === "stockwerk"
+          ? (patch.level ?? oldLevel ?? nextLevel(t.zones))
+          : undefined;
+      if (level !== undefined && !Zone.shape.level.safeParse(level).success)
+        return fail("Die Ebene muss eine ganze Zahl von -9 bis 99 sein.");
+      // Der vorgegebene Name folgt der Ebene, ein eigener bleibt
+      const auto =
+        !oldLabel ||
+        (oldLevel !== undefined && oldLabel === floorName(oldLevel));
       const keptText = text === undefined ? oldText : text;
-      const kept = name === undefined ? oldLabel : name;
+      const kept =
+        name ?? (level !== undefined && auto ? floorName(level) : oldLabel);
       commit({
         ...t,
         zones: t.zones.map((z) =>
@@ -325,9 +366,12 @@ export const useTopology = create<TopologyState>((set, get) => {
                 ...(kept && { label: kept }),
                 ...(keptText && { description: keptText }),
                 tone: tone ?? zone.tone,
-                ...(shape && { shape }),
-                ...((withContents ?? oldWith) !== undefined && {
-                  withContents: withContents ?? oldWith,
+                ...(keptShape && { shape: keptShape }),
+                ...(kind && { kind }),
+                ...(level !== undefined && { level }),
+                ...((withContents ?? oldWith ?? (kind && true)) !==
+                  undefined && {
+                  withContents: withContents ?? oldWith ?? true,
                 }),
                 area: {
                   x: x === undefined ? zone.area.x : clamp(x),
@@ -354,10 +398,16 @@ export const useTopology = create<TopologyState>((set, get) => {
           ? containedNodes(zone, t.nodes, NODE_SIZE).map((n) => n.id)
           : [],
       );
+      const zones = new Set([
+        id,
+        ...(zone.withContents
+          ? containedZones(zone, t.zones).map((z) => z.id)
+          : []),
+      ]);
       commit({
         ...t,
         zones: t.zones.map((z) =>
-          z.id === id
+          zones.has(z.id)
             ? { ...z, area: { ...z.area, x: z.area.x + dx, y: z.area.y + dy } }
             : z,
         ),

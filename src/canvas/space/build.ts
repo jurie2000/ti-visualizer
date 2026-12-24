@@ -16,7 +16,7 @@ const TONE: Record<Tone, string> = {
 };
 
 /** Löst eine CSS-Farbe im aktuellen Farbschema auf. */
-function colorOf(css: string) {
+export function colorOf(css: string) {
   const probe = document.createElement("i");
   probe.style.color = css;
   document.body.append(probe);

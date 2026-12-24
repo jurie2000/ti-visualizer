@@ -14,6 +14,7 @@ import { useCatalog, useSettings, useShownTopology, useUi } from "../../store";
 import { Button } from "../../ui/Button";
 import { NODE_SIZE } from "../deviceStyle";
 import { buildSpace, SLAB } from "./build";
+import { buildCables, cableRoutes } from "./cables";
 import "./space.css";
 
 /** Blick beim Öffnen und bei „Übersicht“: schräg von vorn oben. */
@@ -89,8 +90,14 @@ export default function SpaceView() {
   const catalog = useCatalog((s) => s.catalog);
   const theme = useSettings((s) => s.theme);
   const reduceMotion = useSettings((s) => s.reduceMotion);
-  const { floor, floorGap, zones: showZones } = useUi((s) => s.view);
+  const {
+    floor,
+    floorGap,
+    zones: showZones,
+    edges: showEdges,
+  } = useUi((s) => s.view);
   const gap = floorGap ?? spaceGap(topology.zones);
+  const at = useMemo(() => spaceOf(topology.zones, gap), [topology.zones, gap]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage>(undefined);
   const built = useRef<THREE.Group>(undefined);
@@ -214,11 +221,15 @@ export default function SpaceView() {
     if (!s) return;
     const group = buildSpace({
       topology: showZones ? topology : { ...topology, zones: [] },
-      at: spaceOf(topology.zones, gap),
+      at,
       category: (type) =>
         catalog.deviceTypes.find((d) => d.id === type)?.category ?? "",
       weight,
     });
+    if (showEdges)
+      group.add(
+        ...buildCables(cableRoutes(topology, catalog, at), weight).children,
+      );
     built.current = group;
     // Bodenraster auf Höhe der Erdgeschosse, darunter liegen die Untergeschosse
     const line = new THREE.Color(
@@ -242,7 +253,7 @@ export default function SpaceView() {
         for (const m of [mesh.material].flat()) m.dispose();
       });
     };
-  }, [topology, catalog, gap, weight, showZones, theme]);
+  }, [topology, catalog, at, weight, showZones, showEdges, theme]);
 
   // Beim Öffnen und beim Wechsel von Gebäude oder Stockwerk einpassen, die Blickrichtung bleibt
   useEffect(() => {

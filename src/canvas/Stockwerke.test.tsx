@@ -1,5 +1,12 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -70,18 +77,17 @@ describe("Grundriss (B-7, B-8)", () => {
     expect(shownDevices()).not.toContain("core");
     expect(shownDevices()).not.toContain("gw1");
     expect(screen.queryByRole("group", { name: /^Raum: Labor/ })).toBeNull();
-    await user.click(floorButton("Alle"));
+    fireEvent.click(floorButton("Alle"));
     expect(shownDevices()).toHaveLength(all);
   });
 
-  it("[B-8] ein Verweis am Steigschacht wechselt das Stockwerk", async () => {
-    const user = userEvent.setup();
+  it("[B-8] ein Verweis am Steigschacht wechselt das Stockwerk", () => {
     render(<Canvas />, { wrapper });
-    await user.click(floorButton("EG"));
+    fireEvent.click(floorButton("EG"));
     const links = screen.getByRole("list", {
       name: "Weiter auf anderen Stockwerken",
     });
-    await user.click(
+    fireEvent.click(
       within(links).getByRole("button", { name: /▼ UG: .*\(Netzwerkraum\)/ }),
     );
     expect(useUi.getState().view.floor).toBe("z-ug");

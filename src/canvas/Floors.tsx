@@ -3,11 +3,12 @@ import { useEffect, useRef } from "react";
 import { autoGap, containedNodes, floorOf, floorsOf } from "../engine/zones";
 import type { Point, Zone } from "../schema";
 import { useCatalog, useTopology, useUi } from "../store";
-import { NODE_SIZE } from "./deviceStyle";
+import { ACCESS_SIZE, NODE_SIZE } from "./deviceStyle";
 import { useFit } from "./iso";
 import type { ConnectionFlowEdge } from "./toFlow";
 
-const show = (floor: string | undefined) => {
+/** Zeigt ein Stockwerk, `undefined` zeigt alle (B-7). */
+export const showFloor = (floor: string | undefined) => {
   // Eine Auswahl auf dem alten Stockwerk würde die Ansicht sofort zurückholen
   useUi.getState().select(undefined);
   useUi.getState().setView({ floor });
@@ -76,7 +77,7 @@ export function FloorBar() {
             className="tiv-drawbar__btn"
             aria-pressed={floor === f?.id}
             onClick={() => {
-              show(f?.id);
+              showFloor(f?.id);
             }}
           >
             {f ? (f.label ?? "Stockwerk") : "Alle"}
@@ -162,6 +163,7 @@ export function FloorLinks({
     ([, a], [, b]) => level(b.target) - level(a.target),
   );
   const { x, y, w } = floor.area;
+  const left = x + w + 20 + (floor.access ? ACCESS_SIZE : 0);
   return (
     <ViewportPortal>
       <svg className="tiv-floorstubs" aria-hidden="true">
@@ -183,7 +185,7 @@ export function FloorLinks({
         className="tiv-floorlinks nodrag nopan"
         aria-label="Weiter auf anderen Stockwerken"
         style={{
-          transform: `translate(${String(x + w + 20)}px, ${String(y)}px)`,
+          transform: `translate(${String(left)}px, ${String(y)}px)`,
         }}
       >
         {list.map(([id, { target, from }]) => (
@@ -191,7 +193,7 @@ export function FloorLinks({
             <button
               type="button"
               onClick={() => {
-                show(target?.id);
+                showFloor(target?.id);
               }}
             >
               <strong>

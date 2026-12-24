@@ -277,6 +277,50 @@ describe("Löschen (B-12)", () => {
   });
 });
 
+describe("Treppenhaus und Fahrstuhl (B-15)", () => {
+  const access = () =>
+    useTopology
+      .getState()
+      .topology.zones.filter((z) => z.kind === "stockwerk")
+      .map((z) => z.access);
+
+  it("[B-15] gilt für alle Stockwerke, auch neue, und führt von Stockwerk zu Stockwerk", async () => {
+    const user = userEvent.setup();
+    render(<Canvas />, { wrapper });
+    expect(screen.queryByRole("button", { name: /hoch: / })).toBeNull();
+    act(() => {
+      useTopology.getState().setZone("z-eg", { access: "fahrstuhl" });
+    });
+    expect(access()).toEqual(Array(4).fill("fahrstuhl"));
+    act(() => {
+      useUi.getState().setView({ floor: "z-eg" });
+    });
+    screen.getByRole("button", { name: "Fahrstuhl hoch: 1. OG" }).focus();
+    await user.keyboard("{Enter}");
+    expect(floorButton("1. OG")).toHaveAttribute("aria-pressed", "true");
+    expect(useUi.getState().selection).toBeUndefined();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Fahrstuhl hoch: 2. OG" }),
+    );
+    expect(screen.queryByRole("button", { name: /hoch: / })).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Fahrstuhl runter: 1. OG" }),
+    );
+    expect(useUi.getState().view.floor).toBe("z-og1");
+    act(() => {
+      useTopology
+        .getState()
+        .addZone({ x: 0, y: -900, w: 900, h: 400 }, undefined, "stockwerk");
+    });
+    expect(access()).toHaveLength(5);
+    expect(access()).toEqual(Array(5).fill("fahrstuhl"));
+    act(() => {
+      useTopology.getState().setZone("z-og2", { access: "none" });
+    });
+    expect(access().some(Boolean)).toBe(false);
+  });
+});
+
 describe("Simulation im Grundriss (B-11)", () => {
   // EG, Weg durch den Schacht ins UG, weiter nach draußen
   const nodes = ["na_pc", "na_sw", "core", "rt1", "gw1"];

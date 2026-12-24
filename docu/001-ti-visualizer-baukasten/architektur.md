@@ -243,6 +243,7 @@ classDiagram
         kind?: raum | stockwerk
         level?: int
         door?: side, at
+        access?: treppenhaus | fahrstuhl
     }
     Topology *-- "*" Node : nodes
     Topology *-- "*" Edge : edges

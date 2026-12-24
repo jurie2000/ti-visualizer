@@ -1,10 +1,12 @@
 import { NodeResizer, type NodeProps } from "@xyflow/react";
 import { CircleCheck } from "lucide-react";
 import { isoActive, useTopology, useUi } from "../store";
-import { DEFAULT_DOOR } from "../engine/zones";
-import type { Door, ZoneKind } from "../schema";
+import { autoGap, DEFAULT_DOOR, nextFloor } from "../engine/zones";
+import type { Access, Door, Zone, ZoneKind } from "../schema";
 import { MIN_ZONE } from "./ZoneTools";
-import { KIND_NAME, type ZoneFlowNode } from "./toFlow";
+import { ACCESS_SIZE } from "./deviceStyle";
+import { showFloor } from "./Floors";
+import { ACCESS_NAME, KIND_NAME, type ZoneFlowNode } from "./toFlow";
 import "./zone.css";
 import { useEditLocked } from "./iso";
 
@@ -71,6 +73,112 @@ function Solid({
         <polygon className="tiv-solid__door" points={poly(...opening)} />
       )}
     </svg>
+  );
+}
+
+/** Treppenhaus oder Fahrstuhl am Stockwerk (B-15): Grundriss, isometrisch ein Turm bis zum nächsten Stockwerk, Knöpfe nach oben und unten. */
+function AccessTower({
+  floor,
+  access,
+  iso,
+}: {
+  floor: Zone;
+  access: Access;
+  iso: boolean;
+}) {
+  const zones = useTopology((s) => s.topology.zones);
+  const gap = useUi((s) => s.view.floorGap) ?? autoGap(zones);
+  const up = nextFloor(zones, floor, 1);
+  const s = ACCESS_SIZE;
+  // Der Turm endet unter der Platte darüber, das oberste Stockwerk zeigt nur Wände
+  const k = up ? SLAB - gap : -WALL;
+  const poly = (...pts: [number, number][]) => pts.join(" ");
+  // Zeichen auf der vorderen Wand: Treppenlauf im Zickzack oder Fahrstuhltür, `a` entlang der Wand, `t` nach oben
+  const flight = 90;
+  const turns = Math.max(1, Math.floor(-k / flight));
+  const marks: [number, number][] =
+    access === "treppenhaus"
+      ? Array.from({ length: turns + 1 }, (_, i) => [
+          i % 2 ? s - 14 : 14,
+          Math.min(i * flight, -k),
+        ])
+      : [
+          [34, 0],
+          [34, 48],
+          [60, 48],
+          [60, 0],
+          [60, 48],
+          [86, 48],
+          [86, 0],
+        ];
+  const sign = poly(...marks.map(([a, t]): [number, number] => [a - t, s - t]));
+  return (
+    <div className={`tiv-access is-${access}`}>
+      <svg className="tiv-access__plan" aria-hidden="true">
+        {iso && (
+          <>
+            <polygon
+              className="tiv-access__slab"
+              points={poly(
+                [0, s],
+                [s, s],
+                [s + SLAB, s + SLAB],
+                [SLAB, s + SLAB],
+              )}
+            />
+            <polygon
+              className="tiv-access__slab"
+              points={poly(
+                [s, 0],
+                [s, s],
+                [s + SLAB, s + SLAB],
+                [s + SLAB, SLAB],
+              )}
+            />
+          </>
+        )}
+        <rect width={s} height={s} />
+        {access === "fahrstuhl" ? (
+          <path d="M12 12H108V108H12ZM12 12L108 108M108 12L12 108" />
+        ) : (
+          <path d="M12 12H108V108H12ZM12 60H108M28 12V108M44 12V108M60 12V108M76 12V108M92 12V108" />
+        )}
+        {iso && (
+          <>
+            <polygon
+              className="tiv-access__wall"
+              points={poly([0, s], [s, s], [s + k, s + k], [k, s + k])}
+            />
+            <polygon
+              className="tiv-access__wall"
+              points={poly([s, 0], [s, s], [s + k, s + k], [s + k, k])}
+            />
+            <polyline className="tiv-access__sign" points={sign} />
+          </>
+        )}
+      </svg>
+      <span className="tiv-access__go nodrag nopan nokey">
+        {([1, -1] as const).map((dir) => {
+          const to = nextFloor(zones, floor, dir);
+          return (
+            to && (
+              <button
+                key={dir}
+                type="button"
+                aria-label={`${ACCESS_NAME[access]} ${dir > 0 ? "hoch" : "runter"}: ${to.label ?? "Stockwerk"}`}
+                title={to.label ?? "Stockwerk"}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showFloor(to.id);
+                }}
+              >
+                {dir > 0 ? "▲" : "▼"}
+              </button>
+            )
+          );
+        })}
+      </span>
+    </div>
   );
 }
 
@@ -142,6 +250,9 @@ export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
         <span className="tiv-zone__shaft" aria-hidden="true">
           Steigschacht
         </span>
+      )}
+      {zone.access && (
+        <AccessTower floor={zone} access={zone.access} iso={iso} />
       )}
     </div>
   );

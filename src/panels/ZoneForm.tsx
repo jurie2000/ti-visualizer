@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KIND_NAME, TONE_NAME } from "../canvas/toFlow";
+import { ACCESS_NAME, KIND_NAME, TONE_NAME } from "../canvas/toFlow";
 import { DEFAULT_DOOR } from "../engine/zones";
 import { LIMITS, Tone, type Zone } from "../schema";
 import { simLocked, useSim, useTopology, type ActionResult } from "../store";
@@ -100,6 +100,12 @@ const ALONG_Y = [
   ["end", "Unten"],
 ] as const;
 
+const ACCESS = [
+  ["none", "Keiner"],
+  ["treppenhaus", ACCESS_NAME.treppenhaus],
+  ["fahrstuhl", ACCESS_NAME.fahrstuhl],
+] as const;
+
 /** Auswahl aus festen Werten als Segment. */
 function Choice<T extends string>({
   legend,
@@ -191,6 +197,17 @@ export function ZoneForm({ zone }: { zone: Zone }) {
             onCommit={(raw) =>
               setZone(zone.id, { level: raw.trim() ? Number(raw) : NaN })
             }
+          />
+        )}
+        {zone.kind === "stockwerk" && (
+          <Choice
+            legend="Weg zwischen den Stockwerken"
+            name={`zone-${zone.id}-access`}
+            options={ACCESS}
+            value={zone.access ?? "none"}
+            onChange={(access) => {
+              setZone(zone.id, { access });
+            }}
           />
         )}
         {zone.kind === "raum" && (

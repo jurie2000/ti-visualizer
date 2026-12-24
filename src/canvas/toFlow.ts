@@ -1,6 +1,7 @@
 import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
 import { containedNodes, corridorPaths } from "../engine/zones";
 import type {
+  Access,
   Catalog,
   Node as TopoNode,
   Point,
@@ -52,6 +53,10 @@ export const TONE_NAME: Record<Tone, string> = {
 export const KIND_NAME: Record<ZoneKind, string> = {
   raum: "Raum",
   stockwerk: "Stockwerk",
+};
+export const ACCESS_NAME: Record<Access, string> = {
+  treppenhaus: "Treppenhaus",
+  fahrstuhl: "Fahrstuhl",
 };
 /** Stockwerke liegen unter Räumen, Räume unter Zonen. React Flow hebt gewählte Knoten um 1000: der Abstand hält die Reihenfolge. */
 const KIND_Z: Record<ZoneKind, number> = { raum: -4000, stockwerk: -6000 };

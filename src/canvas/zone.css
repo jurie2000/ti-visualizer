@@ -242,6 +242,10 @@
 }
 
 /* Zonen-Werkzeug (T-715, Mockup `drawBar`): Leiste oben rechts, Formen nur bei Hover/Fokus/aktivem Werkzeug, Fläche zum Aufziehen */
+/* Aufgeklappt liegt die Leiste über der Stockwerkleiste (B-18) */
+.tiv-drawbar {
+  z-index: 6;
+}
 .tiv-drawbar__bar {
   display: flex;
   align-items: center;

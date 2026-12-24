@@ -20,7 +20,7 @@ const expand = (s: Selector): string[] =>
 const SIZE = { width: 148, height: 64 };
 
 describe("Presets (Regelwerk 13)", () => {
-  it.each(["klinikum"])(
+  it.each(["krankenhaus", "klinikum", "uniklinik"])(
     "[B-1, B-4] %s: Räume lassen Flur und Schacht frei, Kacheln liegen einzeln in ihrem Raum",
     (id) => {
       const t = catalog.presets.find((p) => p.id === id)?.topology;

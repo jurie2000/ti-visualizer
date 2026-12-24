@@ -769,8 +769,8 @@
           "id": "pc1",
           "type": "pc",
           "position": {
-            "x": 40,
-            "y": 450
+            "x": 213,
+            "y": 600
           },
           "fault": false,
           "config": {
@@ -782,8 +782,8 @@
           "id": "kt1",
           "type": "kt",
           "position": {
-            "x": 40,
-            "y": 850
+            "x": 623,
+            "y": 580
           },
           "fault": false,
           "cards": [
@@ -816,8 +816,8 @@
           "id": "pc2",
           "type": "pc",
           "position": {
-            "x": 40,
-            "y": 650
+            "x": 213,
+            "y": 150
           },
           "fault": false,
           "config": {
@@ -829,8 +829,8 @@
           "id": "kt2",
           "type": "kt",
           "position": {
-            "x": 40,
-            "y": 1050
+            "x": 623,
+            "y": 130
           },
           "fault": false,
           "cards": [
@@ -863,8 +863,8 @@
           "id": "sw1",
           "type": "switch",
           "position": {
-            "x": 306,
-            "y": 750
+            "x": 1062,
+            "y": 600
           },
           "fault": false
         },
@@ -872,8 +872,8 @@
           "id": "rt1",
           "type": "router",
           "position": {
-            "x": 572,
-            "y": 250
+            "x": 1267,
+            "y": 1050
           },
           "fault": false
         },
@@ -881,8 +881,8 @@
           "id": "sw2",
           "type": "switch",
           "position": {
-            "x": 572,
-            "y": 1000
+            "x": 857,
+            "y": 1050
           },
           "fault": false
         },
@@ -890,8 +890,8 @@
           "id": "kis1",
           "type": "kis",
           "position": {
-            "x": 40,
-            "y": 1250
+            "x": 418,
+            "y": 1050
           },
           "fault": false
         },
@@ -899,8 +899,8 @@
           "id": "gw1",
           "type": "gateway",
           "position": {
-            "x": 838,
-            "y": 625
+            "x": 1721,
+            "y": 1050
           },
           "fault": false
         },
@@ -908,8 +908,8 @@
           "id": "vsdm1",
           "type": "vsdm",
           "position": {
-            "x": 1410,
-            "y": 138
+            "x": 2061,
+            "y": 1052
           },
           "fault": false
         },
@@ -917,8 +917,8 @@
           "id": "erp1",
           "type": "erp",
           "position": {
-            "x": 1638,
-            "y": 138
+            "x": 2061,
+            "y": 895
           },
           "fault": false
         },
@@ -926,8 +926,8 @@
           "id": "kim1",
           "type": "kim",
           "position": {
-            "x": 1410,
-            "y": 338
+            "x": 2061,
+            "y": 424
           },
           "fault": false
         },
@@ -935,8 +935,8 @@
           "id": "tim1",
           "type": "tim",
           "position": {
-            "x": 1638,
-            "y": 738
+            "x": 2061,
+            "y": 110
           },
           "fault": false
         },
@@ -944,8 +944,8 @@
           "id": "epa1",
           "type": "epa",
           "position": {
-            "x": 1410,
-            "y": 538
+            "x": 2061,
+            "y": 738
           },
           "fault": false
         },
@@ -953,8 +953,8 @@
           "id": "idp1",
           "type": "idp",
           "position": {
-            "x": 1638,
-            "y": 538
+            "x": 2061,
+            "y": 581
           },
           "fault": false
         },
@@ -962,8 +962,8 @@
           "id": "timc1",
           "type": "timc",
           "position": {
-            "x": 40,
-            "y": 1650
+            "x": 1062,
+            "y": 150
           },
           "fault": false
         },
@@ -971,8 +971,8 @@
           "id": "srv1",
           "type": "server",
           "position": {
-            "x": 306,
-            "y": 1250
+            "x": 213,
+            "y": 1050
           },
           "fault": false
         },
@@ -980,8 +980,8 @@
           "id": "kimcm1",
           "type": "kimcm",
           "position": {
-            "x": 40,
-            "y": 1450
+            "x": 623,
+            "y": 1050
           },
           "fault": false
         },
@@ -989,8 +989,8 @@
           "id": "zentral1",
           "type": "zentral",
           "position": {
-            "x": 838,
-            "y": 338
+            "x": 1721,
+            "y": 800
           },
           "fault": false
         },
@@ -998,8 +998,8 @@
           "id": "vzd1",
           "type": "vzd",
           "position": {
-            "x": 838,
-            "y": 138
+            "x": 1721,
+            "y": 550
           },
           "fault": false
         },
@@ -1007,8 +1007,8 @@
           "id": "kk1",
           "type": "kk",
           "position": {
-            "x": 1638,
-            "y": 338
+            "x": 2061,
+            "y": 267
           },
           "fault": false
         }
@@ -1281,7 +1281,128 @@
           "fault": false
         }
       ],
-      "zones": []
+      "zones": [
+        {
+          "id": "z-og1",
+          "label": "1. OG",
+          "area": {
+            "x": 160,
+            "y": 40,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 1,
+          "withContents": true
+        },
+        {
+          "id": "z-dienst",
+          "label": "Dienstzimmer",
+          "area": {
+            "x": 180,
+            "y": 60,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "accent",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-vw",
+          "label": "Verwaltung",
+          "area": {
+            "x": 824,
+            "y": 60,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-eg",
+          "label": "EG",
+          "area": {
+            "x": 160,
+            "y": 490,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 0,
+          "withContents": true
+        },
+        {
+          "id": "z-na",
+          "label": "Notaufnahme",
+          "area": {
+            "x": 180,
+            "y": 510,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "sage",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-ev",
+          "label": "Etagenverteiler",
+          "area": {
+            "x": 824,
+            "y": 510,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-ug",
+          "label": "UG",
+          "area": {
+            "x": 160,
+            "y": 940,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": -1,
+          "withContents": true
+        },
+        {
+          "id": "z-srv",
+          "label": "Serverraum",
+          "area": {
+            "x": 180,
+            "y": 960,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-netz",
+          "label": "Netzwerkraum",
+          "area": {
+            "x": 824,
+            "y": 960,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        }
+      ]
     },
     "source": ["editor"],
     "status": "Vereinfachung"
@@ -5503,8 +5624,8 @@
           "id": "pc1",
           "type": "pc",
           "position": {
-            "x": 40,
-            "y": 60
+            "x": 213,
+            "y": 600
           },
           "fault": false,
           "label": "Arbeitsplatz-PC AP-1",
@@ -5516,8 +5637,8 @@
           "id": "kt1",
           "type": "kt",
           "position": {
-            "x": 40,
-            "y": 260
+            "x": 623,
+            "y": 580
           },
           "fault": false,
           "label": "eHealth-Kartenterminal AP-1",
@@ -5550,8 +5671,8 @@
           "id": "sw1",
           "type": "switch",
           "position": {
-            "x": 306,
-            "y": 160
+            "x": 1062,
+            "y": 600
           },
           "fault": false
         },
@@ -5559,8 +5680,8 @@
           "id": "pc2",
           "type": "pc",
           "position": {
-            "x": 40,
-            "y": 560
+            "x": 213,
+            "y": 150
           },
           "fault": false,
           "label": "Arbeitsplatz-PC AP-2",
@@ -5572,8 +5693,8 @@
           "id": "kt2",
           "type": "kt",
           "position": {
-            "x": 40,
-            "y": 760
+            "x": 623,
+            "y": 130
           },
           "fault": false,
           "label": "eHealth-Kartenterminal AP-2",
@@ -5606,8 +5727,8 @@
           "id": "sw2",
           "type": "switch",
           "position": {
-            "x": 306,
-            "y": 660
+            "x": 1062,
+            "y": 150
           },
           "fault": false
         },
@@ -5615,8 +5736,8 @@
           "id": "core1",
           "type": "switch",
           "position": {
-            "x": 600,
-            "y": 410
+            "x": 857,
+            "y": 1050
           },
           "fault": false
         },
@@ -5624,8 +5745,8 @@
           "id": "srv1",
           "type": "server",
           "position": {
-            "x": 866,
-            "y": 60
+            "x": 213,
+            "y": 1004
           },
           "fault": false
         },
@@ -5633,8 +5754,8 @@
           "id": "kis1",
           "type": "kis",
           "position": {
-            "x": 1132,
-            "y": 60
+            "x": 418,
+            "y": 1004
           },
           "fault": false
         },
@@ -5642,8 +5763,8 @@
           "id": "kimcm1",
           "type": "kimcm",
           "position": {
-            "x": 1398,
-            "y": 60
+            "x": 623,
+            "y": 1004
           },
           "fault": false
         },
@@ -5651,8 +5772,8 @@
           "id": "srv2",
           "type": "server",
           "position": {
-            "x": 866,
-            "y": 240
+            "x": 213,
+            "y": 1130
           },
           "fault": false
         },
@@ -5660,8 +5781,8 @@
           "id": "ris1",
           "type": "ris",
           "position": {
-            "x": 1132,
-            "y": 240
+            "x": 418,
+            "y": 1130
           },
           "fault": false
         },
@@ -5669,8 +5790,8 @@
           "id": "rt1",
           "type": "router",
           "position": {
-            "x": 866,
-            "y": 420
+            "x": 1062,
+            "y": 1050
           },
           "fault": false
         },
@@ -5678,8 +5799,8 @@
           "id": "gw1",
           "type": "gateway",
           "position": {
-            "x": 1132,
-            "y": 520
+            "x": 1267,
+            "y": 1030
           },
           "fault": false,
           "label": "Highspeed-Konnektor (Eigenbetrieb)"
@@ -5688,8 +5809,8 @@
           "id": "vsdm1",
           "type": "vsdm",
           "position": {
-            "x": 1700,
-            "y": 60
+            "x": 1741,
+            "y": 670
           },
           "fault": false
         },
@@ -5697,8 +5818,8 @@
           "id": "erp1",
           "type": "erp",
           "position": {
-            "x": 1928,
-            "y": 60
+            "x": 1969,
+            "y": 670
           },
           "fault": false
         },
@@ -5706,8 +5827,8 @@
           "id": "kim1",
           "type": "kim",
           "position": {
-            "x": 1700,
-            "y": 240
+            "x": 1741,
+            "y": 850
           },
           "fault": false
         },
@@ -5715,8 +5836,8 @@
           "id": "epa1",
           "type": "epa",
           "position": {
-            "x": 1700,
-            "y": 420
+            "x": 1741,
+            "y": 1030
           },
           "fault": false
         },
@@ -5724,8 +5845,8 @@
           "id": "idp1",
           "type": "idp",
           "position": {
-            "x": 1928,
-            "y": 420
+            "x": 1969,
+            "y": 1030
           },
           "fault": false
         },
@@ -5733,8 +5854,8 @@
           "id": "zentral1",
           "type": "zentral",
           "position": {
-            "x": 1700,
-            "y": 600
+            "x": 1741,
+            "y": 1210
           },
           "fault": false
         },
@@ -5742,8 +5863,8 @@
           "id": "vzd1",
           "type": "vzd",
           "position": {
-            "x": 1928,
-            "y": 600
+            "x": 1969,
+            "y": 1210
           },
           "fault": false
         },
@@ -5751,8 +5872,8 @@
           "id": "kk1",
           "type": "kk",
           "position": {
-            "x": 2176,
-            "y": 240
+            "x": 2217,
+            "y": 850
           },
           "fault": false
         }
@@ -6069,48 +6190,132 @@
       ],
       "zones": [
         {
-          "id": "z-a",
-          "shape": "rect",
-          "tone": "sage",
+          "id": "z-og1",
+          "label": "1. OG",
           "area": {
-            "x": 20,
-            "y": 10,
-            "w": 454,
-            "h": 450
+            "x": 160,
+            "y": 40,
+            "w": 1421,
+            "h": 400
           },
-          "label": "Ambulanz"
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 1,
+          "withContents": true
         },
         {
           "id": "z-b",
-          "shape": "rect",
-          "tone": "sage",
+          "label": "Station",
           "area": {
-            "x": 20,
-            "y": 510,
-            "w": 454,
-            "h": 450
+            "x": 180,
+            "y": 60,
+            "w": 624,
+            "h": 310
           },
-          "label": "Station"
+          "tone": "accent",
+          "kind": "raum",
+          "withContents": true
         },
         {
-          "id": "z-rz",
-          "shape": "rect",
-          "tone": "sage",
+          "id": "z-ev2",
+          "label": "Etagenverteiler",
           "area": {
-            "x": 580,
-            "y": 10,
-            "w": 986,
-            "h": 700
+            "x": 824,
+            "y": 60,
+            "w": 644,
+            "h": 310
           },
-          "label": "Eigenes Rechenzentrum"
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-eg",
+          "label": "EG",
+          "area": {
+            "x": 160,
+            "y": 490,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 0,
+          "withContents": true
+        },
+        {
+          "id": "z-a",
+          "label": "Ambulanz",
+          "area": {
+            "x": 180,
+            "y": 510,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "sage",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-ev1",
+          "label": "Etagenverteiler",
+          "area": {
+            "x": 824,
+            "y": 510,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-ug",
+          "label": "UG",
+          "area": {
+            "x": 160,
+            "y": 940,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": -1,
+          "withContents": true
+        },
+        {
+          "id": "z-srv",
+          "label": "Serverraum (eigenes Rechenzentrum)",
+          "area": {
+            "x": 180,
+            "y": 960,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-netz",
+          "label": "Netzwerkraum",
+          "area": {
+            "x": 824,
+            "y": 960,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
         },
         {
           "id": "z-ti",
           "shape": "rect",
           "tone": "sage",
           "area": {
-            "x": 1680,
-            "y": 10,
+            "x": 1721,
+            "y": 620,
             "w": 416,
             "h": 720
           },

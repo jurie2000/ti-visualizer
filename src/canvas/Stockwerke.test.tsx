@@ -162,6 +162,55 @@ describe("Grundriss (B-7, B-8)", () => {
   });
 });
 
+describe("Löschen (B-12)", () => {
+  const zoneIds = () => useTopology.getState().topology.zones.map((z) => z.id);
+
+  it("[B-12] das Kontextmenü entfernt ein Stockwerk samt Räumen und Geräten", () => {
+    const before = useTopology.getState().topology;
+    render(<Canvas />, { wrapper });
+    const node = document.querySelector('.react-flow__node[data-id="z-eg"]');
+    if (!node) throw new Error("Stockwerk fehlt");
+    fireEvent.contextMenu(node, { button: 2 });
+    expect(screen.getAllByRole("menuitem").map((m) => m.textContent)).toEqual([
+      "Stockwerk entfernen",
+      "Samt Inhalt entfernen",
+    ]);
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Samt Inhalt entfernen" }),
+    );
+    const after = useTopology.getState().topology;
+    expect(zoneIds()).toContain("z-ug");
+    expect(zoneIds()).not.toContain("z-eg");
+    expect(after.nodes.map((n) => n.id)).toContain("core");
+    expect(after.nodes.map((n) => n.id)).not.toContain("na_pc");
+    expect(
+      after.edges.some((e) => e.ends.some((end) => end.node === "na_pc")),
+    ).toBe(false);
+    act(() => {
+      useTopology.getState().undo();
+    });
+    expect(useTopology.getState().topology).toEqual(before);
+  });
+
+  it("[B-12] während der Simulation ist das Entfernen gesperrt", () => {
+    render(<Canvas />, { wrapper });
+    act(() => {
+      useSim
+        .getState()
+        .begin("Test", "na_pc", [
+          { label: "Schritt", text: "", nodes: ["na_pc"], edges: [] },
+        ]);
+    });
+    const node = document.querySelector('.react-flow__node[data-id="z-eg"]');
+    if (!node) throw new Error("Stockwerk fehlt");
+    fireEvent.contextMenu(node, { button: 2 });
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: /^Stockwerk entfernen/ }),
+    );
+    expect(zoneIds()).toContain("z-eg");
+  });
+});
+
 describe("Simulation im Grundriss (B-11)", () => {
   // EG, Weg durch den Schacht ins UG, weiter nach draußen
   const nodes = ["na_pc", "na_sw", "core", "rt1", "gw1"];

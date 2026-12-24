@@ -204,6 +204,22 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
     expect(zones()).toHaveLength(1);
   });
 
+  it("[B-12] nennt die Art, nur Raum und Stockwerk gehen samt Inhalt", async () => {
+    const user = userEvent.setup();
+    render(<DetailPanel />);
+    const all = () =>
+      screen.queryByRole("button", { name: "Samt Inhalt entfernen" });
+    expect(all()).toBeNull();
+    act(() => {
+      useTopology.getState().setZone(zones()[0]?.id ?? "", { kind: "raum" });
+    });
+    expect(
+      screen.getByRole("button", { name: "Raum entfernen" }),
+    ).toBeVisible();
+    await user.click(all() as HTMLElement);
+    expect(zones()).toEqual([]);
+  });
+
   it("sperrt die Eingaben während der Simulation", () => {
     useSim.setState({ sim: { ...IDLE, status: "running" } });
     render(<DetailPanel />);

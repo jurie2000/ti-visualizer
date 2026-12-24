@@ -1322,6 +1322,11 @@ eine Prüfregel anschlägt oder eine Prüfregel nicht mehr anschlägt. Der Haken
 bleibt bis zum nächsten Öffnen und wird nicht gespeichert. Die CI prüft, dass
 beim Öffnen nichts erledigt ist und alle Aufgaben der Reihe nach lösbar sind.
 
+Ein neues Preset braucht einen Eintrag in `guides.json` (#364): zwei Sätze zum
+Mittelpunkt, die wichtigen Geräte, mindestens eine Aufgabe und mindestens einen
+Fehler. Die Handgriffe zu den Fehlern stehen in `guides.test.ts`. Ohne Eintrag
+schlägt die CI fehl. Nicht ausdrücklich Belegtes kennzeichnet der Text.
+
 Auslegung (2026-12-24, Issue #361), Reha-Klinik: VSDM 2.0 ist nur für die
 Einrichtungsarten in gemSpec_VSDM_2 (A_26743) zugelassen, Vorsorge und
 Rehabilitation fehlen dort. VSDM 1.0 gilt als plausibel: Die SMC-B der Reha hat

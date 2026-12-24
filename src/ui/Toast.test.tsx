@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { ToastProvider, useToast } from "./Toast";
 
@@ -84,5 +90,14 @@ describe("Toast", () => {
       vi.advanceTimersByTime(9000);
     });
     expect(screen.getByText("Kaputt")).toBeInTheDocument();
+  });
+
+  it("räumt offene Timer beim Entfernen auf (#381)", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "los" }));
+    fireEvent.click(screen.getByRole("button", { name: "fehler" }));
+    expect(vi.getTimerCount()).toBe(2);
+    cleanup();
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

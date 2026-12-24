@@ -3,6 +3,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -20,6 +21,16 @@ const ToastContext = createContext<ToastApi | null>(null);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const next = useRef(0);
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+
+  // Ein Timer darf den Provider nicht überleben (#381).
+  useEffect(() => {
+    const open = timers.current;
+    return () => {
+      open.forEach(clearTimeout);
+      open.clear();
+    };
+  }, []);
 
   const dismiss = useCallback((id: number) => {
     setItems((list) => list.filter((t) => t.id !== id));
@@ -29,9 +40,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (text: string, kind: ToastKind = "info") => {
       const id = next.current++;
       setItems((list) => [...list, { id, text, kind }]);
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        timers.current.delete(timer);
         dismiss(id);
       }, DURATION[kind]);
+      timers.current.add(timer);
     },
     [dismiss],
   );

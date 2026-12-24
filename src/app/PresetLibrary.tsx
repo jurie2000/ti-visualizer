@@ -23,7 +23,7 @@ export function PresetLibrary() {
             key={p.id}
             topology={p.topology}
             onOpen={() => {
-              openTopology(p.topology);
+              openTopology(p.topology, p.id);
             }}
           />
         ))}

@@ -68,6 +68,11 @@ export default defineConfig({
       testMatch: "tutorial.spec.ts",
       use: { ...devices["Desktop Chrome"] },
     },
+    {
+      name: "guide",
+      testMatch: "guide.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
     // Suite `datei` als einzige in drei Browsern (Safari-Annäherung: WebKit).
     {
       name: "datei",

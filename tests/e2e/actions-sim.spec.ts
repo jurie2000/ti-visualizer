@@ -194,7 +194,7 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
     await expect(spieler(page)).toContainText("Schritt 2 von");
     await page.keyboard.press("Escape");
     await expect(spieler(page)).toContainText(abgebrochen);
-    await page.getByRole("button", { name: "Schließen" }).click();
+    await page.getByRole("button", { name: "Schließen", exact: true }).click();
     await expect(spieler(page)).toBeHidden();
     await expect(gerät(page, "pc1")).toBeFocused();
   });

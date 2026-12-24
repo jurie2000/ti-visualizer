@@ -39,6 +39,9 @@ export const DEFAULT_VIEW: ViewSettings = {
   labels: "all",
 };
 
+/** Bis zu dieser Fensterbreite öffnet die Begleitkarte eingeklappt: sie würde die Fläche zudecken (#363). */
+export const GUIDE_MIN_WIDTH = 900;
+
 /** Flüchtiger Oberflächenzustand: nicht gespeichert, nicht Teil des Verlaufs. */
 export const useUi = create<{
   selection: Selection;
@@ -47,7 +50,11 @@ export const useUi = create<{
   pendingAction: PendingAction | undefined;
   /** Tutorial-Karte sichtbar (FR-20); der Fortschritt steht in den Einstellungen. */
   tutorial: boolean;
-  /** Aktionen, die im Tutorial bis zum Ende durchliefen (Prüfung der Aktions-Schritte). */
+  /** Begleitkarte zum geöffneten Preset (#363), `undefined` ohne Begleitdaten. `done`: Index der abgehakten Aufgaben. */
+  guide:
+    | { preset: string; view: "open" | "mini" | "closed"; done: number[] }
+    | undefined;
+  /** Aktionen, die bei Tutorial oder Begleitkarte bis zum Ende durchliefen (Prüfung der Aktions-Schritte). */
   played: string[];
   /** Anschluss, von dem ein Klick im Detailpanel das Verbinden gestartet hat (A-3: der PortPicker wählt ihn vor). */
   connectPort: { node: string; port: string } | undefined;
@@ -68,8 +75,12 @@ export const useUi = create<{
   setZoneTool: (tool: ZoneShape | undefined) => void;
   startAction: (action: PendingAction | undefined) => void;
   openDialog: (dialog: string | undefined) => void;
-  /** Ein- und Ausschalten setzt die gespielten Aktionen zurück. */
+  /** Ein- und Ausschalten setzt die gespielten Aktionen zurück und schließt die Begleitkarte. */
   setTutorial: (on: boolean) => void;
+  setGuide: (preset: string) => void;
+  setGuideView: (view: "open" | "mini" | "closed") => void;
+  /** Hakt Aufgaben ab; ein Haken bleibt bis zum nächsten Öffnen. */
+  tickGuide: (tasks: number[]) => void;
   markPlayed: (actionId: string) => void;
   setConnectPort: (p: { node: string; port: string } | undefined) => void;
 }>((set) => ({
@@ -77,6 +88,7 @@ export const useUi = create<{
   dialog: undefined,
   pendingAction: undefined,
   tutorial: false,
+  guide: undefined,
   played: [],
   connectPort: undefined,
   zoneTool: undefined,
@@ -99,7 +111,22 @@ export const useUi = create<{
     set({ dialog });
   },
   setTutorial: (tutorial) => {
-    set({ tutorial, played: [] });
+    set({ tutorial, played: [], guide: undefined });
+  },
+  setGuide: (preset) => {
+    const view = window.innerWidth > GUIDE_MIN_WIDTH ? "open" : "mini";
+    set({ guide: { preset, view, done: [] }, played: [] });
+  },
+  setGuideView: (view) => {
+    set((s) => (s.guide ? { guide: { ...s.guide, view } } : {}));
+  },
+  tickGuide: (tasks) => {
+    set((s) => {
+      const add = tasks.filter((i) => !s.guide?.done.includes(i));
+      return s.guide && add.length > 0
+        ? { guide: { ...s.guide, done: [...s.guide.done, ...add] } }
+        : {};
+    });
   },
   setZoneTool: (zoneTool) => {
     set({ zoneTool });

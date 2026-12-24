@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { create } from "zustand";
 import {
   IDLE,
@@ -6,6 +7,8 @@ import {
   type Sim,
   type SimEvent,
 } from "../engine/simulation";
+import { useCatalog } from "./catalogStore";
+import { useUi } from "./uiStore";
 
 /** Laufende oder pausierte Simulation: die Topologie ist gesperrt (Regelwerk 7). */
 export const simLocked = (sim: Sim) =>
@@ -41,3 +44,19 @@ export const useSim = create<{
     set({ sim: { ...IDLE, tempo: get().sim.tempo }, steps: [] });
   },
 }));
+
+/** Merkt Aktionen, die der Player ohne Problem bis zum Ende abspielte (Tutorial und Begleitkarte). */
+export function useMarkPlayed() {
+  useEffect(
+    () =>
+      useSim.subscribe((s, prev) => {
+        if (s.sim.status !== "done" || prev.sim.status === "done") return;
+        if (s.steps.some((b) => b.problem)) return;
+        const id = useCatalog
+          .getState()
+          .catalog.actions.find((a) => a.name === s.name)?.id;
+        if (id) useUi.getState().markPlayed(id);
+      }),
+    [],
+  );
+}

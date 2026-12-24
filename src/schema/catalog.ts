@@ -297,6 +297,34 @@ export const presets = z.array(
   z.strictObject({ id: Id, topology: Topology, ...sourced }),
 );
 
+/** Aufgabe einer Begleitkarte. `done` nennt die eine Prüfung, die den Haken setzt (#363). */
+const GuideTask = z.strictObject({
+  text: Text,
+  done: z.union([
+    /** Aktion lief ohne Problem durch. */
+    z.strictObject({ played: Id }),
+    /** Aktion ist am Gerät `node` gesperrt. */
+    z.strictObject({ locked: Id, node: Id }),
+    /** Prüfregel schlägt an. */
+    z.strictObject({ reported: Id }),
+    /** Prüfregel schlägt nicht mehr an. */
+    z.strictObject({ fixed: Id }),
+  ]),
+});
+
+/** Begleitkarte je Preset: Mittelpunkt, Aufgaben und Fehler zum Zeigen (#363). */
+export const guides = z.array(
+  z.strictObject({
+    preset: Id,
+    focus: Text,
+    /** Knoten des Presets, die „Geräte zeigen“ auswählt. */
+    devices: z.array(Id).min(2),
+    tasks: z.array(GuideTask).min(1),
+    faults: z.array(GuideTask).min(1),
+    ...sourced,
+  }),
+);
+
 export const tutorial = z.strictObject({
   personas: z.array(
     z.strictObject({
@@ -375,6 +403,7 @@ export const catalogSchema = z.strictObject({
   configDefaults,
   checks,
   presets,
+  guides,
   tutorial,
   glossary,
   lexicon,
@@ -571,6 +600,33 @@ export function checkReferences(c: Catalog): string[] {
       }
   }
 
+  const checkIds = ids(c.checks);
+  if (new Set(c.guides.map((g) => g.preset)).size !== c.guides.length)
+    errors.push("Begleitkarten: doppeltes Preset");
+  for (const g of c.guides) {
+    const w = `Begleitkarte ${g.preset}`;
+    ref(w, g.preset, ids(c.presets), "Preset");
+    const nodes = ids(
+      c.presets.find((p) => p.id === g.preset)?.topology.nodes ?? [],
+    );
+    g.devices.forEach((d) => {
+      ref(w, d, nodes, "Gerät");
+    });
+    for (const { done } of [...g.tasks, ...g.faults]) {
+      if ("played" in done) ref(w, done.played, actionIds, "Aktion");
+      else if ("locked" in done) {
+        ref(w, done.locked, actionIds, "Aktion");
+        ref(w, done.node, nodes, "Gerät");
+      } else
+        ref(
+          w,
+          "reported" in done ? done.reported : done.fixed,
+          checkIds,
+          "Prüfregel",
+        );
+    }
+  }
+
   withSource("Gerätetyp", c.deviceTypes);
   withSource(
     "Anschluss",
@@ -602,6 +658,10 @@ export function checkReferences(c: Catalog): string[] {
   withSource("Konfiguration", c.configDefaults);
   withSource("Prüfregel", c.checks);
   withSource("Preset", c.presets);
+  withSource(
+    "Begleitkarte",
+    c.guides.map((g) => ({ ...g, id: g.preset })),
+  );
   withSource("Tutorial-Schritt", c.tutorial.steps);
   withSource("Glossar", c.glossary);
   withSource("Lexikon", c.lexicon);

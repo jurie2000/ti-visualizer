@@ -94,10 +94,16 @@ function install(
   useOpen.setState((s) => ({ opened: s.opened + 1, imported: undefined }));
 }
 
-/** Preset oder leerer Start: kein Dateibezug, nie als eigene Datei gekennzeichnet. */
-export function openTopology(topology: Topology) {
+/**
+ * Preset oder leerer Start: kein Dateibezug, nie als eigene Datei gekennzeichnet.
+ * Mit `preset` erscheint dessen Begleitkarte, falls der Katalog eine hat (#363).
+ */
+export function openTopology(topology: Topology, preset?: string) {
   guardReplace(() => {
     install(topology, null, null);
+    const { guides } = useCatalog.getState().catalog;
+    if (preset && guides.some((g) => g.preset === preset))
+      useUi.getState().setGuide(preset);
   });
 }
 

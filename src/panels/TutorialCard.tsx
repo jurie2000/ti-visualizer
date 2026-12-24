@@ -3,7 +3,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NODE_SIZE } from "../canvas/deviceStyle";
 import { APOTHEKEN_ZONE, stepDone } from "../engine/tutorialChecks";
 import { containedNodes } from "../engine/zones";
-import { useCatalog, useSettings, useSim, useTopology, useUi } from "../store";
+import {
+  useCatalog,
+  useMarkPlayed,
+  useSettings,
+  useTopology,
+  useUi,
+} from "../store";
 import { Button } from "../ui/Button";
 import "./tutorial.css";
 
@@ -65,17 +71,7 @@ export function TutorialCard() {
   // Nur einmal je Karte anlegen: Rückgängig darf keine weitere Zone nachziehen.
   const zoneAngelegt = useRef(false);
 
-  // Merkt Aktionen, die der Player ohne Problem bis zum Ende abspielte.
-  useEffect(
-    () =>
-      useSim.subscribe((s, prev) => {
-        if (s.sim.status !== "done" || prev.sim.status === "done") return;
-        if (s.steps.some((b) => b.problem)) return;
-        const id = catalog.actions.find((a) => a.name === s.name)?.id;
-        if (id) useUi.getState().markPlayed(id);
-      }),
-    [catalog],
-  );
+  useMarkPlayed();
 
   // Teil 2 braucht den Bereich der Apotheke: unter die Praxis legen und die
   // Ansicht dorthin setzen, denn die Palette setzt neue Geräte in die Mitte.

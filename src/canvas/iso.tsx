@@ -4,11 +4,13 @@ import {
   useReactFlowStoreApi,
   useUpdateNodeInternals,
   type Node,
+  type FitViewOptions,
   type Rect,
   type ViewportHelperFunctionOptions,
 } from "@xyflow/react";
 import { useCallback, useLayoutEffect, useRef } from "react";
 import {
+  GUIDE_MIN_WIDTH,
   isoActive,
   simLocked,
   useSettings,
@@ -99,7 +101,17 @@ export function isoBounds(r: Rect): Rect {
 }
 
 /** Rand beim Einpassen wie vor React Flow 13 (dort `0.1`), Zahlen gelten jetzt als Pixel (#257). */
-export const FIT_PADDING = "4.5454%";
+const FIT_PADDING = "4.5454%";
+
+/** Rand beim Einpassen; die offene Begleitkarte bleibt links frei, sonst liegt sie auf den Geräten ihrer Aufgaben (#363). */
+export const fitPadding = (): NonNullable<FitViewOptions["padding"]> =>
+  useUi.getState().guide?.view === "open" && window.innerWidth > GUIDE_MIN_WIDTH
+    ? {
+        x: FIT_PADDING,
+        y: FIT_PADDING,
+        left: "384px",
+      }
+    : FIT_PADDING;
 
 /** Passt die sichtbare Fläche ein, in der isometrischen Ansicht die projizierte (I-3). */
 export function useFit() {
@@ -108,7 +120,7 @@ export function useFit() {
   return useCallback(
     (options?: ViewportHelperFunctionOptions) => {
       if (!useUi.getState().view.iso) {
-        void fitView({ padding: FIT_PADDING, ...options });
+        void fitView({ padding: fitPadding(), ...options });
         return;
       }
       const shown = getNodes().filter((n) => !n.hidden);
@@ -121,7 +133,7 @@ export function useFit() {
           height,
           0.2,
           2,
-          FIT_PADDING,
+          fitPadding(),
         ),
         options,
       );

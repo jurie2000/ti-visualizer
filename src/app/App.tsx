@@ -1,5 +1,5 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { Eye, Info, Network, ShieldCheck } from "lucide-react";
+import { Compass, Eye, Info, Network, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas } from "../canvas/Canvas";
 import { AutosaveDialog } from "../dialogs/AutosaveDialog";
@@ -41,6 +41,7 @@ export function App() {
   const library = hash === PRESETS_HASH;
   const [started, setStarted] = useState(false);
   const tutorial = useUi((s) => s.tutorial);
+  const guide = useUi((s) => s.guide !== undefined);
   const selection = useUi((s) => s.selection);
   const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
   const [reveal, setReveal] = useState<{ id: string; n: number }>();
@@ -233,6 +234,18 @@ export function App() {
                         useUi.getState().openDialog("security");
                       },
                     },
+                    ...(guide
+                      ? [
+                          {
+                            label: "Begleitkarte",
+                            icon: Compass,
+                            keepClosed: true,
+                            onClick: () => {
+                              useUi.getState().setGuideView("open");
+                            },
+                          },
+                        ]
+                      : []),
                   ]}
                 >
                   <DetailPanel />

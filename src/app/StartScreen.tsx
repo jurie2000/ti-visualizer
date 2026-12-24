@@ -1,5 +1,4 @@
 import { FolderOpen, Library } from "lucide-react";
-import type { Topology } from "../schema";
 import {
   emptyTopology,
   openTopology,
@@ -22,9 +21,6 @@ export function StartScreen({ onResume }: { onResume: () => void }) {
   const steps = useCatalog((s) => s.catalog.tutorial.steps.length);
   const progress = useSettings((s) => s.tutorialProgress);
   const resumable = progress > 0 && progress < steps;
-  const open = (t: Topology) => {
-    openTopology(t);
-  };
   return (
     <section className="tiv-start" aria-labelledby="tiv-start-h">
       <AutosaveHint />
@@ -98,7 +94,7 @@ export function StartScreen({ onResume }: { onResume: () => void }) {
           }}
 
           onOpen={() => {
-            open(emptyTopology());
+            openTopology(emptyTopology());
           }}
         />
         {/* #225: nur die ersten drei, der Rest steht in der Bibliothek */}
@@ -107,7 +103,7 @@ export function StartScreen({ onResume }: { onResume: () => void }) {
             key={p.id}
             topology={p.topology}
             onOpen={() => {
-              open(p.topology);
+              openTopology(p.topology, p.id);
             }}
           />
         ))}

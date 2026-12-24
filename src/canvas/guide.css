@@ -1,0 +1,29 @@
+/* Ergänzt die Karte des Tutorials (tutorial.css) um Überschriften und Aufgabenliste */
+.tiv-guide {
+  width: 354px;
+  cursor: auto;
+  font-size: 0.9375rem;
+}
+.tiv-guide h3 {
+  margin: 14px 0 4px;
+  font-size: 1rem;
+}
+.tiv-guide ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tiv-guide .tiv-tutorial__task {
+  margin-top: 0 !important;
+  padding: 8px 10px;
+  font-weight: 400;
+}
+.tiv-guide :is(p, li) {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.tiv-guide .tiv-tutorial__kicker {
+  font-size: 0.8125rem;
+}

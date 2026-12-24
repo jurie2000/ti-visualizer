@@ -32,6 +32,7 @@ import { DeviceNode, IsoLabel } from "./DeviceNode";
 import { UndoTools } from "./UndoTools";
 import { ZoneTools } from "./ZoneTools";
 import { ZoneNode } from "./ZoneNode";
+import { GuideCard } from "./GuideCard";
 import { SecurityBadge } from "./SecurityBadge";
 import { ZoomBar } from "./ZoomBar";
 import { SimPacket } from "./SimPacket";
@@ -44,7 +45,7 @@ import {
   type ConnectionFlowEdge,
   type ZoneFlowNode,
 } from "./toFlow";
-import { FIT_PADDING, IsoViewport, isoNodes, labelOwner } from "./iso";
+import { fitPadding, IsoViewport, isoNodes, labelOwner } from "./iso";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
@@ -393,7 +394,7 @@ export function Canvas() {
         fitView
         minZoom={0.2}
         maxZoom={2}
-        fitViewOptions={{ maxZoom: 1, padding: FIT_PADDING }}
+        fitViewOptions={{ maxZoom: 1, padding: fitPadding() }}
         elevateEdgesOnSelect={false}
         ariaLabelConfig={ariaLabelConfig}
       >
@@ -404,6 +405,7 @@ export function Canvas() {
         <UndoTools />
         <ZoomBar />
         <SecurityBadge />
+        <GuideCard />
         {view.minimap && !iso && (
           <MiniMap
             pannable

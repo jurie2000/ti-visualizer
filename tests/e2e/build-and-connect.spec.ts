@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { schliessePalette, öffnePalette } from "./leisten";
+import {
+  schliesseBegleitkarte,
+  schliessePalette,
+  öffnePalette,
+} from "./leisten";
 
 const gerät = (page: Page, id: string) =>
   page.locator(`.react-flow__node[data-id="${id}"]`);
@@ -16,6 +20,7 @@ test.describe("build-and-connect", { tag: "@build-and-connect" }, () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("./");
     await page.getByRole("button", { name: /^Arztpraxis Dr/ }).click();
+    await schliesseBegleitkarte(page);
     // Die Tests bauen mit Anschlüssen und Netzgeräten: Modus Erweitert
     await page.getByRole("button", { name: "Erweitert" }).click();
     await expect(gerät(page, "sw1")).toBeVisible();

@@ -1,0 +1,79 @@
+[
+  {
+    "preset": "praxis",
+    "focus": "Für ein E-Rezept braucht die Praxis zwei Karten: Die SMC-B weist die Praxis aus, mit dem HBA unterschreibt Dr. Behrens. Der Konnektor verbindet beides mit der TI.",
+    "devices": ["pc1", "kt1", "kon1", "erp1"],
+    "tasks": [
+      {
+        "text": "Klicke mit der rechten Maustaste auf den PC, wähle „E-Rezept ausstellen“ und lass die Simulation bis zum Ende laufen.",
+        "done": { "played": "erezept-ausstellen" }
+      },
+      {
+        "text": "Lade vom PC aus einen Befund in die ePA hoch. Welche Schritte sind anders als beim E-Rezept?",
+        "done": { "played": "befund-epa-hochladen" }
+      }
+    ],
+    "faults": [
+      {
+        "text": "Zieh den HBA aus dem Kartenterminal und öffne das Menü am PC. Warum ist das E-Rezept gesperrt, und welche Aktionen gehen noch?",
+        "done": { "locked": "erezept-ausstellen", "node": "pc1" }
+      },
+      {
+        "text": "Stecke den HBA wieder, aber mit einem Ablaufdatum vor dem 01.11.2026. Was meldet „Sicherheit prüfen“?",
+        "done": { "reported": "P-3" }
+      }
+    ],
+    "source": ["gemILF_PS_eRp", "gemILF_PS_ePA"],
+    "status": "Vereinfachung"
+  },
+  {
+    "preset": "klinikum",
+    "focus": "Alle Abteilungen teilen sich ein TI-Gateway, jeder Arbeitsplatz hat sein eigenes Kartenterminal. Auf der Station läuft die Visite am Tablet über WLAN.",
+    "devices": ["st_tab", "st_ap", "st_tab_kt", "kis1", "gw1"],
+    "tasks": [
+      {
+        "text": "Stelle am Visite-Tablet ein E-Rezept aus und verfolge den Weg vom WLAN bis zum Fachdienst.",
+        "done": { "played": "erezept-ausstellen" }
+      }
+    ],
+    "faults": [
+      {
+        "text": "„Sicherheit prüfen“ warnt vor dem WLAN. Behebe das im Modus Erweitert: Gib dem Access Point ein eigenes VLAN.",
+        "done": { "fixed": "P-6" }
+      },
+      {
+        "text": "Simuliere einen Ausfall des TI-Gateways. Welche Arbeitsplätze können jetzt noch E-Rezepte ausstellen?",
+        "done": { "locked": "erezept-ausstellen", "node": "na_pc" }
+      }
+    ],
+    "source": ["gemILF_PS_eRp", "DVO"],
+    "status": "Vereinfachung"
+  },
+  {
+    "preset": "hebamme-mobil",
+    "focus": "Die Hebamme greift unterwegs auf die ePA zu, ohne Konnektor. Ihre Praxis weist sich mit dem HSM-B im TI-Gateway aus, der PoPP-Token belegt, dass die versicherte Person da ist.",
+    "devices": ["mobil-1", "gateway-1", "zeta-1", "popp-1", "epa-1"],
+    "tasks": [
+      {
+        "text": "Starte am Smartphone die „ZETA-Anmeldung (HSM-B)“. Fast alle anderen Aktionen sind noch gesperrt.",
+        "done": { "played": "zeta-anmelden-hsmb" }
+      },
+      {
+        "text": "Beantrage danach den PoPP-Token mit der eGK.",
+        "done": { "played": "popp-token-beantragen" }
+      },
+      {
+        "text": "Öffne mit dem Token die ePA: „ePA-Zugriff über TI-Gateway (PoPP)“.",
+        "done": { "played": "epa-gateway" }
+      }
+    ],
+    "faults": [
+      {
+        "text": "Tausche das HSM-B im TI-Gateway gegen ein gesperrtes. Warum scheitert schon die Anmeldung?",
+        "done": { "locked": "zeta-anmelden-hsmb", "node": "mobil-1" }
+      }
+    ],
+    "source": ["gemSpec_PoPP_Service", "gemILF_PS_ePA"],
+    "status": "Vereinfachung"
+  }
+]

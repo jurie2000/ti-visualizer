@@ -28,8 +28,8 @@ export interface ViewSettings {
   iso: boolean;
   /** Grundriss (B-7): ID des einzeln gezeigten Stockwerks, `undefined` zeigt alle. */
   floor: string | undefined;
-  /** Abstand der Stockwerke in der isometrischen Ansicht (B-10), in Flusskoordinaten. */
-  floorGap: number;
+  /** Abstand der Stockwerke in der isometrischen Ansicht (B-10), in Flusskoordinaten; `undefined` nach ihrer Tiefe (B-13). */
+  floorGap: number | undefined;
   /** Kantenführung (T-713b). */
   route: "curve" | "ortho";
   /** Protokoll-Labels an den Kanten (T-713b). */
@@ -43,7 +43,7 @@ export const DEFAULT_VIEW: ViewSettings = {
   minimap: true,
   iso: false,
   floor: undefined,
-  floorGap: 420,
+  floorGap: undefined,
   route: "curve",
   labels: "all",
 };

@@ -46,6 +46,7 @@ import { ZoomBar } from "./ZoomBar";
 import { SimPacket } from "./SimPacket";
 import { SimPlayer } from "./SimPlayer";
 import {
+  autoGap,
   containedNodes,
   containedZones,
   floorOf,
@@ -226,26 +227,38 @@ export function Canvas() {
     const next = floorOf(simNode, useTopology.getState().topology, NODE_SIZE);
     if (next && next.id !== view.floor) setView({ floor: next.id });
   }, [simNode]);
+  // Gestapeltes Gebäude (B-9). Beim Zurückkippen liegt der Plan sofort wieder flach,
+  // damit das Einpassen stimmt (I-3).
+  const stack = useMemo(
+    () =>
+      view.iso && floorsOf(topology.zones).length > 0
+        ? stackOf(topology.zones, view.floorGap ?? autoGap(topology.zones))
+        : undefined,
+    [topology.zones, view.iso, view.floorGap],
+  );
+
   const edges = useMemo(
     () =>
-      flow.edges.map((e) =>
-        !view.edges || (!iso && off(e.source, e.target))
-          ? { ...e, hidden: true }
-          : lit?.edges.includes(e.id)
+      flow.edges.map((e) => {
+        const away = off(e.source, e.target);
+        if (!view.edges || (!iso && away)) return { ...e, hidden: true };
+        const active = lit?.edges.includes(e.id);
+        // Labels im Gebäude nur, wo sie nichts verdecken oder gebraucht werden (B-10, B-13)
+        const quiet =
+          stack && !active && !e.selected && (away || !e.data?.fault);
+        return {
+          ...e,
+          ...(quiet && e.data && { data: { ...e.data, quiet } }),
+          ...(active
             ? {
-                ...e,
-                className: lit.edges[hop] === e.id ? "is-sim is-hop" : "is-sim",
+                className:
+                  lit?.edges[hop] === e.id ? "is-sim is-hop" : "is-sim",
                 ariaLabel: `${e.ariaLabel ?? ""}, aktueller Schritt`,
               }
-            : off(e.source, e.target)
-              ? {
-                  ...e,
-                  className: "is-dim",
-                  ...(e.data && { data: { ...e.data, dim: true } }),
-                }
-              : e,
-      ),
-    [flow.edges, lit, hop, view.edges, iso, off],
+            : away && { className: "is-dim" }),
+        };
+      }),
+    [flow.edges, lit, hop, view.edges, iso, off, stack],
   );
   const resize = useUi((s) => s.zoneResize);
   const nodes = useMemo(
@@ -263,10 +276,16 @@ export function Canvas() {
         if ((n.type === "zone" && !view.zones) || (!iso && off(n.id)))
           return { ...n, hidden: true };
         const measured = n.type === "zone" ? undefined : sizes[n.id];
-        const m = measured ? { ...n, measured } : n;
+        const m = {
+          ...n,
+          ...(measured && { measured }),
+          // Etikett im Gebäude nur auf dem gewählten Stockwerk ausführlich (B-13)
+          ...(n.type === "device" &&
+            stack && { data: { ...n.data, brief: !floor || off(n.id) } }),
+        } as typeof n;
         return off(n.id) ? { ...m, className: "is-dim" } : m;
       }),
-    [flow.nodes, sizes, resize, view.zones, iso, off],
+    [flow.nodes, sizes, resize, view.zones, iso, off, stack, floor],
   );
 
   const onNodesChange: OnNodesChange<DeviceFlowNode | ZoneFlowNode> = (
@@ -346,16 +365,6 @@ export function Canvas() {
     for (const c of changes)
       if (c.type === "select" && c.selected) select({ kind: "edge", id: c.id });
   };
-
-  // Gestapeltes Gebäude (B-9). Beim Zurückkippen liegt der Plan sofort wieder flach,
-  // damit das Einpassen stimmt (I-3).
-  const stack = useMemo(
-    () =>
-      view.iso && floorsOf(topology.zones).length > 0
-        ? stackOf(topology.zones, view.floorGap)
-        : undefined,
-    [topology.zones, view.iso, view.floorGap],
-  );
 
   // Quelle einer Verbindung per Tastatur: gestrichelter Rahmen (CSS `.is-source`)
   const shown = useMemo(() => {

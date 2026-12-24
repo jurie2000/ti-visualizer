@@ -144,6 +144,58 @@ describe("Grundriss (B-7, B-8)", () => {
     expect(useTopology.getState().topology).toBe(before);
   });
 
+  it("[B-13] im Gebäude stehen nur Kurznamen da, ausführlich beim gewählten Gerät und Stockwerk", () => {
+    render(<Canvas />, { wrapper });
+    const label = (id: string) =>
+      document.querySelector(`[data-id="${id}~label"]`);
+    const names = (id: string) =>
+      label(id)?.querySelectorAll(".tiv-node__name").length;
+    act(() => {
+      useUi.getState().setView({ iso: true });
+    });
+    expect([names("na_pc"), names("core")]).toEqual([0, 0]);
+    expect(label("na_pc")).toHaveTextContent("PC");
+    fireEvent.click(floorButton("EG"));
+    expect([names("na_pc"), names("core")]).toEqual([1, 0]);
+    fireEvent.click(floorButton("Alle"));
+    act(() => {
+      useUi.getState().select({ kind: "node", id: "core" });
+    });
+    expect([names("na_pc"), names("core")]).toEqual([0, 1]);
+  });
+
+  it("[B-13] Kantenlabels im Gebäude nur bei Auswahl, Störung und im aktuellen Schritt", async () => {
+    render(<Canvas />, { wrapper });
+    const count = () => document.querySelectorAll(".tiv-edge-label").length;
+    await waitFor(() => {
+      expect(count()).toBeGreaterThan(10);
+    });
+    act(() => {
+      useUi.getState().setView({ iso: true });
+    });
+    expect(count()).toBe(0);
+    act(() => {
+      useUi.getState().select({ kind: "edge", id: "e-na_sw-core" });
+    });
+    expect(count()).toBe(1);
+    act(() => {
+      useUi.getState().select(undefined);
+      useTopology.getState().toggleFault("e-na_pc-na_sw");
+    });
+    expect(count()).toBe(1);
+    act(() => {
+      useSim.getState().begin("Test", "core", [
+        {
+          label: "Schritt",
+          text: "",
+          nodes: ["core", "rt1"],
+          edges: ["e-core-rt1"],
+        },
+      ]);
+    });
+    expect(count()).toBe(2);
+  });
+
   it("[B-7] ein gelöschtes Stockwerk oder eine andere Topologie zeigt wieder alles", () => {
     render(<Canvas />, { wrapper });
     act(() => {

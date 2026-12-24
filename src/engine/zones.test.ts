@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Edge, Node, Zone } from "../schema";
 import {
+  autoGap,
   containedNodes,
   containedZones,
   corridorPaths,
@@ -101,6 +102,22 @@ describe("Räume und Stockwerke (B-2 bis B-4)", () => {
       "eg",
       undefined,
     ]);
+  });
+
+  it("[B-13] der Abstand hält jedes Stockwerk über dem darunter, auch ein kleineres", () => {
+    const at = (id: string, level: number, w: number, h: number): Zone => ({
+      id,
+      kind: "stockwerk",
+      level,
+      tone: "neutral",
+      area: { x: 0, y: 1000 * level, w, h },
+    });
+    const zones = [at("eg", 0, 2000, 400), at("og", 1, 500, 604)];
+    const gap = autoGap(zones);
+    expect(gap).toBeGreaterThan(500);
+    // Vorderkante oben liegt hinter der Rückkante unten
+    const s = stackOf(zones, gap)({ x: 10, y: 1010 });
+    expect(500 + s.x).toBeLessThan(0);
   });
 
   it("[B-9] stapelt nach Ebene, das unterste Stockwerk und alles außerhalb bleiben liegen", () => {

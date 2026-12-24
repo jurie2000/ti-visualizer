@@ -77,6 +77,21 @@ export function stackOf(zones: readonly Zone[], gap: number) {
   };
 }
 
+/** Platz über der Tiefe eines Stockwerks für Wände, Raumnamen und die Bodenplatte darüber. */
+const HEADROOM = 120;
+
+/** Abstand der Stockwerke, ab dem keines das darunter verdeckt (B-13): die kürzere Seite des tiefsten plus Luft. */
+export const autoGap = (zones: readonly Zone[]) =>
+  HEADROOM +
+  // auf die Schrittweite des Reglers gerundet
+  10 *
+    Math.ceil(
+      Math.max(
+        0,
+        ...floorsOf(zones).map(({ area }) => Math.min(area.w, area.h)),
+      ) / 10,
+    );
+
 /** Vorgabe für den Namen eines Stockwerks. */
 export const floorName = (level: number) =>
   level === 0

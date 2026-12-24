@@ -1,6 +1,6 @@
 import { Panel, useReactFlow, ViewportPortal } from "@xyflow/react";
 import { useEffect, useRef } from "react";
-import { containedNodes, floorOf, floorsOf } from "../engine/zones";
+import { autoGap, containedNodes, floorOf, floorsOf } from "../engine/zones";
 import type { Point, Zone } from "../schema";
 import { useCatalog, useTopology, useUi } from "../store";
 import { NODE_SIZE } from "./deviceStyle";
@@ -19,7 +19,8 @@ export function FloorBar() {
   const selection = useUi((s) => s.selection);
   const floor = useUi((s) => s.view.floor);
   const iso = useUi((s) => s.view.iso);
-  const floorGap = useUi((s) => s.view.floorGap);
+  const auto = autoGap(topology.zones);
+  const floorGap = useUi((s) => s.view.floorGap) ?? auto;
   const fit = useFit();
   const floors = floorsOf(topology.zones);
   const exists = floors.some((f) => f.id === floor);
@@ -87,7 +88,7 @@ export function FloorBar() {
             <input
               type="range"
               min={150}
-              max={800}
+              max={Math.max(800, auto)}
               step={10}
               value={floorGap}
               onChange={(e) => {

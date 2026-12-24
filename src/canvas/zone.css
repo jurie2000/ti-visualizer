@@ -316,7 +316,7 @@
 }
 /* Raumname über der hinteren Ecke, sonst liegt er im Winkel der Wände */
 .react-flow.is-iso .tiv-zone.is-raum > .tiv-zone__name {
-  max-width: 480px;
+  max-width: 260px;
   border-radius: 6px;
   background: color-mix(in srgb, var(--color-surface) 85%, transparent);
   font-size: 1.125rem;

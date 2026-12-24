@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadCatalog, type Selector, type Topology } from "../schema";
-import { availableActions } from "./actions";
+import { availableActions, issueToken } from "./actions";
 import { plugCard } from "./cards";
 import { runChecks } from "./checks";
 import { autoPorts, validateConnection } from "./rules";
@@ -25,6 +25,11 @@ describe("Presets (Regelwerk 13)", () => {
       "praxis-parallel",
       "hebamme-mobil",
       "kim-hebamme-krankenhaus",
+      "mvz-cloud",
+      "pflegeheim",
+      "reha-klinik",
+      "uniklinik",
+      "apotheke-popp",
     ]);
     for (const { id, topology } of catalog.presets) {
       expect(topology.simDate, id).toBe("2026-11-01");
@@ -106,6 +111,62 @@ describe("Presets (Regelwerk 13)", () => {
     );
     expect(found.map((f) => f.id)).toEqual([]);
   });
+
+  const epa = "befund-epa-hochladen";
+  const kim = ["kim-senden", "earztbrief-kim"];
+  it.each<[string, string[], string[]]>([
+    [
+      "mvz-cloud",
+      ["pc1", "pc2"],
+      ["erezept-ausstellen", "eau-senden", ...kim, epa],
+    ],
+    ["pflegeheim", ["pc1"], ["kim-senden", "epa-dokument-pflege"]],
+    ["reha-klinik", ["pc1"], [...kim, epa, "vsdm-pruefen"]],
+    [
+      "uniklinik",
+      ["pc1", "pc2"],
+      ["erezept-ausstellen", "eau-senden", ...kim, epa],
+    ],
+    // Reihenfolge zählt: jede Aktion stellt den Token für die nächste aus
+    [
+      "apotheke-popp",
+      ["pc1"],
+      ["zeta-anmelden", "popp-token-beantragen", "erezept-popp-einloesen"],
+    ],
+  ])(
+    "[#361] %s: Aktionen aus der Beschreibung laufen durch, keine Fehler oder Warnungen",
+    (id, arbeitsplaetze, aktionen) => {
+      const preset = catalog.presets.find((p) => p.id === id)?.topology;
+      if (!preset) throw new Error(`Preset ${id} fehlt`);
+      expect(
+        runChecks(preset, "advanced", catalog)
+          .filter((f) => f.severity !== "Hinweis")
+          .map((f) => f.id),
+      ).toEqual([]);
+      for (const ap of arbeitsplaetze) {
+        let t: Topology = preset;
+        for (const aktion of aktionen) {
+          const pc = t.nodes.find((n) => n.id === ap);
+          const def = catalog.actions.find((a) => a.id === aktion);
+          const flow = catalog.flows.find((f) => f.id === def?.flow);
+          if (!pc || !flow) throw new Error(`${ap} oder ${aktion} fehlt`);
+          const a = availableActions(pc, t, catalog, "advanced").find(
+            (x) => x.id === aktion,
+          );
+          expect(a?.disabledReason, `${ap} ${aktion}`).toBeUndefined();
+          expect(a?.enabled, `${ap} ${aktion}`).toBe(true);
+          expect(
+            bindFlow(flow, pc, t, catalog, a?.terminal)
+              .filter((s) => s.problem)
+              .map((s) => s.label),
+            `${ap} ${aktion}`,
+          ).toEqual([]);
+          if (def?.issues)
+            t = issueToken(def.issues, pc, t, catalog, a?.terminal);
+        }
+      }
+    },
+  );
 
   it("[#359] KIM und eAU laufen in Praxis, Krankenhaus und Klinikum, E-Rezept und ePA im Parallelbetrieb", () => {
     const kim = ["eau-senden", "earztbrief-kim", "kim-senden"];

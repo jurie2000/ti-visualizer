@@ -1283,11 +1283,28 @@ Grundlage ist das Mockup, Abweichungen sind markiert.
 | Praxis TI 2.0 | Praxis, TI 2.0 im Parallelbetrieb | 1 PC (AP-1) mit 1 PVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway (LAN an Router und Cloud), Cloud. Dienste: VSDM, E-Rezept, ePA, IDP (TI 1.0), ZETA, PoPP, VSDM 2 (TI 2.0). Vier Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset, im Editor gebaut (#244). `simDate` und ZETA-Token auf 2026-11-01 gesetzt. E-Rezept, ePA und IDP ergänzt (#359) |
 | Hebamme mobil | Hebamme, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 PVS, Internet, 1 TI-Gateway (nur WAN, HSM-B für das PVS), ePA und IDP (am TI-Gateway), ZETA Guard, PoPP-Service. Drei Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#254). Ohne VSDM 2.0, weil die Geburtshilfe dafür nicht zugelassen ist (gemSpec_VSDM_2 A_26743, #360). Ohne Token, `simDate` 2026-11-01 |
 | KIM Hebamme–Krankenhaus | KIM: Hebamme und Krankenhaus | Hebamme: 1 Dienst-Smartphone mit 1 PVS, 1 KIM-Clientmodul (am PVS), Internet. Rechenzentrum: 1 TI-Gateway (WAN am Internet, HSM-B für das PVS). Krankenhaus: 1 PC (AP-1), 1 KT (SMC-B), 1 Switch, 1 Router (WAN am Internet), 1 Server mit KIS, 1 KIM-Clientmodul (am KIS). TI: KIM-Fachdienst am TI-Gateway, Zentrales Netz mit VZD. Vier Zonen. Nur in der Bibliothek | SMC-B im KT, HSM-B im TI-Gateway, eGK im Smartphone (NFC) | kein Mockup-Preset (#256). Ohne Token und Nachricht, `simDate` 2026-11-01 |
+| MVZ | MVZ Stadtmitte, Cloud-PVS | Zwei Standorte mit je 1 PC (AP-1, AP-2), 1 eHealth-KT, 1 Switch, 1 Router. Internet. Rechenzentrum: 1 Cloud-Server mit 1 PVS, 1 KIM-Clientmodul, 1 TI-Gateway (LAN am Cloud-Server, WAN am Internet). Dienste: VSDM, E-Rezept, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Vier Zonen. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#361). Beide KT sind mit dem TI-Gateway gepairt |
+| Pflegeheim | Pflegeheim Lindenhof | 1 PC (AP-1) mit 1 Pflege-Software, 1 KIM-Clientmodul, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway. Dienste: VSDM, KIM, ePA, IDP. Zentrales Netz mit VZD. Zwei Zonen. Nur in der Bibliothek | KT: eGK, SMC-B | kein Mockup-Preset (#361). VSDM dient nur als Nachweis für die ePA-Befugnis (plausibel) |
+| Reha-Klinik | Reha-Klinik Seeblick | 1 Server mit 1 KIS, 1 PC (AP-1), 1 KIM-Clientmodul, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway. Dienste: VSDM, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Zwei Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset (#361). VSDM 1.0 ist plausibel, VSDM 2.0 nicht zugelassen (Auslegung unten) |
+| Uniklinik | Universitätsklinikum, On-Premises | Zwei Bereiche mit je 1 PC (AP-1, AP-2), 1 eHealth-KT, 1 Switch. Eigenes Rechenzentrum: 1 Switch, 2 Server (KIS, RIS), 1 KIM-Clientmodul, 1 Router, 1 TI-Gateway mit der Beschriftung „Highspeed-Konnektor (Eigenbetrieb)“. Dienste: VSDM, E-Rezept, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Vier Zonen. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#361). TI-Gateway statt Highspeed-Konnektor (Auslegung unten) |
+| Apotheke TI 2.0 | Apotheke, E-Rezept mit PoPP (TI 2.0) | 1 PC (AP-1) mit 1 AVS, 1 Standardkartenleser, 1 eHealth-KT, 1 Switch, 1 Router, Internet, 1 TI-Gateway. Dienste: E-Rezept, ePA, IDP (TI 1.0), ZETA, PoPP (TI 2.0). Drei Zonen. Nur in der Bibliothek | Leser: eGK. KT: SMC-B | kein Mockup-Preset (#361). Ohne Token |
 
 Auslegung (2026-11-21, #225), Startansicht und Bibliothek: Die Startansicht
 zeigt „Leer starten“, die ersten drei Presets aus `presets.json` und die
 Kachel „Preset-Bibliothek“. Die Bibliothek unter `#/presets` zeigt alle
 Presets. Neue Presets werden hinten angehängt und erscheinen nur dort.
+
+Auslegung (2026-12-24, Issue #361), Reha-Klinik: VSDM 2.0 ist nur für die
+Einrichtungsarten in gemSpec_VSDM_2 (A_26743) zugelassen, Vorsorge und
+Rehabilitation fehlen dort. VSDM 1.0 gilt als plausibel: Die SMC-B der Reha hat
+dasselbe Zugriffsprofil wie die des Krankenhauses (gemSpec_PKI, CHAT.2A),
+gemSysL_VSDM nennt Reha-Einrichtungen aber nicht ausdrücklich.
+
+Auslegung (2026-12-24, Issue #361), Uniklinik: Ein Krankenhaus darf den
+Highspeed-Konnektor als Ausnahme zur Eigennutzung selbst betreiben
+(gemF_Highspeed-Konnektor Kap. 4.2.2, A_24073). Er hat im Katalog kein eigenes
+Gerät (#211), daher steht das TI-Gateway für ihn. In Wirklichkeit entfallen das
+Zugangsmodul und sein VPN. Status: Vereinfachung.
 
 Quelle: Mockup (`design/mockup/TI Visualizer.dc.html`, `PRESETS`). Belege
 für die einzelnen Verbindungen siehe Abschnitt 4.2.

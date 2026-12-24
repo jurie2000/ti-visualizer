@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { parse } from "../../src/persistence";
 import { Topology } from "../../src/schema";
 import { datei, katalog, knoten, PAYLOADS } from "./helpers";
@@ -26,7 +26,7 @@ test.describe("fuzz", { tag: "@security" }, () => {
   test("parse wirft nie; Texte der Topologie ohne verborgene Zeichen; Object.prototype bleibt", async () => {
     const cat = await katalog();
     const vorher = Object.getOwnPropertyNames(Object.prototype).sort().join();
-    fc.assert(
+    await fc.assert(
       fc.property(
         text,
         text,

@@ -5,6 +5,7 @@ import {
   buildingOf,
   containedNodes,
   containedZones,
+  corridorOf,
   corridorPaths,
   floorName,
   floorOf,
@@ -172,6 +173,22 @@ describe("Räume und Stockwerke (B-2 bis B-4)", () => {
     expect(nach?.x).toBe(100);
     expect(oben?.x).toBeGreaterThan(890);
     expect(unten).toEqual({ x: oben?.x, y: (oben?.y ?? 0) + 500 });
+  });
+
+  it("[B-20] gegenüberliegende Räume haben den Flur in der Mitte", () => {
+    const f = floor("f", 0, 0);
+    const row = (id: string, y: number, h: number): Zone => ({
+      id,
+      kind: "raum",
+      tone: "neutral",
+      area: { x: 20, y, w: 400, h },
+    });
+    const [top, bottom] = [row("oben", 10, 150), row("unten", 240, 150)];
+    // freier Streifen 160 bis 240, darin liegt das Bündel mittig
+    expect(corridorOf(f, [f, bottom, top])).toBe(224);
+    expect(corridorOf(f, [f, top])).toBe(382);
+    // Zu schmal für die Kabel: es bleibt beim unteren Rand
+    expect(corridorOf(f, [f, top, row("eng", 200, 180)])).toBe(382);
   });
 
   it("[B-4] ohne Stockwerk gibt es keine Wege", () => {

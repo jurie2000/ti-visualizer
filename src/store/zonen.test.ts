@@ -183,6 +183,14 @@ describe("[B-17] Gebäude im Store", () => {
     expect(s().topology.nodes).toEqual([]);
   });
 
+  it("[B-20] ein Raum unterhalb des Flurs bekommt seine Tür oben", () => {
+    add("stockwerk", 0);
+    const oben = add("raum", 20, 20);
+    const unten = add("raum", 20, 220);
+    expect(get(oben)).not.toHaveProperty("door");
+    expect(get(unten)?.door).toEqual({ side: "top", at: "end" });
+  });
+
   it("macht aus einer Zone ein Gebäude und behält ihren Namen", () => {
     s().addZone({ x: 0, y: 0, w: 900, h: 900 }, "Standort A");
     s().setZone("zone-1", { kind: "gebaeude" });

@@ -162,11 +162,33 @@ export const floorName = (level: number) =>
       ? "UG"
       : `${String(Math.abs(level))}. ${level > 0 ? "OG" : "UG"}`;
 
-/** Flur und Steigschacht liegen am unteren und rechten Rand eines Stockwerks (B-4, Maße auch in zone.css). */
+/** Flur ohne gegenüberliegende Räume (B-20) und Steigschacht liegen am unteren und rechten Rand eines Stockwerks (B-4, Maße auch in zone.css). */
 export const CORRIDOR = 70;
 export const SHAFT = 110;
 /** So viele Leitungen liegen nebeneinander, danach beginnt die Zählung von vorn. */
 const LANES = 12;
+const LANE = 4;
+
+/**
+ * Unterste Leitung im Flur eines Stockwerks (B-20): in der Mitte des breitesten
+ * freien Streifens zwischen zwei Raumreihen, sonst am unteren Rand (B-4).
+ */
+export function corridorOf(floor: Zone, zones: readonly Zone[]): number {
+  const rooms = containedZones(floor, zones)
+    .filter((z) => z.kind === "raum")
+    .map(({ area }) => ({ from: area.y, to: area.y + area.h }))
+    .sort((a, b) => a.from - b.from);
+  const bundle = LANES * LANE;
+  let best = { from: 0, size: bundle };
+  let end = rooms[0]?.to ?? 0;
+  for (const { from, to } of rooms) {
+    if (from - end > best.size) best = { from: end, size: from - end };
+    end = Math.max(end, to);
+  }
+  return best.size > bundle
+    ? best.from + (best.size + bundle) / 2
+    : floor.area.y + floor.area.h - 18;
+}
 
 /**
  * Leitungswege durch Flur und Steigschacht (B-4): Zwischenpunkte je Kante, deren
@@ -180,6 +202,9 @@ export function corridorPaths(
 ): Map<string, Point[]> {
   const paths = new Map<string, Point[]>();
   if (!t.zones.some((z) => z.kind === "stockwerk")) return paths;
+  const corridors = new Map(
+    floorsOf(t.zones).map((f) => [f.id, corridorOf(f, t.zones)]),
+  );
   const at = new Map(
     t.nodes.map((n) => {
       const c = centerOf(n, size);
@@ -195,7 +220,7 @@ export function corridorPaths(
     const b = at.get(e.ends[1].node);
     if (e.waypoints?.length || !a || !b) continue;
     const lane = paths.size % LANES;
-    const y = ({ area }: Zone) => area.y + area.h - 18 - lane * 4;
+    const y = (floor: Zone) => (corridors.get(floor.id) ?? 0) - lane * LANE;
     const x = ({ area }: Zone) => area.x + area.w - 20 - lane * 7;
     /** Vom Gerät durch den Flur und den Schacht nach `floor`. */
     const via = (from: { x: number; floor: Zone }, floor: Zone): Point[] => [

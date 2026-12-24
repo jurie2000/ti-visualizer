@@ -8,6 +8,7 @@ import { tileSize } from "../engine/layout";
 import {
   containedNodes,
   containedZones,
+  corridorOf,
   floorName,
   floorsWith,
   mirrorZone,
@@ -314,12 +315,26 @@ export const useTopology = create<TopologyState>((set, get) => {
           : kind === "gebaeude"
             ? buildingName(t.zones)
             : undefined);
+      // Ein Raum unterhalb des Flurs öffnet sich nach oben (B-20)
+      const home = t.zones.find(
+        (z) =>
+          z.kind === "stockwerk" &&
+          containedZones(z, [{ id, tone: "neutral", area }]).length > 0,
+      );
+      const below =
+        kind === "raum" &&
+        home &&
+        corridorOf(home, [...t.zones, { id, kind, tone: "neutral", area }]) <=
+          area.y;
       commit({
         ...t,
         zones: [
           ...t.zones,
           {
             id,
+            ...(below && {
+              door: { side: "top" as const, at: "end" as const },
+            }),
             ...(name && { label: name }),
             ...(shape && { shape }),
             ...(kind && { kind, withContents: true }),

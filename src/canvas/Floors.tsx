@@ -259,14 +259,19 @@ export function FloorLinks({
     const [a] = path;
     if (!node || !a) continue;
     // Bis zum Steigschacht oder Hausanschluss, beim Gebäude auch durch seine Stockwerke (B-19)
-    const { x: left, y: top, w, h } = floor.area;
+    const box = floor.area;
     const inside = path.findIndex(
-      (p) => p.x < left || p.x > left + w || p.y < top || p.y > top + h,
+      (p) =>
+        p.x < box.x ||
+        p.x > box.x + box.w ||
+        p.y < box.y ||
+        p.y > box.y + box.h,
     );
     const end = Math.max(2, inside < 0 ? path.length : inside);
+    const top = node.internals.positionAbsolute.y;
+    // Der Flur liegt über oder unter dem Gerät (B-20)
     const y =
-      node.internals.positionAbsolute.y +
-      (node.measured.height ?? NODE_SIZE.height);
+      a.y < top ? top : top + (node.measured.height ?? NODE_SIZE.height);
     stubs.push({
       id: e.id,
       kind: e.data?.kind ?? "phys",

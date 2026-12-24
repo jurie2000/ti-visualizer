@@ -68,4 +68,45 @@ describe("3D-Szene", () => {
     });
     expect(parts("raum", () => 0)).toEqual([]);
   });
+
+  it("[R-2, B-15] Treppe reicht bis zum nächsten Stockwerk, der Fahrstuhl hat eine Kabine", () => {
+    const build = (access: "treppenhaus" | "fahrstuhl") =>
+      buildSpace({
+        topology: {
+          ...topology,
+          zones: topology.zones.map((z) =>
+            z.kind === "stockwerk" ? { ...z, access } : z,
+          ),
+        },
+        at: spaceOf(topology.zones, 300),
+        category: () => "computer",
+        weight: () => 1,
+      }).children.filter((o) => o.userData["id"] === "eg");
+    const stairs = build("treppenhaus");
+    const steps = stairs.filter((o) => o.position.y > 0 && o.position.y < 300);
+    // zwölf Stufen und der Schacht
+    expect(steps.length).toBeGreaterThanOrEqual(12);
+    expect(
+      Math.min(...stairs.slice(1).map((o) => o.position.x)),
+    ).toBeGreaterThan(1000);
+    // Platte, Podest, Schacht, Kabine
+    expect(build("fahrstuhl")).toHaveLength(4);
+  });
+
+  it("[R-3] eine einfache Zone ist eine flache Markierung, auch als Ellipse", () => {
+    const plate = (shape?: "ellipse") =>
+      buildSpace({
+        topology: {
+          ...emptyTopology(),
+          zones: [{ id: "z", tone: "accent", area, ...(shape && { shape }) }],
+        },
+        at: spaceOf([], 300),
+        category: () => "",
+        weight: () => 1,
+      }).children[0];
+    expect(plate()?.scale.toArray()).toEqual([1000, 1, 500]);
+    expect(plate("ellipse")).toMatchObject({
+      geometry: { type: "CylinderGeometry" },
+    });
+  });
 });

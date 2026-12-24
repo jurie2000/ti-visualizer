@@ -16,6 +16,7 @@ import {
   openTopology,
   useFile,
   useSettings,
+  useSim,
   useTopology,
   useUi,
 } from "../store";
@@ -45,6 +46,7 @@ beforeEach(() => {
   useSettings.setState({ mode: "advanced", reduceMotion: true });
   useUi.setState({ tilted: false, selection: undefined, view: DEFAULT_VIEW });
   useTopology.getState().reset(preset("klinikum"));
+  useSim.getState().close();
 });
 
 describe("Grundriss (B-7, B-8)", () => {
@@ -157,5 +159,70 @@ describe("Grundriss (B-7, B-8)", () => {
       openTopology(preset("praxis"));
     });
     expect(useUi.getState().view.floor).toBeUndefined();
+  });
+});
+
+describe("Simulation im Grundriss (B-11)", () => {
+  // EG, Weg durch den Schacht ins UG, weiter nach draußen
+  const nodes = ["na_pc", "na_sw", "core", "rt1", "gw1"];
+  const edges = ["e-na_pc-na_sw", "e-na_sw-core", "e-core-rt1", "e-gw1-rt1"];
+  const step = (list: string[]) => ({
+    label: "Schritt",
+    text: "",
+    nodes: list,
+    edges: edges.filter((e) => list.some((n) => e.includes(n))),
+  });
+  const begin = (floor: string | undefined, iso = false) => {
+    render(<Canvas />, { wrapper });
+    act(() => {
+      useUi.getState().setView({ floor, iso });
+      useSim
+        .getState()
+        .begin("Test", "na_pc", [step(nodes), step(["na_pc", "na_sw"])]);
+    });
+  };
+  const shownFloor = () => useUi.getState().view.floor;
+  const arrive = () => {
+    const packet = document.querySelector(".tiv-packet");
+    if (!packet) throw new Error("Paket fehlt");
+    // jsdom kennt `animation` nur mit Präfix, React hört dort auf diesen Namen
+    fireEvent(packet, new Event("webkitAnimationEnd", { bubbles: true }));
+  };
+
+  it("[B-11] folgt dem Paket und bleibt außerhalb beim letzten Stockwerk", () => {
+    useSettings.setState({ reduceMotion: false });
+    begin("z-og2");
+    expect(shownFloor()).toBe("z-eg");
+    arrive();
+    expect(shownFloor()).toBe("z-eg");
+    arrive();
+    expect(shownFloor()).toBe("z-ug");
+    arrive();
+    act(() => {
+      useSim.getState().send("pause");
+    });
+    // Das Ziel gw1 liegt außerhalb
+    expect(shownFloor()).toBe("z-ug");
+  });
+
+  it("[B-11] zeigt bei reduzierter Bewegung und im Einzelschritt das Ziel", () => {
+    begin("z-og2");
+    // Erster Schritt endet außerhalb: das Stockwerk bleibt
+    expect(shownFloor()).toBe("z-og2");
+    act(() => {
+      useSim.getState().send("next");
+    });
+    expect(shownFloor()).toBe("z-eg");
+  });
+
+  it.each([
+    ["Alle", undefined, false],
+    ["isometrisch", "z-og2", true],
+  ])("[B-11] %s: nichts ändert sich", (_, floor, iso) => {
+    begin(floor, iso);
+    act(() => {
+      useSim.getState().send("next");
+    });
+    expect(shownFloor()).toBe(floor);
   });
 });

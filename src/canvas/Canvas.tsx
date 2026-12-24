@@ -48,6 +48,7 @@ import { SimPlayer } from "./SimPlayer";
 import {
   containedNodes,
   containedZones,
+  floorOf,
   floorsOf,
   stackOf,
 } from "../engine/zones";
@@ -212,6 +213,19 @@ export function Canvas() {
     sim.status === "idle" || sim.status === "cancelled"
       ? undefined
       : simSteps[sim.step];
+  // Im Grundriss folgt die Ansicht dem Paket (B-11): unterwegs dem zuletzt erreichten
+  // Gerät, im Stand und ohne Paket (reduzierte Bewegung) dem Ziel des Schritts
+  const at =
+    sim.status === "running" && !reduceMotion
+      ? lit?.nodes[Math.max(hop, 0)]
+      : lit?.nodes.at(-1);
+  const simNode = at ?? lit?.anchor;
+  useEffect(() => {
+    const { view, setView } = useUi.getState();
+    if (!simNode || !view.floor || view.iso) return;
+    const next = floorOf(simNode, useTopology.getState().topology, NODE_SIZE);
+    if (next && next.id !== view.floor) setView({ floor: next.id });
+  }, [simNode]);
   const edges = useMemo(
     () =>
       flow.edges.map((e) =>

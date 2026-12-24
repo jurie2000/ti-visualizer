@@ -8,6 +8,14 @@ export const PRESETS_HASH = "#/presets";
 
 const STUFEN = ["1.0", "2.0"] as const;
 const ZUGAENGE = ["Konnektor", "TI-Gateway"] as const;
+const GROUPS = [
+  ["simple", "Einfach", "Kleine Einrichtungen für den Einstieg."],
+  [
+    "advanced",
+    "Erweitert",
+    "Gebäude mit Stockwerken, mehrere Standorte und Parallelbetrieb.",
+  ],
+] as const;
 
 /** Ein Filter: erneutes Anklicken des gewählten Werts hebt ihn auf. */
 function Filter<T extends string>({
@@ -72,7 +80,8 @@ export function PresetLibrary() {
       <h2 id="tiv-presets-h">Preset-Bibliothek</h2>
       <p className="tiv-start__lead">
         Alle fertigen Einrichtungen auf einen Blick. Wähle eine aus und sieh dir
-        an, wie die Geräte zusammenhängen.
+        an, wie die Geräte zusammenhängen. Sie öffnet im Modus ihrer Gruppe, du
+        kannst ihn jederzeit wechseln.
       </p>
       <p>
         <a href="#/">Zur Startansicht</a>
@@ -115,18 +124,31 @@ export function PresetLibrary() {
           ? "Kein Preset passt. Ändere die Suche oder nimm einen Filter heraus."
           : `${String(shown.length)} von ${String(presets.length)} Presets`}
       </p>
-      <ul className="tiv-start__list tiv-start__list--library">
-        {shown.map(({ p, marks }) => (
-          <PresetCard
-            key={p.id}
-            topology={p.topology}
-            marks={marks}
-            onOpen={() => {
-              openTopology(p.topology, p.id);
-            }}
-          />
-        ))}
-      </ul>
+      {GROUPS.map(([mode, name, text]) => {
+        const group = shown.filter(({ p }) => p.mode === mode);
+        return (
+          group.length > 0 && (
+            <section key={mode} aria-labelledby={`tiv-presets-${mode}`}>
+              <h3 id={`tiv-presets-${mode}`} className="tiv-start__group">
+                {name}
+              </h3>
+              <p>{text}</p>
+              <ul className="tiv-start__list tiv-start__list--library">
+                {group.map(({ p, marks }) => (
+                  <PresetCard
+                    key={p.id}
+                    topology={p.topology}
+                    marks={marks}
+                    onOpen={() => {
+                      openTopology(p.topology, p.id);
+                    }}
+                  />
+                ))}
+              </ul>
+            </section>
+          )
+        );
+      })}
     </section>
   );
 }

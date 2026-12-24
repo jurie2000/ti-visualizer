@@ -20,6 +20,14 @@ const expand = (s: Selector): string[] =>
 const SIZE = { width: 148, height: 64 };
 
 describe("Presets (Regelwerk 13)", () => {
+  it("[B-16] Presets mit Räumen oder Stockwerken öffnen im Modus Erweitert (#405)", () => {
+    const built = catalog.presets.filter((p) =>
+      p.topology.zones.some((z) => z.kind),
+    );
+    expect(built.length).toBeGreaterThan(0);
+    expect(built.filter((p) => p.mode !== "advanced")).toEqual([]);
+  });
+
   it.each(["krankenhaus", "klinikum", "uniklinik"])(
     "[B-1, B-4] %s: Räume lassen Flur und Schacht frei, Kacheln liegen einzeln in ihrem Raum",
     (id) => {

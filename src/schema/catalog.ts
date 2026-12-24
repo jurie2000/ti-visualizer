@@ -309,7 +309,13 @@ export const checks = z.array(
 
 /** Ein Preset ist eine fertige Topologie im Format der Dateien. */
 export const presets = z.array(
-  z.strictObject({ id: Id, topology: Topology, ...sourced }),
+  z.strictObject({
+    id: Id,
+    /** Modus, in dem das Preset öffnet (Regelwerk 13). */
+    mode: z.enum(["simple", "advanced"]),
+    topology: Topology,
+    ...sourced,
+  }),
 );
 
 /** Aufgabe einer Begleitkarte. `done` nennt die eine Prüfung, die den Haken setzt (#363). */

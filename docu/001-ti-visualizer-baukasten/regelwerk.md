@@ -1338,6 +1338,13 @@ zeigt „Leer starten“, die ersten drei Presets aus `presets.json` und die
 Kachel „Preset-Bibliothek“. Die Bibliothek unter `#/presets` zeigt alle
 Presets. Neue Presets werden hinten angehängt und erscheinen nur dort.
 
+Auslegung (2026-12-24, #405), Modus: Jedes Preset gehört zu einem Modus
+(`mode` in `presets.json`). Die Bibliothek ordnet danach, beim Öffnen gilt
+dieser Modus, danach lässt er sich frei wechseln. Erweitert ist ein Preset mit
+Stockwerken oder Räumen (B-16), mit mehreren Standorten oder mit Parallelbetrieb
+von TI 1.0 und TI 2.0: Krankenhaus, Klinikum, Uniklinik, MVZ und Praxis TI 2.0.
+Alle anderen sind Einfach.
+
 Auslegung (2026-12-24, #363), Begleitkarte: Beim Öffnen eines Presets mit
 Eintrag in `guides.json` erscheint eine Karte mit Mittelpunkt, Aufgaben und
 mindestens einem Fehler zum Zeigen. Eine Aufgabe gilt als erledigt, wenn

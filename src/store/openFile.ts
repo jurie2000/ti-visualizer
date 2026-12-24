@@ -97,12 +97,15 @@ function install(
 
 /**
  * Preset oder leerer Start: kein Dateibezug, nie als eigene Datei gekennzeichnet.
- * Mit `preset` erscheint dessen Begleitkarte, falls der Katalog eine hat (#363).
+ * Mit `preset` gilt dessen Modus (Regelwerk 13), und seine Begleitkarte erscheint,
+ * falls der Katalog eine hat (#363).
  */
 export function openTopology(topology: Topology, preset?: string) {
   guardReplace(() => {
     install(topology, null, null);
-    const { guides } = useCatalog.getState().catalog;
+    const { guides, presets } = useCatalog.getState().catalog;
+    const mode = presets.find((p) => p.id === preset)?.mode;
+    if (mode) useSettings.getState().set({ mode });
     if (preset && guides.some((g) => g.preset === preset))
       useUi.getState().setGuide(preset);
   });

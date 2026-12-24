@@ -1,6 +1,7 @@
 [
   {
     "id": "praxis",
+    "mode": "simple",
     "topology": {
       "name": "Arztpraxis Dr. Behrens",
       "description": "Ein PC mit PVS, zwei Kartenterminals und ein Konnektor. Der Einstieg für E-Rezept, eAU und KIM.",
@@ -460,6 +461,7 @@
   },
   {
     "id": "apotheke",
+    "mode": "simple",
     "topology": {
       "name": "Apotheke am Markt",
       "description": "Ein PC mit AVS, ein Kartenterminal und ein Konnektor. Hier werden E-Rezepte eingelöst.",
@@ -760,6 +762,7 @@
   },
   {
     "id": "krankenhaus",
+    "mode": "advanced",
     "topology": {
       "name": "Kreiskrankenhaus Nord mit TI-Gateway",
       "description": "Ein KIS auf einem Server, mehrere PCs und Kartenterminals. Das TI-Gateway ersetzt den Konnektor.",
@@ -1409,6 +1412,7 @@
   },
   {
     "id": "klinikum",
+    "mode": "advanced",
     "topology": {
       "name": "Klinikum St. Anna",
       "description": "Ein KIS für alle Abteilungen, RIS und LIS auf eigenen Servern und Tablets für die Visite. Der Weg in die TI führt über das TI-Gateway.",
@@ -2734,6 +2738,7 @@
   },
   {
     "id": "praxis-parallel",
+    "mode": "advanced",
     "topology": {
       "name": "Praxis, TI 2.0 im Parallelbetrieb",
       "description": "TI 1.0 und TI 2.0 nebeneinander: VSDM, E-Rezept und ePA laufen über das TI-Gateway, VSDM 2.0 läuft über das Internet.",
@@ -3211,6 +3216,7 @@
   },
   {
     "id": "hebamme-mobil",
+    "mode": "simple",
     "topology": {
       "name": "Hebamme, mobiler Zugriff (TI 2.0)",
       "description": "Die Hebamme liest unterwegs die eGK per NFC und bekommt damit einen PoPP-Token. Mit ihm greift sie ohne eigenen Konnektor auf die ePA zu.",
@@ -3461,6 +3467,7 @@
   },
   {
     "id": "pflege-mobil",
+    "mode": "simple",
     "topology": {
       "name": "Ambulante Pflege, mobiler Zugriff (TI 2.0)",
       "description": "Der Pflegedienst liest beim Hausbesuch die eGK per NFC und bekommt damit einen PoPP-Token. Damit sieht er die ePA ein. KIM-Nachrichten sendet er ebenfalls von unterwegs.",
@@ -3816,6 +3823,7 @@
   },
   {
     "id": "kim-hebamme-krankenhaus",
+    "mode": "simple",
     "topology": {
       "name": "KIM: Hebamme und Krankenhaus",
       "description": "Die Hebamme sendet unterwegs eine KIM-Nachricht, das Krankenhaus holt sie ab. Beide erreichen die TI über das TI-Gateway. Die Hebamme nutzt das HSM-B, das Krankenhaus die SMC-B im Kartenterminal.",
@@ -4258,6 +4266,7 @@
   },
   {
     "id": "mvz-cloud",
+    "mode": "advanced",
     "topology": {
       "name": "MVZ Stadtmitte, Cloud-PVS",
       "description": "Zwei Standorte teilen sich ein PVS und ein TI-Gateway im Rechenzentrum. Vor Ort stehen nur PC, Kartenterminal und Router. E-Rezept, eAU, KIM und ePA laufen über das Rechenzentrum.",
@@ -4867,6 +4876,7 @@
   },
   {
     "id": "pflegeheim",
+    "mode": "simple",
     "topology": {
       "name": "Pflegeheim Lindenhof",
       "description": "Das Pflegeheim tauscht KIM-Nachrichten mit Praxen und Kliniken aus und nutzt die ePA. Der Weg in die TI führt über das TI-Gateway.",
@@ -5215,6 +5225,7 @@
   },
   {
     "id": "reha-klinik",
+    "mode": "simple",
     "topology": {
       "name": "Reha-Klinik Seeblick",
       "description": "Die Reha-Klinik empfängt Arztbriefe per KIM und nutzt die ePA über das TI-Gateway. Die Versichertendaten prüft sie mit VSDM 1.0. Für VSDM 2.0 sind Reha-Einrichtungen nicht zugelassen.",
@@ -5615,6 +5626,7 @@
   },
   {
     "id": "uniklinik",
+    "mode": "advanced",
     "topology": {
       "name": "Universitätsklinikum, On-Premises",
       "description": "Das Universitätsklinikum betreibt KIS, RIS und den Highspeed-Konnektor im eigenen Rechenzentrum. Alle Gebäude nutzen denselben Weg in die TI.",
@@ -6328,6 +6340,7 @@
   },
   {
     "id": "apotheke-popp",
+    "mode": "simple",
     "topology": {
       "name": "Apotheke, E-Rezept mit PoPP (TI 2.0)",
       "description": "Die Apotheke liest die eGK mit einem Standardkartenleser und löst das E-Rezept mit dem PoPP-Token ein. Zuerst meldet sie sich beim ZETA Guard an.",

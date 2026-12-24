@@ -24,6 +24,7 @@ describe("Presets (Regelwerk 13)", () => {
       "klinikum",
       "praxis-parallel",
       "hebamme-mobil",
+      "pflege-mobil",
       "kim-hebamme-krankenhaus",
       "mvz-cloud",
       "pflegeheim",

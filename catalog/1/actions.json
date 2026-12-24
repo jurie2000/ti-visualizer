@@ -833,7 +833,7 @@
     "name": "PoPP-Token beantragen (eGK)",
     "category": "TI 2.0",
     "section": "lokal",
-    "offeredBy": { "types": ["pvs", "kis", "avs"] },
+    "offeredBy": { "types": ["pvs", "kis", "avs", "pflege"] },
     "requires": {
       "all": [
         { "card": "egk", "reader": true },
@@ -884,7 +884,7 @@
     "category": "TI 2.0",
     "section": "lokal",
     "offeredBy": {
-      "types": ["pvs", "kis", "avs"]
+      "types": ["pvs", "kis", "avs", "pflege"]
     },
     "requires": { "all": [{ "need": "hsmb" }, { "service": "zeta" }] },
     "flow": "zetaHsmb",
@@ -907,7 +907,7 @@
     "name": "ePA-Zugriff über TI-Gateway (PoPP)",
     "category": "ePA",
     "section": "online",
-    "offeredBy": { "types": ["pvs", "kis"] },
+    "offeredBy": { "types": ["pvs", "kis", "pflege"] },
     "requires": {
       "all": [
         { "need": "hsmb" },

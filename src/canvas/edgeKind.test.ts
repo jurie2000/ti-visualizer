@@ -111,6 +111,7 @@ describe("Verbindungsart einer Kante (Regelwerk 3)", () => {
       krankenhaus: 5,
       klinikum: 5,
       "hebamme-mobil": 2,
+      "pflege-mobil": 3,
       "kim-hebamme-krankenhaus": 1,
       "mvz-cloud": 5,
       pflegeheim: 4,

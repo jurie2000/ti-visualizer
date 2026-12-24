@@ -295,6 +295,11 @@
     "url": "https://gemspec.gematik.de/releases/ePA_fuer_alle/"
   },
   {
+    "id": "gematik_Reha",
+    "title": "gematik: Rehabilitation und Vorsorge",
+    "url": "https://www.gematik.de/rehabilitation"
+  },
+  {
     "id": "gematik_KIM",
     "title": "gematik: KIM",
     "url": "https://www.gematik.de/anwendungen/kim/faq"

@@ -57,7 +57,16 @@ const FAULTS: Record<string, ((t: Topology) => Topology)[]> = {
   ],
   apotheke: [ausfall("vsdm1")],
   krankenhaus: [ausfall("kt1"), ausfall("gw1")],
-  "praxis-parallel": [ausfall("vsdm-1"), ausfall("zeta-1")],
+  "praxis-parallel": [
+    ausfall("vsdm-1"),
+    (t) =>
+      swap(t, "kt-1", {
+        kind: "smcb",
+        expires: "2029-11-01",
+        unlocked: true,
+        institution: "oid_institution-vorsorge-reha",
+      }),
+  ],
   "pflege-mobil": [ausfall("zeta-1")],
   "kim-hebamme-krankenhaus": [ziehe("kt-1", "smcb"), ausfall("kim-1")],
   "mvz-cloud": [ausfall("rt1"), ausfall("gw1")],

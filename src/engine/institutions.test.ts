@@ -101,6 +101,19 @@ describe("Einrichtungsart (K-14, #375)", () => {
     );
   });
 
+  it("[#376] jede SMC-B und jedes HSM-B der Presets trägt eine Einrichtungsart", () => {
+    const ohne = catalog.presets.flatMap((p) =>
+      p.topology.nodes.flatMap((n) =>
+        (n.cards ?? [])
+          .filter(
+            (c) => (c.kind === "smcb" || c.kind === "hsmb") && !c.institution,
+          )
+          .map(() => `${p.id}/${n.id}`),
+      ),
+    );
+    expect(ohne).toEqual([]);
+  });
+
   it("die Prüfung des Katalogs meldet eine unbekannte Aktion", () => {
     const [first, ...rest] = catalog.institutions.limits;
     if (!first) throw new Error("keine Zulassung");

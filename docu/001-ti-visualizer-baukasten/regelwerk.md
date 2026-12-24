@@ -1352,9 +1352,12 @@ schlägt die CI fehl. Nicht ausdrücklich Belegtes kennzeichnet der Text.
 
 Auslegung (2026-12-24, Issue #361), Reha-Klinik: VSDM 2.0 ist nur für die
 Einrichtungsarten in gemSpec_VSDM_2 (A_26743) zugelassen, Vorsorge und
-Rehabilitation fehlen dort. VSDM 1.0 gilt als plausibel: Die SMC-B der Reha hat
-dasselbe Zugriffsprofil wie die des Krankenhauses (gemSpec_PKI, CHAT.2A),
-gemSysL_VSDM nennt Reha-Einrichtungen aber nicht ausdrücklich.
+Rehabilitation fehlen dort. Bei VSDM 1.0 widersprechen sich die Quellen
+(Abschnitt 5, Einrichtungsart), das Preset zeigt es deshalb ungesperrt.
+
+Auslegung (2026-12-24, Issue #376): Jede SMC-B und jedes HSM-B in einem Preset
+trägt die passende Einrichtungsart (K-14). Das MVZ zählt als Arztpraxis
+(Vereinfachung).
 
 Auslegung (2026-12-24, Issue #361), Uniklinik: Ein Krankenhaus darf den
 Highspeed-Konnektor als Ausnahme zur Eigennutzung selbst betreiben

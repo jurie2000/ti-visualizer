@@ -26,6 +26,7 @@
           "cards": [
             {
               "kind": "smcb",
+              "institution": "oid_praxis_arzt",
               "id": "kt1-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -484,6 +485,7 @@
           "cards": [
             {
               "kind": "smcb",
+              "institution": "oid_oeffentliche_apotheke",
               "id": "kt1-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -793,6 +795,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "kt1-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -845,6 +848,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "kt2-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -1325,6 +1329,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "na_kt-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -1380,6 +1385,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "st_kt-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -1513,6 +1519,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "pa_kt-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -1701,6 +1708,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "st_tab_kt-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -1734,6 +1742,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "rad_kt-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -1767,6 +1776,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "lab_kt-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -1800,6 +1810,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "adm_kt-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -2524,6 +2535,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_praxis_arzt",
               "expires": "2029-11-23",
               "unlocked": true
             }
@@ -2981,7 +2993,12 @@
             "lastTimeSync": "2026-11-01"
           },
           "cards": [
-            { "kind": "hsmb", "expires": "2029-11-23", "software": "pvs-1" }
+            {
+              "kind": "hsmb",
+              "institution": "oid_institution-geburtshilfe",
+              "expires": "2029-11-23",
+              "software": "pvs-1"
+            }
           ]
         },
         {
@@ -3187,6 +3204,7 @@
           "cards": [
             {
               "kind": "hsmb",
+              "institution": "oid_institution-pflege",
               "expires": "2029-12-31",
               "software": "pflege-1"
             }
@@ -3523,6 +3541,7 @@
           "cards": [
             {
               "kind": "hsmb",
+              "institution": "oid_institution-geburtshilfe",
               "expires": "2029-11-23",
               "software": "pvs-1"
             }
@@ -3552,6 +3571,7 @@
           "cards": [
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "kt-1-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -3937,6 +3957,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_praxis_arzt",
               "id": "kt1-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -4003,6 +4024,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_praxis_arzt",
               "id": "kt2-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -4554,6 +4576,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_institution-pflege",
               "id": "kt1-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -4889,6 +4912,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_institution-vorsorge-reha",
               "id": "kt1-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -5288,6 +5312,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "kt1-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -5343,6 +5368,7 @@
             },
             {
               "kind": "smcb",
+              "institution": "oid_krankenhaus",
               "id": "kt2-smcb",
               "expires": "2030-06-30",
               "unlocked": true
@@ -5929,6 +5955,7 @@
           "cards": [
             {
               "kind": "smcb",
+              "institution": "oid_oeffentliche_apotheke",
               "id": "kt1-smcb",
               "expires": "2030-06-30",
               "unlocked": true

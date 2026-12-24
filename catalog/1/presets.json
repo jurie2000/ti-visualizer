@@ -2938,7 +2938,7 @@
     "id": "hebamme-mobil",
     "topology": {
       "name": "Hebamme, mobiler Zugriff (TI 2.0)",
-      "description": "Die Hebamme arbeitet unterwegs mit dem Dienst-Smartphone und liest die eGK per NFC. ePA und TI 2.0 erreicht sie ohne Konnektor.",
+      "description": "Die Hebamme liest unterwegs die eGK per NFC und bekommt damit einen PoPP-Token. Mit ihm greift sie ohne eigenen Konnektor auf die ePA zu.",
       "simDate": "2026-11-01",
       "nodes": [
         {
@@ -2997,12 +2997,6 @@
           "fault": false
         },
         {
-          "id": "vsdm2-1",
-          "type": "vsdm2",
-          "position": { "x": 1300, "y": 120 },
-          "fault": false
-        },
-        {
           "id": "epa-1",
           "type": "epa",
           "position": { "x": 900, "y": 520 },
@@ -3057,14 +3051,6 @@
           ]
         },
         {
-          "id": "e-6",
-          "fault": false,
-          "ends": [
-            { "node": "zeta-1", "port": "net" },
-            { "node": "vsdm2-1", "port": "net" }
-          ]
-        },
-        {
           "id": "e-7",
           "fault": false,
           "ends": [
@@ -3100,7 +3086,7 @@
           "id": "zone-3",
           "shape": "rect",
           "tone": "sage",
-          "area": { "x": 880, "y": -20, "w": 560, "h": 340 },
+          "area": { "x": 880, "y": -20, "w": 300, "h": 340 },
           "label": "TI 2.0"
         }
       ]

@@ -24,6 +24,7 @@ import {
   simLocked,
   useSettings,
   useSim,
+  shownTopology,
   useTopology,
   useUi,
 } from "../store";
@@ -177,7 +178,7 @@ export function useFit() {
   return useCallback(
     (options?: ViewportHelperFunctionOptions) => {
       const { iso, floor } = useUi.getState().view;
-      const { zones } = useTopology.getState().topology;
+      const { zones } = shownTopology();
       const area = zones.find((z) => z.id === floor)?.area;
       // Treppenhaus und Fahrstuhl ragen rechts über ihr Stockwerk hinaus (B-15)
       const access = zones.some((z) => z.access) ? ACCESS_SIZE : 0;

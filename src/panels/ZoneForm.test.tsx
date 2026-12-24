@@ -2,7 +2,13 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { IDLE } from "../engine/simulation";
-import { emptyTopology, useSim, useTopology, useUi } from "../store";
+import {
+  emptyTopology,
+  useSettings,
+  useSim,
+  useTopology,
+  useUi,
+} from "../store";
 import { DetailPanel } from "./DetailPanel";
 
 const zones = () => useTopology.getState().topology.zones;
@@ -10,6 +16,7 @@ const zones = () => useTopology.getState().topology.zones;
 beforeEach(() => {
   useTopology.getState().reset(emptyTopology());
   useSim.setState({ sim: IDLE });
+  useSettings.setState({ mode: "advanced" });
   const r = useTopology.getState().addZone({ x: 0, y: 0, w: 300, h: 200 });
   act(() => {
     useUi.getState().select({ kind: "zone", id: r.ok ? (r.id ?? "") : "" });
@@ -31,6 +38,14 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
       useUi.getState().select({ kind: "zone", id: "zone-2" });
     });
     expect(fold()).not.toHaveAttribute("open");
+  });
+
+  it("[B-16] in Einfach gibt es keine Art, Form und Farbe bleiben", () => {
+    useSettings.setState({ mode: "simple" });
+    render(<DetailPanel />);
+    expect(screen.queryByRole("radio", { name: "Stockwerk" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "Ellipse" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Salbei" })).toBeInTheDocument();
   });
 
   it("benennt eine Zone, Text bleibt Text und Steuerzeichen fallen weg", async () => {

@@ -2,7 +2,13 @@ import { useState } from "react";
 import { ACCESS_NAME, KIND_NAME, TONE_NAME } from "../canvas/toFlow";
 import { DEFAULT_DOOR } from "../engine/zones";
 import { LIMITS, Tone, type Zone } from "../schema";
-import { simLocked, useSim, useTopology, type ActionResult } from "../store";
+import {
+  simLocked,
+  useSettings,
+  useSim,
+  useTopology,
+  type ActionResult,
+} from "../store";
 
 /** Eingabe, die erst bei Verlassen oder Enter übernommen wird (ein Rückgängig-Schritt je Änderung). */
 function Field({
@@ -157,6 +163,8 @@ const MOVES = [
 export function ZoneForm({ zone }: { zone: Zone }) {
   const setZone = useTopology((s) => s.setZone);
   const locked = simLocked(useSim((s) => s.sim));
+  // Räume und Stockwerke nur in Erweitert (B-16)
+  const advanced = useSettings((s) => s.mode) === "advanced";
   const door = zone.door ?? DEFAULT_DOOR;
   return (
     <details className="tiv-fold">
@@ -179,15 +187,17 @@ export function ZoneForm({ zone }: { zone: Zone }) {
           multiline
           onCommit={(raw) => setZone(zone.id, { description: raw })}
         />
-        <Choice
-          legend="Art"
-          name={`zone-${zone.id}-kind`}
-          options={KINDS}
-          value={zone.kind ?? "zone"}
-          onChange={(kind) => {
-            setZone(zone.id, { kind });
-          }}
-        />
+        {advanced && (
+          <Choice
+            legend="Art"
+            name={`zone-${zone.id}-kind`}
+            options={KINDS}
+            value={zone.kind ?? "zone"}
+            onChange={(kind) => {
+              setZone(zone.id, { kind });
+            }}
+          />
+        )}
         {zone.kind === "stockwerk" && (
           <Field
             id={`zone-${zone.id}-level`}

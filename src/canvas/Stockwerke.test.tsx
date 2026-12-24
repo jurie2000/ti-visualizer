@@ -400,3 +400,80 @@ describe("Simulation im Grundriss (B-11)", () => {
     expect(shownFloor()).toBe(floor);
   });
 });
+
+describe("Nur im Modus Erweitert (B-16)", () => {
+  const zoneIds = () =>
+    [...document.querySelectorAll(".react-flow__node-zone")].map((n) =>
+      n.getAttribute("data-id"),
+    );
+  const setMode = (mode: "simple" | "advanced") => {
+    act(() => {
+      useSettings.setState({ mode });
+    });
+  };
+
+  it("[B-16] Einfach zeigt alle Geräte ohne Gebäude, zurück in Erweitert ist es unverändert da", async () => {
+    render(<Canvas />, { wrapper });
+    const before = useTopology.getState().topology;
+    const all = shownDevices().length;
+    const zones = zoneIds().length;
+    fireEvent.click(floorButton("EG"));
+    await waitFor(() => {
+      expect(shownDevices().length).toBeLessThan(all);
+    });
+    setMode("simple");
+    await waitFor(() => {
+      expect(shownDevices()).toHaveLength(all);
+    });
+    expect(zoneIds()).toEqual([]);
+    expect(screen.queryByRole("group", { name: "Stockwerke" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Raum aufziehen" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Rechteck als Zone aufziehen" }),
+    ).toBeInTheDocument();
+    expect(useTopology.getState().topology).toBe(before);
+    setMode("advanced");
+    await waitFor(() => {
+      expect(zoneIds()).toHaveLength(zones);
+    });
+  });
+
+  it("[B-16] einfache Zonen bleiben in Einfach sichtbar", () => {
+    useTopology.getState().reset(preset("uniklinik"));
+    setMode("simple");
+    render(<Canvas />, { wrapper });
+    expect(zoneIds()).toEqual(
+      preset("uniklinik")
+        .zones.filter((z) => !z.kind)
+        .map((z) => z.id),
+    );
+  });
+
+  it("[B-16] der Wechsel nach Einfach hebt Auswahl und Werkzeug eines Raums auf", () => {
+    render(<Canvas />, { wrapper });
+    const room = preset("klinikum").zones.find((z) => z.kind === "raum");
+    act(() => {
+      useUi.getState().select({ kind: "zone", id: room?.id ?? "" });
+      useUi.getState().setZoneTool("raum");
+    });
+    setMode("simple");
+    expect(useUi.getState().selection).toBeUndefined();
+    expect(useUi.getState().zoneTool).toBeUndefined();
+  });
+
+  it("[B-16] beim Öffnen in Einfach weist ein Hinweis auf Erweitert hin, in Erweitert nicht", () => {
+    useTopology.getState().reset(emptyTopology());
+    render(<Canvas />, { wrapper });
+    const hint = /Der Modus Erweitert zeigt sie/;
+    act(() => {
+      openTopology(preset("krankenhaus"));
+    });
+    expect(screen.queryByText(hint)).toBeNull();
+    setMode("simple");
+    expect(screen.queryByText(hint)).toBeNull();
+    act(() => {
+      openTopology(preset("krankenhaus"));
+    });
+    expect(screen.getByText(hint)).toBeInTheDocument();
+  });
+});

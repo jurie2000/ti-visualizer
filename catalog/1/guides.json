@@ -309,7 +309,7 @@
     ],
     "faults": [
       {
-        "text": "Simuliere einen Ausfall des Highspeed-Konnektors. Welche Gebäude sind betroffen, und was würde dagegen helfen?",
+        "text": "Simuliere einen Ausfall des Highspeed-Konnektors. Welche Stockwerke sind betroffen, und was würde dagegen helfen?",
         "done": { "locked": "erezept-ausstellen", "node": "pc1" }
       }
     ],

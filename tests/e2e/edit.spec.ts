@@ -50,8 +50,8 @@ test.describe("edit Sortieren", { tag: "@edit" }, () => {
   for (const [preset, name] of [
     ["Arztpraxis", /^Arztpraxis Dr/],
     ["Apotheke", /^Apotheke am/],
-    ["Krankenhaus", /^Kreiskrankenhaus/],
-    // Klinikum St. Anna hat Räume, dort ist „Sortieren“ gesperrt (B-6)
+    ["Reha-Klinik", /^Reha/],
+    // Die Krankenhäuser haben Räume, dort ist „Sortieren“ gesperrt (B-6)
     ["MVZ", /^MVZ/],
   ] as const) {
     for (const modus of ["Einfach", "Erweitert"]) {

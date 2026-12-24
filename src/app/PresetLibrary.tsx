@@ -44,20 +44,28 @@ function Filter<T extends string>({
 
 export function PresetLibrary() {
   const presets = useCatalog((s) => s.catalog.presets);
+  const types = useCatalog((s) => s.catalog.institutions.types);
   const [query, setQuery] = useState("");
   const [stufe, setStufe] = useState<(typeof STUFEN)[number] | null>(null);
+  const [art, setArt] = useState<string | null>(null);
   const [zugang, setZugang] = useState<(typeof ZUGAENGE)[number] | null>(null);
+  const all = presets.map((p) => ({
+    p,
+    marks: presetMarks(p.topology, types),
+  }));
+  const arten = types
+    .map((a) => a.name)
+    .filter((n) => all.some(({ marks }) => marks.arten.includes(n)));
   const q = query.trim().toLocaleLowerCase("de");
-  const shown = presets
-    .map((p) => ({ p, marks: presetMarks(p.topology) }))
-    .filter(
-      ({ p, marks }) =>
-        (!stufe || marks.stufen.includes(stufe)) &&
-        (!zugang || marks.zugang === zugang) &&
-        `${p.topology.name} ${p.topology.description}`
-          .toLocaleLowerCase("de")
-          .includes(q),
-    );
+  const shown = all.filter(
+    ({ p, marks }) =>
+      (!art || marks.arten.includes(art)) &&
+      (!stufe || marks.stufen.includes(stufe)) &&
+      (!zugang || marks.zugang === zugang) &&
+      `${p.topology.name} ${p.topology.description}`
+        .toLocaleLowerCase("de")
+        .includes(q),
+  );
   return (
     <section className="tiv-start" aria-labelledby="tiv-presets-h">
       <p className="tiv-start__kicker">Presets</p>
@@ -79,6 +87,13 @@ export function PresetLibrary() {
           onChange={(e) => {
             setQuery(e.target.value);
           }}
+        />
+        <Filter
+          label="Einrichtungsart"
+          options={arten}
+          value={art}
+          text={(o) => o}
+          onChange={setArt}
         />
         <Filter
           label="Zugang zur TI"

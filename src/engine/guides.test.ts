@@ -29,16 +29,22 @@ const swap = (t: Topology, node: string, card: AnyCard): Topology => {
   return r.topology;
 };
 
+const ausfall = (id: string) => (t: Topology) => patch(t, id, { fault: true });
+const ziehe =
+  (node: string, kind: AnyCard["kind"]) =>
+  (t: Topology): Topology =>
+    unplugCard(t, node, kind);
+
 /** Handgriffe zu den Fehlern, in der Reihenfolge der Karte. */
 const FAULTS: Record<string, ((t: Topology) => Topology)[]> = {
   praxis: [
-    (t) => unplugCard(t, "kt1", "hba"),
+    ziehe("kt1", "hba"),
     (t) =>
       swap(t, "kt1", { kind: "hba", expires: "2026-10-31", unlocked: true }),
   ],
   klinikum: [
     (t) => patch(t, "st_ap", { config: { vlan: "WLAN" } }),
-    (t) => patch(t, "gw1", { fault: true }),
+    ausfall("gw1"),
   ],
   "hebamme-mobil": [
     (t) =>
@@ -49,6 +55,16 @@ const FAULTS: Record<string, ((t: Topology) => Topology)[]> = {
         revoked: true,
       }),
   ],
+  apotheke: [ausfall("vsdm1")],
+  krankenhaus: [ausfall("kt1"), ausfall("gw1")],
+  "praxis-parallel": [ausfall("vsdm-1"), ausfall("zeta-1")],
+  "pflege-mobil": [ausfall("zeta-1")],
+  "kim-hebamme-krankenhaus": [ziehe("kt-1", "smcb"), ausfall("kim-1")],
+  "mvz-cloud": [ausfall("rt1"), ausfall("gw1")],
+  pflegeheim: [ziehe("kt1", "smcb")],
+  "reha-klinik": [ziehe("kt1", "hba"), ausfall("vsdm1")],
+  uniklinik: [ausfall("gw1")],
+  "apotheke-popp": [ausfall("zeta1")],
 };
 
 /** Spielt die Aktion am ersten Gerät, das sie ohne Problem ausführt. */
@@ -69,6 +85,12 @@ function play(t: Topology, id: string, mode: Mode): Topology {
 }
 
 describe("Begleitkarten (#363)", () => {
+  it("[#364] jedes Preset hat eine Begleitkarte", () => {
+    expect(catalog.guides.map((g) => g.preset).sort()).toEqual(
+      catalog.presets.map((p) => p.id).sort(),
+    );
+  });
+
   it.each(catalog.guides.map((g) => [g.preset, g] as const))(
     "%s: beim Öffnen ist nichts erledigt, danach ist alles der Reihe nach lösbar",
     (preset, guide) => {

@@ -246,6 +246,8 @@ export function Canvas() {
         // Labels im Gebäude nur, wo sie nichts verdecken oder gebraucht werden (B-10, B-13)
         const quiet =
           stack && !active && !e.selected && (away || !e.data?.fault);
+        // Unverändertes behält seine Identität, sonst zeichnet React Flow alles neu
+        if (!quiet && !active && !away) return e;
         return {
           ...e,
           ...(quiet && e.data && { data: { ...e.data, quiet } }),
@@ -276,6 +278,8 @@ export function Canvas() {
         if ((n.type === "zone" && !view.zones) || (!iso && off(n.id)))
           return { ...n, hidden: true };
         const measured = n.type === "zone" ? undefined : sizes[n.id];
+        if (!measured && !stack)
+          return off(n.id) ? { ...n, className: "is-dim" } : n;
         const m = {
           ...n,
           ...(measured && { measured }),

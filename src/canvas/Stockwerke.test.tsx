@@ -13,6 +13,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../schema";
 import {
   DEFAULT_VIEW,
+  emptyTopology,
   openTopology,
   useFile,
   useSettings,
@@ -66,12 +67,25 @@ describe("Grundriss (B-7, B-8)", () => {
     expect(screen.queryByRole("group", { name: "Stockwerke" })).toBeNull();
   });
 
-  it("[B-7] zeigt per Tastatur nur das gewählte Stockwerk, „Alle“ wieder jedes Gerät", async () => {
+  // Kleines Gebäude: userEvent braucht auf dem Klinikum in der CI bis zu 5 s
+  it("[B-7] die Leiste geht per Tastatur", async () => {
     const user = userEvent.setup();
+    useTopology.getState().reset(emptyTopology());
+    const area = { x: 0, y: 0, w: 900, h: 400 };
+    useTopology.getState().addZone(area, undefined, "stockwerk");
+    useTopology
+      .getState()
+      .addZone({ ...area, y: -500 }, undefined, "stockwerk");
     render(<Canvas />, { wrapper });
-    const all = shownDevices().length;
     floorButton("EG").focus();
     await user.keyboard("{Enter}");
+    expect(floorButton("EG")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("[B-7] zeigt nur das gewählte Stockwerk, „Alle“ wieder jedes Gerät", async () => {
+    render(<Canvas />, { wrapper });
+    const all = shownDevices().length;
+    fireEvent.click(floorButton("EG"));
     expect(floorButton("EG")).toHaveAttribute("aria-pressed", "true");
     await waitFor(() => {
       expect(shownDevices()).toContain("na_pc");

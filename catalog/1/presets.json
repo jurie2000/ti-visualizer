@@ -131,7 +131,7 @@
           "type": "tim",
           "position": {
             "x": 1638,
-            "y": 225
+            "y": 575
           },
           "fault": false
         },
@@ -174,6 +174,42 @@
             "workplace": "AP-1"
           },
           "label": "Arbeitsplatz-PC AP-1"
+        },
+        {
+          "id": "kimcm1",
+          "type": "kimcm",
+          "position": {
+            "x": 40,
+            "y": 575
+          },
+          "fault": false
+        },
+        {
+          "id": "zentral1",
+          "type": "zentral",
+          "position": {
+            "x": 1104,
+            "y": 50
+          },
+          "fault": false
+        },
+        {
+          "id": "vzd1",
+          "type": "vzd",
+          "position": {
+            "x": 838,
+            "y": 50
+          },
+          "fault": false
+        },
+        {
+          "id": "kk1",
+          "type": "kk",
+          "position": {
+            "x": 1638,
+            "y": 225
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -355,6 +391,62 @@
             {
               "node": "pc1",
               "port": "soft"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kimcm1-pvs1",
+          "ends": [
+            {
+              "node": "kimcm1",
+              "port": "lan0"
+            },
+            {
+              "node": "pvs1",
+              "port": "app"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-vpn1-zentral1",
+          "ends": [
+            {
+              "node": "vpn1",
+              "port": "zentral"
+            },
+            {
+              "node": "zentral1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-zentral1-vzd1",
+          "ends": [
+            {
+              "node": "zentral1",
+              "port": "netz"
+            },
+            {
+              "node": "vzd1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kim1-kk1",
+          "ends": [
+            {
+              "node": "kim1",
+              "port": "ti"
+            },
+            {
+              "node": "kk1",
+              "port": "ti"
             }
           ],
           "fault": false
@@ -667,7 +759,7 @@
   {
     "id": "krankenhaus",
     "topology": {
-      "name": "Kreiskrankenhaus Nord, TI 2.0",
+      "name": "Kreiskrankenhaus Nord mit TI-Gateway",
       "description": "Ein KIS auf einem Server, mehrere PCs und Kartenterminals. Das TI-Gateway ersetzt den Konnektor.",
       "simDate": "2026-11-01",
       "nodes": [
@@ -840,7 +932,7 @@
           "type": "tim",
           "position": {
             "x": 1638,
-            "y": 338
+            "y": 738
           },
           "fault": false
         },
@@ -867,7 +959,7 @@
           "type": "timc",
           "position": {
             "x": 40,
-            "y": 1450
+            "y": 1650
           },
           "fault": false
         },
@@ -877,6 +969,42 @@
           "position": {
             "x": 306,
             "y": 1250
+          },
+          "fault": false
+        },
+        {
+          "id": "kimcm1",
+          "type": "kimcm",
+          "position": {
+            "x": 40,
+            "y": 1450
+          },
+          "fault": false
+        },
+        {
+          "id": "zentral1",
+          "type": "zentral",
+          "position": {
+            "x": 838,
+            "y": 338
+          },
+          "fault": false
+        },
+        {
+          "id": "vzd1",
+          "type": "vzd",
+          "position": {
+            "x": 838,
+            "y": 138
+          },
+          "fault": false
+        },
+        {
+          "id": "kk1",
+          "type": "kk",
+          "position": {
+            "x": 1638,
+            "y": 338
           },
           "fault": false
         }
@@ -1088,6 +1216,62 @@
             {
               "node": "srv1",
               "port": "soft"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kimcm1-kis1",
+          "ends": [
+            {
+              "node": "kimcm1",
+              "port": "lan0"
+            },
+            {
+              "node": "kis1",
+              "port": "app"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gw1-zentral1",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "zentral1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-zentral1-vzd1",
+          "ends": [
+            {
+              "node": "zentral1",
+              "port": "netz"
+            },
+            {
+              "node": "vzd1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kim1-kk1",
+          "ends": [
+            {
+              "node": "kim1",
+              "port": "ti"
+            },
+            {
+              "node": "kk1",
+              "port": "ti"
             }
           ],
           "fault": false
@@ -1435,7 +1619,7 @@
           "type": "tim",
           "position": {
             "x": 1904,
-            "y": 655
+            "y": 1055
           },
           "fault": false
         },
@@ -1624,6 +1808,42 @@
           "config": {
             "workplace": "AP-7"
           }
+        },
+        {
+          "id": "kimcm1",
+          "type": "kimcm",
+          "position": {
+            "x": 306,
+            "y": 4130
+          },
+          "fault": false
+        },
+        {
+          "id": "zentral1",
+          "type": "zentral",
+          "position": {
+            "x": 1104,
+            "y": 1009
+          },
+          "fault": false
+        },
+        {
+          "id": "vzd1",
+          "type": "vzd",
+          "position": {
+            "x": 1104,
+            "y": 809
+          },
+          "fault": false
+        },
+        {
+          "id": "kk1",
+          "type": "kk",
+          "position": {
+            "x": 1904,
+            "y": 655
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -2130,6 +2350,62 @@
             }
           ],
           "fault": false
+        },
+        {
+          "id": "e-kimcm1-kis1",
+          "ends": [
+            {
+              "node": "kimcm1",
+              "port": "lan0"
+            },
+            {
+              "node": "kis1",
+              "port": "app"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gw1-zentral1",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "zentral1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-zentral1-vzd1",
+          "ends": [
+            {
+              "node": "zentral1",
+              "port": "netz"
+            },
+            {
+              "node": "vzd1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kim1-kk1",
+          "ends": [
+            {
+              "node": "kim1",
+              "port": "ti"
+            },
+            {
+              "node": "kk1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
         }
       ],
       "zones": [
@@ -2186,7 +2462,7 @@
     "id": "praxis-parallel",
     "topology": {
       "name": "Praxis, TI 2.0 im Parallelbetrieb",
-      "description": "TI 1.0 und TI 2.0 nebeneinander: Die Praxis nutzt VSDM über das TI-Gateway und VSDM 2.0 über das Internet.",
+      "description": "TI 1.0 und TI 2.0 nebeneinander: VSDM, E-Rezept und ePA laufen über das TI-Gateway, VSDM 2.0 läuft über das Internet.",
       "simDate": "2026-11-01",
       "nodes": [
         {
@@ -2319,8 +2595,8 @@
           "id": "vsdm-1",
           "type": "vsdm",
           "position": {
-            "x": 1695,
-            "y": 384
+            "x": 1620,
+            "y": 320
           },
           "fault": false
         },
@@ -2357,6 +2633,33 @@
           "position": {
             "x": 40,
             "y": 450
+          },
+          "fault": false
+        },
+        {
+          "id": "idp-1",
+          "type": "idp",
+          "position": {
+            "x": 1860,
+            "y": 320
+          },
+          "fault": false
+        },
+        {
+          "id": "erp-1",
+          "type": "erp",
+          "position": {
+            "x": 1620,
+            "y": 460
+          },
+          "fault": false
+        },
+        {
+          "id": "epa-1",
+          "type": "epa",
+          "position": {
+            "x": 1860,
+            "y": 460
           },
           "fault": false
         }
@@ -2529,6 +2832,48 @@
               "port": "netz"
             }
           ]
+        },
+        {
+          "id": "e-gateway-1-idp-1",
+          "ends": [
+            {
+              "node": "gateway-1",
+              "port": "ti"
+            },
+            {
+              "node": "idp-1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gateway-1-erp-1",
+          "ends": [
+            {
+              "node": "gateway-1",
+              "port": "ti"
+            },
+            {
+              "node": "erp-1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gateway-1-epa-1",
+          "ends": [
+            {
+              "node": "gateway-1",
+              "port": "ti"
+            },
+            {
+              "node": "epa-1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
         }
       ],
       "zones": [
@@ -2550,9 +2895,9 @@
           "tone": "sage",
           "area": {
             "x": 1578,
-            "y": 274,
-            "w": 383,
-            "h": 313
+            "y": 260,
+            "w": 520,
+            "h": 360
           },
           "label": "TI 1.0"
         },

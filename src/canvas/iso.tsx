@@ -11,7 +11,12 @@ import {
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { floorsOf, stackOf } from "../engine/zones";
 import type { Node as TopoNode, Point } from "../schema";
-import { FLOOR_NAME_WIDTH, LINKS_WIDTH, NODE_SIZE } from "./deviceStyle";
+import {
+  ACCESS_SIZE,
+  FLOOR_NAME_WIDTH,
+  LINKS_WIDTH,
+  NODE_SIZE,
+} from "./deviceStyle";
 import type { ConnectionFlowEdge } from "./toFlow";
 import {
   GUIDE_MIN_WIDTH,
@@ -174,6 +179,8 @@ export function useFit() {
       const { iso, floor } = useUi.getState().view;
       const { zones } = useTopology.getState().topology;
       const area = zones.find((z) => z.id === floor)?.area;
+      // Treppenhaus und Fahrstuhl ragen rechts über ihr Stockwerk hinaus (B-15)
+      const access = zones.some((z) => z.access) ? ACCESS_SIZE : 0;
       let bounds: Rect;
       let padding = fitPadding();
       if (iso) {
@@ -181,7 +188,12 @@ export function useFit() {
         if (shown.length === 0) return;
         if (floorsOf(zones).length > 0) {
           // Gestapelte Stockwerke liegen in der Ebene schräg zueinander: je Knoten projizieren
-          bounds = isoBounds(...shown.map((n) => getNodesBounds([n])));
+          bounds = isoBounds(
+            ...shown.map((n) => {
+              const b = getNodesBounds([n]);
+              return n.type === "zone" ? { ...b, width: b.width + access } : b;
+            }),
+          );
           // Die Stockwerkleiste und die Namen der obersten Räume brauchen oben Platz (B-13)
           padding = {
             ...(typeof padding === "object"
@@ -195,7 +207,7 @@ export function useFit() {
         bounds = {
           x: area.x - FLOOR_NAME_WIDTH,
           y: area.y,
-          width: FLOOR_NAME_WIDTH + area.w + LINKS_WIDTH,
+          width: FLOOR_NAME_WIDTH + area.w + access + LINKS_WIDTH,
           height: area.h,
         };
       } else {

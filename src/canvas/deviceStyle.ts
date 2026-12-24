@@ -30,6 +30,8 @@ export const NODE_SIZE = { width: 148, height: 64 } as const;
 export const FLOOR_NAME_WIDTH = 140;
 /** Platz rechts neben einem Grundriss für die Verweise am Steigschacht (B-8), Breite auch in zone.css. */
 export const LINKS_WIDTH = 300;
+/** Seite des Treppenhauses oder Fahrstuhls, der rechts oben am Stockwerk steht (B-15), auch in zone.css. */
+export const ACCESS_SIZE = 120;
 
 /** Katalog-Icon-ID (`deviceTypes[].icon`) auf das Symbol. */
 export const ICONS: Record<string, LucideIcon> = {

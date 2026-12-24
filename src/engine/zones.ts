@@ -92,6 +92,19 @@ export const autoGap = (zones: readonly Zone[]) =>
       ) / 10,
     );
 
+/** Nächstes Stockwerk nach oben (1) oder unten (-1), bei mehreren auf einer Ebene das am wenigsten versetzte (B-15). */
+export function nextFloor(
+  zones: readonly Zone[],
+  from: Zone,
+  dir: 1 | -1,
+): Zone | undefined {
+  const steps = (z: Zone) => ((z.level ?? 0) - (from.level ?? 0)) * dir;
+  const shift = (z: Zone) => Math.abs(z.area.x - from.area.x);
+  return floorsOf(zones)
+    .filter((z) => steps(z) > 0)
+    .sort((a, b) => steps(a) - steps(b) || shift(a) - shift(b))[0];
+}
+
 /** Vorgabe für den Namen eines Stockwerks. */
 export const floorName = (level: number) =>
   level === 0

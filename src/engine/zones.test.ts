@@ -9,6 +9,7 @@ import {
   floorOf,
   floorsOf,
   mirrorZone,
+  nextFloor,
   stackOf,
 } from "./zones";
 
@@ -250,4 +251,24 @@ describe("[B-14] Spiegeln", () => {
     expect(at(t, "schacht")).toEqual({ x: 1025, y: 60 });
     expect(door(t, "eg")).toBeUndefined();
   });
+});
+
+it("[B-15] nextFloor überspringt fehlende Ebenen und bleibt im eigenen Gebäudeteil", () => {
+  const floor = (id: string, level: number, x: number): Zone => ({
+    id,
+    kind: "stockwerk",
+    level,
+    tone: "neutral",
+    area: { x, y: 0, w: 500, h: 400 },
+  });
+  const wing = floor("eg-b", 0, 900);
+  const zones = [
+    floor("eg-a", 0, 0),
+    wing,
+    floor("og2-a", 2, 0),
+    floor("og2-b", 2, 900),
+    floor("og3", 3, 900),
+  ];
+  expect(nextFloor(zones, wing, 1)?.id).toBe("og2-b");
+  expect(nextFloor(zones, wing, -1)).toBeUndefined();
 });

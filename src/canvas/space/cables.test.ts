@@ -63,6 +63,7 @@ describe("[R-6] Kabel in der 3D-Ansicht", () => {
   it("bleiben kräftig, wenn ein Ende gewählt ist, und blass zu Ausgeblendetem", () => {
     expect(opacity((id) => (id === "pc" ? 1 : 0.2))).toBe(1);
     expect(opacity((id) => (id === "pc" ? 1 : 0))).toBe(0.2);
+    expect(buildCables(routes(), () => 0).children).toEqual([]);
   });
 
   it("behalten ihre Strichart über Ecken hinweg", () => {

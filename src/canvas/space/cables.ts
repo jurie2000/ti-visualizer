@@ -100,6 +100,7 @@ export function buildCables(
   for (const { edge, kind, points } of routes) {
     // Kabel aus dem Gewählten hinaus bleiben kräftig, in ein ausgeblendetes Stockwerk führen sie blass
     const ends = edge.ends.map((end) => weight(end.node));
+    if (ends.every((w) => w === 0)) continue;
     const opacity = ends.includes(0) ? 0.2 : Math.max(...ends);
     const token = (name: string) =>
       css.getPropertyValue(`--tiv-edge-${kind}${name}`).trim();

@@ -2,22 +2,23 @@ import * as THREE from "three";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { colorOf } from "./build";
 
-/** Hebt Elemente der Szene hervor: Körper mit Umriss, Kabel dicker. Gibt die Rücknahme zurück. */
-export function mark(scene: THREE.Group, picked: (id: string) => boolean) {
+/** Hebt Elemente der Szene hervor: Körper mit Umriss, Kabel dicker. `extra` nennt je Element die zusätzliche Breite in Pixeln, 0 ohne Hervorhebung. Gibt die Rücknahme zurück. */
+export function mark(scene: THREE.Group, extra: (id: string) => number) {
   const color = colorOf("var(--tiv-focus)");
   const outline = new THREE.Group();
   const undo: (() => void)[] = [];
   for (const mesh of scene.children) {
-    if (!(mesh instanceof THREE.Mesh) || !picked(String(mesh.userData["id"])))
-      continue;
+    if (!(mesh instanceof THREE.Mesh)) continue;
+    const width = extra(String(mesh.userData["id"]));
+    if (width === 0) continue;
     const { geometry, material } = mesh as THREE.Mesh;
     if (material instanceof LineMaterial) {
       const before = material.color.clone();
       material.color.copy(color);
-      material.linewidth += 3;
+      material.linewidth += width;
       undo.push(() => {
         material.color.copy(before);
-        material.linewidth -= 3;
+        material.linewidth -= width;
       });
       continue;
     }

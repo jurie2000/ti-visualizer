@@ -112,8 +112,8 @@ function spotOf(
 
 /**
  * Setzt die Beschriftungen für den aktuellen Blick (R-7). Was eine wichtigere
- * verdecken würde, schrumpft auf sein Symbol oder entfällt; Gewähltes und
- * Fokussiertes geht vor.
+ * verdecken würde, schrumpft auf sein Symbol oder entfällt; Gewähltes,
+ * Fokussiertes und der aktuelle Schritt gehen vor.
  */
 export function placeLabels(
   labels: readonly SpaceLabel[],
@@ -125,7 +125,9 @@ export function placeLabels(
   const taken: { l: number; t: number; r: number; b: number }[] = [];
   const items = labels.flatMap((label) => {
     const el = elements.get(label.id);
-    return el ? [{ label, el, first: el.matches(":focus, .is-selected") }] : [];
+    return el
+      ? [{ label, el, first: el.matches(":focus, .is-selected, .is-sim") }]
+      : [];
   });
   for (const { label, el } of items.sort(
     (a, b) => Number(b.first) - Number(a.first),

@@ -510,7 +510,7 @@ export function Canvas() {
       >
         <Background />
         {iso && <IsoViewport iso={view.iso} />}
-        {!reduceMotion && <SimPacket hop={hop} onHop={setHop} />}
+        {!reduceMotion && !view.space && <SimPacket hop={hop} onHop={setHop} />}
         <ZoneTools />
         <UndoTools />
         {view.space ? (
@@ -521,7 +521,12 @@ export function Canvas() {
               </p>
             }
           >
-            <SpaceView onMenu={menu.openFor} />
+            <SpaceView
+              onMenu={menu.openFor}
+              lit={lit}
+              hop={hop}
+              onHop={setHop}
+            />
           </Suspense>
         ) : (
           <ZoomBar />

@@ -17,6 +17,7 @@ import {
 } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { BoundStep } from "../../engine/simulation";
 import { spaceGap, spaceOf, weightsOf } from "../../engine/space";
 import {
   GUIDE_MIN_WIDTH,
@@ -31,6 +32,7 @@ import { buildSpace, SLAB } from "./build";
 import { buildCables, cableRoutes } from "./cables";
 import { isPicked, labelsOf, placeLabels } from "./labels";
 import { mark } from "./mark";
+import { SpacePacket } from "./SpacePacket";
 import "./space.css";
 
 /** Blick beim Öffnen und bei „Übersicht“: schräg von vorn oben. */
@@ -122,13 +124,22 @@ function Round({
 /** Räumliche Ansicht (R-1): drehbare Szene über der Fläche, nur Darstellung. */
 export default function SpaceView({
   onMenu,
+  lit,
+  hop,
+  onHop,
 }: {
+  /** Aktueller Schritt der Simulation (R-9), `hop` die Teilstrecke des Pakets. */
+  lit: BoundStep | undefined;
+  hop: number;
+  onHop: (hop: number) => void;
   onMenu: (id: string, x: number, y: number) => void;
 }) {
   const topology = useShownTopology();
   const catalog = useCatalog((s) => s.catalog);
   const theme = useSettings((s) => s.theme);
-  const reduceMotion = useSettings((s) => s.reduceMotion);
+  const reduceMotion =
+    useSettings((s) => s.reduceMotion) ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const {
     floor,
     floorGap,
@@ -144,13 +155,45 @@ export default function SpaceView({
   const [failed, setFailed] = useState(false);
 
   // Deckkraft nach gewähltem Gebäude oder Stockwerk (R-5)
-  const weight = useMemo(
+  const chosen = useMemo(
     () => weightsOf(topology, floor, NODE_SIZE),
     [topology, floor],
+  );
+  const inStep = useCallback(
+    (id: string) => !!lit?.nodes.includes(id) || lit?.anchor === id,
+    [lit],
+  );
+  // Geräte des aktuellen Schritts bleiben auch außerhalb des Gewählten kräftig (R-9)
+  const weight = useCallback(
+    (id: string) => {
+      const w = chosen(id);
+      return w > 0 && inStep(id) ? 1 : w;
+    },
+    [chosen, inStep],
   );
   const labels = useMemo(
     () => labelsOf(topology, catalog, at, weight, showZones),
     [topology, catalog, at, weight, showZones],
+  );
+  const routes = useMemo(
+    () => cableRoutes(topology, catalog, at),
+    [topology, catalog, at],
+  );
+  const packet = useRef<{ el: HTMLElement; at: THREE.Vector3 }>(undefined);
+  const placePacket = useCallback(() => {
+    const s = stage.current;
+    if (!s || !packet.current) return;
+    const { el, at } = packet.current;
+    const p = at.clone().project(s.camera);
+    const { clientWidth: w, clientHeight: h } = s.gl.domElement;
+    el.style.transform = `translate(${String(((p.x + 1) / 2) * w - 15)}px, ${String(((1 - p.y) / 2) * h - 15)}px)`;
+  }, []);
+  const movePacket = useCallback(
+    (el: HTMLElement | null, to?: THREE.Vector3) => {
+      packet.current = el && to ? { el, at: to } : undefined;
+      placePacket();
+    },
+    [placePacket],
   );
   const names = useRef(new Map<string, HTMLElement>());
 
@@ -239,7 +282,7 @@ export default function SpaceView({
       if (!s || !built.current) return;
       const box = new THREE.Box3();
       for (const o of built.current.children)
-        if (weight(String(o.userData["id"])) === 1) box.expandByObject(o);
+        if (chosen(String(o.userData["id"])) === 1) box.expandByObject(o);
       if (box.isEmpty()) return;
       const ball = box.getBoundingSphere(new THREE.Sphere());
       const half = THREE.MathUtils.degToRad(s.camera.fov / 2);
@@ -257,7 +300,7 @@ export default function SpaceView({
         distance: Math.max(900, (ball.radius * 1.05) / Math.sin(half) / narrow),
       });
     },
-    [fly, weight],
+    [fly, chosen],
   );
 
   useEffect(() => {
@@ -303,10 +346,7 @@ export default function SpaceView({
         catalog.deviceTypes.find((d) => d.id === type)?.category ?? "",
       weight,
     });
-    if (showEdges)
-      group.add(
-        ...buildCables(cableRoutes(topology, catalog, at), weight).children,
-      );
+    if (showEdges) group.add(...buildCables(routes, weight).children);
     built.current = group;
     // Bodenraster auf Höhe der Erdgeschosse, darunter liegen die Untergeschosse
     const line = new THREE.Color(
@@ -330,7 +370,7 @@ export default function SpaceView({
         for (const m of [mesh.material].flat()) m.dispose();
       });
     };
-  }, [topology, catalog, at, weight, showZones, showEdges, theme]);
+  }, [topology, catalog, at, routes, weight, showZones, showEdges, theme]);
 
   const card = useUi((u) => u.guide?.view);
   useEffect(() => {
@@ -344,10 +384,27 @@ export default function SpaceView({
   useEffect(() => {
     const s = stage.current;
     if (!s || !built.current) return;
-    const undo = mark(built.current, (id) => isPicked(selection, id));
+    const undo = mark(built.current, (id) => {
+      if (id === lit?.edges[hop]) return 6;
+      return isPicked(selection, id) || inStep(id) || lit?.edges.includes(id)
+        ? 3
+        : 0;
+    });
     s.draw();
     return undo;
-  }, [selection, topology, catalog, at, weight, showZones, showEdges, theme]);
+  }, [
+    selection,
+    lit,
+    hop,
+    inStep,
+    topology,
+    catalog,
+    at,
+    weight,
+    showZones,
+    showEdges,
+    theme,
+  ]);
 
   // Namen folgen jedem Bild (R-7)
   useEffect(() => {
@@ -362,9 +419,10 @@ export default function SpaceView({
         el.clientWidth,
         el.clientHeight,
       );
+      placePacket();
     };
     s.draw();
-  }, [labels, selection]);
+  }, [labels, selection, lit, placePacket]);
 
   // Beim Öffnen und beim Wechsel von Gebäude oder Stockwerk einpassen, die Blickrichtung bleibt
   useEffect(() => {
@@ -411,6 +469,8 @@ export default function SpaceView({
             <div role="group" aria-label="Elemente der 3D-Ansicht">
               {labels.map(({ id, kind, name, title, Icon, fault }) => {
                 const selected = isPicked(selection, id);
+                const now = inStep(id);
+                const text = now ? `${title}, aktueller Schritt` : title;
                 return (
                   <button
                     key={id}
@@ -419,10 +479,10 @@ export default function SpaceView({
                       else names.current.delete(id);
                     }}
                     type="button"
-                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault ? " is-fault" : ""}`}
-                    aria-label={title}
+                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault ? " is-fault" : ""}${now ? " is-sim" : ""}`}
+                    aria-label={text}
                     aria-pressed={selected}
-                    title={title}
+                    title={text}
                     onFocus={() => stage.current?.draw()}
                     onBlur={() => stage.current?.draw()}
                     onClick={() => {
@@ -436,10 +496,19 @@ export default function SpaceView({
                     {Icon && <Icon size={14} aria-hidden="true" />}
                     <span>{name}</span>
                     {fault && <AlertTriangle size={14} aria-hidden="true" />}
+                    {now && reduceMotion && <span>Aktueller Schritt</span>}
                   </button>
                 );
               })}
             </div>
+            {lit && !reduceMotion && (
+              <SpacePacket
+                routes={routes}
+                hop={hop}
+                onHop={onHop}
+                onMove={movePacket}
+              />
+            )}
           </>
         )}
       </div>

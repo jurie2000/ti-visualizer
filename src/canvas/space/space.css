@@ -66,6 +66,15 @@
 .tiv-space__name.is-selected {
   outline: 3px solid var(--tiv-focus);
 }
+.tiv-space__name.is-sim {
+  border-color: var(--tiv-focus);
+  background: var(--tiv-focus);
+  color: var(--color-bg);
+}
+/* Das Paket setzt SpaceView auf den Bildschirm, ohne CSS-Bewegung (R-9) */
+.tiv-space__packet {
+  z-index: 1;
+}
 .tiv-space__name.is-off {
   opacity: 0;
   pointer-events: none;

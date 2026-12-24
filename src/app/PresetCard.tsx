@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { Topology } from "../schema";
+import type { PresetMarks } from "./presetMarks";
 
 const W = 160;
 const H = 100;
@@ -46,9 +47,11 @@ function Sketch({ topology }: { topology: Topology }) {
 
 export function PresetCard({
   topology,
+  marks,
   onOpen,
 }: {
   topology: Topology;
+  marks?: PresetMarks;
   onOpen: () => void;
 }) {
   const descId = useId();
@@ -78,7 +81,24 @@ export function PresetCard({
           )}
         </span>
         <span className="tiv-preset__title">{topology.name}</span>
-        <span id={descId}>{topology.description}</span>
+        <span id={descId} className="tiv-preset__desc">
+          {topology.description}
+        </span>
+        {marks && (
+          <span className="tiv-preset__marks">
+            {marks.stufen.map((s) => (
+              <span
+                key={s}
+                className={`tiv-preset__mark${s === "2.0" ? " tiv-preset__mark--neu" : ""}`}
+              >
+                TI {s}
+              </span>
+            ))}
+            {marks.zugang && (
+              <span className="tiv-preset__mark">{marks.zugang}</span>
+            )}
+          </span>
+        )}
       </button>
     </li>
   );

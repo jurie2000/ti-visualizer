@@ -112,6 +112,11 @@ describe("Verbindungsart einer Kante (Regelwerk 3)", () => {
       klinikum: 5,
       "hebamme-mobil": 2,
       "kim-hebamme-krankenhaus": 1,
+      "mvz-cloud": 5,
+      pflegeheim: 4,
+      "reha-klinik": 4,
+      uniklinik: 5,
+      "apotheke-popp": 3,
     });
   });
   it("[#241] TI-Gateway am Zentralen Netz ergibt TCP", () => {

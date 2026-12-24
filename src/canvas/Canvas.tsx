@@ -521,7 +521,7 @@ export function Canvas() {
               </p>
             }
           >
-            <SpaceView />
+            <SpaceView onMenu={menu.openFor} />
           </Suspense>
         ) : (
           <ZoomBar />

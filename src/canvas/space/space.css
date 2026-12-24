@@ -14,6 +14,62 @@
 .tiv-space canvas:active {
   cursor: grabbing;
 }
+.tiv-space canvas.is-hit:not(:active) {
+  cursor: pointer;
+}
+/* Namen stehen aufrecht über der Szene (R-7), labels.ts setzt ihre Lage */
+.tiv-space__name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  max-width: 170px;
+  padding: 2px 7px;
+  border: 1px solid var(--color-neutral-400);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.tiv-space__name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tiv-space__name svg {
+  flex: none;
+}
+.tiv-space__name.is-raum,
+.tiv-space__name.is-zone {
+  padding: 0 4px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-bg) 75%, transparent);
+}
+.tiv-space__name.is-stockwerk {
+  font-weight: 700;
+}
+.tiv-space__name.is-gebaeude {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.tiv-space__name.is-brief span {
+  display: none;
+}
+.tiv-space__name.is-fault {
+  border-color: var(--tiv-error-bd);
+  color: var(--tiv-error-fg);
+}
+.tiv-space__name.is-selected {
+  outline: 3px solid var(--tiv-focus);
+}
+.tiv-space__name.is-off {
+  opacity: 0;
+  pointer-events: none;
+}
 .tiv-space__note {
   margin: 0;
   padding: 140px 24px 24px;

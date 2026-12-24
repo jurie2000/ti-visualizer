@@ -23,4 +23,24 @@ test.describe("space", { tag: "@space" }, () => {
     await expect(page.locator(".react-flow__node").first()).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test("[R-7, R-8] Name wählt ein Gerät und öffnet Details und Menü", async ({
+    page,
+  }) => {
+    await page.goto("#/presets");
+    await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
+    const names = page.getByRole("group", { name: "Elemente der 3D-Ansicht" });
+    const device = names.getByRole("button", { name: /^PC: / }).first();
+    await device.press("Shift+F10");
+    await page.getByRole("menuitem", { name: "Ausfall simulieren" }).click();
+    await expect(
+      names.getByRole("button", { name: /^PC: .*, gestört$/ }),
+    ).toBeVisible();
+    await device.press("Enter");
+    await expect(device).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("button", { name: "Wieder in Betrieb nehmen" }),
+    ).toBeVisible();
+  });
 });

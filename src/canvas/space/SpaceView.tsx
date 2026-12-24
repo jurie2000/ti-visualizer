@@ -1,20 +1,36 @@
 import { Panel } from "@xyflow/react";
 import {
+  AlertTriangle,
   Minus,
   Plus,
   RotateCcw,
   RotateCw,
   type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { spaceGap, spaceOf, weightsOf } from "../../engine/space";
-import { useCatalog, useSettings, useShownTopology, useUi } from "../../store";
+import {
+  GUIDE_MIN_WIDTH,
+  useCatalog,
+  useSettings,
+  useShownTopology,
+  useUi,
+} from "../../store";
 import { Button } from "../../ui/Button";
 import { NODE_SIZE } from "../deviceStyle";
 import { buildSpace, SLAB } from "./build";
 import { buildCables, cableRoutes } from "./cables";
+import { isPicked, labelsOf, placeLabels } from "./labels";
+import { mark } from "./mark";
 import "./space.css";
 
 /** Blick beim Öffnen und bei „Übersicht“: schräg von vorn oben. */
@@ -27,7 +43,18 @@ interface Stage {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   draw: () => void;
+  /** Läuft nach jedem gezeichneten Bild. */
+  drawn: () => void;
 }
+
+/** Rückt die Mitte neben die offene Begleitkarte (#363), sonst liegt sie auf der Szene. */
+const cardWidth = () =>
+  useUi.getState().guide?.view === "open" && window.innerWidth > GUIDE_MIN_WIDTH
+    ? 384
+    : 0;
+const frame = ({ camera }: Stage, w: number, h: number) => {
+  camera.setViewOffset(w, h, -cardWidth() / 2, 0, w, h);
+};
 
 /** Bühne mit Kamera, Licht und Steuerung; zeichnet nur bei Änderungen. `undefined` ohne WebGL. */
 function createStage(canvas: HTMLCanvasElement): Stage | undefined {
@@ -49,14 +76,22 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
   controls.minDistance = 300;
   controls.maxDistance = 30_000;
   let asked = 0;
-  const draw = () => {
-    cancelAnimationFrame(asked);
-    asked = requestAnimationFrame(() => {
-      gl.render(scene, camera);
-    });
+  const stage: Stage = {
+    gl,
+    scene,
+    camera,
+    controls,
+    draw: () => {
+      cancelAnimationFrame(asked);
+      asked = requestAnimationFrame(() => {
+        gl.render(scene, camera);
+        stage.drawn();
+      });
+    },
+    drawn: () => undefined,
   };
-  controls.addEventListener("change", draw);
-  return { gl, scene, camera, controls, draw };
+  controls.addEventListener("change", stage.draw);
+  return stage;
 }
 
 /** Runder Knopf der Leiste mit Namen als Tooltip. */
@@ -85,7 +120,11 @@ function Round({
 }
 
 /** Räumliche Ansicht (R-1): drehbare Szene über der Fläche, nur Darstellung. */
-export default function SpaceView() {
+export default function SpaceView({
+  onMenu,
+}: {
+  onMenu: (id: string, x: number, y: number) => void;
+}) {
   const topology = useShownTopology();
   const catalog = useCatalog((s) => s.catalog);
   const theme = useSettings((s) => s.theme);
@@ -96,6 +135,7 @@ export default function SpaceView() {
     zones: showZones,
     edges: showEdges,
   } = useUi((s) => s.view);
+  const selection = useUi((s) => s.selection);
   const gap = floorGap ?? spaceGap(topology.zones);
   const at = useMemo(() => spaceOf(topology.zones, gap), [topology.zones, gap]);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -108,6 +148,43 @@ export default function SpaceView() {
     () => weightsOf(topology, floor, NODE_SIZE),
     [topology, floor],
   );
+  const labels = useMemo(
+    () => labelsOf(topology, catalog, at, weight, showZones),
+    [topology, catalog, at, weight, showZones],
+  );
+  const names = useRef(new Map<string, HTMLElement>());
+
+  const pick = (id: string | undefined) => {
+    const kind = topology.nodes.some((n) => n.id === id)
+      ? "node"
+      : topology.edges.some((e) => e.id === id)
+        ? "edge"
+        : "zone";
+    useUi.getState().select(id ? { kind, id } : undefined);
+  };
+  /** Element unter dem Mauszeiger. */
+  const hit = (e: MouseEvent): string | undefined => {
+    const s = stage.current;
+    if (!s || !built.current) return undefined;
+    const box = e.currentTarget.getBoundingClientRect();
+    const ray = new THREE.Raycaster();
+    // Kabel sind schmal: etwas Spielraum in Pixeln
+    ray.params.Line2 = { threshold: 6 };
+    ray.setFromCamera(
+      new THREE.Vector2(
+        ((e.clientX - box.left) / box.width) * 2 - 1,
+        1 - ((e.clientY - box.top) / box.height) * 2,
+      ),
+      s.camera,
+    );
+    const found = ray.intersectObject(built.current)[0]?.object;
+    return found && String(found.userData["id"]);
+  };
+  const pressed = useRef({ x: 0, y: 0 });
+  /** Drehen und Verschieben sind kein Klick. */
+  const still = (e: MouseEvent) =>
+    Math.hypot(e.clientX - pressed.current.x, e.clientY - pressed.current.y) <
+    5;
 
   /** Fliegt die Kamera um das Ziel; ohne Angabe bleibt der jeweilige Wert. */
   const flight = useRef(0);
@@ -166,7 +243,8 @@ export default function SpaceView() {
       if (box.isEmpty()) return;
       const ball = box.getBoundingSphere(new THREE.Sphere());
       const half = THREE.MathUtils.degToRad(s.camera.fov / 2);
-      const narrow = Math.min(1, s.camera.aspect);
+      const { clientWidth: w, clientHeight: h } = s.gl.domElement;
+      const narrow = Math.min(1, (w - cardWidth()) / h || 1);
       const { theta, phi } = new THREE.Spherical().setFromVector3(
         s.camera.position.clone().sub(s.controls.target),
       );
@@ -202,8 +280,7 @@ export default function SpaceView() {
       const { clientWidth: w, clientHeight: h } = el;
       if (!w || !h) return;
       s.gl.setSize(w, h, false);
-      s.camera.aspect = w / h;
-      s.camera.updateProjectionMatrix();
+      frame(s, w, h);
       s.draw();
     });
     size.observe(el);
@@ -255,6 +332,40 @@ export default function SpaceView() {
     };
   }, [topology, catalog, at, weight, showZones, showEdges, theme]);
 
+  const card = useUi((u) => u.guide?.view);
+  useEffect(() => {
+    const s = stage.current;
+    if (!s) return;
+    frame(s, s.gl.domElement.clientWidth, s.gl.domElement.clientHeight);
+    s.draw();
+  }, [card]);
+
+  // Gewähltes hervorheben: Umriss, Kabel dicker
+  useEffect(() => {
+    const s = stage.current;
+    if (!s || !built.current) return;
+    const undo = mark(built.current, (id) => isPicked(selection, id));
+    s.draw();
+    return undo;
+  }, [selection, topology, catalog, at, weight, showZones, showEdges, theme]);
+
+  // Namen folgen jedem Bild (R-7)
+  useEffect(() => {
+    const s = stage.current;
+    const el = canvas.current;
+    if (!s || !el) return;
+    s.drawn = () => {
+      placeLabels(
+        labels,
+        names.current,
+        s.camera,
+        el.clientWidth,
+        el.clientHeight,
+      );
+    };
+    s.draw();
+  }, [labels, selection]);
+
   // Beim Öffnen und beim Wechsel von Gebäude oder Stockwerk einpassen, die Blickrichtung bleibt
   useEffect(() => {
     overview();
@@ -276,11 +387,60 @@ export default function SpaceView() {
             Die 3D-Ansicht braucht WebGL. Dieser Browser stellt es nicht bereit.
           </p>
         ) : (
-          <canvas
-            ref={canvas}
-            role="img"
-            aria-label={`3D-Ansicht: ${topology.name || "Topologie"}`}
-          />
+          <>
+            <canvas
+              ref={canvas}
+              role="img"
+              aria-label={`3D-Ansicht: ${topology.name || "Topologie"}`}
+              onPointerDown={(e) => {
+                pressed.current = { x: e.clientX, y: e.clientY };
+              }}
+              onPointerMove={(e) => {
+                if (e.buttons === 0)
+                  e.currentTarget.classList.toggle("is-hit", !!hit(e));
+              }}
+              onClick={(e) => {
+                if (still(e)) pick(hit(e));
+              }}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                const id = still(e) && hit(e);
+                if (id) onMenu(id, e.clientX, e.clientY);
+              }}
+            />
+            <div role="group" aria-label="Elemente der 3D-Ansicht">
+              {labels.map(({ id, kind, name, title, Icon, fault }) => {
+                const selected = isPicked(selection, id);
+                return (
+                  <button
+                    key={id}
+                    ref={(el) => {
+                      if (el) names.current.set(id, el);
+                      else names.current.delete(id);
+                    }}
+                    type="button"
+                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault ? " is-fault" : ""}`}
+                    aria-label={title}
+                    aria-pressed={selected}
+                    title={title}
+                    onFocus={() => stage.current?.draw()}
+                    onBlur={() => stage.current?.draw()}
+                    onClick={() => {
+                      pick(id);
+                    }}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      onMenu(id, e.clientX, e.clientY);
+                    }}
+                  >
+                    {Icon && <Icon size={14} aria-hidden="true" />}
+                    <span>{name}</span>
+                    {fault && <AlertTriangle size={14} aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
       <Panel position="bottom-left" className="tiv-zoom">

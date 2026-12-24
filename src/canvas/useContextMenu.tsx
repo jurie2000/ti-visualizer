@@ -223,5 +223,10 @@ export function useContextMenu() {
     onNodeContextMenu: onMouse("node"),
     onEdgeContextMenu: onMouse("edge"),
     onKeyDown,
+    /** Menü eines beliebigen Elements, für die 3D-Ansicht. */
+    openFor: (id: string, x: number, y: number) => {
+      const edge = topology.edges.some((e) => e.id === id);
+      open(edge ? "edge" : "node", id, x, y);
+    },
   };
 }

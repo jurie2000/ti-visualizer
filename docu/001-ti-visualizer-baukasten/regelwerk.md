@@ -1482,5 +1482,7 @@ Neu 2026-12-25. Die 3D-Ansicht zeigt dieselbe Topologie als Szene, die sich dreh
 | R-4 | Wände sind nur von innen sichtbar. Die Wand zwischen Kamera und Raum verdeckt deshalb aus keiner Richtung den Blick. |
 | R-5 | Ein gewähltes Gebäude oder Stockwerk (B-7, B-18) bleibt kräftig, alles andere wird blass. Die Stockwerke darüber sind ausgeblendet. Beim Wechsel passt sich die Kamera ein und behält ihre Blickrichtung. |
 | R-6 | Verbindungen behalten Farbe, Breite und Strichart aus dem Plan, gestörte sind rot. Sie laufen am Boden durch Flur, Steigschacht und Hausanschluss (B-4, B-19), eigene Gelenkpunkte gelten nur im Plan. WLAN läuft direkt. Ein Kabel aus dem gewählten Stockwerk oder Gebäude hinaus bleibt kräftig. |
+| R-7 | Namen von Gebäuden, Stockwerken, Räumen, Zonen und Geräten stehen immer aufrecht und überdecken sich nicht. Fehlt der Platz, bleibt vom Gerät das Symbol, Unwichtigeres entfällt. Gewähltes und Fokussiertes geht vor. Blasse Elemente haben keinen Namen. |
+| R-8 | Ein Klick auf ein Element oder seinen Namen wählt es und öffnet die Details, ein Klick daneben hebt die Auswahl auf. Rechtsklick öffnet das Kontextmenü. Die Namen sind Schaltflächen und per Tastatur erreichbar. Gewähltes trägt einen Umriss, ein Kabel wird breiter. |
 
 Auslegung (2026-12-25, Issue #421): `quellen.md` enthält keine Vorgabe zur räumlichen Darstellung. Orientierung ist Issue #410.

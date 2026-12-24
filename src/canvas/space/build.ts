@@ -5,9 +5,9 @@ import type { Point, Tone, Topology, Zone } from "../../schema";
 import { ACCESS_SIZE, categoryColor, NODE_SIZE } from "../deviceStyle";
 
 /** Maße im Raum, in Plankoordinaten. */
-const WALL = 96;
+export const WALL = 96;
 export const SLAB = 18;
-const DEVICE = { w: 84, h: 66, d: 64 };
+export const DEVICE = { w: 84, h: 66, d: 64 };
 
 const TONE: Record<Tone, string> = {
   sage: "var(--color-accent-2)",

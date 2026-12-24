@@ -113,8 +113,7 @@ describe("Grundriss (B-7, B-8)", () => {
     expect(useUi.getState().view.floor).toBeUndefined();
   });
 
-  it("[B-9, B-10] isometrisch bleibt alles sichtbar, das Übrige tritt zurück, die Datei bleibt gleich", async () => {
-    const user = userEvent.setup();
+  it("[B-9, B-10] isometrisch bleibt alles sichtbar, das Übrige tritt zurück, die Datei bleibt gleich", () => {
     const before = useTopology.getState().topology;
     render(<Canvas />, { wrapper });
     expect(screen.queryByLabelText("Abstand")).toBeNull();
@@ -122,7 +121,7 @@ describe("Grundriss (B-7, B-8)", () => {
     act(() => {
       useUi.getState().setView({ iso: true });
     });
-    await user.click(floorButton("EG"));
+    fireEvent.click(floorButton("EG"));
     expect(shownDevices()).toHaveLength(all);
     const dim = (id: string) =>
       document

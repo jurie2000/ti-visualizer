@@ -170,6 +170,7 @@ const valid = {
     },
   ],
   guides: [],
+  institutions: { types: [], limits: [] },
   tutorial: { personas: [], steps: [] },
   glossary: [{ term: "TI", text: "Telematikinfrastruktur", ...base }],
   lexicon: [

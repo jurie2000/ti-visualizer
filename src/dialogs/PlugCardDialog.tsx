@@ -112,6 +112,10 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
   const software = useTopology((s) => s.topology.nodes).filter(
     (n) => deviceTypes.find((d) => d.id === n.type)?.category === "primary",
   );
+  // K-14: ohne Angabe schränkt die Karte nichts ein
+  const institutions = useCatalog((s) => s.catalog.institutions.types);
+  const [institutionId, setInstitutionId] = useState("");
+  const institution = institutions.find((t) => t.id === institutionId)?.id;
   const [owner, setOwner] = useState(software[0]?.id ?? "");
 
   const submit = (e: SyntheticEvent) => {
@@ -122,12 +126,18 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
       kind === "egk"
         ? { kind, ...base, ...(!egkOnly && { pinActive: pin }) }
         : kind === "hsmb"
-          ? { kind, ...base, software: owner }
+          ? {
+              kind,
+              ...base,
+              software: owner,
+              ...(institution && { institution }),
+            }
           : {
               kind,
               ...base,
               unlocked: pin && !pinBlocked,
               ...(pinBlocked && { pinBlocked }),
+              ...(kind === "smcb" && institution && { institution }),
             };
     const r = plug(nodeId, card);
     // Der Toast liegt außerhalb des modalen Dialogs: erst schließen, dann melden.
@@ -188,6 +198,20 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
               label: n.label ?? names.get(n.type) ?? n.id,
             }))}
             onChange={setOwner}
+          />
+        </div>
+      )}
+      {(kind === "smcb" || kind === "hsmb") && (
+        <div className="tiv-plug__field">
+          <label htmlFor="plug-institution">Einrichtungsart</label>
+          <Select
+            id="plug-institution"
+            value={institutionId}
+            options={[
+              { value: "", label: "Keine Angabe" },
+              ...institutions.map((t) => ({ value: t.id, label: t.name })),
+            ]}
+            onChange={setInstitutionId}
           />
         </div>
       )}

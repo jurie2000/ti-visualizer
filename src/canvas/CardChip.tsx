@@ -63,6 +63,7 @@ export function CardChip({
   nfc,
   owner,
   software,
+  institution,
 }: {
   nodeId: string;
   card: AnyCard;
@@ -71,6 +72,8 @@ export function CardChip({
   owner: string;
   /** Name der Software, der ein HSM-B gehört (K-10). */
   software?: string | undefined;
+  /** Name der Einrichtungsart von SMC-B oder HSM-B (K-14). */
+  institution?: string | undefined;
 }) {
   const unplug = useTopology((s) => s.unplugCard);
   const { state, name, status } = useCardView(nodeId, card);
@@ -86,6 +89,7 @@ export function CardChip({
       <span>
         {name}
         {status && ` (${status})`} · {way}
+        {institution && ` · ${institution}`}
       </span>
       <button
         type="button"

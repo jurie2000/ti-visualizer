@@ -69,3 +69,6 @@ Object.defineProperty(window, "matchMedia", {
     onchange: null,
   }),
 });
+
+// jsdom scrollt nicht; die Auswahlliste ruft es bei jeder Pfeiltaste auf (#375).
+Element.prototype.scrollIntoView = () => {};

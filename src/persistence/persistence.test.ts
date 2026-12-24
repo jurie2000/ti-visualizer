@@ -569,6 +569,27 @@ describe("Importbefunde", () => {
     expect(r.findings.map((f) => f.ref)).toEqual(["a", "b", "d"]);
   });
 
+  it("[K-14] die Einrichtungsart übersteht Speichern und Laden (#375)", () => {
+    const t = catalog.presets.find((p) => p.id === "praxis")?.topology;
+    if (!t) throw new Error("Preset praxis fehlt");
+    const mit = {
+      ...t,
+      nodes: t.nodes.map((n) => ({
+        ...n,
+        ...(n.cards && {
+          cards: n.cards.map((c) =>
+            c.kind === "smcb"
+              ? { ...c, institution: "oid_krankenhaus" as const }
+              : c,
+          ),
+        }),
+      })),
+    };
+    const r = ok(JSON.parse(serialize(mit, catalog)));
+    expect(r.topology).toEqual(mit);
+    expect(r.findings).toEqual([]);
+  });
+
   it("eGK per NFC: PIN-Einwilligung wird zurückgenommen und gemeldet, ohne Einwilligung nicht", () => {
     const nfc = placeable.find((t) => t.capabilities.includes("nfcCard"));
     if (!nfc) throw new Error("Katalog ohne NFC-Gerät");

@@ -1,7 +1,7 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Canvas } from "../canvas/Canvas";
 import { DetailPanel } from "../panels/DetailPanel";
 import { loadCatalog } from "../schema";
@@ -178,6 +178,40 @@ describe("Karten stecken und ziehen", () => {
     expect(card).toMatchObject({ pinActive: false });
   });
 
+  it("[K-14] SMC-B mit Einrichtungsart, das Detailpanel zeigt sie (#375)", async () => {
+    const user = userEvent.setup();
+    render(app);
+    await user.click(plugButton());
+    const dlg = await screen.findByRole("dialog", { name: "Karte stecken" });
+    expect(within(dlg).queryByRole("combobox")).toBeNull(); // eGK
+    await user.click(within(dlg).getByRole("radio", { name: /^SMC-B/ }));
+    await user.click(
+      within(dlg).getByRole("combobox", { name: /Einrichtungsart/ }),
+    );
+    await user.click(screen.getByRole("option", { name: /Rehabilitation/ }));
+    await user.click(within(dlg).getByRole("button", { name: "Stecken" }));
+    expect(cardsOf()).toMatchObject([
+      { kind: "smcb", institution: "oid_institution-vorsorge-reha" },
+    ]);
+    expect(
+      screen.getByText(/ISO 7816 · Vorsorge und Rehabilitation/),
+    ).toBeInTheDocument();
+  });
+
+  it("lange Auswahlliste: die Tastatur scrollt zur aktiven Option (#375)", async () => {
+    const user = userEvent.setup();
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
+    useUi.getState().openDialog(`plugCard:${kt.id}`);
+    render(app);
+    const dlg = await screen.findByRole("dialog", { name: "Karte stecken" });
+    await user.click(within(dlg).getByRole("radio", { name: /^SMC-B/ }));
+    within(dlg).getByRole("combobox").focus();
+    await user.keyboard("{Enter}{End}");
+    expect(scroll.mock.contexts).toEqual([
+      screen.getByRole("option", { name: "Physiotherapie" }),
+    ]);
+  });
+
   // Leere Topologie mit TI-Gateway und den genannten Software-Knoten
   const gatewayMit = (...types: string[]) => {
     useTopology
@@ -211,6 +245,8 @@ describe("Karten stecken und ziehen", () => {
       kind: "hsmb",
       software: software[0],
     });
+    // K-14: „Keine Angabe“ schreibt kein Feld
+    expect(cardOf(gateway)).not.toHaveProperty("institution");
   });
 
   it("[K-10] die Auswahl nimmt eine andere Software, eine Option „keine“ gibt es nicht", async () => {
@@ -219,7 +255,7 @@ describe("Karten stecken und ziehen", () => {
     useUi.getState().openDialog(`plugCard:${gateway}`);
     render(app);
     const dlg = await screen.findByRole("dialog", { name: "Karte stecken" });
-    await user.click(within(dlg).getByRole("combobox"));
+    await user.click(within(dlg).getByRole("combobox", { name: /Software/ }));
     expect(screen.queryByRole("option", { name: "keine" })).toBeNull();
     await user.click(
       screen.getByRole("option", { name: /Krankenhausinformationssystem/ }),

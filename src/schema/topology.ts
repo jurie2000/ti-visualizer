@@ -35,6 +35,20 @@ export const ZoneShape = z.enum(["rect", "ellipse"]);
 
 const Element = z.object({ id: key, label: text(LIMITS.name).optional() });
 
+/** Einrichtungsart (K-14), benannt nach der professionOID im Zertifikat der Karte. */
+export const Institution = z.enum([
+  "oid_praxis_arzt",
+  "oid_zahnarztpraxis",
+  "oid_praxis_psychotherapeut",
+  "oid_krankenhaus",
+  "oid_institution-vorsorge-reha",
+  "oid_oeffentliche_apotheke",
+  "oid_krankenhausapotheke",
+  "oid_institution-pflege",
+  "oid_institution-geburtshilfe",
+  "oid_praxis-physiotherapeut",
+]);
+
 // Karten (D35): eGK als Card, HBA und SMC-B als PinCard, HSM-B als HsmCard, unterschieden über `kind`
 export const Card = z.object({
   kind: z.literal("egk"),
@@ -52,6 +66,8 @@ export const PinCard = z.object({
   pinBlocked: z.boolean().optional(),
   /** Zertifikat laut OCSP gesperrt (K-12). */
   revoked: z.boolean().optional(),
+  /** Nur SMC-B (K-14); ohne Angabe schränkt die Karte nichts ein. */
+  institution: Institution.optional(),
 });
 /** HSM-B (K-10): steckt im TI-Gateway und gehört einer Software (`software`), ohne PIN-Zustand. */
 export const HsmCard = z.object({
@@ -60,6 +76,7 @@ export const HsmCard = z.object({
   expires: date,
   software: key.optional(),
   revoked: z.boolean().optional(),
+  institution: Institution.optional(),
 });
 export const AnyCard = z.discriminatedUnion("kind", [Card, PinCard, HsmCard]);
 

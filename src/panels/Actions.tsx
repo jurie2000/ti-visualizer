@@ -61,15 +61,33 @@ export function Actions({
   );
 }
 
-/** Aktionen unter dem Detail einer Zone (B-12): Raum und Stockwerk lassen sich auch samt Inhalt entfernen. */
+const AXES = [
+  ["x", "Waagerecht spiegeln"],
+  ["y", "Senkrecht spiegeln"],
+] as const;
+
+/** Aktionen unter dem Detail einer Zone: Raum und Stockwerk lassen sich spiegeln (B-14) und samt Inhalt entfernen (B-12). */
 export function ZoneActions({ zone }: { zone: Zone }) {
   const locked = simLocked(useSim((s) => s.sim));
   const remove = (withContents: boolean) => {
     useTopology.getState().removeZone(zone.id, withContents);
     useUi.getState().select(undefined);
   };
+  // Beim Stockwerk bleibt der Flur unten, deshalb nur waagerecht (B-14)
+  const axes = AXES.slice(0, zone.kind === "raum" ? 2 : zone.kind ? 1 : 0);
   return (
     <div className="tiv-dactions">
+      {axes.map(([axis, name]) => (
+        <Button
+          key={axis}
+          disabled={locked}
+          onClick={() => {
+            useTopology.getState().mirrorZone(zone.id, axis);
+          }}
+        >
+          {name}
+        </Button>
+      ))}
       <Button
         disabled={locked}
         onClick={() => {

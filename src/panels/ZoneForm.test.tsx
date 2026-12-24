@@ -220,6 +220,44 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
     expect(zones()).toEqual([]);
   });
 
+  it("[B-14] versetzt die Tür eines Raums und spiegelt ihn, je ein Schritt", async () => {
+    const user = userEvent.setup();
+    act(() => {
+      useTopology.getState().setZone(zones()[0]?.id ?? "", { kind: "raum" });
+      useTopology.getState().addNode("pc", { x: 10, y: 20 });
+    });
+    render(<DetailPanel />);
+    const group = (name: string) =>
+      within(screen.getByRole("group", { name, hidden: true }));
+    const side = group("Tür an der Wand");
+    expect(side.getByLabelText("Unten")).toBeChecked();
+    await user.click(side.getByLabelText("Links"));
+    expect(zones()[0]?.door).toEqual({ side: "left", at: "end" });
+    await user.click(group("Lage der Tür").getByLabelText("Oben"));
+    expect(zones()[0]?.door).toEqual({ side: "left", at: "start" });
+    await user.click(
+      screen.getByRole("button", { name: "Waagerecht spiegeln" }),
+    );
+    expect(zones()[0]?.door).toEqual({ side: "right", at: "start" });
+    expect(useTopology.getState().topology.nodes[0]?.position).toEqual({
+      x: 142,
+      y: 20,
+    });
+    act(() => {
+      useTopology.getState().undo();
+    });
+    expect(zones()[0]?.door).toEqual({ side: "left", at: "start" });
+    act(() => {
+      useTopology.getState().setZone(zones()[0]?.id ?? "", {
+        kind: "stockwerk",
+      });
+    });
+    expect(zones()[0]).not.toHaveProperty("door");
+    expect(
+      screen.queryByRole("button", { name: "Senkrecht spiegeln" }),
+    ).toBeNull();
+  });
+
   it("sperrt die Eingaben während der Simulation", () => {
     useSim.setState({ sim: { ...IDLE, status: "running" } });
     render(<DetailPanel />);

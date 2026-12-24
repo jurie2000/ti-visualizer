@@ -1,0 +1,223 @@
+import * as THREE from "three";
+import { DEFAULT_DOOR, DOOR, doorAt, nextFloor } from "../../engine/zones";
+import type { Spot } from "../../engine/space";
+import type { Point, Tone, Topology, Zone } from "../../schema";
+import { ACCESS_SIZE, categoryColor, NODE_SIZE } from "../deviceStyle";
+
+/** Maße im Raum, in Plankoordinaten. */
+const WALL = 96;
+export const SLAB = 18;
+const DEVICE = { w: 84, h: 66, d: 64 };
+
+const TONE: Record<Tone, string> = {
+  sage: "var(--color-accent-2)",
+  accent: "var(--color-accent)",
+  neutral: "var(--color-neutral-600)",
+};
+
+/** Löst eine CSS-Farbe im aktuellen Farbschema auf. */
+function colorOf(css: string) {
+  const probe = document.createElement("i");
+  probe.style.color = css;
+  document.body.append(probe);
+  const color = new THREE.Color(getComputedStyle(probe).color);
+  probe.remove();
+  return color;
+}
+
+export interface SpaceModel {
+  topology: Topology;
+  at: (p: Point) => Spot;
+  /** Kategorie eines Gerätetyps, bestimmt die Farbe. */
+  category: (type: string) => string;
+  /** Deckkraft eines Elements: 1 kräftig, dazwischen blass, 0 ausgeblendet (R-5). */
+  weight: (id: string) => number;
+}
+
+/** Baut Gebäude, Räume und Geräte als Szene (R-2 bis R-4). Jedes Netz trägt die ID seines Elements in `userData`. */
+export function buildSpace({
+  topology,
+  at,
+  category,
+  weight,
+}: SpaceModel): THREE.Group {
+  const root = new THREE.Group();
+  const colors = new Map<string, THREE.Color>();
+  const color = (css: string) => {
+    const known = colors.get(css) ?? colorOf(css);
+    colors.set(css, known);
+    return known.clone();
+  };
+  const paint = (c: THREE.Color, opacity: number) =>
+    new THREE.MeshLambertMaterial({
+      color: c,
+      transparent: opacity < 1,
+      opacity,
+      // Blasses verdeckt nichts
+      depthWrite: opacity >= 1,
+    });
+  const add = (
+    id: string,
+    shape: THREE.BufferGeometry,
+    material: THREE.Material | THREE.Material[],
+    x: number,
+    up: number,
+    y: number,
+  ) => {
+    const mesh = new THREE.Mesh(shape, material);
+    mesh.position.set(x, up, y);
+    mesh.userData = { id };
+    root.add(mesh);
+    return mesh;
+  };
+  const box = (w: number, h: number, d: number) =>
+    new THREE.BoxGeometry(w, h, d);
+  const middle = (z: Zone) =>
+    at({ x: z.area.x + z.area.w / 2, y: z.area.y + z.area.h / 2 });
+
+  const floor = (z: Zone, opacity: number) => {
+    const { w, h } = z.area;
+    const { x, y, up } = middle(z);
+    const top = paint(color("var(--color-neutral-300)"), opacity);
+    const side = paint(color("var(--color-neutral-500)"), opacity);
+    // Oberseite hell, Stirnseiten dunkel
+    add(
+      z.id,
+      box(w, SLAB, h),
+      [side, side, top, side, side, side],
+      x,
+      up - SLAB / 2,
+      y,
+    );
+    if (z.access) access(z, opacity);
+  };
+
+  /** Treppenhaus oder Fahrstuhl rechts hinten am Stockwerk (B-15), bis zum nächsten Stockwerk. */
+  const access = (z: Zone, opacity: number) => {
+    const { x, y, up } = middle(z);
+    const above = nextFloor(topology.zones, z, 1);
+    const rise = above && weight(above.id) > 0 ? middle(above).up - up : 0;
+    const s = ACCESS_SIZE;
+    const [cx, cy] = [x + (z.area.w + s) / 2, y - (z.area.h - s) / 2];
+    const solid = () => paint(color("var(--color-neutral-600)"), opacity);
+    add(z.id, box(s, SLAB, s), solid(), cx, up - SLAB / 2, cy);
+    add(
+      z.id,
+      box(s, rise || WALL, s),
+      paint(color("var(--color-neutral-600)"), 0.16 * opacity),
+      cx,
+      up + (rise || WALL) / 2,
+      cy,
+    );
+    if (z.access === "fahrstuhl")
+      add(
+        z.id,
+        box(s * 0.7, WALL * 0.9, s * 0.7),
+        solid(),
+        cx,
+        up + WALL * 0.45,
+        cy,
+      );
+    // Zwei gegenläufige Treppenläufe
+    else if (rise)
+      for (let i = 0; i < 12; i++) {
+        const back = i >= 6;
+        add(
+          z.id,
+          box(s * 0.42, 8, s / 7),
+          solid(),
+          cx + (back ? s : -s) * 0.23,
+          up + ((i + 1) * rise) / 12,
+          cy + s * (back ? -0.4 + (i - 6) * 0.15 : 0.4 - i * 0.15),
+        );
+      }
+  };
+
+  /** Eigene Bodenfarbe, Wände und offene Tür unterscheiden die Räume (R-3). */
+  const room = (z: Zone, opacity: number) => {
+    const { w, h } = z.area;
+    const { x, y, up } = middle(z);
+    const tone = color(TONE[z.tone]);
+    const ground = color("var(--color-neutral-100)").lerp(tone, 0.3);
+    add(z.id, box(w, 3, h), paint(ground, opacity), x, up + 1.5, y);
+    const wallColor = color("var(--color-neutral-400)").lerp(tone, 0.4);
+    const door = z.door ?? DEFAULT_DOOR;
+    for (const [side, length, turn, dx, dy] of [
+      ["top", w, 0, 0, -h / 2],
+      ["bottom", w, Math.PI, 0, h / 2],
+      ["left", h, Math.PI / 2, -w / 2, 0],
+      ["right", h, -Math.PI / 2, w / 2, 0],
+    ] as const) {
+      /** Wandstück von `from` bis `to`, im Plan von links oder oben gemessen; nur von innen sichtbar, so verdeckt die vordere Wand nichts (R-4). */
+      const piece = (from: number, to: number, height: number, lift = 0) => {
+        const along = (from + to - length) / 2;
+        const flat = side === "top" || side === "bottom";
+        add(
+          z.id,
+          new THREE.PlaneGeometry(to - from, height),
+          paint(wallColor, opacity),
+          x + dx + (flat ? along : 0),
+          up + lift + height / 2,
+          y + dy + (flat ? 0 : along),
+        ).rotation.y = turn;
+      };
+      if (side !== door.side || length < DOOR * 2) {
+        piece(0, length, WALL);
+        continue;
+      }
+      const from = doorAt(length, door.at);
+      piece(0, from, WALL);
+      piece(from + DOOR, length, WALL);
+      piece(from, from + DOOR, WALL * 0.2, WALL * 0.8);
+      // Offenes Türblatt, von beiden Seiten sichtbar: zeigt den Eingang auch, wenn die Wand ausgeblendet ist
+      const flat = side === "top" || side === "bottom";
+      const inward = side === "top" || side === "left" ? 1 : -1;
+      const hinge = from - length / 2;
+      add(
+        z.id,
+        flat ? box(4, WALL * 0.8, DOOR) : box(DOOR, WALL * 0.8, 4),
+        paint(color("var(--color-neutral-700)"), opacity),
+        x + dx + (flat ? hinge : (inward * DOOR) / 2),
+        up + WALL * 0.4,
+        y + dy + (flat ? (inward * DOOR) / 2 : hinge),
+      );
+    }
+  };
+
+  for (const z of topology.zones) {
+    const opacity = weight(z.id);
+    if (opacity === 0 || z.kind === "gebaeude") continue;
+    if (z.kind === "stockwerk") floor(z, opacity);
+    else if (z.kind === "raum") room(z, opacity);
+    else {
+      const { x, y, up } = middle(z);
+      const round = z.shape === "ellipse";
+      const plate = add(
+        z.id,
+        round ? new THREE.CylinderGeometry(0.5, 0.5, 2, 48) : box(1, 2, 1),
+        paint(color(TONE[z.tone]), 0.22 * opacity),
+        x,
+        up + 4,
+        y,
+      );
+      plate.scale.set(z.area.w, 1, z.area.h);
+    }
+  }
+  for (const n of topology.nodes) {
+    const opacity = weight(n.id);
+    if (opacity === 0) continue;
+    const { x, y, up } = at({
+      x: n.position.x + NODE_SIZE.width / 2,
+      y: n.position.y + NODE_SIZE.height / 2,
+    });
+    add(
+      n.id,
+      box(DEVICE.w, DEVICE.h, DEVICE.d),
+      paint(color(categoryColor(category(n.type))), opacity),
+      x,
+      up + DEVICE.h / 2 + 4,
+      y,
+    );
+  }
+  return root;
+}

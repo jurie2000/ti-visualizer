@@ -1,7 +1,13 @@
 import { NodeResizer, type NodeProps } from "@xyflow/react";
 import { CircleCheck } from "lucide-react";
 import { isoActive, useTopology, useUi } from "../store";
-import { autoGap, DEFAULT_DOOR, nextFloor } from "../engine/zones";
+import {
+  autoGap,
+  DEFAULT_DOOR,
+  DOOR,
+  doorAt,
+  nextFloor,
+} from "../engine/zones";
 import type { Access, Door, Zone, ZoneKind } from "../schema";
 import { MIN_ZONE } from "./ZoneTools";
 import { ACCESS_SIZE } from "./deviceStyle";
@@ -13,19 +19,9 @@ import { useEditLocked } from "./iso";
 /** Höhe der Wände und Dicke der Bodenplatte, gemessen als Versatz in x und y (B-9). */
 const WALL = 56;
 const SLAB = 22;
-/** Breite der Tür, ihr Abstand zur Ecke und die Höhe der Öffnung in der Wand (B-14). */
-const DOOR = 44;
-const DOOR_EDGE = 30;
+/** Höhe der Türöffnung in der Wand (B-14). */
 const DOOR_TOP = 42;
 const TURN = { bottom: 0, left: 90, top: 180, right: 270 } as const;
-
-/** Beginn der Tür auf einer Wand der Länge `wall`. */
-const doorAt = (wall: number, at: Door["at"]) =>
-  at === "start"
-    ? DOOR_EDGE
-    : at === "end"
-      ? wall - DOOR_EDGE - DOOR
-      : (wall - DOOR) / 2;
 
 /** Türsymbol im Grundriss: für die untere Wand gezeichnet und je Wand gedreht. Lage ab der Außenkante. */
 function doorStyle({ side, at }: Door, { w, h }: { w: number; h: number }) {

@@ -1469,3 +1469,16 @@ Neu 2026-12-24. Eine Zone kann ein Raum, ein Stockwerk oder ein Gebäude sein. A
 | B-20 | Räume können sich gegenüberliegen. Liegt zwischen zwei Raumreihen eines Stockwerks ein freier Streifen von mehr als 48 px Höhe, ist er der Flur, bei mehreren der breiteste. Kabel laufen aus beiden Reihen dorthin und weiter zum Steigschacht. Ein neuer Raum unterhalb des Flurs bekommt seine Tür oben, jeder andere unten (B-14). |
 
 Auslegung (2026-12-24, Issue #385): `quellen.md` enthält keine Vorgabe zur Gebäudedarstellung. Orientierung ist Issue #385.
+
+## 18. 3D-Ansicht (Issue #421)
+
+Neu 2026-12-25. Die 3D-Ansicht zeigt dieselbe Topologie als Szene, die sich drehen lässt.
+
+| ID | Regel |
+|---|---|
+| R-2 | Jedes Gebäude steht dort, wo sein Erdgeschoss im Plan liegt. Die übrigen Stockwerke liegen darüber und darunter, der Regler „Abstand“ stellt den Abstand ein (B-10). Das Bodenraster liegt auf Höhe der Erdgeschosse. Alles außerhalb eines Gebäudes steht auf dem Boden. |
+| R-3 | Ein Raum hat eine Bodenfarbe nach seinem Farbton, Wände und eine offene Tür an der eingestellten Stelle (B-14). Ein Gerät ist ein Quader in der Farbe seiner Kategorie, eine einfache Zone eine flache Markierung am Boden. |
+| R-4 | Wände sind nur von innen sichtbar. Die Wand zwischen Kamera und Raum verdeckt deshalb aus keiner Richtung den Blick. |
+| R-5 | Ein gewähltes Gebäude oder Stockwerk (B-7, B-18) bleibt kräftig, alles andere wird blass. Die Stockwerke darüber sind ausgeblendet. Beim Wechsel passt sich die Kamera ein und behält ihre Blickrichtung. |
+
+Auslegung (2026-12-25, Issue #421): `quellen.md` enthält keine Vorgabe zur räumlichen Darstellung. Orientierung ist Issue #410.

@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import type { Zone } from "../schema";
+import { spaceGap, spaceOf, weightsOf } from "./space";
+
+const zone = (
+  id: string,
+  kind: "gebaeude" | "stockwerk",
+  x: number,
+  y: number,
+  level?: number,
+): Zone => ({
+  id,
+  kind,
+  tone: "neutral",
+  area:
+    kind === "gebaeude"
+      ? { x, y, w: 1200, h: 1600 }
+      : { x, y, w: 1000, h: 400 },
+  ...(level !== undefined && { level }),
+});
+
+describe("[R-2] Lage im Raum", () => {
+  const zones = [
+    zone("a", "gebaeude", 0, 0),
+    zone("a-og", "stockwerk", 50, 50, 1),
+    zone("a-eg", "stockwerk", 50, 550, 0),
+    zone("a-ug", "stockwerk", 50, 1050, -1),
+    zone("b", "gebaeude", 3000, 0),
+    zone("b-eg", "stockwerk", 3050, 50, 0),
+  ];
+  const at = spaceOf(zones, 300);
+
+  it("stellt Stockwerke über und unter das Erdgeschoss ihres Gebäudes", () => {
+    expect(at({ x: 60, y: 60 })).toEqual({ x: 60, y: 560, up: 300 });
+    expect(at({ x: 60, y: 560 })).toEqual({ x: 60, y: 560, up: 0 });
+    expect(at({ x: 60, y: 1060 })).toEqual({ x: 60, y: 560, up: -300 });
+    expect(at({ x: 3060, y: 60 })).toEqual({ x: 3060, y: 60, up: 0 });
+  });
+
+  it("lässt alles außerhalb und den Hausanschluss auf dem Boden", () => {
+    expect(at({ x: 2000, y: 700 })).toEqual({ x: 2000, y: 700, up: 0 });
+    expect(at({ x: 1200, y: 900 })).toEqual({ x: 1200, y: 900, up: 0 });
+  });
+
+  it("der Abstand wächst mit der Tiefe der Stockwerke", () => {
+    expect(spaceGap(zones)).toBe(260);
+    expect(
+      spaceGap([
+        {
+          ...zone("f", "stockwerk", 0, 0, 0),
+          area: { x: 0, y: 0, w: 900, h: 600 },
+        },
+      ]),
+    ).toBe(360);
+  });
+});
+
+describe("[R-5] Hervorhebung", () => {
+  const zones = [
+    zone("a", "gebaeude", 0, 0),
+    zone("a-og", "stockwerk", 50, 50, 1),
+    zone("a-eg", "stockwerk", 50, 550, 0),
+    zone("a-ug", "stockwerk", 50, 1050, -1),
+    zone("b", "gebaeude", 3000, 0),
+    zone("b-eg", "stockwerk", 3050, 50, 2),
+  ];
+  const nodes = [
+    { id: "pc", type: "pc", position: { x: 100, y: 600 }, fault: false },
+  ];
+  const size = { width: 100, height: 40 };
+  const ids = ["a-og", "a-eg", "a-ug", "b-eg", "pc"];
+
+  it("ohne Wahl ist alles kräftig", () => {
+    const w = weightsOf({ zones, nodes }, undefined, size);
+    expect(ids.map(w)).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  it("ein Stockwerk blendet die darüber aus und den Rest ab", () => {
+    const w = weightsOf({ zones, nodes }, "a-eg", size);
+    expect(ids.map(w)).toEqual([0, 1, 0.2, 0.2, 1]);
+  });
+
+  it("ein Gebäude bleibt ganz sichtbar", () => {
+    const w = weightsOf({ zones, nodes }, "a", size);
+    expect(ids.map(w)).toEqual([1, 1, 1, 0.2, 1]);
+  });
+});

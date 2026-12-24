@@ -16,7 +16,8 @@ const centerOf = (n: Node, size: { width: number; height: number }): Point => ({
   x: n.position.x + size.width / 2,
   y: n.position.y + size.height / 2,
 });
-const holds = ({ x, y, w, h }: Rect, p: Point) =>
+/** Liegt der Punkt in der Fläche? */
+export const holds = ({ x, y, w, h }: Rect, p: Point) =>
   p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
 
 const middleOf = ({ x, y, w, h }: Rect): Point => ({
@@ -261,6 +262,18 @@ export function corridorPaths(
 
 /** Tür ohne eigene Angabe (B-14): unten rechts, zum Flur. */
 export const DEFAULT_DOOR: Door = { side: "bottom", at: "end" };
+
+/** Breite der Tür und ihr Abstand zur Ecke (B-14). */
+export const DOOR = 44;
+const DOOR_EDGE = 30;
+
+/** Beginn der Tür auf einer Wand der Länge `wall`. */
+export const doorAt = (wall: number, at: Door["at"]) =>
+  at === "start"
+    ? DOOR_EDGE
+    : at === "end"
+      ? wall - DOOR_EDGE - DOOR
+      : (wall - DOOR) / 2;
 
 const FLIP = {
   top: "bottom",

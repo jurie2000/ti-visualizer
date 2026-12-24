@@ -300,9 +300,10 @@
 }
 
 /* Kontextmenü (T-404): Schloss und Text zeigen „ausgegraut“, nicht nur Farbe */
+/* Über den aufgeklappten Seitenleisten (app.css, z-index 20) */
 .tiv-menu {
   position: fixed;
-  z-index: 20;
+  z-index: 22;
   width: 18rem;
   margin: 0;
   padding: 4px;
@@ -317,7 +318,7 @@
 .tiv-menu__backdrop {
   position: fixed;
   inset: 0;
-  z-index: 19;
+  z-index: 21;
   background: rgb(0 0 0 / 0.35);
 }
 .tiv-menu--wide {

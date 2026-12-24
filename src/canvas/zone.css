@@ -188,6 +188,11 @@
   background: var(--color-neutral-100);
   box-shadow: var(--shadow-sm);
 }
+.tiv-floorbar {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
 .tiv-floorstubs {
   position: absolute;
   z-index: -1;

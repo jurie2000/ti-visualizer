@@ -477,3 +477,83 @@ describe("Nur im Modus Erweitert (B-16)", () => {
     expect(screen.getByText(hint)).toBeInTheDocument();
   });
 });
+
+describe("Mehrere Gebäude (B-18, B-19)", () => {
+  const add = (x: number, kind: "gebaeude" | "stockwerk", y = 0) => {
+    const side = kind === "gebaeude" ? 1200 : 500;
+    const r = useTopology
+      .getState()
+      .addZone({ x, y, w: side, h: side }, undefined, kind);
+    return r.ok ? r.id : undefined;
+  };
+  const device = (type: string, x: number, y = 100) => {
+    const r = useTopology.getState().addNode(type, { x, y });
+    if (!r.ok || !r.id) throw new Error("addNode");
+    return r.id;
+  };
+  const names = (group: string) =>
+    within(screen.getByRole("group", { name: group }))
+      .getAllByRole("button")
+      .map((b) => b.textContent);
+  const pick = (name: string) => {
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Gebäude" })).getByRole(
+        "button",
+        { name },
+      ),
+    );
+  };
+
+  beforeEach(() => {
+    useTopology.getState().reset(emptyTopology());
+    add(0, "gebaeude");
+    add(100, "stockwerk");
+    add(100, "stockwerk", 600);
+  });
+
+  it("[B-18] ein einzelnes Gebäude ändert die Leiste nicht", () => {
+    render(<Canvas />, { wrapper });
+    expect(screen.queryByRole("group", { name: "Gebäude" })).toBeNull();
+    expect(names("Stockwerke")).toEqual(["Alle", "1. OG", "EG"]);
+  });
+
+  it("[B-18] erst das Gebäude, dann seine Stockwerke", () => {
+    add(3000, "gebaeude");
+    add(3100, "stockwerk");
+    const [a, b, frei] = [
+      device("pc", 200),
+      device("pc", 3200),
+      device("pc", 9000),
+    ];
+    render(<Canvas />, { wrapper });
+    expect(names("Gebäude")).toEqual(["Alle", "Gebäude 1", "Gebäude 2"]);
+    expect(screen.queryByRole("group", { name: "Stockwerke" })).toBeNull();
+    pick("Gebäude 1");
+    expect(names("Stockwerke")).toEqual(["Alle", "1. OG", "EG"]);
+    expect(shownDevices()).toEqual([a]);
+    // Auswahl anderswo holt das andere Gebäude, danach alles
+    act(() => {
+      useUi.getState().select({ kind: "node", id: b });
+    });
+    expect(shownDevices()).toEqual([b]);
+    act(() => {
+      useUi.getState().select({ kind: "node", id: frei });
+    });
+    expect(shownDevices()).toHaveLength(3);
+  });
+
+  it("[B-19] ein Verweis nennt das andere Gebäude und führt dorthin", () => {
+    add(3000, "gebaeude");
+    const other = add(3100, "stockwerk");
+    const [pc, sw] = [device("pc", 200), device("switch", 3200)];
+    expect(useTopology.getState().connect(pc, sw)).toMatchObject({ ok: true });
+    render(<Canvas />, { wrapper });
+    pick("Gebäude 1");
+    expect(
+      screen.getByRole("button", { name: /^▶ Gebäude 2: / }),
+    ).toBeInTheDocument();
+    fireEvent.click(floorButton("EG"));
+    fireEvent.click(screen.getByRole("button", { name: /^▶ Gebäude 2, EG: / }));
+    expect(useUi.getState().view.floor).toBe(other);
+  });
+});

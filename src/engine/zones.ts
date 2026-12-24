@@ -57,6 +57,23 @@ export function floorOf(
   );
 }
 
+/** Fläche, die `id` zeigt, solange `shown` gewählt ist (B-7, B-18): bei einem Gebäude das Gebäude, sonst das Stockwerk. */
+export function placeOf(
+  id: string,
+  shown: Zone | undefined,
+  t: Pick<Topology, "nodes" | "zones">,
+  size: { width: number; height: number },
+): Zone | undefined {
+  if (shown?.kind !== "gebaeude") return floorOf(id, t, size);
+  return t.zones.find(
+    (b) =>
+      b.kind === "gebaeude" &&
+      (b.id === id ||
+        containedZones(b, t.zones).some((z) => z.id === id) ||
+        containedNodes(b, t.nodes, size).some((n) => n.id === id)),
+  );
+}
+
 /** Stockwerke von oben nach unten. */
 export const floorsOf = (zones: readonly Zone[]): Zone[] =>
   zones
@@ -80,7 +97,13 @@ const BAND = 20_000;
 export function stackOf(zones: readonly Zone[], gap: number) {
   const floors = floorsOf(zones);
   return (p: Point): Point & { band: number } => {
-    const floor = floors.find((f) => holds(f.area, p));
+    // Der Hausanschluss liegt neben den Stockwerken und gehört zum Erdgeschoss (B-19)
+    const building = zones.find(
+      (z) => z.kind === "gebaeude" && holds(z.area, p),
+    );
+    const floor =
+      floors.find((f) => holds(f.area, p)) ??
+      (building && groundOf(floorsOf(containedZones(building, zones))));
     const own = floor ? floorsWith(floor.area, zones) : [];
     const levels = [...new Set(own.map((f) => f.level ?? 0))];
     const base = own.find((f) => (f.level ?? 0) === levels.at(-1));
@@ -125,6 +148,12 @@ export function nextFloor(
     .sort((a, b) => steps(a) - steps(b) || shift(a) - shift(b))[0];
 }
 
+/** Erdgeschoss eines Gebäudes oder das Stockwerk, das ihm am nächsten liegt. */
+export const groundOf = (floors: readonly Zone[]): Zone | undefined =>
+  [...floors].sort(
+    (a, b) => Math.abs(a.level ?? 0) - Math.abs(b.level ?? 0),
+  )[0];
+
 /** Vorgabe für den Namen eines Stockwerks. */
 export const floorName = (level: number) =>
   level === 0
@@ -141,8 +170,9 @@ const LANES = 12;
 
 /**
  * Leitungswege durch Flur und Steigschacht (B-4): Zwischenpunkte je Kante, deren
- * Enden in verschiedenen Räumen oder Stockwerken liegen. Kanten mit eigenen
- * Gelenkpunkten (FR-23) und Geräte außerhalb eines Stockwerks bleiben ohne Weg.
+ * Enden in verschiedenen Räumen oder Stockwerken liegen. Aus einem Gebäude hinaus
+ * führt der Hausanschluss im Erdgeschoss (B-19). Kanten mit eigenen Gelenkpunkten
+ * (FR-23) und Geräte außerhalb eines Stockwerks bleiben ohne Weg.
  */
 export function corridorPaths(
   t: Pick<Topology, "nodes" | "edges" | "zones">,
@@ -155,27 +185,51 @@ export function corridorPaths(
       const c = centerOf(n, size);
       const zone = (kind: Zone["kind"]) =>
         t.zones.find((z) => z.kind === kind && holds(z.area, c));
-      return [n.id, { x: c.x, floor: zone("stockwerk"), room: zone("raum") }];
+      const floor = zone("stockwerk");
+      const building = floor && buildingOf(floor.area, t.zones);
+      return [n.id, { x: c.x, floor, building, room: zone("raum") }];
     }),
   );
   for (const e of t.edges) {
     const a = at.get(e.ends[0].node);
     const b = at.get(e.ends[1].node);
-    if (e.waypoints?.length || !a?.floor || !b?.floor) continue;
-    if (a.floor === b.floor && a.room === b.room) continue;
+    if (e.waypoints?.length || !a || !b) continue;
     const lane = paths.size % LANES;
     const y = ({ area }: Zone) => area.y + area.h - 18 - lane * 4;
     const x = ({ area }: Zone) => area.x + area.w - 20 - lane * 7;
-    paths.set(e.id, [
-      { x: a.x, y: y(a.floor) },
-      ...(a.floor === b.floor
+    /** Vom Gerät durch den Flur und den Schacht nach `floor`. */
+    const via = (from: { x: number; floor: Zone }, floor: Zone): Point[] => [
+      { x: from.x, y: y(from.floor) },
+      ...(from.floor === floor
         ? []
         : [
-            { x: x(a.floor), y: y(a.floor) },
-            { x: x(b.floor), y: y(b.floor) },
+            { x: x(from.floor), y: y(from.floor) },
+            { x: x(floor), y: y(floor) },
           ]),
-      { x: b.x, y: y(b.floor) },
-    ]);
+    ];
+    /** Aus dem Gebäude hinaus, auf der Seite des Ziels (B-19). */
+    const out = (from: NonNullable<typeof a>, to: { x: number }): Point[] => {
+      const { floor, building } = from;
+      const ground = floor && groundOf(floorsWith(floor.area, t.zones));
+      if (!floor || !building || !ground) return [];
+      const { area } = building;
+      const right = to.x > area.x + area.w / 2;
+      return [
+        ...via({ x: from.x, floor }, ground),
+        { x: right ? area.x + area.w : area.x, y: y(ground) },
+      ];
+    };
+    let path: Point[];
+    if (a.building !== b.building)
+      path = [...out(a, b), ...out(b, a).reverse()];
+    else if (!a.floor || !b.floor) continue;
+    else if (a.floor === b.floor && a.room === b.room) continue;
+    else
+      path = [
+        ...via({ x: a.x, floor: a.floor }, b.floor),
+        { x: b.x, y: y(b.floor) },
+      ];
+    if (path.length > 0) paths.set(e.id, path);
   }
   return paths;
 }

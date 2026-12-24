@@ -51,8 +51,8 @@ import {
   autoGap,
   containedNodes,
   containedZones,
-  floorOf,
   floorsOf,
+  placeOf,
   stackOf,
 } from "../engine/zones";
 import { DRAG_TYPE, NODE_SIZE, categoryColor } from "./deviceStyle";
@@ -193,7 +193,7 @@ export function Canvas() {
     () => toFlow(topology, catalog, selection, drag),
     [topology, catalog, selection, drag],
   );
-  // Grundriss (B-7): nur das gewählte Stockwerk mit seinen Räumen und Geräten
+  // Grundriss (B-7, B-18): nur das gewählte Stockwerk oder Gebäude mit seinem Inhalt
   const floor = topology.zones.find((z) => z.id === view.floor);
   const onFloor = useMemo(
     () =>
@@ -226,7 +226,9 @@ export function Canvas() {
   useEffect(() => {
     const { view, setView } = useUi.getState();
     if (!simNode || !view.floor || view.iso) return;
-    const next = floorOf(simNode, shownTopology(), NODE_SIZE);
+    const t = shownTopology();
+    const shown = t.zones.find((z) => z.id === view.floor);
+    const next = placeOf(simNode, shown, t, NODE_SIZE);
     if (next && next.id !== view.floor) setView({ floor: next.id });
   }, [simNode]);
   // Gestapeltes Gebäude (B-9). Beim Zurückkippen liegt der Plan sofort wieder flach,

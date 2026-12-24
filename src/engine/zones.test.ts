@@ -12,6 +12,7 @@ import {
   floorsWith,
   mirrorZone,
   nextFloor,
+  placeOf,
   stackOf,
 } from "./zones";
 
@@ -317,5 +318,49 @@ describe("[B-17] Mehrere Gebäude", () => {
     expect(stack({ x: 10, y: 10 })).toMatchObject({ x: -300, y: 200 });
     expect(stack({ x: 3010, y: 510 })).toMatchObject({ x: 0, y: 0 });
     expect(stack({ x: 3010, y: 10 })).toMatchObject({ x: -300, y: 200 });
+  });
+
+  it("[B-19] führt Kabel aus dem Gebäude durch Schacht und Hausanschluss", () => {
+    const nodes = [
+      node("unten", 100, 600),
+      node("drüben", 3100, 600),
+      node("oben", 3100, 100),
+      node("netz", 2000, 0),
+      node("frei", 9100, 100),
+    ];
+    const edge = (from: string, to: string): Edge => ({
+      id: `${from}-${to}`,
+      ends: [
+        { node: from, port: "p" },
+        { node: to, port: "p" },
+      ],
+      fault: false,
+    });
+    const edges = [
+      edge("unten", "netz"),
+      edge("oben", "unten"),
+      edge("frei", "netz"),
+    ];
+    const paths = corridorPaths({ nodes, edges, zones }, size);
+    // UG: Flur, Schacht, im EG nach rechts hinaus
+    expect(paths.get("unten-netz")).toEqual([
+      { x: 150, y: 882 },
+      { x: 980, y: 882 },
+      { x: 980, y: 382 },
+      { x: 1100, y: 382 },
+    ]);
+    // Von Gebäude zu Gebäude: beide Hausanschlüsse, einander zugewandt
+    expect(paths.get("oben-unten")?.map((p) => p.x)).toEqual([
+      3150, 3973, 3973, 2900, 1100, 973, 973, 150,
+    ]);
+    // Ohne gezeichnetes Gebäude bleibt es bei der direkten Linie
+    expect(paths.has("frei-netz")).toBe(false);
+  });
+
+  it("[B-18] sucht beim gewählten Gebäude das Gebäude, sonst das Stockwerk", () => {
+    const t = { nodes: [node("pc", 3100, 100), node("frei", 2000, 0)], zones };
+    expect(placeOf("pc", a, t, size)?.id).toBe("b");
+    expect(placeOf("pc", aEg, t, size)?.id).toBe("b-og");
+    expect(placeOf("frei", a, t, size)).toBeUndefined();
   });
 });

@@ -26,7 +26,7 @@ export interface ViewSettings {
   minimap: boolean;
   /** Isometrische Ansicht (I-1): nur Darstellung, sperrt die Lagebearbeitung. */
   iso: boolean;
-  /** Grundriss (B-7): ID des einzeln gezeigten Stockwerks, `undefined` zeigt alle. */
+  /** Grundriss (B-7, B-18): ID des einzeln gezeigten Stockwerks oder Gebäudes, `undefined` zeigt alle. */
   floor: string | undefined;
   /** Abstand der Stockwerke in der isometrischen Ansicht (B-10), in Flusskoordinaten; `undefined` nach ihrer Tiefe (B-13). */
   floorGap: number | undefined;

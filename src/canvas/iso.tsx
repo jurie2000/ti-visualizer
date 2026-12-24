@@ -13,6 +13,7 @@ import { floorsOf, stackOf } from "../engine/zones";
 import type { Node as TopoNode, Point } from "../schema";
 import {
   ACCESS_SIZE,
+  BUILDING_NAME_HEIGHT,
   FLOOR_NAME_WIDTH,
   LINKS_WIDTH,
   NODE_SIZE,
@@ -179,7 +180,9 @@ export function useFit() {
     (options?: ViewportHelperFunctionOptions) => {
       const { iso, floor } = useUi.getState().view;
       const { zones } = shownTopology();
-      const area = zones.find((z) => z.id === floor)?.area;
+      const shownZone = zones.find((z) => z.id === floor);
+      const area = shownZone?.area;
+      const building = shownZone?.kind === "gebaeude";
       // Treppenhaus und Fahrstuhl ragen rechts über ihr Stockwerk hinaus (B-15)
       const access = zones.some((z) => z.access) ? ACCESS_SIZE : 0;
       let bounds: Rect;
@@ -204,12 +207,15 @@ export function useFit() {
           };
         } else bounds = isoBounds(getNodesBounds(shown));
       } else if (area) {
-        // Links steht der Name, rechts stehen die Verweise am Steigschacht (B-7, B-8)
+        // Links oder beim Gebäude oben steht der Name, rechts stehen die Verweise (B-7, B-8, B-18)
+        const [left, top] = building
+          ? [0, BUILDING_NAME_HEIGHT]
+          : [FLOOR_NAME_WIDTH, 0];
         bounds = {
-          x: area.x - FLOOR_NAME_WIDTH,
-          y: area.y,
-          width: FLOOR_NAME_WIDTH + area.w + access + LINKS_WIDTH,
-          height: area.h,
+          x: area.x - left,
+          y: area.y - top,
+          width: left + area.w + (building ? 0 : access) + LINKS_WIDTH,
+          height: top + area.h,
         };
       } else {
         void fitView({ padding: fitPadding(), ...options });

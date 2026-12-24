@@ -773,8 +773,10 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 
 **Auslegung (2026-11-26, Issue #254):** Mobiler Zugriff einer Hebamme. Das
 Dienst-Smartphone bietet die Aktionen der PS-App an. Reihenfolge:
-ZETA-Anmeldung (HSM-B), PoPP-Token beantragen, VSDM-2.0-Prüfung, ePA-Zugriff
-über das TI-Gateway, jede gesperrt, solange ihre Voraussetzung fehlt. Die SMC-B-Aktion
+ZETA-Anmeldung (HSM-B), PoPP-Token beantragen, ePA-Zugriff über das
+TI-Gateway, jede gesperrt, solange ihre Voraussetzung fehlt. Die
+VSDM-2.0-Prüfung gehört nicht dazu: gemSpec_VSDM_2 (A_26743) lässt die
+Geburtshilfe nicht zu (Auslegung 2026-12-24, Issue #360). Die SMC-B-Aktion
 `zeta-anmelden` bleibt, beide melden sich ohne IDP direkt am ZETA Guard an (Issue #323).
 Das HSM-B ist eine Karte (Kartenart `hsmb`, K-10) im TI-Gateway, einer
 Software zugeordnet. Es ersetzt die SMC-B bei der ZETA-Anmeldung und beim ePA-Zugriff
@@ -846,6 +848,15 @@ Wirklichkeit ein abgerufenes Rezept voraus, das Modell merkt sich das nicht
 | Dokument in die ePA hochladen / einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gematik Pflege-FAQ, gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA |
 | KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM | `kim` | gematik Pflege-FAQ, gemSpec_CM_KOMLE |
 | KIM-Nachricht abholen | wie Senden, dazu KIM-Nachricht eines anderen Absenders | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
+| ZETA-Anmeldung (HSM-B) | wie in 6.2 | `zetaHsmb` | gemSpec_ZETA (Kap. 5.12.2.5), gemSpec_PoPP_Service (AF_10402) |
+| PoPP-Token beantragen (eGK) | wie in 6.2 | `popp` | gemSpec_PoPP_Service (plausibel) |
+| ePA-Zugriff über TI-Gateway (PoPP) | wie in 6.2 | `epaGateway` | gemSpec_Aktensystem_ePAfueralle (A_23941-01), gemILF_PS_ePA (plausibel) |
+
+Auslegung (2026-12-24, Issue #362): Der ambulante Pflegedienst greift beim
+Hausbesuch mit HSM-B und PoPP-Token auf die ePA zu. Den Token bekommt jede
+Einrichtung mit SM(C)-B (gemPolicy_ZETA_PoPP Kap. 2.1.1), die Befugnis der Pflege
+gilt 90 Tage. Eine VSDM-2.0-Prüfung bietet die Pflege-Software nicht an, weil
+gemSpec_VSDM_2 (A_26743) die Pflege nicht zulässt. Status: plausibel.
 
 ### 6.5 Kartenterminals, CardLink und TI-Messenger-Client
 
@@ -1274,13 +1285,19 @@ Grundlage ist das Mockup, Abweichungen sind markiert.
 
 | Preset | Name im Mockup | Geräte | Karten | Abweichung vom Mockup |
 |---|---|---|---|---|
-| Arztpraxis | Arztpraxis Dr. Behrens | 1 PC mit 1 PVS (AP-1), 2 eHealth-KT (beide AP-1), 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP | KT 1: SMC-B, **HBA**. KT 2: eGK. Beide am Arbeitsplatz des PC | HBA ergänzt (sonst kein eRezept). Router ergänzt (Weg ins Internet, P-33). TI-Messenger-Client ergänzt und direkt am TI-Messenger-FD statt am VPN |
+| Arztpraxis | Arztpraxis Dr. Behrens | 1 PC mit 1 PVS (AP-1), 2 eHealth-KT (beide AP-1), 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 TI-Messenger-Client, 1 KIM-Clientmodul. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse | KT 1: SMC-B, **HBA**. KT 2: eGK. Beide am Arbeitsplatz des PC | HBA ergänzt (sonst kein eRezept). Router ergänzt (Weg ins Internet, P-33). TI-Messenger-Client ergänzt und direkt am TI-Messenger-FD statt am VPN. KIM-Clientmodul, Zentrales Netz mit VZD und Krankenkasse ergänzt, damit KIM und eAU laufen (#359) |
 | Apotheke | Apotheke am Markt | 1 PC mit 1 AVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 CardLink. Dienste: **VSDM**, E-Rezept, **ePA**, IDP | KT: SMC-B, eGK | VSDM ergänzt (Prüfungsnachweis), ePA ergänzt (Medikationsliste), Router und CardLink ergänzt |
-| Krankenhaus | Kreiskrankenhaus Nord, TI 2.0 | 1 Server mit 1 KIS, 2 Arbeitsplatz-PCs (AP-1, AP-2), 2 eHealth-KT (je ein Arbeitsplatz), 2 Switches, **1 Router**, 1 TI-Gateway, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP | KT 1: eGK, SMC-B, HBA. KT 2: HBA, eGK, SMC-B | ein Router statt zwei (V-20). TI-Gateway am Router (LAN) ohne VPN-Zugangsdienst, direkt an den Diensten (#241). TI-Messenger-Client ergänzt. Zeigt das TI-Gateway statt Konnektor (X-1). Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213) |
-| Klinikum | Klinikum St. Anna | 3 Server (je einer für KIS, RIS und LIS), 6 Arbeitsplatz-PCs, 1 Visite-Tablet (AP-1 bis AP-7), 7 eHealth-KT (eines je Arbeitsplatz), 6 Switches, 1 Access Point, 1 Router, 1 TI-Gateway, 1 TI-Messenger-Client. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP. Zonen: Notaufnahme, Station Innere (WLAN), Radiologie, Labor | je KT eGK, HBA, SMC-B | Das TI-Gateway hängt per LAN am Router und direkt an den Diensten, ohne VPN-Zugangsdienst (#241). TI-Messenger-Client ergänzt. Je Arbeitsplatz ein KT ergänzt (4 neue) und Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213) |
-| Praxis TI 2.0 | Praxis, TI 2.0 im Parallelbetrieb | 1 PC (AP-1) mit 1 PVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway (LAN an Router und Cloud), Cloud. Dienste: VSDM (TI 1.0), ZETA, PoPP, VSDM 2 (TI 2.0). Vier Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset, im Editor gebaut (#244). `simDate` und ZETA-Token auf 2026-11-01 gesetzt |
-| Hebamme mobil | Hebamme, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 PVS, Internet, 1 TI-Gateway (nur WAN, HSM-B für das PVS), ePA und IDP (am TI-Gateway), ZETA Guard, PoPP-Service, VSDM 2.0. Drei Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#254). Ohne Token, `simDate` 2026-11-01 |
+| Krankenhaus | Kreiskrankenhaus Nord mit TI-Gateway | 1 Server mit 1 KIS, 2 Arbeitsplatz-PCs (AP-1, AP-2), 2 eHealth-KT (je ein Arbeitsplatz), 2 Switches, **1 Router**, 1 TI-Gateway, 1 TI-Messenger-Client, 1 KIM-Clientmodul. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse | KT 1: eGK, SMC-B, HBA. KT 2: HBA, eGK, SMC-B | ein Router statt zwei (V-20). TI-Gateway am Router (LAN) ohne VPN-Zugangsdienst, direkt an den Diensten (#241). TI-Messenger-Client ergänzt. Zeigt das TI-Gateway statt Konnektor (X-1). Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213). KIM-Clientmodul, Zentrales Netz mit VZD und Krankenkasse ergänzt, damit KIM und eAU laufen (#359) |
+| Klinikum | Klinikum St. Anna | 3 Server (je einer für KIS, RIS und LIS), 6 Arbeitsplatz-PCs, 1 Visite-Tablet (AP-1 bis AP-7), 7 eHealth-KT (eines je Arbeitsplatz), 6 Switches, 1 Access Point, 1 Router, 1 TI-Gateway, 1 TI-Messenger-Client, 1 KIM-Clientmodul. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Zonen: Notaufnahme, Station Innere (WLAN), Radiologie, Labor | je KT eGK, HBA, SMC-B | Das TI-Gateway hängt per LAN am Router und direkt an den Diensten, ohne VPN-Zugangsdienst (#241). TI-Messenger-Client ergänzt. Je Arbeitsplatz ein KT ergänzt (4 neue) und Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213). KIM-Clientmodul, Zentrales Netz mit VZD und Krankenkasse ergänzt, damit KIM und eAU laufen (#359) |
+| Pflege mobil | Ambulante Pflege, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 Pflege-Software, 1 KIM-Clientmodul, Internet, 1 TI-Gateway (nur WAN, HSM-B für die Pflege-Software), KIM, ePA und IDP (am TI-Gateway), Zentrales Netz mit VZD, ZETA Guard, PoPP-Service. Vier Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#362). Ohne Token, `simDate` 2026-11-01 |
+| Praxis TI 2.0 | Praxis, TI 2.0 im Parallelbetrieb | 1 PC (AP-1) mit 1 PVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway (LAN an Router und Cloud), Cloud. Dienste: VSDM, E-Rezept, ePA, IDP (TI 1.0), ZETA, PoPP, VSDM 2 (TI 2.0). Vier Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset, im Editor gebaut (#244). `simDate` und ZETA-Token auf 2026-11-01 gesetzt. E-Rezept, ePA und IDP ergänzt (#359) |
+| Hebamme mobil | Hebamme, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 PVS, Internet, 1 TI-Gateway (nur WAN, HSM-B für das PVS), ePA und IDP (am TI-Gateway), ZETA Guard, PoPP-Service. Drei Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#254). Ohne VSDM 2.0, weil die Geburtshilfe dafür nicht zugelassen ist (gemSpec_VSDM_2 A_26743, #360). Ohne Token, `simDate` 2026-11-01 |
 | KIM Hebamme–Krankenhaus | KIM: Hebamme und Krankenhaus | Hebamme: 1 Dienst-Smartphone mit 1 PVS, 1 KIM-Clientmodul (am PVS), Internet. Rechenzentrum: 1 TI-Gateway (WAN am Internet, HSM-B für das PVS). Krankenhaus: 1 PC (AP-1), 1 KT (SMC-B), 1 Switch, 1 Router (WAN am Internet), 1 Server mit KIS, 1 KIM-Clientmodul (am KIS). TI: KIM-Fachdienst am TI-Gateway, Zentrales Netz mit VZD. Vier Zonen. Nur in der Bibliothek | SMC-B im KT, HSM-B im TI-Gateway, eGK im Smartphone (NFC) | kein Mockup-Preset (#256). Ohne Token und Nachricht, `simDate` 2026-11-01 |
+| MVZ | MVZ Stadtmitte, Cloud-PVS | Zwei Standorte mit je 1 PC (AP-1, AP-2), 1 eHealth-KT, 1 Switch, 1 Router. Internet. Rechenzentrum: 1 Cloud-Server mit 1 PVS, 1 KIM-Clientmodul, 1 TI-Gateway (LAN am Cloud-Server, WAN am Internet). Dienste: VSDM, E-Rezept, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Vier Zonen. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#361). Beide KT sind mit dem TI-Gateway gepairt |
+| Pflegeheim | Pflegeheim Lindenhof | 1 PC (AP-1) mit 1 Pflege-Software, 1 KIM-Clientmodul, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway. Dienste: VSDM, KIM, ePA, IDP. Zentrales Netz mit VZD. Zwei Zonen. Nur in der Bibliothek | KT: eGK, SMC-B | kein Mockup-Preset (#361). VSDM dient nur als Nachweis für die ePA-Befugnis (plausibel) |
+| Reha-Klinik | Reha-Klinik Seeblick | 1 Server mit 1 KIS, 1 PC (AP-1), 1 KIM-Clientmodul, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway. Dienste: VSDM, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Zwei Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset (#361). VSDM 1.0 ist plausibel, VSDM 2.0 nicht zugelassen (Auslegung unten) |
+| Uniklinik | Universitätsklinikum, On-Premises | Zwei Bereiche mit je 1 PC (AP-1, AP-2), 1 eHealth-KT, 1 Switch. Eigenes Rechenzentrum: 1 Switch, 2 Server (KIS, RIS), 1 KIM-Clientmodul, 1 Router, 1 TI-Gateway mit der Beschriftung „Highspeed-Konnektor (Eigenbetrieb)“. Dienste: VSDM, E-Rezept, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Vier Zonen. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#361). TI-Gateway statt Highspeed-Konnektor (Auslegung unten) |
+| Apotheke TI 2.0 | Apotheke, E-Rezept mit PoPP (TI 2.0) | 1 PC (AP-1) mit 1 AVS, 1 Standardkartenleser, 1 eHealth-KT, 1 Switch, 1 Router, Internet, 1 TI-Gateway. Dienste: E-Rezept, ePA, IDP (TI 1.0), ZETA, PoPP (TI 2.0). Drei Zonen. Nur in der Bibliothek | Leser: eGK. KT: SMC-B | kein Mockup-Preset (#361). Ohne Token |
 
 Auslegung (2026-11-21, #225), Startansicht und Bibliothek: Die Startansicht
 zeigt „Leer starten“, die ersten drei Presets aus `presets.json` und die
@@ -1294,6 +1311,18 @@ eine Aktion ohne Problem durchlief, eine Aktion an einem Gerät gesperrt ist,
 eine Prüfregel anschlägt oder eine Prüfregel nicht mehr anschlägt. Der Haken
 bleibt bis zum nächsten Öffnen und wird nicht gespeichert. Die CI prüft, dass
 beim Öffnen nichts erledigt ist und alle Aufgaben der Reihe nach lösbar sind.
+
+Auslegung (2026-12-24, Issue #361), Reha-Klinik: VSDM 2.0 ist nur für die
+Einrichtungsarten in gemSpec_VSDM_2 (A_26743) zugelassen, Vorsorge und
+Rehabilitation fehlen dort. VSDM 1.0 gilt als plausibel: Die SMC-B der Reha hat
+dasselbe Zugriffsprofil wie die des Krankenhauses (gemSpec_PKI, CHAT.2A),
+gemSysL_VSDM nennt Reha-Einrichtungen aber nicht ausdrücklich.
+
+Auslegung (2026-12-24, Issue #361), Uniklinik: Ein Krankenhaus darf den
+Highspeed-Konnektor als Ausnahme zur Eigennutzung selbst betreiben
+(gemF_Highspeed-Konnektor Kap. 4.2.2, A_24073). Er hat im Katalog kein eigenes
+Gerät (#211), daher steht das TI-Gateway für ihn. In Wirklichkeit entfallen das
+Zugangsmodul und sein VPN. Status: Vereinfachung.
 
 Quelle: Mockup (`design/mockup/TI Visualizer.dc.html`, `PRESETS`). Belege
 für die einzelnen Verbindungen siehe Abschnitt 4.2.

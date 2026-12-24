@@ -53,18 +53,23 @@ describe("Dienst-Smartphone (#254)", () => {
     expect(fehler.map((f) => f.id)).toEqual([]);
   });
 
+  // gemSpec_VSDM_2 A_26743: Geburtshilfe steht nicht in der Liste der erlaubten Einrichtungen
+  it("[#360] das Preset bietet der Hebamme kein VSDM 2.0 an", () => {
+    expect(preset.nodes.map((n) => n.type)).not.toContain("vsdm2");
+    expect(run(preset, "vsdm2-pruefen").enabled).toBe(false);
+  });
+
   it.each(["simple", "advanced"] as const)(
-    "Aktionsfolge im Modus %s: HSM-B, Access Token, PoPP-Token, VSDM 2.0 und ePA, wie der Player sie ausführt",
+    "Aktionsfolge im Modus %s: HSM-B, Access Token, PoPP-Token und ePA, wie der Player sie ausführt",
     (mode) => {
       let t = preset;
       const folge = [
         "zeta-anmelden-hsmb",
         "popp-token-beantragen",
-        "vsdm2-pruefen",
         "epa-gateway",
       ];
-      // Vor den Token sind VSDM 2.0 und ePA gesperrt, die beiden Token-Aktionen offen
-      expect(run(t, "vsdm2-pruefen", mode).disabledReason).toContain(
+      // Die Token bauen aufeinander auf: erst ZETA, dann PoPP, dann ePA
+      expect(run(t, "popp-token-beantragen", mode).disabledReason).toContain(
         "ZETA-Token",
       );
       expect(run(t, "epa-gateway", mode).disabledReason).toContain(
@@ -396,14 +401,14 @@ describe("Dienst-Smartphone (#254)", () => {
 
   it("ein PoPP-Token einer fremden eGK genügt nicht", () => {
     const t = tokens(preset, { zeta: preset.simDate, popp: ["egk-9"] });
-    expect(run(t, "vsdm2-pruefen").disabledReason).toBe(
+    expect(run(t, "epa-gateway").disabledReason).toBe(
       "Kein PoPP-Token für diese eGK ausgestellt.",
     );
   });
 
-  it("ein abgelaufener ZETA-Token sperrt VSDM 2.0", () => {
+  it("ein abgelaufener ZETA-Token sperrt den PoPP-Token", () => {
     const t = tokens(preset, { zeta: "2026-10-31", popp: ["egk-1"] });
-    expect(run(t, "vsdm2-pruefen")).toMatchObject({
+    expect(run(t, "popp-token-beantragen")).toMatchObject({
       enabled: false,
       disabledReason: "Kein gültiger ZETA-Token für diesen Simulationstag.",
     });
@@ -415,7 +420,7 @@ describe("Dienst-Smartphone (#254)", () => {
     ).toBe("Das TI-Gateway mit HSM-B ist nicht erreichbar.");
   });
 
-  it("ohne Internetkante sind alle vier Aktionen gesperrt", () => {
+  it("ohne Internetkante sind alle drei Aktionen gesperrt", () => {
     const t = {
       ...cutAt(preset, "mobil-1"),
       tokens: { zeta: preset.simDate, popp: ["egk-1"] },
@@ -423,7 +428,6 @@ describe("Dienst-Smartphone (#254)", () => {
     for (const id of [
       "zeta-anmelden-hsmb",
       "popp-token-beantragen",
-      "vsdm2-pruefen",
       "epa-gateway",
     ])
       expect(run(withEgk(t, "egk-1"), id).enabled, id).toBe(false);
@@ -567,5 +571,46 @@ describe("Dienst-Smartphone (#254)", () => {
     )[1];
     expect(egkSchritt?.nodes).toEqual([]);
     expect(egkSchritt?.problem).toEqual({ kind: "fehlt" });
+  });
+});
+
+describe("Ambulante Pflege mobil (#362)", () => {
+  const pflege = catalog.presets.find((p) => p.id === "pflege-mobil")
+    ?.topology as Topology;
+
+  it.each(["simple", "advanced"] as const)(
+    "im Modus %s laufen KIM, ZETA-Anmeldung, PoPP-Token und ePA nacheinander durch",
+    (mode) => {
+      expect(
+        runChecks(pflege, mode, catalog)
+          .filter((f) => f.severity !== "Hinweis")
+          .map((f) => f.id),
+      ).toEqual([]);
+      let t = pflege;
+      expect(run(t, "epa-gateway", mode).enabled).toBe(false);
+      for (const id of [
+        "kim-senden",
+        "zeta-anmelden-hsmb",
+        "popp-token-beantragen",
+        "epa-gateway",
+      ]) {
+        const mobil = node(t, "mobil-1");
+        const a = run(t, id, mode);
+        expect(a.enabled, `${id}: ${a.disabledReason ?? ""}`).toBe(true);
+        const steps = bindFlow(flowOf(actionOf(id).flow), mobil, t, catalog);
+        expect(steps.filter((s) => s.problem).map((s) => s.label)).toEqual([]);
+        const { issues } = actionOf(id);
+        if (issues) t = issueToken(issues, mobil, t, catalog);
+      }
+    },
+  );
+
+  // gemSpec_VSDM_2 A_26743: Pflege steht nicht in der Liste der erlaubten Einrichtungen
+  it("die Pflege-Software bietet keine VSDM-2.0-Prüfung an", () => {
+    expect(
+      availableActions(node(pflege, "mobil-1"), pflege, catalog).map(
+        (a) => a.id,
+      ),
+    ).not.toContain("vsdm2-pruefen");
   });
 });

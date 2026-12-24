@@ -107,11 +107,17 @@ describe("Verbindungsart einer Kante (Regelwerk 3)", () => {
         if (other.node?.type !== "zentral") hits[id] = (hits[id] ?? 0) + 1;
       }
     expect(hits).toEqual({
-      "praxis-parallel": 1,
+      "praxis-parallel": 4,
       krankenhaus: 5,
       klinikum: 5,
       "hebamme-mobil": 2,
+      "pflege-mobil": 3,
       "kim-hebamme-krankenhaus": 1,
+      "mvz-cloud": 5,
+      pflegeheim: 4,
+      "reha-klinik": 4,
+      uniklinik: 5,
+      "apotheke-popp": 3,
     });
   });
   it("[#241] TI-Gateway am Zentralen Netz ergibt TCP", () => {

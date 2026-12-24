@@ -95,6 +95,11 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
   test("ausgegraute Aktion bleibt sichtbar mit Begründung und wird ausführbar (FR-7)", async ({
     page,
   }) => {
+    // Das Preset hat ein KIM-Clientmodul (#359); ohne das Gerät ist die Aktion gesperrt
+    await gerät(page, "kimcm1").click();
+    await page.keyboard.press("Delete");
+    await expect(gerät(page, "kimcm1")).toHaveCount(0);
+
     await menüAn(page, "pc1");
     const kim = eintrag(page, "KIM-Nachricht senden");
     await expect(kim).toHaveAttribute("aria-disabled", "true");

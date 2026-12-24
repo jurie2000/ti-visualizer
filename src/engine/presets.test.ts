@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { loadCatalog, type Selector, type Topology } from "../schema";
+import { availableActions, issueToken } from "./actions";
 import { plugCard } from "./cards";
 import { runChecks } from "./checks";
 import { autoPorts, validateConnection } from "./rules";
+import { bindFlow } from "./simulation";
 
 const catalog = loadCatalog();
 
@@ -22,7 +24,13 @@ describe("Presets (Regelwerk 13)", () => {
       "klinikum",
       "praxis-parallel",
       "hebamme-mobil",
+      "pflege-mobil",
       "kim-hebamme-krankenhaus",
+      "mvz-cloud",
+      "pflegeheim",
+      "reha-klinik",
+      "uniklinik",
+      "apotheke-popp",
     ]);
     for (const { id, topology } of catalog.presets) {
       expect(topology.simDate, id).toBe("2026-11-01");
@@ -54,7 +62,7 @@ describe("Presets (Regelwerk 13)", () => {
       .filter((x) => x.node === "gw1")
       .map((x) => x.port)
       .sort();
-    expect(ports).toEqual(["lan", "ti", "ti", "ti", "ti", "ti"]);
+    expect(ports).toEqual(["lan", "ti", "ti", "ti", "ti", "ti", "ti"]);
   });
 
   it("[#241] Krankenhaus und Klinikum: Gateway am Router, ohne VPN-Zugangsdienst, direkt an den Diensten", () => {
@@ -103,6 +111,99 @@ describe("Presets (Regelwerk 13)", () => {
       (f) => f.severity === "Fehler",
     );
     expect(found.map((f) => f.id)).toEqual([]);
+  });
+
+  const epa = "befund-epa-hochladen";
+  const kim = ["kim-senden", "earztbrief-kim"];
+  it.each<[string, string[], string[]]>([
+    [
+      "mvz-cloud",
+      ["pc1", "pc2"],
+      ["erezept-ausstellen", "eau-senden", ...kim, epa],
+    ],
+    ["pflegeheim", ["pc1"], ["kim-senden", "epa-dokument-pflege"]],
+    ["reha-klinik", ["pc1"], [...kim, epa, "vsdm-pruefen"]],
+    [
+      "uniklinik",
+      ["pc1", "pc2"],
+      ["erezept-ausstellen", "eau-senden", ...kim, epa],
+    ],
+    // Reihenfolge zählt: jede Aktion stellt den Token für die nächste aus
+    [
+      "apotheke-popp",
+      ["pc1"],
+      ["zeta-anmelden", "popp-token-beantragen", "erezept-popp-einloesen"],
+    ],
+  ])(
+    "[#361] %s: Aktionen aus der Beschreibung laufen durch, keine Fehler oder Warnungen",
+    (id, arbeitsplaetze, aktionen) => {
+      const preset = catalog.presets.find((p) => p.id === id)?.topology;
+      if (!preset) throw new Error(`Preset ${id} fehlt`);
+      expect(
+        runChecks(preset, "advanced", catalog)
+          .filter((f) => f.severity !== "Hinweis")
+          .map((f) => f.id),
+      ).toEqual([]);
+      for (const ap of arbeitsplaetze) {
+        let t: Topology = preset;
+        for (const aktion of aktionen) {
+          const pc = t.nodes.find((n) => n.id === ap);
+          const def = catalog.actions.find((a) => a.id === aktion);
+          const flow = catalog.flows.find((f) => f.id === def?.flow);
+          if (!pc || !flow) throw new Error(`${ap} oder ${aktion} fehlt`);
+          const a = availableActions(pc, t, catalog, "advanced").find(
+            (x) => x.id === aktion,
+          );
+          expect(a?.disabledReason, `${ap} ${aktion}`).toBeUndefined();
+          expect(a?.enabled, `${ap} ${aktion}`).toBe(true);
+          expect(
+            bindFlow(flow, pc, t, catalog, a?.terminal)
+              .filter((s) => s.problem)
+              .map((s) => s.label),
+            `${ap} ${aktion}`,
+          ).toEqual([]);
+          if (def?.issues)
+            t = issueToken(def.issues, pc, t, catalog, a?.terminal);
+        }
+      }
+    },
+  );
+
+  it("[#359] KIM und eAU laufen in Praxis, Krankenhaus und Klinikum, E-Rezept und ePA im Parallelbetrieb", () => {
+    const kim = ["eau-senden", "earztbrief-kim", "kim-senden"];
+    const soll: [string, string, string[]][] = [
+      ["praxis", "pc1", kim],
+      ["krankenhaus", "pc1", kim],
+      ["klinikum", "na_pc", kim],
+      [
+        "praxis-parallel",
+        "pc-1",
+        ["erezept-ausstellen", "befund-epa-hochladen", "vsdm2-pruefen"],
+      ],
+    ];
+    for (const [id, pc, aktionen] of soll) {
+      const t = catalog.presets.find((p) => p.id === id)?.topology;
+      const node = t?.nodes.find((n) => n.id === pc);
+      if (!t || !node) throw new Error(`${id}: ${pc} fehlt`);
+      const offen = availableActions(node, t, catalog)
+        .filter((a) => a.enabled)
+        .map((a) => a.id);
+      expect(offen, id).toEqual(expect.arrayContaining(aktionen));
+    }
+  });
+
+  it("[#359] keiner ausführbaren Aktion fehlt ein Gerät", () => {
+    for (const { id, topology: t } of catalog.presets)
+      for (const n of t.nodes)
+        for (const a of availableActions(n, t, catalog)) {
+          const flow = catalog.actions.find((x) => x.id === a.id)?.flow;
+          const f = catalog.flows.find((x) => x.id === flow);
+          if (!a.enabled || !f) continue;
+          const fehlt = bindFlow(f, n, t, catalog, a.terminal)
+            .filter((s) => s.problem?.kind === "fehlt")
+            .map((s) => s.label);
+          expect(fehlt, `${id}: ${n.id} ${a.id}`).toEqual([]);
+        }
   });
 
   it("[P-34] kein Preset löst P-34 aus", () => {

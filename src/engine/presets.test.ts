@@ -61,7 +61,7 @@ describe("Presets (Regelwerk 13)", () => {
       .filter((x) => x.node === "gw1")
       .map((x) => x.port)
       .sort();
-    expect(ports).toEqual(["lan", "ti", "ti", "ti", "ti", "ti"]);
+    expect(ports).toEqual(["lan", "ti", "ti", "ti", "ti", "ti", "ti"]);
   });
 
   it("[#241] Krankenhaus und Klinikum: Gateway am Router, ohne VPN-Zugangsdienst, direkt an den Diensten", () => {
@@ -167,6 +167,43 @@ describe("Presets (Regelwerk 13)", () => {
       }
     },
   );
+
+  it("[#359] KIM und eAU laufen in Praxis, Krankenhaus und Klinikum, E-Rezept und ePA im Parallelbetrieb", () => {
+    const kim = ["eau-senden", "earztbrief-kim", "kim-senden"];
+    const soll: [string, string, string[]][] = [
+      ["praxis", "pc1", kim],
+      ["krankenhaus", "pc1", kim],
+      ["klinikum", "na_pc", kim],
+      [
+        "praxis-parallel",
+        "pc-1",
+        ["erezept-ausstellen", "befund-epa-hochladen", "vsdm2-pruefen"],
+      ],
+    ];
+    for (const [id, pc, aktionen] of soll) {
+      const t = catalog.presets.find((p) => p.id === id)?.topology;
+      const node = t?.nodes.find((n) => n.id === pc);
+      if (!t || !node) throw new Error(`${id}: ${pc} fehlt`);
+      const offen = availableActions(node, t, catalog)
+        .filter((a) => a.enabled)
+        .map((a) => a.id);
+      expect(offen, id).toEqual(expect.arrayContaining(aktionen));
+    }
+  });
+
+  it("[#359] keiner ausführbaren Aktion fehlt ein Gerät", () => {
+    for (const { id, topology: t } of catalog.presets)
+      for (const n of t.nodes)
+        for (const a of availableActions(n, t, catalog)) {
+          const flow = catalog.actions.find((x) => x.id === a.id)?.flow;
+          const f = catalog.flows.find((x) => x.id === flow);
+          if (!a.enabled || !f) continue;
+          const fehlt = bindFlow(f, n, t, catalog, a.terminal)
+            .filter((s) => s.problem?.kind === "fehlt")
+            .map((s) => s.label);
+          expect(fehlt, `${id}: ${n.id} ${a.id}`).toEqual([]);
+        }
+  });
 
   it("[P-34] kein Preset löst P-34 aus", () => {
     for (const { id, topology } of catalog.presets) {

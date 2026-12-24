@@ -4,7 +4,13 @@ import { NODE_SIZE } from "../canvas/deviceStyle";
 import { defaultConfig, workplaceLabel } from "../engine/config";
 import { plugCard, unplugCard, type CardKind } from "../engine/cards";
 import { autoPorts, validateConnection } from "../engine/rules";
-import { containedNodes, containedZones, floorName } from "../engine/zones";
+import { tileSize } from "../engine/layout";
+import {
+  containedNodes,
+  containedZones,
+  floorName,
+  mirrorZone,
+} from "../engine/zones";
 import { strip } from "../persistence";
 import type { ZoneTool } from "./uiStore";
 import {
@@ -13,6 +19,7 @@ import {
   LIMITS,
   type AnyCard,
   type Edge,
+  type Door,
   type Point,
   type Rect,
   type Tone,
@@ -79,6 +86,8 @@ interface TopologyState {
       kind?: ZoneKind | "zone";
       /** Ebene eines Stockwerks (B-2); ein Name aus der Vorgabe zieht mit. */
       level?: number;
+      /** Tür eines Raums (B-14). */
+      door?: Door;
       /** Eigener Beschreibungstext (leer löscht ihn, dann gilt die Standardbeschreibung). */
       description?: string;
       /** Verschieben mit den Geräten in der Zone. */
@@ -92,6 +101,8 @@ interface TopologyState {
   ) => ActionResult;
   /** Setzt die obere linke Ecke; mit `withContents` ziehen die Geräte in der Zone als ein Schritt mit, beim Stockwerk auch seine Räume (B-3). */
   moveZone: (id: string, to: Point) => void;
+  /** Spiegelt einen Raum samt Geräten oder den Inhalt eines Stockwerks (B-14); `x` vertauscht links und rechts. */
+  mirrorZone: (id: string, axis: "x" | "y") => void;
   /** Entfernt nur die Zone; mit `withContents` auch ihre Geräte und beim Stockwerk seine Räume (B-12). */
   removeZone: (id: string, withContents?: boolean) => void;
   /** Schaltet die Störung von Gerät oder Kante um. */
@@ -342,6 +353,7 @@ export const useTopology = create<TopologyState>((set, get) => {
         shape: oldShape,
         kind: oldKind,
         level: oldLevel,
+        door: oldDoor,
         ...rest
       } = zone;
       const newKind = patch.kind ?? oldKind;
@@ -354,6 +366,7 @@ export const useTopology = create<TopologyState>((set, get) => {
       if (level !== undefined && !Zone.shape.level.safeParse(level).success)
         return fail("Die Ebene muss eine ganze Zahl von -9 bis 99 sein.");
       // Der vorgegebene Name folgt der Ebene, ein eigener bleibt
+      const door = kind === "raum" ? (patch.door ?? oldDoor) : undefined;
       const auto =
         !oldLabel ||
         (oldLevel !== undefined && oldLabel === floorName(oldLevel));
@@ -372,6 +385,7 @@ export const useTopology = create<TopologyState>((set, get) => {
                 ...(keptShape && { shape: keptShape }),
                 ...(kind && { kind }),
                 ...(level !== undefined && { level }),
+                ...(door && { door }),
                 ...((withContents ?? oldWith ?? (kind && true)) !==
                   undefined && {
                   withContents: withContents ?? oldWith ?? true,
@@ -426,6 +440,17 @@ export const useTopology = create<TopologyState>((set, get) => {
             : n,
         ),
       });
+    },
+
+    mirrorZone: (id, axis) => {
+      const t = get().topology;
+      const zone = t.zones.find((z) => z.id === id);
+      if (!zone) return;
+      commit(
+        mirrorZone(t, zone, axis, NODE_SIZE, (n) =>
+          tileSize(n, catalog(), NODE_SIZE),
+        ),
+      );
     },
 
     removeZone: (id, withContents) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Edge, Node, Zone } from "../schema";
+import type { Edge, Node, Topology, Zone } from "../schema";
 import {
   autoGap,
   containedNodes,
@@ -8,6 +8,7 @@ import {
   floorName,
   floorOf,
   floorsOf,
+  mirrorZone,
   stackOf,
 } from "./zones";
 
@@ -172,5 +173,81 @@ describe("Räume und Stockwerke (B-2 bis B-4)", () => {
   it("[B-4] ohne Stockwerk gibt es keine Wege", () => {
     const t = { zones: [room("r1", 10, 10)], nodes, edges: [edge("a", "b")] };
     expect(corridorPaths(t, size).size).toBe(0);
+  });
+});
+
+describe("[B-14] Spiegeln", () => {
+  const room = (id: string, x: number, w: number): Zone => ({
+    id,
+    kind: "raum",
+    tone: "neutral",
+    area: { x, y: 20, w, h: 300 },
+  });
+  const floor: Zone = {
+    id: "eg",
+    kind: "stockwerk",
+    level: 0,
+    tone: "neutral",
+    area: { x: 0, y: 0, w: 1130, h: 400 },
+  };
+  const topology: Topology = {
+    name: "t",
+    description: "",
+    simDate: "2026-11-01",
+    zones: [floor, room("a", 20, 300), room("b", 340, 660)],
+    nodes: [
+      node("pc", 40, 60),
+      node("sw", 200, 60),
+      node("rt", 400, 60),
+      node("schacht", 1025, 60),
+    ],
+    edges: [
+      {
+        id: "e",
+        fault: false,
+        ends: [
+          { node: "pc", port: "p" },
+          { node: "sw", port: "p" },
+        ],
+        waypoints: [{ x: 100, y: 200 }],
+      },
+    ],
+  };
+  const mirror = (id: string, axis: "x" | "y", t = topology) => {
+    const zone = t.zones.find((z) => z.id === id);
+    if (!zone) throw new Error(id);
+    return mirrorZone(t, zone, axis, size, () => ({ width: 100, height: 80 }));
+  };
+  const at = (t: Topology, id: string) =>
+    t.nodes.find((n) => n.id === id)?.position;
+  const door = (t: Topology, id: string) =>
+    t.zones.find((z) => z.id === id)?.door;
+
+  it("ein Raum spiegelt Geräte, Gelenkpunkte und Tür, sonst nichts", () => {
+    const t = mirror("a", "x");
+    expect(at(t, "pc")).toEqual({ x: 200, y: 60 });
+    expect(at(t, "sw")).toEqual({ x: 40, y: 60 });
+    expect(at(t, "rt")).toEqual({ x: 400, y: 60 });
+    expect(t.edges[0]?.waypoints).toEqual([{ x: 240, y: 200 }]);
+    expect(door(t, "a")).toEqual({ side: "bottom", at: "start" });
+    expect(door(t, "b")).toBeUndefined();
+  });
+
+  it("senkrecht zählt die Höhe der Kachel, zweimal ergibt den Anfang", () => {
+    const t = mirror("a", "y");
+    // Raum 20 bis 320, Kachel 80 hoch
+    expect(at(t, "pc")).toEqual({ x: 40, y: 200 });
+    expect(door(t, "a")).toEqual({ side: "top", at: "end" });
+    const back = mirror("a", "y", t);
+    expect(back.nodes).toEqual(topology.nodes);
+    expect(back.edges).toEqual(topology.edges);
+  });
+
+  it("ein Stockwerk tauscht die Räume, der Steigschacht bleibt", () => {
+    const t = mirror("eg", "x");
+    expect(t.zones.map((z) => z.area.x)).toEqual([0, 700, 20]);
+    expect(at(t, "pc")).toEqual({ x: 880, y: 60 });
+    expect(at(t, "schacht")).toEqual({ x: 1025, y: 60 });
+    expect(door(t, "eg")).toBeUndefined();
   });
 });

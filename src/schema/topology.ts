@@ -34,6 +34,11 @@ export const Tone = z.enum(["sage", "accent", "neutral"]);
 export const ZoneShape = z.enum(["rect", "ellipse"]);
 /** Bauliche Art einer Zone (B-1); ohne Angabe eine einfache Zone, so bleiben ältere Dateien gültig. */
 export const ZoneKind = z.enum(["raum", "stockwerk"]);
+/** Tür eines Raums (B-14): Wand und Lage darauf, gezählt von links oder oben. Ohne Angabe unten rechts. */
+export const Door = z.object({
+  side: z.enum(["top", "right", "bottom", "left"]),
+  at: z.enum(["start", "middle", "end"]),
+});
 
 const Element = z.object({ id: key, label: text(LIMITS.name).optional() });
 
@@ -166,6 +171,7 @@ export const Zone = Element.extend({
   kind: ZoneKind.optional(),
   /** Ebene eines Stockwerks (B-2): 0 Erdgeschoss, negativ Untergeschoss. */
   level: z.int().min(-9).max(99).optional(),
+  door: Door.optional(),
   /** Verschieben nimmt die Geräte in der Zone mit (T-715); ohne Angabe bewegt es nur die Zone. */
   withContents: z.boolean().optional(),
   /** Eigener Text im Detailpanel; leer gilt die Standardbeschreibung (T-717). */
@@ -236,6 +242,7 @@ export type Rect = z.infer<typeof Rect>;
 export type Tone = z.infer<typeof Tone>;
 export type ZoneShape = z.infer<typeof ZoneShape>;
 export type ZoneKind = z.infer<typeof ZoneKind>;
+export type Door = z.infer<typeof Door>;
 export type Endpoint = z.infer<typeof Endpoint>;
 export type Card = z.infer<typeof Card>;
 export type PinCard = z.infer<typeof PinCard>;

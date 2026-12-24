@@ -31,7 +31,8 @@ Abschnitte: 1 Gerätetypen · 2 Anschlüsse · 3 Verbindungsarten ·
 4 Verbindungsregeln · 5 Karten · 6 Aktionen · 7 Abläufe ·
 8 Konfiguration · 9 Prüfregeln · 10 Herausforderungen (entfernt) · 11 Modus Einfach
 und Erweitert · 12 Offene Fragen · 13 Presets · 14 Linienführung ·
-15 Rückgängig-Leiste · 16 Isometrische Ansicht
+15 Rückgängig-Leiste · 16 Isometrische Ansicht (entfernt) ·
+17 Räume, Stockwerke und Gebäude · 18 3D-Ansicht
 
 ## 1. Gerätetypen
 
@@ -1420,26 +1421,9 @@ Neu 2026-11-15. Die Schritte-Historie (D25) hat ein eigenes Bedienfeld.
 
 Auslegung (2026-11-15): Kein neues Tastenkürzel (siehe Auslegung zu L-10).
 
-## 16. Isometrische Ansicht (Issue #259)
+## 16. Isometrische Ansicht (entfernt)
 
-Neu 2026-11-29. Ein Schalter zeigt die ganze Fläche isometrisch (Grundriss um 45° gedreht, Höhe halbiert). React Flow bleibt, Geräte, Zonen, Verbindungen, Gelenkpunkte, Beschriftungen und das Simulationspaket liegen in derselben Ebene und werden gemeinsam projiziert.
-
-| ID | Regel |
-|---|---|
-| I-1 | Der Schalter „Isometrische Ansicht“ steht im Ansicht-Panel, ist flüchtig wie die übrigen Ansicht-Schalter (T-713a), steht nicht in der Datei und ist beim Start aus. |
-| I-2 | Die Projektion ändert nur die Darstellung. Die Koordinaten in der Datei und im Speicher bleiben unverändert. |
-| I-3 | Beim Wechsel und bei „Übersicht“ wird die projizierte Fläche eingepasst, sodass nichts außerhalb liegt. |
-| I-4 | In der Ansicht ist die lageabhängige Bedienung gesperrt: Verschieben von Geräten und Zonen, Zonengröße ändern, Zone zeichnen, Gelenkpunkte, Verbinden per Ziehen, Taste V und Port-Liste, Ablegen aus der Palette, Einfügen (Strg+V), Aufziehen eines Bereichs, „Sortieren“. Detailpanel, Löschen, Rückgängig und die Simulation bleiben bedienbar. |
-| I-5 | Die Minimap entfällt in der Ansicht. Das Punkteraster bleibt flach. |
-| I-6 | Die Ebene kippt animiert (etwa 400 ms) und wird dabei eingepasst (I-3). Bei reduzierter Bewegung (App-Einstellung oder System) geschieht der Wechsel sofort. I-4 gilt, bis die Ebene wieder flach liegt. Erneutes Umschalten im Übergang kehrt ihn von der aktuellen Lage aus um. Wird die Topologie in der Ansicht ersetzt (anderes Beispiel, Datei öffnen), bleibt die Ansicht isometrisch, die Geräte erscheinen mit ihren Etiketten. Die Simulation läuft weiter. |
-| I-7 | Ein Gerät erscheint als Quader über seiner Kachel. Die Grundfläche ist ein Quadrat in der Mitte der Kachel (Würfel, kein flacher Quader), dort docken die Kanten an. Die Deckfläche trägt Kategoriefarbe und Kategorieform (`--shape`, `--radius`) und darauf das Icon, die Seitenflächen sind dunkler getönt. Flach bleibt die Darstellung unverändert. Die Quader werden nach Tiefe sortiert: Geräte mit größerem x+y liegen näher am Betrachter und darüber, Zonen bleiben dahinter. |
-| I-8 | Beschriftungen stehen aufrecht, nicht in die Ebene gekippt: Kurzname, Name und Marken (Auswahl, Störung, Karten, Ports, „Aktueller Schritt“) unter bzw. über dem Quader, der Zonenname an der oberen Ecke der Zone, Kantenlabels und das Simulationspaket. Die Beschriftung eines Geräts liegt als eigene Ebene über allen Quadern, kein Quader verdeckt sie. Die Port-Liste entfällt in dieser Ansicht (Platz), die Ports stehen weiter in der flachen Ansicht und im Detailbereich. |
-
-Auslegung (2026-11-29, Issue #262): „Fließend“ heißt eine animierte Kippung der Ebene, nicht ein Überblenden (von Justin im Issue bestätigt). Die Würfel-Optik der Geräte folgt in Issue #263.
-
-Auslegung (2026-11-29, Issue #263): Zylinder für Speicher, Größe nach Rolle und Nachrichtenkästen aus der Vorlage gehören nicht zu #263. Alle Geräte sind gleich große Quader, die Form der Deckfläche folgt der Kategorie.
-
-Auslegung (2026-11-29, Issue #263, Nachbesserung): Das Kriterium „ohne dass Elemente verdeckt sind“ (#259) gilt auch für Beschriftungen. Tiefensortierung allein reicht nicht, weil ein näherer Quader über dem Etikett des weiter hinten stehenden Geräts liegen kann; darum eigene Etikettebene und ohne Port-Liste.
+Die 3D-Ansicht (Abschnitt 18) ersetzt sie seit Issue #414. Die Regeln I-1 bis I-8 gelten nicht mehr.
 
 ## 17. Räume, Stockwerke und Gebäude (Issues #385 bis #389, #395 bis #398, #404, #408, #409, #415)
 
@@ -1455,15 +1439,15 @@ Neu 2026-12-24. Eine Zone kann ein Raum, ein Stockwerk oder ein Gebäude sein. A
 | B-6 | „Sortieren“ ist gesperrt, sobald es einen Raum oder ein Stockwerk gibt, weil es die Räume auflösen würde. |
 | B-7 | Gibt es ein Stockwerk, zeigt eine Leiste „Alle“ und die Stockwerke von oben nach unten. Ein gewähltes Stockwerk erscheint allein als Grundriss und füllt die Fläche. Wird ein Gerät oder eine Zone außerhalb gewählt oder ein Gerät außerhalb angelegt, wechselt die Ansicht dorthin. Die Wahl steht nicht in der Datei. |
 | B-8 | Im Grundriss enden Verbindungen zu anderen Stockwerken im Steigschacht. Daneben steht, zu welchem Gerät und Raum sie führen, ein Klick darauf öffnet dieses Stockwerk. Verbindungen aus dem Gebäude hinaus heißen „Außerhalb“, der Klick zeigt wieder alles. |
-| B-9 | In der isometrischen Ansicht liegen die Stockwerke nach ihrer Ebene übereinander, Stockwerke derselben Ebene nebeneinander. Räume haben hinten Wände, Stockwerke eine Bodenplatte. Verbindungen zwischen Stockwerken laufen senkrecht durch den Steigschacht. Das unterste Stockwerk und Geräte außerhalb bleiben liegen. Der Stapel ist nur Darstellung (I-2), ohne Stockwerk ändert sich nichts. Innerhalb eines Stockwerks gelten I-7 und I-8, ein höheres Stockwerk liegt über den tieferen. |
-| B-10 | In der isometrischen Ansicht bleibt ein gewähltes Stockwerk kräftig, alles andere tritt blass zurück und verliert seine Kantenlabels. Der Regler „Abstand“ an der Stockwerkleiste stellt den Abstand der Stockwerke ein. Er steht nicht in der Datei. |
-| B-11 | Läuft im Grundriss eine Simulation, zeigt die Ansicht das Stockwerk des Geräts, das das Paket zuletzt erreicht hat. Im Einzelschritt, am Ende und bei reduzierter Bewegung zählt das Ziel des Schritts. Außerhalb des Gebäudes bleibt das letzte Stockwerk stehen. Mit „Alle“ und in der isometrischen Ansicht ändert sich nichts. |
+| B-9 | Entfällt mit der isometrischen Ansicht (#414). In der 3D-Ansicht gilt R-2. |
+| B-10 | Entfällt mit der isometrischen Ansicht (#414). In der 3D-Ansicht gelten R-2 und R-5. |
+| B-11 | Läuft im Grundriss eine Simulation, zeigt die Ansicht das Stockwerk des Geräts, das das Paket zuletzt erreicht hat. Im Einzelschritt, am Ende und bei reduzierter Bewegung zählt das Ziel des Schritts. Außerhalb des Gebäudes bleibt das letzte Stockwerk stehen. Mit „Alle“ ändert sich nichts. In der 3D-Ansicht gilt dasselbe (R-9). |
 | B-12 | Entf oder Rücktaste, das Detailpanel und das Kontextmenü entfernen eine gewählte Zone, einen Raum oder ein Stockwerk. Die Geräte bleiben stehen. Raum und Stockwerk lassen sich auch „Samt Inhalt“ entfernen: mit ihren Geräten, deren Verbindungen und beim Stockwerk mit seinen Räumen. Jede Aktion ist ein Rückgängig-Schritt, während der Simulation ist sie gesperrt. |
-| B-13 | Im gestapelten Gebäude zeigt ein Gerät nur seinen Kurznamen. Name und Karten erscheinen, wenn das Gerät oder sein Stockwerk gewählt ist. Kantenlabels erscheinen nur bei Auswahl, bei Störung und im aktuellen Schritt der Simulation. Der Abstand richtet sich nach der Tiefe der Stockwerke, sodass keines das darunter verdeckt, bis der Regler ihn festlegt. |
-| B-14 | Die Tür eines Raums liegt auf einer der vier Wände, dort am Anfang, in der Mitte oder am Ende. Ohne Angabe liegt sie unten rechts. Ein Raum lässt sich waagerecht und senkrecht spiegeln, Tür, Geräte und Gelenkpunkte zwischen ihnen spiegeln mit. Ein Stockwerk lässt sich nur waagerecht spiegeln: Räume und Geräte tauschen die Seiten, Flur und Steigschacht bleiben. Spiegeln ist ein Rückgängig-Schritt und auch in der isometrischen Ansicht möglich. `door` ist ein optionales Feld, `schemaVersion` bleibt 1 (B-5). |
-| B-15 | Ein Gebäude hat optional ein Treppenhaus oder einen Fahrstuhl. Die Wahl steht im Detailpanel eines Stockwerks, gilt für alle Stockwerke des Gebäudes und für neue. Der Weg liegt rechts oben am Stockwerk neben dem Steigschacht, in der isometrischen Ansicht als Turm bis zum nächsten Stockwerk. Die Knöpfe ▲ und ▼ zeigen das nächste Stockwerk darüber oder darunter, wie die Stockwerkleiste (B-7). Kabel laufen nur durch den Steigschacht (B-4). `access` ist ein optionales Feld, `schemaVersion` bleibt 1 (B-5). |
+| B-13 | Entfällt mit der isometrischen Ansicht (#414). In der 3D-Ansicht gilt R-7. |
+| B-14 | Die Tür eines Raums liegt auf einer der vier Wände, dort am Anfang, in der Mitte oder am Ende. Ohne Angabe liegt sie unten rechts. Ein Raum lässt sich waagerecht und senkrecht spiegeln, Tür, Geräte und Gelenkpunkte zwischen ihnen spiegeln mit. Ein Stockwerk lässt sich nur waagerecht spiegeln: Räume und Geräte tauschen die Seiten, Flur und Steigschacht bleiben. Spiegeln ist ein Rückgängig-Schritt und auch in der 3D-Ansicht möglich. `door` ist ein optionales Feld, `schemaVersion` bleibt 1 (B-5). |
+| B-15 | Ein Gebäude hat optional ein Treppenhaus oder einen Fahrstuhl. Die Wahl steht im Detailpanel eines Stockwerks, gilt für alle Stockwerke des Gebäudes und für neue. Der Weg liegt rechts oben am Stockwerk neben dem Steigschacht, in der 3D-Ansicht als Turm bis zum nächsten Stockwerk. Die Knöpfe ▲ und ▼ zeigen das nächste Stockwerk darüber oder darunter, wie die Stockwerkleiste (B-7). Kabel laufen nur durch den Steigschacht (B-4). `access` ist ein optionales Feld, `schemaVersion` bleibt 1 (B-5). |
 | B-16 | Räume, Stockwerke, Gebäude und alles, was zu ihnen gehört (B-1 bis B-20), gibt es nur im Modus Erweitert. Einfach zeigt Geräte, Verbindungen und einfache Zonen ohne Gebäude. Die Topologie behält Räume und Stockwerke in beiden Modi (Abschnitt 11), „Sortieren“ bleibt deshalb auch in Einfach gesperrt (B-6). Wer in Einfach eine Datei mit Gebäude öffnet, bekommt einen Hinweis auf den Modus Erweitert. |
-| B-17 | Eine Topologie kann mehrere Gebäude enthalten: eine Zone der Art `gebaeude` mit eigenem Namen. Ein Stockwerk gehört zu dem Gebäude, in dem seine Mitte liegt. Stockwerke außerhalb gelten zusammen als ein Gebäude. Jedes Gebäude zählt seine Ebenen selbst (B-2) und hat ein eigenes Treppenhaus oder einen eigenen Fahrstuhl (B-15). Verschieben und „Samt Inhalt entfernen“ nehmen Stockwerke, Räume und Geräte mit. Isometrisch steht jedes Gebäude als eigener Stapel über seinem untersten Stockwerk, der Umriss des Gebäudes entfällt dort. |
+| B-17 | Eine Topologie kann mehrere Gebäude enthalten: eine Zone der Art `gebaeude` mit eigenem Namen. Ein Stockwerk gehört zu dem Gebäude, in dem seine Mitte liegt. Stockwerke außerhalb gelten zusammen als ein Gebäude. Jedes Gebäude zählt seine Ebenen selbst (B-2) und hat ein eigenes Treppenhaus oder einen eigenen Fahrstuhl (B-15). Verschieben und „Samt Inhalt entfernen“ nehmen Stockwerke, Räume und Geräte mit. In der 3D-Ansicht steht jedes Gebäude für sich (R-2). |
 | B-18 | Bei mehreren Gebäuden zeigt die Stockwerkleiste (B-7) darüber eine Zeile für die Gebäude. Ein gewähltes Gebäude erscheint allein und füllt die Fläche, erst dann stehen seine Stockwerke in der Leiste. Stockwerke ohne Gebäude stehen bei „Alle“. Wechselt die Ansicht wegen einer Auswahl oder der Simulation (B-7, B-11), bleibt es bei einem gewählten Gebäude bei ganzen Gebäuden. |
 | B-19 | Eine Verbindung aus einem gezeichneten Gebäude hinaus läuft durch Flur und Steigschacht in das Erdgeschoss und verlässt das Gebäude dort am Hausanschluss, auf der Seite des Ziels. Zwei Gebäude haben keinen gemeinsamen Steigschacht. Die Verweise (B-8) nennen bei einem Ziel in einem anderen Gebäude dessen Namen. |
 | B-20 | Räume können sich gegenüberliegen. Liegt zwischen zwei Raumreihen eines Stockwerks ein freier Streifen von mehr als 48 px Höhe, ist er der Flur, bei mehreren der breiteste. Kabel laufen aus beiden Reihen dorthin und weiter zum Steigschacht. Ein neuer Raum unterhalb des Flurs bekommt seine Tür oben, jeder andere unten (B-14). |
@@ -1476,8 +1460,8 @@ Neu 2026-12-25. Die 3D-Ansicht zeigt dieselbe Topologie als Szene, die sich dreh
 
 | ID | Regel |
 |---|---|
-| R-1 | „3D-Ansicht“ in der Zoomleiste oder im Detailpanel ohne Auswahl öffnet die Szene, „Zum Plan“ führt zurück. Geräte, Räume und Verbindungen lassen sich dort nicht verschieben, nur ganze Gebäude (R-10). Die Ansicht steht nicht in der Datei. Drehen und Zoomen gehen mit Maus, Finger und Knöpfen, „Übersicht“ und „Von oben“ stellen den Blick ein. Die 3D-Bibliothek lädt erst beim Öffnen. Ohne WebGL erscheint ein Hinweis. |
-| R-2 | Jedes Gebäude steht dort, wo sein Erdgeschoss im Plan liegt. Die übrigen Stockwerke liegen darüber und darunter, der Regler „Abstand“ stellt den Abstand ein (B-10). Das Bodenraster liegt auf Höhe der Erdgeschosse. Alles außerhalb eines Gebäudes steht auf dem Boden. |
+| R-1 | „3D-Ansicht“ in der Zoomleiste oder im Detailpanel ohne Auswahl öffnet die Szene, „Zum Plan“ führt zurück. Dort sind Verschieben und Verbinden, Zonen zeichnen und ihre Größe, Gelenkpunkte, Ablegen, Einfügen und „Sortieren“ gesperrt, nur ganze Gebäude lassen sich bewegen (R-10). Detailpanel, Löschen, Rückgängig und die Simulation bleiben bedienbar. Die Minimap entfällt. Die Ansicht steht nicht in der Datei. Drehen und Zoomen gehen mit Maus, Finger und Knöpfen, „Übersicht“ und „Von oben“ stellen den Blick ein. Die 3D-Bibliothek lädt erst beim Öffnen. Ohne WebGL erscheint ein Hinweis. |
+| R-2 | Jedes Gebäude steht dort, wo sein Erdgeschoss im Plan liegt. Die übrigen Stockwerke liegen darüber und darunter, der Regler „Abstand“ an der Stockwerkleiste stellt den Abstand ein, er steht nicht in der Datei. Das Bodenraster liegt auf Höhe der Erdgeschosse. Alles außerhalb eines Gebäudes steht auf dem Boden. |
 | R-3 | Ein Raum hat eine Bodenfarbe nach seinem Farbton, Wände und eine offene Tür an der eingestellten Stelle (B-14). Ein Gerät ist ein Quader in der Farbe seiner Kategorie, eine einfache Zone eine flache Markierung am Boden. |
 | R-4 | Wände sind nur von innen sichtbar. Die Wand zwischen Kamera und Raum verdeckt deshalb aus keiner Richtung den Blick. |
 | R-5 | Ein gewähltes Gebäude oder Stockwerk (B-7, B-18) bleibt kräftig, alles andere wird blass. Die Stockwerke darüber sind ausgeblendet. Beim Wechsel passt sich die Kamera ein und behält ihre Blickrichtung. |

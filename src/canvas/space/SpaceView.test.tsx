@@ -13,7 +13,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   useSettings.setState({ mode: "advanced", reduceMotion: true });
-  useUi.setState({ tilted: false, selection: undefined, view: DEFAULT_VIEW });
+  useUi.setState({ selection: undefined, view: DEFAULT_VIEW });
   const praxis = loadCatalog().presets.find((p) => p.id === "praxis");
   if (praxis) useTopology.getState().reset(praxis.topology);
 });

@@ -11,7 +11,7 @@ import {
 import { isFree } from "../engine/rules";
 import type { Catalog, Edge, Node, Topology } from "../schema";
 import { useUi } from "../store";
-import { useEditLocked } from "../canvas/iso";
+import { useEditLocked } from "../canvas/fit";
 
 const ICON: Record<string, LucideIcon> = {
   eth: EthernetPort,

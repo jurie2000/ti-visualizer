@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import {
   copyNodes,
-  spatial,
   pasteClip,
   simLocked,
   useCatalog,
@@ -38,9 +37,9 @@ export function EditShortcuts() {
   const paste = () => {
     const c = clip.current;
     if (!c) return;
-    if (spatial(useUi.getState())) {
+    if (useUi.getState().view.space) {
       toast.show(
-        "In der räumlichen Ansicht lässt sich nichts ablegen. Wechsle zum Plan.",
+        "In der 3D-Ansicht lässt sich nichts ablegen. Wechsle zum Plan.",
       );
       return;
     }

@@ -5,14 +5,7 @@ import {
   NODE_SIZE,
   categoryColor,
 } from "../canvas/deviceStyle";
-import {
-  spatial,
-  simLocked,
-  useCatalog,
-  useSim,
-  useTopology,
-  useUi,
-} from "../store";
+import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import type { RailItem } from "../app/SidePanel";
 import { useToast } from "../ui/Toast";
 import { Palette } from "./Palette";
@@ -39,9 +32,9 @@ export function PalettePanel({
       toast.show("Während der Simulation ist die Topologie gesperrt.");
       return;
     }
-    if (spatial(useUi.getState())) {
+    if (useUi.getState().view.space) {
       toast.show(
-        "In der räumlichen Ansicht lässt sich nichts ablegen. Wechsle zum Plan.",
+        "In der 3D-Ansicht lässt sich nichts ablegen. Wechsle zum Plan.",
       );
       return;
     }

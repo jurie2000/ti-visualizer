@@ -21,8 +21,6 @@ export interface DeviceNodeData extends Record<string, unknown> {
   node: TopoNode;
   device: DeviceType;
   category: Catalog["categories"][number] | undefined;
-  /** Etikett nur mit Kurzname (B-13). */
-  brief?: boolean;
 }
 export interface ZoneNodeData extends Record<string, unknown> {
   zone: Zone;
@@ -36,8 +34,6 @@ export interface ConnectionEdgeData extends Record<string, unknown> {
   waypoints: Point[];
   /** Weg durch Flur und Steigschacht (B-4), wenn keine eigenen Gelenkpunkte gesetzt sind. */
   via: Point[];
-  /** Ohne Label (B-10, B-13): im gestapelten Gebäude würde es andere Stockwerke verdecken. */
-  quiet?: boolean;
 }
 
 export type ZoneFlowNode = FlowNode<ZoneNodeData, "zone">;

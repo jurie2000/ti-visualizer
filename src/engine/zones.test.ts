@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Edge, Node, Topology, Zone } from "../schema";
 import {
-  autoGap,
   buildingOf,
   containedNodes,
   containedZones,
@@ -14,7 +13,6 @@ import {
   mirrorZone,
   nextFloor,
   placeOf,
-  stackOf,
 } from "./zones";
 
 const size = { width: 100, height: 40 };
@@ -108,40 +106,6 @@ describe("Räume und Stockwerke (B-2 bis B-4)", () => {
       "eg",
       undefined,
     ]);
-  });
-
-  it("[B-13] der Abstand hält jedes Stockwerk über dem darunter, auch ein kleineres", () => {
-    const at = (id: string, level: number, w: number, h: number): Zone => ({
-      id,
-      kind: "stockwerk",
-      level,
-      tone: "neutral",
-      area: { x: 0, y: 1000 * level, w, h },
-    });
-    const zones = [at("eg", 0, 2000, 400), at("og", 1, 500, 604)];
-    const gap = autoGap(zones);
-    expect(gap).toBeGreaterThan(500);
-    // Vorderkante oben liegt hinter der Rückkante unten
-    const s = stackOf(zones, gap)({ x: 10, y: 1010 });
-    expect(500 + s.x).toBeLessThan(0);
-  });
-
-  it("[B-9] stapelt nach Ebene, das unterste Stockwerk und alles außerhalb bleiben liegen", () => {
-    const stack = stackOf(zones, 300);
-    expect(stack({ x: 50, y: 550 })).toMatchObject({ x: 0, y: 0 });
-    expect(stack({ x: 2000, y: 50 })).toEqual({ x: 0, y: 0, band: 0 });
-    // Das OG liegt im Plan 500 über dem EG: erst darüberlegen, dann um 300 anheben
-    expect(stack({ x: 50, y: 50 })).toMatchObject({ x: -300, y: 500 - 300 });
-    expect(stack({ x: 50, y: 50 }).band).toBeGreaterThan(
-      stack({ x: 50, y: 550 }).band,
-    );
-  });
-
-  it("[B-9] Stockwerke derselben Ebene bleiben nebeneinander", () => {
-    const wing = { ...floor("fluegel", 0, 500), id: "fluegel" };
-    wing.area = { ...wing.area, x: 1200 };
-    const stack = stackOf([floor("eg", 0, 500), wing], 300);
-    expect(stack({ x: 1250, y: 550 })).toEqual({ x: 0, y: 0, band: 0 });
   });
 
   it("[B-7] ordnet Stockwerke von oben nach unten", () => {
@@ -327,14 +291,6 @@ describe("[B-17] Mehrere Gebäude", () => {
   it("Treppenhaus und Fahrstuhl führen nur im eigenen Gebäude weiter", () => {
     expect(nextFloor(zones, aEg, 1)).toBeUndefined();
     expect(nextFloor(zones, bEg, 1)?.id).toBe("b-og");
-  });
-
-  it("stapelt jedes Gebäude über seinem untersten Stockwerk", () => {
-    const stack = stackOf(zones, 300);
-    expect(stack({ x: 10, y: 510 })).toMatchObject({ x: 0, y: 0 });
-    expect(stack({ x: 10, y: 10 })).toMatchObject({ x: -300, y: 200 });
-    expect(stack({ x: 3010, y: 510 })).toMatchObject({ x: 0, y: 0 });
-    expect(stack({ x: 3010, y: 10 })).toMatchObject({ x: -300, y: 200 });
   });
 
   it("[B-19] führt Kabel aus dem Gebäude durch Schacht und Hausanschluss", () => {

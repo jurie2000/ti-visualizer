@@ -4,7 +4,7 @@ import { arrange } from "../engine/layout";
 import { useCatalog, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { NODE_SIZE } from "./deviceStyle";
-import { useEditLocked, useFit } from "./iso";
+import { useEditLocked, useFit } from "./fit";
 
 /** Zoomleiste wie im Mockup: Verkleinern, Prozent, Vergrößern, Übersicht, dazu Sortieren. */
 export function ZoomBar() {
@@ -77,7 +77,7 @@ export function ZoomBar() {
         <Button
           className="tiv-zoom__fit"
           onClick={() => {
-            useUi.getState().setView({ space: true, iso: false });
+            useUi.getState().setView({ space: true });
           }}
         >
           <Box size={15} aria-hidden="true" />

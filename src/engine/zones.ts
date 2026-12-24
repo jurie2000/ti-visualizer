@@ -87,55 +87,6 @@ export const floorsWith = (area: Rect, zones: readonly Zone[]): Zone[] => {
   return floorsOf(zones).filter((f) => buildingOf(f.area, zones) === building);
 };
 
-/** Abstand der Zeichenebenen zweier Stockwerke; darin haben Zonen, Quader und Etiketten Platz. */
-const BAND = 20_000;
-
-/**
- * Lage eines Punkts in seinem gestapelten Gebäude (B-9, B-17): Versatz in der Ebene und
- * Zeichenebene seines Stockwerks. Ein gleicher Versatz in x und y hebt in der
- * Projektion senkrecht an. Das unterste Stockwerk und alles außerhalb bleiben liegen.
- */
-export function stackOf(zones: readonly Zone[], gap: number) {
-  const floors = floorsOf(zones);
-  return (p: Point): Point & { band: number } => {
-    // Der Hausanschluss liegt neben den Stockwerken und gehört zum Erdgeschoss (B-19)
-    const building = zones.find(
-      (z) => z.kind === "gebaeude" && holds(z.area, p),
-    );
-    const floor =
-      floors.find((f) => holds(f.area, p)) ??
-      (building && groundOf(floorsOf(containedZones(building, zones))));
-    const own = floor ? floorsWith(floor.area, zones) : [];
-    const levels = [...new Set(own.map((f) => f.level ?? 0))];
-    const base = own.find((f) => (f.level ?? 0) === levels.at(-1));
-    // Stockwerke einer Ebene behalten ihre Lage zueinander, das erste richtet die Ebene aus
-    const first = own.find((f) => f.level === floor?.level);
-    if (!floor || !first || !base) return { x: 0, y: 0, band: 0 };
-    const above = levels.indexOf(floor.level ?? 0);
-    const lift = (levels.length - 1 - above) * gap;
-    return {
-      x: base.area.x - first.area.x - lift,
-      y: base.area.y - first.area.y - lift,
-      band: 0 - above * BAND,
-    };
-  };
-}
-
-/** Platz über der Tiefe eines Stockwerks für Wände, Raumnamen und die Bodenplatte darüber. */
-const HEADROOM = 140;
-
-/** Abstand der Stockwerke, ab dem keines das darunter verdeckt (B-13): die kürzere Seite des tiefsten plus Luft. */
-export const autoGap = (zones: readonly Zone[]) =>
-  HEADROOM +
-  // auf die Schrittweite des Reglers gerundet
-  10 *
-    Math.ceil(
-      Math.max(
-        0,
-        ...floorsOf(zones).map(({ area }) => Math.min(area.w, area.h)),
-      ) / 10,
-    );
-
 /** Nächstes Stockwerk nach oben (1) oder unten (-1), bei mehreren auf einer Ebene das am wenigsten versetzte (B-15). */
 export function nextFloor(
   zones: readonly Zone[],

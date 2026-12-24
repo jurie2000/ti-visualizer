@@ -1,12 +1,6 @@
 import { Panel, useReactFlow, ViewportPortal } from "@xyflow/react";
 import { useEffect, useRef } from "react";
-import {
-  autoGap,
-  buildingOf,
-  containedNodes,
-  floorsOf,
-  placeOf,
-} from "../engine/zones";
+import { buildingOf, containedNodes, floorsOf, placeOf } from "../engine/zones";
 import { spaceGap } from "../engine/space";
 import type { Point, Zone } from "../schema";
 import {
@@ -20,7 +14,7 @@ import {
 } from "../store";
 import { useToast } from "../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "./deviceStyle";
-import { useFit } from "./iso";
+import { useFit } from "./fit";
 import { KIND_NAME, type ConnectionFlowEdge } from "./toFlow";
 
 /** Zeigt ein Stockwerk oder Gebäude, `undefined` zeigt alle (B-7). */
@@ -59,10 +53,8 @@ export function FloorBar() {
   const topology = useShownTopology();
   const selection = useUi((s) => s.selection);
   const floor = useUi((s) => s.view.floor);
-  const iso = useUi((s) => s.view.iso);
   const space = useUi((s) => s.view.space);
-  const spatial = iso || space;
-  const auto = (space ? spaceGap : autoGap)(topology.zones);
+  const auto = spaceGap(topology.zones);
   const floorGap = useUi((s) => s.view.floorGap) ?? auto;
   const fit = useFit();
   const floors = floorsOf(topology.zones);
@@ -141,26 +133,17 @@ export function FloorBar() {
     if (floor && !exists) useUi.getState().setView({ floor: undefined });
   }, [floor, exists]);
 
-  // Isometrisch bleibt die Kamera beim Wechsel stehen, nur der Abstand ändert den Platzbedarf.
-  // Den Wechsel der Ansicht selbst passt IsoViewport ein (I-3).
-  const stacked = floors.length > 0;
-  const last = useRef({ iso, floor, floorGap, stacked });
+  // Den Blick in 3D passt SpaceView ein
+  const last = useRef(floor);
   useEffect(() => {
-    const old = last.current;
-    last.current = { iso, floor, floorGap, stacked };
-    if (old.iso !== iso) return;
-    if (
-      iso
-        ? old.floorGap === floorGap && old.stacked === stacked
-        : old.floor === floor
-    )
-      return;
+    if (last.current === floor) return;
+    last.current = floor;
     // erst nach dem Neuzeichnen, wie bei „Sortieren“
     const t = setTimeout(fit, 30);
     return () => {
       clearTimeout(t);
     };
-  }, [floor, floorGap, stacked, iso, fit]);
+  }, [floor, fit]);
 
   if (floors.length === 0 && !multi) return null;
   return (
@@ -178,7 +161,7 @@ export function FloorBar() {
           ))}
         </div>
       )}
-      {(!multi || listed.length > 0 || spatial) && (
+      {(!multi || listed.length > 0 || space) && (
         <div role="group" aria-label="Stockwerke" className="tiv-floors">
           {(!multi || listed.length > 0) && (
             <FloorButton id={building?.id} shown={floor} name="Alle" />
@@ -191,7 +174,7 @@ export function FloorBar() {
               name={f.label ?? "Stockwerk"}
             />
           ))}
-          {spatial && (
+          {space && (
             <label className="tiv-floors__gap">
               Abstand
               <input

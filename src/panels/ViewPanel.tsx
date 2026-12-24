@@ -1,13 +1,12 @@
 import { useCatalog, useUi, type ViewSettings } from "../store";
 
-type Switch = "edges" | "zones" | "handles" | "minimap" | "iso" | "space";
+type Switch = "edges" | "zones" | "handles" | "minimap" | "space";
 
 const TOGGLES: [Switch, string][] = [
   ["edges", "Verbindungen anzeigen"],
   ["zones", "Zonen anzeigen"],
   ["handles", "Anschlusspunkte anzeigen"],
   ["minimap", "Minimap anzeigen"],
-  ["iso", "Isometrische Ansicht"],
   ["space", "3D-Ansicht"],
 ];
 
@@ -100,8 +99,6 @@ export function ViewPanel() {
             aria-pressed={view[key]}
             onClick={() => {
               useUi.getState().setView({
-                ...(key === "iso" && { space: false }),
-                ...(key === "space" && { iso: false }),
                 [key]: !view[key],
               });
             }}

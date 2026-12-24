@@ -101,6 +101,19 @@ describe("[R-5] Hervorhebung", () => {
   });
 });
 
+describe("[R-2] Flügel eines Stockwerks", () => {
+  it("Stockwerke derselben Ebene bleiben nebeneinander", () => {
+    const at = spaceOf(
+      [
+        zone("eg", "stockwerk", 0, 500, 0),
+        zone("fluegel", "stockwerk", 1200, 500, 0),
+      ],
+      300,
+    );
+    expect(at({ x: 1250, y: 550 })).toMatchObject({ x: 1250, y: 550, up: 0 });
+  });
+});
+
 describe("[R-10] Platz eines Gebäudes im Raum", () => {
   const building = (place?: Zone["place"]): Zone => ({
     id: "h",

@@ -24,13 +24,11 @@ export interface ViewSettings {
   zones: boolean;
   handles: boolean;
   minimap: boolean;
-  /** Isometrische Ansicht (I-1): nur Darstellung, sperrt die Lagebearbeitung. */
-  iso: boolean;
   /** 3D-Ansicht (R-1): nur Darstellung, sperrt die Lagebearbeitung. */
   space: boolean;
   /** Grundriss (B-7, B-18): ID des einzeln gezeigten Stockwerks oder Gebäudes, `undefined` zeigt alle. */
   floor: string | undefined;
-  /** Abstand der Stockwerke in der isometrischen Ansicht (B-10), in Flusskoordinaten; `undefined` nach ihrer Tiefe (B-13). */
+  /** Abstand der Stockwerke in der 3D-Ansicht (R-2), in Flusskoordinaten; `undefined` nach ihrer Tiefe. */
   floorGap: number | undefined;
   /** Kantenführung (T-713b). */
   route: "curve" | "ortho";
@@ -43,7 +41,6 @@ export const DEFAULT_VIEW: ViewSettings = {
   zones: true,
   handles: true,
   minimap: true,
-  iso: false,
   space: false,
   floor: undefined,
   floorGap: undefined,
@@ -78,9 +75,6 @@ export const useUi = create<{
   setZoneResize: (
     r: { id: string; x: number; y: number; w: number; h: number } | undefined,
   ) => void;
-  /** Ebene ist nicht flach, auch während sie zurückkippt (I-6). */
-  tilted: boolean;
-  setTilted: (tilted: boolean) => void;
   view: ViewSettings;
   setView: (patch: Partial<ViewSettings>) => void;
   select: (selection: Selection) => void;
@@ -105,10 +99,6 @@ export const useUi = create<{
   connectPort: undefined,
   zoneTool: undefined,
   zoneResize: undefined,
-  tilted: false,
-  setTilted: (tilted) => {
-    set({ tilted });
-  },
   view: DEFAULT_VIEW,
   setView: (patch) => {
     set((s) => ({ view: { ...s.view, ...patch } }));
@@ -153,13 +143,3 @@ export const useUi = create<{
     set((s) => ({ played: [...new Set([...s.played, actionId])] }));
   },
 }));
-
-/** Ebene ist isometrisch oder kippt noch zurück: die Lage bleibt gesperrt (I-4, I-6). */
-export const isoActive = (s: { view: { iso: boolean }; tilted: boolean }) =>
-  s.view.iso || s.tilted;
-
-/** Räumliche Ansicht, isometrisch oder 3D: In ihr lässt sich nichts ablegen oder verschieben (I-4, R-1). */
-export const spatial = (s: {
-  view: { iso: boolean; space: boolean };
-  tilted: boolean;
-}) => isoActive(s) || s.view.space;

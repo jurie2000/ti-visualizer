@@ -45,7 +45,7 @@ const shownDevices = () =>
 
 beforeEach(() => {
   useSettings.setState({ mode: "advanced", reduceMotion: true });
-  useUi.setState({ tilted: false, selection: undefined, view: DEFAULT_VIEW });
+  useUi.setState({ selection: undefined, view: DEFAULT_VIEW });
   useTopology.getState().reset(preset("klinikum"));
   useSim.getState().close();
 });
@@ -127,87 +127,6 @@ describe("Grundriss (B-7, B-8)", () => {
       useTopology.getState().addNode("pc", { x: 3000, y: 0 });
     });
     expect(useUi.getState().view.floor).toBeUndefined();
-  });
-
-  it("[B-9, B-10] isometrisch bleibt alles sichtbar, das Übrige tritt zurück, die Datei bleibt gleich", () => {
-    const before = useTopology.getState().topology;
-    render(<Canvas />, { wrapper });
-    expect(screen.queryByLabelText("Abstand")).toBeNull();
-    const all = shownDevices().length;
-    act(() => {
-      useUi.getState().setView({ iso: true });
-    });
-    fireEvent.click(floorButton("EG"));
-    expect(shownDevices()).toHaveLength(all);
-    const dim = (id: string) =>
-      document
-        .querySelector(`.react-flow__node[data-id="${id}"]`)
-        ?.classList.contains("is-dim");
-    expect([dim("na_pc"), dim("core")]).toEqual([false, true]);
-    expect(document.querySelectorAll(".tiv-solid.is-stockwerk")).toHaveLength(
-      4,
-    );
-    const at = () =>
-      document.querySelector<HTMLElement>('.react-flow__node[data-id="na_pc"]')
-        ?.style.transform;
-    const old = at();
-    fireEvent.change(screen.getByLabelText("Abstand"), {
-      target: { value: "600" },
-    });
-    expect(at()).not.toBe(old);
-    expect(useTopology.getState().topology).toBe(before);
-  });
-
-  it("[B-13] im Gebäude stehen nur Kurznamen da, ausführlich beim gewählten Gerät und Stockwerk", () => {
-    render(<Canvas />, { wrapper });
-    const label = (id: string) =>
-      document.querySelector(`[data-id="${id}~label"]`);
-    const names = (id: string) =>
-      label(id)?.querySelectorAll(".tiv-node__name").length;
-    act(() => {
-      useUi.getState().setView({ iso: true });
-    });
-    expect([names("na_pc"), names("core")]).toEqual([0, 0]);
-    expect(label("na_pc")).toHaveTextContent("PC");
-    fireEvent.click(floorButton("EG"));
-    expect([names("na_pc"), names("core")]).toEqual([1, 0]);
-    fireEvent.click(floorButton("Alle"));
-    act(() => {
-      useUi.getState().select({ kind: "node", id: "core" });
-    });
-    expect([names("na_pc"), names("core")]).toEqual([0, 1]);
-  });
-
-  it("[B-13] Kantenlabels im Gebäude nur bei Auswahl, Störung und im aktuellen Schritt", async () => {
-    render(<Canvas />, { wrapper });
-    const count = () => document.querySelectorAll(".tiv-edge-label").length;
-    await waitFor(() => {
-      expect(count()).toBeGreaterThan(10);
-    });
-    act(() => {
-      useUi.getState().setView({ iso: true });
-    });
-    expect(count()).toBe(0);
-    act(() => {
-      useUi.getState().select({ kind: "edge", id: "e-na_sw-core" });
-    });
-    expect(count()).toBe(1);
-    act(() => {
-      useUi.getState().select(undefined);
-      useTopology.getState().toggleFault("e-na_pc-na_sw");
-    });
-    expect(count()).toBe(1);
-    act(() => {
-      useSim.getState().begin("Test", "core", [
-        {
-          label: "Schritt",
-          text: "",
-          nodes: ["core", "rt1"],
-          edges: ["e-core-rt1"],
-        },
-      ]);
-    });
-    expect(count()).toBe(2);
   });
 
   it("[B-7] ein gelöschtes Stockwerk oder eine andere Topologie zeigt wieder alles", () => {
@@ -346,10 +265,10 @@ describe("Simulation im Grundriss (B-11)", () => {
     nodes: list,
     edges: edges.filter((e) => list.some((n) => e.includes(n))),
   });
-  const begin = (floor: string | undefined, iso = false) => {
+  const begin = (floor: string | undefined) => {
     render(<Canvas />, { wrapper });
     act(() => {
-      useUi.getState().setView({ floor, iso });
+      useUi.getState().setView({ floor });
       useSim
         .getState()
         .begin("Test", "na_pc", [step(nodes), step(["na_pc", "na_sw"])]);
@@ -389,15 +308,12 @@ describe("Simulation im Grundriss (B-11)", () => {
     expect(shownFloor()).toBe("z-eg");
   });
 
-  it.each([
-    ["Alle", undefined, false],
-    ["isometrisch", "z-og2", true],
-  ])("[B-11] %s: nichts ändert sich", (_, floor, iso) => {
-    begin(floor, iso);
+  it("[B-11] „Alle“ bleibt stehen", () => {
+    begin(undefined);
     act(() => {
       useSim.getState().send("next");
     });
-    expect(shownFloor()).toBe(floor);
+    expect(shownFloor()).toBeUndefined();
   });
 });
 

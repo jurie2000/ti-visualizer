@@ -11,7 +11,6 @@ import {
   useUi,
 } from "../store";
 import { useToast } from "../ui/Toast";
-import { labelOwner } from "./iso";
 import { KIND_NAME } from "./toFlow";
 import { ContextMenu, type MenuEntry } from "./ContextMenu";
 
@@ -156,10 +155,8 @@ export function useContextMenu() {
   const onMouse =
     (kind: "node" | "edge") => (e: MouseEvent, item: FlowNode | FlowEdge) => {
       e.preventDefault();
-      // Das Etikett der isometrischen Ansicht öffnet das Menü seines Geräts
-      const id = labelOwner(item.id) ?? item.id;
-      if (e.button === 2) open(kind, id, e.clientX, e.clientY);
-      else openAt(e.currentTarget, kind, id);
+      if (e.button === 2) open(kind, item.id, e.clientX, e.clientY);
+      else openAt(e.currentTarget, kind, item.id);
     };
 
   const onKeyDown = (e: KeyboardEvent) => {

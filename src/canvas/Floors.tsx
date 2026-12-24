@@ -2,7 +2,7 @@ import { Panel, useReactFlow, ViewportPortal } from "@xyflow/react";
 import { useEffect, useRef } from "react";
 import { containedNodes, floorOf, floorsOf } from "../engine/zones";
 import type { Point, Zone } from "../schema";
-import { isoActive, useCatalog, useTopology, useUi } from "../store";
+import { useCatalog, useTopology, useUi } from "../store";
 import { NODE_SIZE } from "./deviceStyle";
 import { useFit } from "./iso";
 import type { ConnectionFlowEdge } from "./toFlow";
@@ -18,7 +18,8 @@ export function FloorBar() {
   const topology = useTopology((s) => s.topology);
   const selection = useUi((s) => s.selection);
   const floor = useUi((s) => s.view.floor);
-  const iso = useUi(isoActive);
+  const iso = useUi((s) => s.view.iso);
+  const floorGap = useUi((s) => s.view.floorGap);
   const fit = useFit();
   const floors = floorsOf(topology.zones);
   const exists = floors.some((f) => f.id === floor);
@@ -48,18 +49,22 @@ export function FloorBar() {
     if (floor && !exists) useUi.getState().setView({ floor: undefined });
   }, [floor, exists]);
 
-  const last = useRef(floor);
+  // Isometrisch bleibt die Kamera beim Wechsel stehen, nur der Abstand ändert den Platzbedarf.
+  // Den Wechsel der Ansicht selbst passt IsoViewport ein (I-3).
+  const last = useRef({ iso, floor, floorGap });
   useEffect(() => {
-    if (last.current === floor) return;
-    last.current = floor;
+    const old = last.current;
+    last.current = { iso, floor, floorGap };
+    if (old.iso !== iso) return;
+    if (iso ? old.floorGap === floorGap : old.floor === floor) return;
     // erst nach dem Neuzeichnen, wie bei „Sortieren“
     const t = setTimeout(fit, 30);
     return () => {
       clearTimeout(t);
     };
-  }, [floor, fit]);
+  }, [floor, floorGap, iso, fit]);
 
-  if (floors.length === 0 || iso) return null;
+  if (floors.length === 0) return null;
   return (
     <Panel position="top-center" className="tiv-floorbar">
       <div role="group" aria-label="Stockwerke" className="tiv-floors">
@@ -76,6 +81,21 @@ export function FloorBar() {
             {f ? (f.label ?? "Stockwerk") : "Alle"}
           </button>
         ))}
+        {iso && (
+          <label className="tiv-floors__gap">
+            Abstand
+            <input
+              type="range"
+              min={150}
+              max={800}
+              step={10}
+              value={floorGap}
+              onChange={(e) => {
+                useUi.getState().setView({ floorGap: Number(e.target.value) });
+              }}
+            />
+          </label>
+        )}
       </div>
     </Panel>
   );

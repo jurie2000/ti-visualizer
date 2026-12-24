@@ -1,15 +1,36 @@
 import { NodeResizer, type NodeProps } from "@xyflow/react";
 import { CircleCheck } from "lucide-react";
-import { useTopology, useUi } from "../store";
+import { isoActive, useTopology, useUi } from "../store";
+import type { ZoneKind } from "../schema";
 import { MIN_ZONE } from "./ZoneTools";
 import { KIND_NAME, type ZoneFlowNode } from "./toFlow";
 import "./zone.css";
 import { useEditLocked } from "./iso";
 
+/** Höhe der Wände und Dicke der Bodenplatte, gemessen als Versatz in x und y (B-9). */
+const WALL = 56;
+const SLAB = 22;
+
+/** Räumliche Kanten einer Fläche (B-9): Rückwände eines Raums, Bodenplatte eines Stockwerks. */
+function Solid({ w, h, kind }: { w: number; h: number; kind: ZoneKind }) {
+  const room = kind === "raum";
+  const k = room ? -WALL : SLAB;
+  // Ein Raum zeigt seine hinteren Wände, eine Platte ihre vorderen Stirnseiten
+  const [x, y] = room ? [0, 0] : [w, h];
+  const poly = (...pts: [number, number][]) => pts.join(" ");
+  return (
+    <svg className={`tiv-solid is-${kind}`} aria-hidden="true">
+      <polygon points={poly([0, y], [w, y], [w + k, y + k], [k, y + k])} />
+      <polygon points={poly([x, 0], [x, h], [x + k, h + k], [x + k, k])} />
+    </svg>
+  );
+}
+
 /** Zone auf der Canvas (FR-15): Rahmen, Name; Auswahl zeigt Häkchen und dickeren Rahmen, nicht nur Farbe. Name als Text, nie als HTML (D10). */
 export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
   const { zone } = data;
   const locked = useEditLocked();
+  const iso = useUi(isoActive);
   const setZone = useTopology((s) => s.setZone);
   const live = (p: {
     x: number;
@@ -56,6 +77,7 @@ export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
           <CircleCheck size={14} aria-hidden="true" className="tiv-zone__sel" />
         )}
       </span>
+      {iso && zone.kind && <Solid {...zone.area} kind={zone.kind} />}
       {zone.kind === "raum" && (
         <span className="tiv-zone__door" aria-hidden="true" />
       )}

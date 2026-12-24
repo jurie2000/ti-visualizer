@@ -9,7 +9,10 @@ import {
   type ViewportHelperFunctionOptions,
 } from "@xyflow/react";
 import { useCallback, useLayoutEffect, useRef } from "react";
-import { FLOOR_NAME_WIDTH, LINKS_WIDTH } from "./deviceStyle";
+import { floorsOf, stackOf } from "../engine/zones";
+import type { Node as TopoNode, Point } from "../schema";
+import { FLOOR_NAME_WIDTH, LINKS_WIDTH, NODE_SIZE } from "./deviceStyle";
+import type { ConnectionFlowEdge } from "./toFlow";
 import {
   GUIDE_MIN_WIDTH,
   isoActive,
@@ -53,11 +56,12 @@ export function isoNodes<N extends Node>(nodes: N[]): N[] {
   return nodes.flatMap((n) => {
     const z = rank.get(n.id);
     if (z === undefined) return [n];
+    const band = n.zIndex ?? 0;
     const label = {
       ...n,
       id: `${n.id}${LABEL_SUFFIX}`,
       type: "isoLabel",
-      zIndex: LABEL_Z + z,
+      zIndex: band + LABEL_Z + z,
       selectable: false,
       draggable: false,
       connectable: false,
@@ -65,8 +69,51 @@ export function isoNodes<N extends Node>(nodes: N[]): N[] {
       ariaLabel: undefined,
       domAttributes: undefined,
     };
-    return [{ ...n, zIndex: z }, label];
+    return [{ ...n, zIndex: band + z }, label];
   });
+}
+
+type Stack = ReturnType<typeof stackOf>;
+const middle = (n: Pick<Node, "position" | "width" | "height">): Point => ({
+  x: n.position.x + (n.width ?? NODE_SIZE.width) / 2,
+  y: n.position.y + (n.height ?? NODE_SIZE.height) / 2,
+});
+
+/** Stapelt Geräte und Zonen übereinander (B-9); ihre Mitte entscheidet über das Stockwerk (B-3). */
+export const stackNodes = <N extends Node>(nodes: N[], stack: Stack): N[] =>
+  nodes.map((n) => {
+    const s = stack(middle(n));
+    return {
+      ...n,
+      position: { x: n.position.x + s.x, y: n.position.y + s.y },
+      zIndex: (n.zIndex ?? 0) + s.band,
+    };
+  });
+
+/** Kanten zum Stapel aus `stackNodes`: Zwischenpunkte wandern mit ihrem Stockwerk, `nodes` in Planlage. */
+export function stackEdges(
+  edges: ConnectionFlowEdge[],
+  nodes: readonly TopoNode[],
+  stack: Stack,
+): ConnectionFlowEdge[] {
+  const bands = new Map(
+    nodes.map((n) => [n.id, stack(middle({ position: n.position })).band]),
+  );
+  const shift = (p: Point): Point => {
+    const s = stack(p);
+    return { x: p.x + s.x, y: p.y + s.y };
+  };
+  return edges.map((e) => ({
+    ...e,
+    zIndex: Math.max(bands.get(e.source) ?? 0, bands.get(e.target) ?? 0),
+    ...(e.data && {
+      data: {
+        ...e.data,
+        waypoints: e.data.waypoints.map(shift),
+        via: e.data.via.map(shift),
+      },
+    }),
+  }));
 }
 
 /** Gerät, zu dem ein Etikettknoten gehört (`undefined` bei jedem anderen Knoten). */
@@ -78,17 +125,19 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 const COS = Math.SQRT1_2;
 
-/** Begrenzungsrechteck von `r` nach der Projektion `tilt(1)` (ohne Verschiebung und Zoom). */
-export function isoBounds(r: Rect): Rect {
-  const pts = [
-    [r.x, r.y],
-    [r.x + r.width, r.y],
-    [r.x, r.y + r.height],
-    [r.x + r.width, r.y + r.height],
-  ].map(([x = 0, y = 0]) => ({
-    x: (x - y) * COS,
-    y: (x + y) * COS * 0.5,
-  }));
+/** Begrenzungsrechteck von `rects` nach der Projektion `tilt(1)` (ohne Verschiebung und Zoom). */
+export function isoBounds(...rects: Rect[]): Rect {
+  const pts = rects
+    .flatMap((r) => [
+      [r.x, r.y],
+      [r.x + r.width, r.y],
+      [r.x, r.y + r.height],
+      [r.x + r.width, r.y + r.height],
+    ])
+    .map(([x = 0, y = 0]) => ({
+      x: (x - y) * COS,
+      y: (x + y) * COS * 0.5,
+    }));
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   const x = Math.min(...xs);
@@ -121,14 +170,17 @@ export function useFit() {
   return useCallback(
     (options?: ViewportHelperFunctionOptions) => {
       const { iso, floor } = useUi.getState().view;
-      const area = useTopology
-        .getState()
-        .topology.zones.find((z) => z.id === floor)?.area;
+      const { zones } = useTopology.getState().topology;
+      const area = zones.find((z) => z.id === floor)?.area;
       let bounds: Rect;
       if (iso) {
         const shown = getNodes().filter((n) => !n.hidden);
         if (shown.length === 0) return;
-        bounds = isoBounds(getNodesBounds(shown));
+        // Gestapelte Stockwerke liegen in der Ebene schräg zueinander: je Knoten projizieren
+        bounds =
+          floorsOf(zones).length > 0
+            ? isoBounds(...shown.map((n) => getNodesBounds([n])))
+            : isoBounds(getNodesBounds(shown));
       } else if (area) {
         // Links steht der Name, rechts stehen die Verweise am Steigschacht (B-7, B-8)
         bounds = {

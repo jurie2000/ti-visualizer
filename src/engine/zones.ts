@@ -50,6 +50,33 @@ export const floorsOf = (zones: readonly Zone[]): Zone[] =>
     .filter((z) => z.kind === "stockwerk")
     .sort((a, b) => (b.level ?? 0) - (a.level ?? 0));
 
+/** Abstand der Zeichenebenen zweier Stockwerke; darin haben Zonen, Quader und Etiketten Platz. */
+const BAND = 20_000;
+
+/**
+ * Lage eines Punkts im gestapelten Gebäude (B-9): Versatz in der Ebene und
+ * Zeichenebene seines Stockwerks. Ein gleicher Versatz in x und y hebt in der
+ * Projektion senkrecht an. Das unterste Stockwerk und alles außerhalb bleiben liegen.
+ */
+export function stackOf(zones: readonly Zone[], gap: number) {
+  const floors = floorsOf(zones);
+  const levels = [...new Set(floors.map((f) => f.level ?? 0))];
+  const base = floors.find((f) => (f.level ?? 0) === levels.at(-1));
+  return (p: Point): Point & { band: number } => {
+    const floor = floors.find((f) => holds(f.area, p));
+    // Stockwerke einer Ebene behalten ihre Lage zueinander, das erste richtet die Ebene aus
+    const first = floors.find((f) => f.level === floor?.level);
+    if (!floor || !first || !base) return { x: 0, y: 0, band: 0 };
+    const above = levels.indexOf(floor.level ?? 0);
+    const lift = (levels.length - 1 - above) * gap;
+    return {
+      x: base.area.x - first.area.x - lift,
+      y: base.area.y - first.area.y - lift,
+      band: 0 - above * BAND,
+    };
+  };
+}
+
 /** Vorgabe für den Namen eines Stockwerks. */
 export const floorName = (level: number) =>
   level === 0

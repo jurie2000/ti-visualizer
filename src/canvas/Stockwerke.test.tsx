@@ -1,5 +1,12 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -105,6 +112,36 @@ describe("Grundriss (B-7, B-8)", () => {
       useTopology.getState().addNode("pc", { x: 3000, y: 0 });
     });
     expect(useUi.getState().view.floor).toBeUndefined();
+  });
+
+  it("[B-9, B-10] isometrisch bleibt alles sichtbar, das Übrige tritt zurück, die Datei bleibt gleich", async () => {
+    const user = userEvent.setup();
+    const before = useTopology.getState().topology;
+    render(<Canvas />, { wrapper });
+    expect(screen.queryByLabelText("Abstand")).toBeNull();
+    const all = shownDevices().length;
+    act(() => {
+      useUi.getState().setView({ iso: true });
+    });
+    await user.click(floorButton("EG"));
+    expect(shownDevices()).toHaveLength(all);
+    const dim = (id: string) =>
+      document
+        .querySelector(`.react-flow__node[data-id="${id}"]`)
+        ?.classList.contains("is-dim");
+    expect([dim("na_pc"), dim("core")]).toEqual([false, true]);
+    expect(document.querySelectorAll(".tiv-solid.is-stockwerk")).toHaveLength(
+      4,
+    );
+    const at = () =>
+      document.querySelector<HTMLElement>('.react-flow__node[data-id="na_pc"]')
+        ?.style.transform;
+    const old = at();
+    fireEvent.change(screen.getByLabelText("Abstand"), {
+      target: { value: "600" },
+    });
+    expect(at()).not.toBe(old);
+    expect(useTopology.getState().topology).toBe(before);
   });
 
   it("[B-7] ein gelöschtes Stockwerk oder eine andere Topologie zeigt wieder alles", () => {

@@ -149,6 +149,13 @@
   text-align: left;
   cursor: pointer;
 }
+.tiv-floors__gap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
+}
 /* Schmale Fenster: unter die Leisten „Rückgängig“ und „Zone zeichnen“ */
 @media (max-width: 900px) {
   .tiv-floorbar {
@@ -271,4 +278,47 @@
 .react-flow.is-iso .tiv-zone.is-ellipse .tiv-zone__name {
   left: 50%;
   padding-top: 4px;
+}
+/* Gestapelte Stockwerke (B-9, B-10): Wände, Bodenplatte, Name an der linken Ecke */
+.tiv-solid {
+  position: absolute;
+  /* über den Rahmen der Zone hinaus bis zu ihrer Außenkante */
+  top: -6px;
+  left: -6px;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.tiv-solid.is-stockwerk {
+  top: -8px;
+  left: -8px;
+}
+.tiv-solid.is-raum polygon {
+  fill: color-mix(in srgb, var(--zone) 25%, var(--color-neutral-100));
+  stroke: var(--color-neutral-700);
+  stroke-width: 2px;
+}
+.tiv-solid polygon {
+  fill: var(--color-neutral-600);
+}
+.tiv-solid polygon + polygon {
+  filter: brightness(0.88);
+}
+.react-flow.is-iso .tiv-zone.is-stockwerk > .tiv-zone__name {
+  top: 100%;
+  right: auto;
+  transform: var(--tiv-unrot) translate(calc(-100% - 12px), -50%);
+}
+.react-flow__node.is-dim,
+.react-flow__edge.is-dim {
+  opacity: 0.25;
+}
+/* Raumname über der hinteren Ecke, sonst liegt er im Winkel der Wände */
+.react-flow.is-iso .tiv-zone.is-raum > .tiv-zone__name {
+  max-width: 320px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  font-size: 1.125rem;
+  transform: var(--tiv-unrot) translate(-50%, calc(-100% - 30px));
 }

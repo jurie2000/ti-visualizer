@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { Node } from "@xyflow/react";
-import { isoBounds, isoNodes, tilt, untilt } from "./iso";
+import { stackOf } from "../engine/zones";
+import { loadCatalog } from "../schema";
+import {
+  isoBounds,
+  isoNodes,
+  tilt,
+  untilt,
+  stackEdges,
+  stackNodes,
+} from "./iso";
+import { toFlow } from "./toFlow";
 
 describe("I-3 isoBounds", () => {
   it("projiziert ein Quadrat zur Raute: doppelt so breit wie hoch", () => {
@@ -29,6 +39,35 @@ describe("I-6 tilt", () => {
   it("untilt kehrt tilt um (I-8)", () => {
     expect(untilt(0)).toBe("rotate(0deg) scaleY(1)");
     expect(untilt(1)).toBe("rotate(-45deg) scaleY(2)");
+  });
+});
+
+describe("B-9 stackNodes, stackEdges", () => {
+  const { topology } =
+    loadCatalog().presets.find((x) => x.id === "klinikum") ??
+    expect.fail("Preset klinikum fehlt");
+  const flat = toFlow(topology, loadCatalog(), undefined);
+  const stack = stackOf(topology.zones, 420);
+  const up = {
+    nodes: stackNodes(flat.nodes, stack),
+    edges: stackEdges(flat.edges, topology.nodes, stack),
+  };
+
+  it("hebt Verbindungen im Steigschacht senkrecht an", () => {
+    // Senkrecht in der Projektion heißt: gleicher Versatz in x und y
+    const via = up.edges.find((e) => e.id === "e-na_sw-core")?.data?.via ?? [];
+    const [, a, b] = via;
+    expect(via).toHaveLength(4);
+    expect((a?.x ?? 0) - (b?.x ?? 1)).toBe((a?.y ?? 0) - (b?.y ?? 0));
+    expect(a?.x).not.toBe(b?.x);
+  });
+
+  it("zeichnet höhere Stockwerke über tieferen", () => {
+    const z = (id: string) =>
+      isoNodes(up.nodes).find((n) => n.id === id)?.zIndex ?? NaN;
+    // Die Platte des EG liegt über den Etiketten des UG
+    expect(z("z-eg")).toBeGreaterThan(z("core~label"));
+    expect(z("na_pc")).toBeGreaterThan(z("z-na"));
   });
 });
 

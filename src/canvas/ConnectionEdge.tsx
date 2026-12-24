@@ -109,9 +109,10 @@ export function ConnectionEdge({
   // Beschriftung „Wichtige“: einfache Ethernet- und WLAN-Labels entfallen; Störung und Auswahl bleiben (Mockup `trivial`)
   const trivial = !data.fault && (data.kind === "phys" || data.kind === "wlan");
   const showLabel =
-    labels === "all" ||
-    (labels === "key" && (!trivial || selected)) ||
-    (labels === "none" && data.fault);
+    !data.dim &&
+    (labels === "all" ||
+      (labels === "key" && (!trivial || selected)) ||
+      (labels === "none" && data.fault));
 
   // Griffe: vorhandene Punkte und je Abschnitt ein Einfüge-Griff in dessen Mitte (L-6);
   // ohne Gelenkpunkte sitzt der eine Einfüge-Griff in der Linienmitte

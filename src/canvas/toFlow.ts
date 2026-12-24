@@ -33,6 +33,8 @@ export interface ConnectionEdgeData extends Record<string, unknown> {
   waypoints: Point[];
   /** Weg durch Flur und Steigschacht (B-4), wenn keine eigenen Gelenkpunkte gesetzt sind. */
   via: Point[];
+  /** Gehört nicht zum gewählten Stockwerk (B-10): blass und ohne Label. */
+  dim?: boolean;
 }
 
 export type ZoneFlowNode = FlowNode<ZoneNodeData, "zone">;

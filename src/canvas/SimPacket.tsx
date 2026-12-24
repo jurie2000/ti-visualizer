@@ -60,7 +60,8 @@ export function SimPacket({
       x.ends.some((end) => end.node === from) &&
       x.ends.some((end) => end.node === ids[hop + 1]),
   );
-  const wp = e?.waypoints ?? (e && getEdge(e.id)?.data?.via) ?? [];
+  const way = e && getEdge(e.id)?.data;
+  const wp = (way?.waypoints.length ? way.waypoints : way?.via) ?? [];
   const { d } = routePath(
     a,
     b,

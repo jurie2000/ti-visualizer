@@ -25,6 +25,8 @@ export function mark(scene: THREE.Group, extra: (id: string) => number) {
     const shape = new THREE.EdgesGeometry(geometry);
     const paint = new THREE.LineBasicMaterial({ color });
     const lines = new THREE.LineSegments(shape, paint);
+    // Eine neu gebaute Szene ist hier noch nicht gezeichnet
+    mesh.updateMatrixWorld();
     lines.applyMatrix4(mesh.matrixWorld);
     outline.add(lines);
     undo.push(() => {

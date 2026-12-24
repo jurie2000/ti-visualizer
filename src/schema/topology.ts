@@ -166,6 +166,12 @@ export const Edge = Element.extend({
   /** Gelenkpunkte der Linienführung von `ends[0]` nach `ends[1]` (FR-23); ohne Angabe läuft die Linie automatisch. */
   waypoints: z.array(Point).max(LIMITS.waypoints).optional(),
 });
+/** Platz eines Gebäudes in der 3D-Ansicht (R-10): Abstand zu seiner Lage im Plan und Drehung im Uhrzeigersinn in Grad. */
+export const Place = z.object({
+  dx: z.int().min(-LIMITS.coord).max(LIMITS.coord),
+  dy: z.int().min(-LIMITS.coord).max(LIMITS.coord),
+  turn: z.int().min(0).max(359),
+});
 export const Zone = Element.extend({
   area: Rect,
   tone: Tone,
@@ -175,6 +181,7 @@ export const Zone = Element.extend({
   level: z.int().min(-9).max(99).optional(),
   door: Door.optional(),
   access: Access.optional(),
+  place: Place.optional(),
   /** Verschieben nimmt die Geräte in der Zone mit (T-715); ohne Angabe bewegt es nur die Zone. */
   withContents: z.boolean().optional(),
   /** Eigener Text im Detailpanel; leer gilt die Standardbeschreibung (T-717). */
@@ -260,5 +267,6 @@ export type RouterConfig = z.infer<typeof RouterConfig>;
 export type InfraConfig = z.infer<typeof InfraConfig>;
 export type Node = z.infer<typeof Node>;
 export type Edge = z.infer<typeof Edge>;
+export type Place = z.infer<typeof Place>;
 export type Zone = z.infer<typeof Zone>;
 export type Topology = z.infer<typeof Topology>;

@@ -13,21 +13,28 @@ import {
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent,
   type MouseEvent,
 } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { BoundStep } from "../../engine/simulation";
-import { spaceGap, spaceOf, weightsOf } from "../../engine/space";
+import { rotate, spaceGap, spaceOf, weightsOf } from "../../engine/space";
+import { containedNodes, containedZones } from "../../engine/zones";
+import type { Place } from "../../schema";
 import {
   GUIDE_MIN_WIDTH,
   useCatalog,
   useSettings,
+  simLocked,
   useShownTopology,
+  useSim,
+  useTopology,
   useUi,
 } from "../../store";
 import { Button } from "../../ui/Button";
 import { NODE_SIZE } from "../deviceStyle";
+import { AT_PLAN, BuildingBar } from "./BuildingBar";
 import { buildSpace, SLAB } from "./build";
 import { buildCables, cableRoutes } from "./cables";
 import { isPicked, labelsOf, placeLabels } from "./labels";
@@ -134,7 +141,22 @@ export default function SpaceView({
   onHop: (hop: number) => void;
   onMenu: (id: string, x: number, y: number) => void;
 }) {
-  const topology = useShownTopology();
+  const stored = useShownTopology();
+  // Platz eines Gebäudes während des Ziehens, erst das Loslassen schreibt (R-10)
+  const [draft, setDraft] = useState<{ id: string; place: Place }>();
+  const topology = useMemo(
+    () =>
+      draft
+        ? {
+            ...stored,
+            zones: stored.zones.map((z) =>
+              z.id === draft.id ? { ...z, place: draft.place } : z,
+            ),
+          }
+        : stored,
+    [stored, draft],
+  );
+  const locked = useSim((s) => simLocked(s.sim));
   const catalog = useCatalog((s) => s.catalog);
   const theme = useSettings((s) => s.theme);
   const reduceMotion =
@@ -197,6 +219,50 @@ export default function SpaceView({
   );
   const names = useRef(new Map<string, HTMLElement>());
 
+  const picked = topology.zones.find(
+    (z) => z.kind === "gebaeude" && isPicked(selection, z.id),
+  );
+  /** Gewähltes Gebäude, solange es sich bewegen lässt. */
+  const building = locked ? undefined : picked;
+  const own = useMemo(
+    () =>
+      new Set(
+        picked && [
+          ...containedZones(picked, topology.zones).map((z) => z.id),
+          ...containedNodes(picked, topology.nodes, NODE_SIZE).map((n) => n.id),
+        ],
+      ),
+    [picked, topology],
+  );
+  const place = (to: Place) => {
+    if (building) useTopology.getState().setZone(building.id, { place: to });
+    setDraft(undefined);
+  };
+  const preview = (to: Place) => {
+    if (building) setDraft({ id: building.id, place: to });
+  };
+  const angle = () => stage.current?.controls.getAzimuthalAngle() ?? 0;
+  /** Verschiebt per Pfeiltaste, aus Sicht der Kamera auf Viertel gerundet. */
+  const nudge = (e: KeyboardEvent) => {
+    const step = e.shiftKey ? 100 : 20;
+    const by = {
+      ArrowLeft: { x: -step, y: 0 },
+      ArrowRight: { x: step, y: 0 },
+      ArrowUp: { x: 0, y: -step },
+      ArrowDown: { x: 0, y: step },
+    }[e.key];
+    if (!by || !building) return;
+    e.preventDefault();
+    const quarter = Math.PI / 2;
+    const d = rotate(by, -Math.round(angle() / quarter) * quarter);
+    const now = building.place ?? AT_PLAN;
+    place({
+      ...now,
+      dx: Math.round(now.dx + d.x),
+      dy: Math.round(now.dy + d.y),
+    });
+  };
+
   const pick = (id: string | undefined) => {
     const kind = topology.nodes.some((n) => n.id === id)
       ? "node"
@@ -205,10 +271,7 @@ export default function SpaceView({
         : "zone";
     useUi.getState().select(id ? { kind, id } : undefined);
   };
-  /** Element unter dem Mauszeiger. */
-  const hit = (e: MouseEvent): string | undefined => {
-    const s = stage.current;
-    if (!s || !built.current) return undefined;
+  const rayOf = (e: MouseEvent, camera: THREE.Camera) => {
     const box = e.currentTarget.getBoundingClientRect();
     const ray = new THREE.Raycaster();
     // Kabel sind schmal: etwas Spielraum in Pixeln
@@ -218,12 +281,65 @@ export default function SpaceView({
         ((e.clientX - box.left) / box.width) * 2 - 1,
         1 - ((e.clientY - box.top) / box.height) * 2,
       ),
-      s.camera,
+      camera,
     );
-    const found = ray.intersectObject(built.current)[0]?.object;
-    return found && String(found.userData["id"]);
+    return ray;
   };
-  const pressed = useRef({ x: 0, y: 0 });
+  /** Element unter dem Mauszeiger und die getroffene Stelle. */
+  const hitOf = (e: MouseEvent) => {
+    const s = stage.current;
+    if (!s || !built.current) return undefined;
+    const found = rayOf(e, s.camera).intersectObject(built.current)[0];
+    return (
+      found && { id: String(found.object.userData["id"]), point: found.point }
+    );
+  };
+  const hit = (e: MouseEvent) => hitOf(e)?.id;
+  /** Name, dessen Druck an die Szene weitergeht. */
+  const passed = useRef<string>(undefined);
+  const grabbed = useRef<{ at: THREE.Vector3; from: Place }>(undefined);
+  const grab = (e: MouseEvent) => {
+    const s = stage.current;
+    if (!s || !building || e.button !== 0) return;
+    const { name } = pressed.current;
+    const found = name ? { id: name, point: undefined } : hitOf(e);
+    if (!found || (!own.has(found.id) && found.id !== building.id)) return;
+    // Am Namen gegriffen zählt der Boden darunter
+    const at =
+      found.point ??
+      rayOf(e, s.camera).ray.intersectPlane(
+        new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
+        new THREE.Vector3(),
+      );
+    if (!at) return;
+    s.controls.enabled = false;
+    grabbed.current = { at, from: building.place ?? AT_PLAN };
+  };
+  const drag = (e: MouseEvent) => {
+    const s = stage.current;
+    if (!s || !grabbed.current || still(e)) return;
+    const { at, from } = grabbed.current;
+    // Auf der Höhe der gegriffenen Stelle bleibt sie genau unter dem Zeiger
+    const to = rayOf(e, s.camera).ray.intersectPlane(
+      new THREE.Plane(new THREE.Vector3(0, 1, 0), -at.y),
+      new THREE.Vector3(),
+    );
+    if (to)
+      preview({
+        ...from,
+        dx: Math.round((from.dx + to.x - at.x) / 10) * 10,
+        dy: Math.round((from.dy + to.z - at.z) / 10) * 10,
+      });
+  };
+  const release = () => {
+    if (stage.current) stage.current.controls.enabled = true;
+    if (grabbed.current && draft) place(draft.place);
+    grabbed.current = undefined;
+  };
+  const pressed = useRef<{ x: number; y: number; name?: string }>({
+    x: 0,
+    y: 0,
+  });
   /** Drehen und Verschieben sind kein Klick. */
   const still = (e: MouseEvent) =>
     Math.hypot(e.clientX - pressed.current.x, e.clientY - pressed.current.y) <
@@ -386,7 +502,10 @@ export default function SpaceView({
     if (!s || !built.current) return;
     const undo = mark(built.current, (id) => {
       if (id === lit?.edges[hop]) return 6;
-      return isPicked(selection, id) || inStep(id) || lit?.edges.includes(id)
+      return isPicked(selection, id) ||
+        own.has(id) ||
+        inStep(id) ||
+        lit?.edges.includes(id)
         ? 3
         : 0;
     });
@@ -397,6 +516,7 @@ export default function SpaceView({
     lit,
     hop,
     inStep,
+    own,
     topology,
     catalog,
     at,
@@ -430,7 +550,6 @@ export default function SpaceView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nicht bei jeder Änderung der Topologie
   }, [floor]);
 
-  const angle = () => stage.current?.controls.getAzimuthalAngle() ?? 0;
   const nearer = (factor: number) => {
     const s = stage.current;
     if (!s) return;
@@ -451,14 +570,30 @@ export default function SpaceView({
               role="img"
               aria-label={`3D-Ansicht: ${topology.name || "Topologie"}`}
               onPointerDown={(e) => {
-                pressed.current = { x: e.clientX, y: e.clientY };
+                const name = passed.current;
+                passed.current = undefined;
+                pressed.current = {
+                  x: e.clientX,
+                  y: e.clientY,
+                  ...(name && { name }),
+                };
+                grab(e);
               }}
               onPointerMove={(e) => {
-                if (e.buttons === 0)
-                  e.currentTarget.classList.toggle("is-hit", !!hit(e));
+                drag(e);
+                if (e.buttons !== 0) return;
+                const id = hit(e);
+                const { classList } = e.currentTarget;
+                classList.toggle("is-hit", !!id);
+                classList.toggle(
+                  "is-movable",
+                  !!building && !!id && own.has(id),
+                );
               }}
+              onPointerUp={release}
+              onPointerCancel={release}
               onClick={(e) => {
-                if (still(e)) pick(hit(e));
+                if (still(e)) pick(pressed.current.name ?? hit(e));
               }}
               onContextMenu={(e) => {
                 e.preventDefault();
@@ -466,7 +601,16 @@ export default function SpaceView({
                 if (id) onMenu(id, e.clientX, e.clientY);
               }}
             />
-            <div role="group" aria-label="Elemente der 3D-Ansicht">
+            <div
+              role="group"
+              aria-label="Elemente der 3D-Ansicht"
+              // Über einem Namen lässt sich die Szene genauso zoomen
+              onWheel={(e) => {
+                canvas.current?.dispatchEvent(
+                  new WheelEvent("wheel", e.nativeEvent),
+                );
+              }}
+            >
               {labels.map(({ id, kind, name, title, Icon, fault }) => {
                 const selected = isPicked(selection, id);
                 const now = inStep(id);
@@ -488,6 +632,15 @@ export default function SpaceView({
                     onClick={() => {
                       pick(id);
                     }}
+                    // Ziehen am Namen dreht die Szene oder verschiebt das Gebäude
+                    onPointerDown={(e) => {
+                      if (e.button !== 0) return;
+                      passed.current = id;
+                      canvas.current?.dispatchEvent(
+                        new PointerEvent("pointerdown", e.nativeEvent),
+                      );
+                    }}
+                    onKeyDown={id === building?.id ? nudge : undefined}
                     onContextMenu={(e) => {
                       e.preventDefault();
                       onMenu(id, e.clientX, e.clientY);
@@ -512,7 +665,14 @@ export default function SpaceView({
           </>
         )}
       </div>
-      <Panel position="bottom-left" className="tiv-zoom">
+      <Panel position="bottom-left" className="tiv-zoom tiv-space__bars">
+        {building && !failed && (
+          <BuildingBar
+            building={building}
+            onPreview={preview}
+            onPlace={place}
+          />
+        )}
         <div role="group" aria-label="3D-Ansicht" className="tiv-zoom__bar">
           <Round
             name="Nach links drehen"

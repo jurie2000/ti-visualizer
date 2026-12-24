@@ -12,11 +12,20 @@ import {
 export interface Spot extends Point {
   /** Höhe über dem Boden, negativ im Untergeschoss. */
   up: number;
+  /** Drehung im Uhrzeigersinn, Bogenmaß. */
+  turn: number;
 }
+
+/** Dreht im Uhrzeigersinn um den Ursprung (y zeigt im Plan nach unten). */
+export const rotate = ({ x, y }: Point, turn: number): Point => ({
+  x: x * Math.cos(turn) - y * Math.sin(turn),
+  y: x * Math.sin(turn) + y * Math.cos(turn),
+});
 
 /**
  * Lage im Raum (R-2): Jedes Gebäude steht dort, wo sein Erdgeschoss im Plan liegt,
  * die übrigen Stockwerke liegen mit `gap` Abstand darüber und darunter.
+ * Versatz und Drehung um die Mitte des Erdgeschosses kommen dazu (R-10).
  * `x` und `y` bleiben Plankoordinaten, alles außerhalb steht auf dem Boden.
  */
 export function spaceOf(zones: readonly Zone[], gap: number) {
@@ -44,11 +53,18 @@ export function spaceOf(zones: readonly Zone[], gap: number) {
   return (p: Point): Spot => {
     const at = { x: p.x, y: p.y, w: 0, h: 0 };
     // Der Hausanschluss liegt neben den Stockwerken, auf Höhe des Erdgeschosses (B-19)
-    const floor =
-      floors.find((f) => holds(f.area, p)) ??
-      (buildingOf(at, zones) && groundOf(floorsWith(at, zones)));
+    const building = buildingOf(at, zones);
+    const ground = building && groundOf(floorsWith(at, zones));
+    const floor = floors.find((f) => holds(f.area, p)) ?? ground;
     const by = floor && spots.get(floor.id);
-    return { x: p.x + (by?.x ?? 0), y: p.y + (by?.y ?? 0), up: by?.up ?? 0 };
+    const [x, y, up] = [p.x + (by?.x ?? 0), p.y + (by?.y ?? 0), by?.up ?? 0];
+    if (!ground || !building.place) return { x, y, up, turn: 0 };
+    const { dx, dy } = building.place;
+    const turn = (building.place.turn * Math.PI) / 180;
+    const { area } = ground;
+    const pivot = { x: area.x + area.w / 2, y: area.y + area.h / 2 };
+    const r = rotate({ x: x - pivot.x, y: y - pivot.y }, turn);
+    return { x: pivot.x + r.x + dx, y: pivot.y + r.y + dy, up, turn };
   };
 }
 

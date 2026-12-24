@@ -31,15 +31,30 @@ describe("[R-2] Lage im Raum", () => {
   const at = spaceOf(zones, 300);
 
   it("stellt Stockwerke über und unter das Erdgeschoss ihres Gebäudes", () => {
-    expect(at({ x: 60, y: 60 })).toEqual({ x: 60, y: 560, up: 300 });
-    expect(at({ x: 60, y: 560 })).toEqual({ x: 60, y: 560, up: 0 });
-    expect(at({ x: 60, y: 1060 })).toEqual({ x: 60, y: 560, up: -300 });
-    expect(at({ x: 3060, y: 60 })).toEqual({ x: 3060, y: 60, up: 0 });
+    expect(at({ x: 60, y: 60 })).toEqual({ x: 60, y: 560, up: 300, turn: 0 });
+    expect(at({ x: 60, y: 560 })).toEqual({ x: 60, y: 560, up: 0, turn: 0 });
+    expect(at({ x: 60, y: 1060 })).toEqual({
+      x: 60,
+      y: 560,
+      up: -300,
+      turn: 0,
+    });
+    expect(at({ x: 3060, y: 60 })).toEqual({ x: 3060, y: 60, up: 0, turn: 0 });
   });
 
   it("lässt alles außerhalb und den Hausanschluss auf dem Boden", () => {
-    expect(at({ x: 2000, y: 700 })).toEqual({ x: 2000, y: 700, up: 0 });
-    expect(at({ x: 1200, y: 900 })).toEqual({ x: 1200, y: 900, up: 0 });
+    expect(at({ x: 2000, y: 700 })).toEqual({
+      x: 2000,
+      y: 700,
+      up: 0,
+      turn: 0,
+    });
+    expect(at({ x: 1200, y: 900 })).toEqual({
+      x: 1200,
+      y: 900,
+      up: 0,
+      turn: 0,
+    });
   });
 
   it("der Abstand wächst mit der Tiefe der Stockwerke", () => {
@@ -83,5 +98,42 @@ describe("[R-5] Hervorhebung", () => {
   it("ein Gebäude bleibt ganz sichtbar", () => {
     const w = weightsOf({ zones, nodes }, "a", size);
     expect(ids.map(w)).toEqual([1, 1, 1, 0.2, 1]);
+  });
+});
+
+describe("[R-10] Platz eines Gebäudes im Raum", () => {
+  const building = (place?: Zone["place"]): Zone => ({
+    id: "h",
+    kind: "gebaeude",
+    tone: "neutral",
+    area: { x: 0, y: 0, w: 400, h: 900 },
+    ...(place && { place }),
+  });
+  const floor = (id: string, level: number, y: number): Zone => ({
+    id,
+    kind: "stockwerk",
+    level,
+    tone: "neutral",
+    area: { x: 100, y, w: 200, h: 200 },
+  });
+  const floors = [floor("eg", 0, 500), floor("og", 1, 100)];
+
+  it("verschiebt und dreht alle Stockwerke um die Mitte des Erdgeschosses", () => {
+    const at = spaceOf(
+      [building({ dx: 1000, dy: 0, turn: 90 }), ...floors],
+      300,
+    );
+    // Die Mitte dreht sich nicht mit, die rechte Seite zeigt danach nach unten
+    for (const [y, up] of [
+      [600, 0],
+      [200, 300],
+    ] as const) {
+      const middle = at({ x: 200, y });
+      expect(middle).toMatchObject({ x: 1200, y: 600, up });
+      const right = at({ x: 290, y });
+      expect(right.x).toBeCloseTo(1200);
+      expect(right.y).toBeCloseTo(690);
+    }
+    expect(at({ x: 2000, y: 0 })).toEqual({ x: 2000, y: 0, up: 0, turn: 0 });
   });
 });

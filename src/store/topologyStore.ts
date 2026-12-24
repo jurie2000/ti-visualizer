@@ -23,6 +23,7 @@ import {
   type Edge,
   type Access,
   type Door,
+  type Place,
   type Point,
   type Rect,
   type Tone,
@@ -93,6 +94,8 @@ interface TopologyState {
       door?: Door;
       /** Treppenhaus oder Fahrstuhl (B-15), gilt für alle Stockwerke; `none` entfernt ihn. */
       access?: Access | "none";
+      /** Platz eines Gebäudes in der 3D-Ansicht (R-10). */
+      place?: Place;
       /** Eigener Beschreibungstext (leer löscht ihn, dann gilt die Standardbeschreibung). */
       description?: string;
       /** Verschieben mit den Geräten in der Zone. */
@@ -384,6 +387,7 @@ export const useTopology = create<TopologyState>((set, get) => {
         level: oldLevel,
         door: oldDoor,
         access: oldAccess,
+        place: oldPlace,
         ...rest
       } = zone;
       const newKind = patch.kind ?? oldKind;
@@ -397,6 +401,9 @@ export const useTopology = create<TopologyState>((set, get) => {
       if (level !== undefined && !Zone.shape.level.safeParse(level).success)
         return fail("Die Ebene muss eine ganze Zahl von -9 bis 99 sein.");
       const door = kind === "raum" ? (patch.door ?? oldDoor) : undefined;
+      const place = kind === "gebaeude" ? (patch.place ?? oldPlace) : undefined;
+      if (place && !Zone.shape.place.safeParse(place).success)
+        return fail("Der Platz liegt außerhalb der Fläche.");
       const access = patch.access ?? oldAccess ?? accessOf(floors);
       // Alle Stockwerke des Gebäudes haben denselben Weg, damit der Turm durchgeht (B-15)
       const sameBuilding = new Set([id, ...floors.map((f) => f.id)]);
@@ -431,6 +438,10 @@ export const useTopology = create<TopologyState>((set, get) => {
                   ...(kind && { kind }),
                   ...(level !== undefined && { level }),
                   ...(door && { door }),
+                  // Ohne Versatz und Drehung bleibt die Datei wie vorher
+                  ...(place && (place.dx || place.dy || place.turn)
+                    ? { place }
+                    : {}),
                   ...((withContents ?? oldWith ?? (kind && true)) !==
                     undefined && {
                     withContents: withContents ?? oldWith ?? true,

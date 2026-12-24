@@ -11,6 +11,22 @@
   height: 100%;
   cursor: grab;
 }
+.tiv-space canvas.is-movable:not(:active) {
+  cursor: move;
+}
+.tiv-space__bars {
+  display: grid;
+  justify-items: start;
+}
+.tiv-space__move {
+  align-items: center;
+  font-size: 0.875rem;
+  margin-bottom: 8px;
+  padding: 5px 5px 5px 14px;
+}
+.tiv-space__move input {
+  width: 180px;
+}
 .tiv-space canvas:active {
   cursor: grabbing;
 }

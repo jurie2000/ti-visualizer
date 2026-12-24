@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { LIMITS } from "../schema";
+import { parse, serialize } from "../persistence";
+import { LIMITS, loadCatalog } from "../schema";
 import { emptyTopology, useTopology } from "./topologyStore";
 
 const s = () => useTopology.getState();
@@ -167,6 +168,24 @@ describe("[B-17] Gebäude im Store", () => {
     expect(get(aOg)?.access).toBe("fahrstuhl");
     expect(get(bEg)?.access).toBeUndefined();
     expect(get(add("stockwerk", 2010, 500))?.access).toBeUndefined();
+  });
+
+  it("[R-10] Platz im Raum: ein Schritt, der Plan bleibt, die Datei behält ihn", () => {
+    const id = add("gebaeude", 0);
+    const area = get(id)?.area;
+    const place = { dx: 200, dy: -40, turn: 90 };
+    expect(s().setZone(id, { place }).ok).toBe(true);
+    expect(get(id)).toMatchObject({ place, area });
+    const catalog = loadCatalog();
+    const file = parse(serialize(s().topology, catalog), catalog);
+    expect(file.ok && file.topology.zones[0]?.place).toEqual(place);
+    s().undo();
+    expect(get(id)?.place).toBeUndefined();
+    s().redo();
+    // Zurück im Plan oder ohne Gebäude steht nichts mehr in der Datei
+    s().setZone(id, { place: { dx: 0, dy: 0, turn: 0 } });
+    expect(get(id)).not.toHaveProperty("place");
+    expect(s().setZone(id, { place: { ...place, turn: 400 } }).ok).toBe(false);
   });
 
   it("nimmt Stockwerke, Räume und Geräte beim Verschieben und Entfernen mit", () => {

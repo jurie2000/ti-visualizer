@@ -160,6 +160,9 @@ const FLIP = {
   end: "start",
 } as const;
 
+/** Ein Gelenkpunkt hat keine Ausdehnung. */
+const POINT = { width: 0, height: 0 };
+
 /** Spiegelt die Tür: `x` vertauscht links und rechts, `y` oben und unten. */
 function mirrorDoor({ side, at }: Door, axis: "x" | "y"): Door {
   const across = (side === "left" || side === "right") === (axis === "x");
@@ -187,7 +190,7 @@ export function mirrorZone(
   const right = Math.max(...rooms.map((r) => r.area.x + r.area.w));
   const sum =
     axis === "y" ? 2 * y + h : rooms.length > 0 ? left + right : 2 * x + width;
-  const flip = (p: Point, s = { width: 0, height: 0 }): Point =>
+  const flip = (p: Point, s = POINT): Point =>
     axis === "x"
       ? { x: sum - p.x - s.width, y: p.y }
       : // Eine Kachel, höher als der Raum, bleibt an seiner oberen Wand

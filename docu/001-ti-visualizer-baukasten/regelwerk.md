@@ -1433,7 +1433,7 @@ Auslegung (2026-11-29, Issue #263): Zylinder für Speicher, Größe nach Rolle u
 
 Auslegung (2026-11-29, Issue #263, Nachbesserung): Das Kriterium „ohne dass Elemente verdeckt sind“ (#259) gilt auch für Beschriftungen. Tiefensortierung allein reicht nicht, weil ein näherer Quader über dem Etikett des weiter hinten stehenden Geräts liegen kann; darum eigene Etikettebene und ohne Port-Liste.
 
-## 17. Räume und Stockwerke (Issue #385)
+## 17. Räume und Stockwerke (Issues #385, #386)
 
 Neu 2026-12-24. Eine Zone kann ein Raum oder ein Stockwerk sein. Beides ordnet nur die Darstellung, Verbindungsregeln und Sicherheitsprüfung kennen es nicht.
 
@@ -1445,5 +1445,7 @@ Neu 2026-12-24. Eine Zone kann ein Raum oder ein Stockwerk sein. Beides ordnet n
 | B-4 | Am unteren Rand eines Stockwerks liegt der Flur, am rechten der Steigschacht. Verbindungen zwischen Räumen laufen durch den Flur, Verbindungen zwischen Stockwerken zusätzlich durch den Schacht. Eigene Gelenkpunkte (L-3) haben Vorrang, Funk und Verbindungen aus dem Gebäude hinaus laufen direkt. |
 | B-5 | `kind` und `level` sind optionale Felder, `schemaVersion` bleibt 1. Ältere Dateien sehen unverändert aus. |
 | B-6 | „Sortieren“ ist gesperrt, sobald es einen Raum oder ein Stockwerk gibt, weil es die Räume auflösen würde. |
+| B-7 | Gibt es ein Stockwerk, zeigt eine Leiste „Alle“ und die Stockwerke von oben nach unten. Ein gewähltes Stockwerk erscheint allein als Grundriss und füllt die Fläche. Wird ein Gerät oder eine Zone außerhalb gewählt oder ein Gerät außerhalb angelegt, wechselt die Ansicht dorthin. Die Wahl steht nicht in der Datei. |
+| B-8 | Im Grundriss enden Verbindungen zu anderen Stockwerken im Steigschacht. Daneben steht, zu welchem Gerät und Raum sie führen, ein Klick darauf öffnet dieses Stockwerk. Verbindungen aus dem Gebäude hinaus heißen „Außerhalb“, der Klick zeigt wieder alles. |
 
 Auslegung (2026-12-24, Issue #385): `quellen.md` enthält keine Vorgabe zur Gebäudedarstellung. Orientierung ist Issue #385.

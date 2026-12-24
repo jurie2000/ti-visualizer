@@ -26,6 +26,8 @@ export interface ViewSettings {
   minimap: boolean;
   /** Isometrische Ansicht (I-1): nur Darstellung, sperrt die Lagebearbeitung. */
   iso: boolean;
+  /** Grundriss (B-7): ID des einzeln gezeigten Stockwerks, `undefined` zeigt alle. */
+  floor: string | undefined;
   /** Kantenführung (T-713b). */
   route: "curve" | "ortho";
   /** Protokoll-Labels an den Kanten (T-713b). */
@@ -38,6 +40,7 @@ export const DEFAULT_VIEW: ViewSettings = {
   handles: true,
   minimap: true,
   iso: false,
+  floor: undefined,
   route: "curve",
   labels: "all",
 };

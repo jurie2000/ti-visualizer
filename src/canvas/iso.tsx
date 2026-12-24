@@ -9,6 +9,7 @@ import {
   type ViewportHelperFunctionOptions,
 } from "@xyflow/react";
 import { useCallback, useLayoutEffect, useRef } from "react";
+import { FLOOR_NAME_WIDTH, LINKS_WIDTH } from "./deviceStyle";
 import {
   GUIDE_MIN_WIDTH,
   isoActive,
@@ -119,22 +120,30 @@ export function useFit() {
   const { viewportStore } = useReactFlowStoreApi();
   return useCallback(
     (options?: ViewportHelperFunctionOptions) => {
-      if (!useUi.getState().view.iso) {
+      const { iso, floor } = useUi.getState().view;
+      const area = useTopology
+        .getState()
+        .topology.zones.find((z) => z.id === floor)?.area;
+      let bounds: Rect;
+      if (iso) {
+        const shown = getNodes().filter((n) => !n.hidden);
+        if (shown.length === 0) return;
+        bounds = isoBounds(getNodesBounds(shown));
+      } else if (area) {
+        // Links steht der Name, rechts stehen die Verweise am Steigschacht (B-7, B-8)
+        bounds = {
+          x: area.x - FLOOR_NAME_WIDTH,
+          y: area.y,
+          width: FLOOR_NAME_WIDTH + area.w + LINKS_WIDTH,
+          height: area.h,
+        };
+      } else {
         void fitView({ padding: fitPadding(), ...options });
         return;
       }
-      const shown = getNodes().filter((n) => !n.hidden);
-      if (shown.length === 0) return;
       const { width, height } = viewportStore.getState();
       void setViewport(
-        getViewportForBounds(
-          isoBounds(getNodesBounds(shown)),
-          width,
-          height,
-          0.2,
-          2,
-          fitPadding(),
-        ),
+        getViewportForBounds(bounds, width, height, 0.2, 2, fitPadding()),
         options,
       );
     },

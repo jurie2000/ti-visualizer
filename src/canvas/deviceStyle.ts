@@ -26,6 +26,11 @@ import {
 /** Größe eines Geräteknotens in Flusskoordinaten (auch Anfangswert vor dem Messen). */
 export const NODE_SIZE = { width: 148, height: 64 } as const;
 
+/** Platz links neben einem Grundriss für den Namen des Stockwerks (B-1). */
+export const FLOOR_NAME_WIDTH = 140;
+/** Platz rechts neben einem Grundriss für die Verweise am Steigschacht (B-8), Breite auch in zone.css. */
+export const LINKS_WIDTH = 300;
+
 /** Katalog-Icon-ID (`deviceTypes[].icon`) auf das Symbol. */
 export const ICONS: Record<string, LucideIcon> = {
   screen: Monitor,

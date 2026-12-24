@@ -29,6 +29,27 @@ export const containedZones = (floor: Zone, zones: readonly Zone[]): Zone[] =>
       )
     : [];
 
+/** Stockwerk, in dem ein Gerät oder eine Zone liegt (B-3); ein Stockwerk liegt in sich selbst. */
+export function floorOf(
+  id: string | undefined,
+  t: Pick<Topology, "nodes" | "zones">,
+  size: { width: number; height: number },
+): Zone | undefined {
+  return t.zones.find(
+    (f) =>
+      f.kind === "stockwerk" &&
+      (f.id === id ||
+        containedZones(f, t.zones).some((z) => z.id === id) ||
+        containedNodes(f, t.nodes, size).some((n) => n.id === id)),
+  );
+}
+
+/** Stockwerke von oben nach unten. */
+export const floorsOf = (zones: readonly Zone[]): Zone[] =>
+  zones
+    .filter((z) => z.kind === "stockwerk")
+    .sort((a, b) => (b.level ?? 0) - (a.level ?? 0));
+
 /** Vorgabe für den Namen eines Stockwerks. */
 export const floorName = (level: number) =>
   level === 0

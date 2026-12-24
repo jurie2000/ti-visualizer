@@ -32,6 +32,7 @@ import { DeviceNode, IsoLabel } from "./DeviceNode";
 import { UndoTools } from "./UndoTools";
 import { ZoneTools } from "./ZoneTools";
 import { ZoneNode } from "./ZoneNode";
+import { FloorBar, FloorLinks } from "./Floors";
 import { GuideCard } from "./GuideCard";
 import { SecurityBadge } from "./SecurityBadge";
 import { ZoomBar } from "./ZoomBar";
@@ -169,6 +170,20 @@ export function Canvas() {
     () => toFlow(topology, catalog, selection, drag),
     [topology, catalog, selection, drag],
   );
+  // Grundriss (B-7): nur das gewählte Stockwerk mit seinen Räumen und Geräten
+  const floor = iso
+    ? undefined
+    : topology.zones.find((z) => z.id === view.floor);
+  const onFloor = useMemo(
+    () =>
+      floor &&
+      new Set([
+        floor.id,
+        ...containedZones(floor, topology.zones).map((z) => z.id),
+        ...containedNodes(floor, topology.nodes, NODE_SIZE).map((n) => n.id),
+      ]),
+    [floor, topology],
+  );
   // Aktueller Schritt der Simulation: Kanten, Knoten und das Gerät eines E-Schritts
   const lit =
     sim.status === "idle" || sim.status === "cancelled"
@@ -177,7 +192,8 @@ export function Canvas() {
   const edges = useMemo(
     () =>
       flow.edges.map((e) =>
-        !view.edges
+        !view.edges ||
+        (onFloor && !(onFloor.has(e.source) && onFloor.has(e.target)))
           ? { ...e, hidden: true }
           : lit?.edges.includes(e.id)
             ? {
@@ -187,7 +203,7 @@ export function Canvas() {
               }
             : e,
       ),
-    [flow.edges, lit, hop, view.edges],
+    [flow.edges, lit, hop, view.edges, onFloor],
   );
   const resize = useUi((s) => s.zoneResize);
   const nodes = useMemo(
@@ -202,11 +218,15 @@ export function Canvas() {
             height: resize.h,
             measured: { width: resize.w, height: resize.h },
           };
-        if (n.type === "zone" && !view.zones) return { ...n, hidden: true };
+        if (
+          (n.type === "zone" && !view.zones) ||
+          (onFloor && !onFloor.has(n.id))
+        )
+          return { ...n, hidden: true };
         const measured = n.type === "zone" ? undefined : sizes[n.id];
         return measured ? { ...n, measured } : n;
       }),
-    [flow.nodes, sizes, resize, view.zones],
+    [flow.nodes, sizes, resize, view.zones, onFloor],
   );
 
   const onNodesChange: OnNodesChange<DeviceFlowNode | ZoneFlowNode> = (
@@ -410,6 +430,8 @@ export function Canvas() {
         <ZoneTools />
         <UndoTools />
         <ZoomBar />
+        <FloorBar />
+        {floor && view.edges && <FloorLinks floor={floor} edges={flow.edges} />}
         <SecurityBadge />
         <GuideCard />
         {view.minimap && !iso && (

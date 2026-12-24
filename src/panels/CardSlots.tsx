@@ -43,6 +43,11 @@ export function CardSlots({ node, catalog }: { node: Node; catalog: Catalog }) {
             nfc={nfc}
             owner={node.label ?? device?.name ?? node.type}
             software={software(c)}
+            institution={
+              catalog.institutions.types.find(
+                (t) => "institution" in c && t.id === c.institution,
+              )?.name
+            }
           />
         ))}
       </div>

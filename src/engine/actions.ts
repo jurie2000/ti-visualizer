@@ -11,6 +11,7 @@ import {
 } from "./paths";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;
+type ActionCat = Cat & Pick<Catalog, "institutions">;
 
 export interface ActionState {
   id: string;
@@ -28,7 +29,7 @@ export interface ActionState {
 
 interface Ctx {
   topology: Topology;
-  catalog: Cat;
+  catalog: ActionCat;
   trigger: Node;
   /** Zugang der Auswertung, `undefined` ohne Zugang im Netz. */
   zugang: string | undefined;
@@ -324,6 +325,32 @@ export function hsmbGateways(
   });
 }
 
+/** Meldung, wenn alle SMC-B und HSM-B des Auslösers eine nicht zugelassene Einrichtungsart tragen (K-14). */
+function notAdmitted(ctx: Ctx, action: string): string | undefined {
+  const { types, limits } = ctx.catalog.institutions;
+  const limit = limits.find((l) => l.actions.includes(action));
+  if (!limit) return undefined;
+  const cards = [
+    ...[ctx.trigger, ...ctx.terminals].map((n) =>
+      cardState(ctx.topology, n.id, "smcb"),
+    ),
+    ...hsmbGateways(ctx.topology, ctx.trigger, ctx.catalog).map((n) =>
+      cardState(ctx.topology, n.id, "hsmb"),
+    ),
+  ].flatMap(({ plugged, card }) =>
+    plugged && (card?.kind === "smcb" || card?.kind === "hsmb") ? [card] : [],
+  );
+  const [first] = cards;
+  if (
+    !first ||
+    cards.some((c) => !c.institution || limit.allowed.includes(c.institution))
+  )
+    return undefined;
+  const art = types.find((t) => t.id === first.institution)?.name;
+  const at = limit.refs?.map((r) => r.at).join(", ");
+  return `${CARD_NAMES[first.kind]} „${art ?? ""}“ ist für ${limit.subject} nicht zugelassen (${at ?? ""}).`;
+}
+
 export const offers = (s: Selector, c: Cat, type: string) =>
   "types" in s
     ? s.types.includes(type)
@@ -339,7 +366,7 @@ export const offers = (s: Selector, c: Cat, type: string) =>
 export function availableActions(
   node: Node,
   topology: Topology,
-  catalog: Cat,
+  catalog: ActionCat,
   mode: "simple" | "advanced" = "simple",
 ): ActionState[] {
   const advanced = mode === "advanced";
@@ -413,7 +440,8 @@ export function availableActions(
           advanced,
           unpaired,
         };
-        const reason = unmet(ctx, a.requires);
+        // Die Einrichtungsart zuerst: Diesen Grund behebt kein anderer Schritt.
+        const reason = notAdmitted(ctx, a.id) ?? unmet(ctx, a.requires);
         return { reason, fits: ctx.egk ? [ctx.egk] : ctx.fits };
       });
       const ok = results.find((r) => !r.reason);

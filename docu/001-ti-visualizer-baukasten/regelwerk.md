@@ -538,6 +538,7 @@ Verbindungsregeln aus Abschnitt 4.
 | K-11 | Nach drei falschen Eingaben ist die PIN von HBA oder SMC-B gesperrt (Feld `pinBlocked`, geht `unlocked` vor). Die Karte bleibt gesteckt, PIN-pflichtige Aktionen schlagen fehl. Entsperrt wird mit der PUK | ‹Karte›: Die PIN ist nach drei Fehlversuchen gesperrt. In Wirklichkeit entsperrt sie die PUK. Stecke hier die Karte neu, ohne „PIN gesperrt“ zu wählen. | bestätigt | gemSpec_HBA_ObjSys_G2_1 (Card-G2-A_2069), gemSpec_SMC-B_ObjSys_G2_1 (Card-G2-A_2171), gemSpec_Kon (TIP1-A_4569-02) |
 | K-12 | Eine gesperrte Karte (Feld `revoked`) hat ein Zertifikat, das OCSP als gesperrt meldet. Sie zählt wie eine abgelaufene als nicht gesteckt, auch bei Aktionen ohne Netz (Vereinfachung) | ‹Karte› ist gesperrt, OCSP meldet das Zertifikat als ungültig. | bestätigt | gemF_Highspeed-Konnektor (A_23444), gemSpec_Kon (TIP1-A_4579-02) |
 | K-13 | Der Standardkartenleser (Fähigkeit `egkReader`) liest nur die eGK. Er zählt nur für den PoPP-Token und nur am Rechner, an dem er per USB hängt. SMC-B oder HSM-B bleibt nötig | ‹Gerät› liest nur die eGK. HBA und SMC-B gehören in ein eHealth-Kartenterminal. | bestätigt | gemSpec_PoPP_Service (Kap. 2.3.2.1), gemSpec_VSDM_2 (Kap. 2.1.7) |
+| K-14 | SMC-B und HSM-B tragen eine Einrichtungsart (Feld `institution`, in Wirklichkeit die professionOID im Zertifikat). Ist sie für eine Aktion nicht zugelassen (Tabelle unten), ist die Aktion gesperrt. Ohne Angabe schränkt die Karte nichts ein (Vereinfachung) | ‹Karte› „‹Einrichtungsart›“ ist für ‹Aktion› nicht zugelassen (‹Fundstelle›). | bestätigt | gemSpec_VSDM_2, gemSpec_FD_eRp, gemSpec_Aktensystem_ePAfueralle |
 
 Auslegung (2026-12-23, Issue #285): Eine per NFC gelesene eGK trägt im Modell
 immer `pinActive` „nein“, auch in der E-Rezept-App. Das Feld steht nur für die
@@ -553,6 +554,28 @@ Auslegung (2026-12-23, Issue #283): Der Standardkartenleser hängt nur am
 Arbeitsplatz-PC. Das Protokoll am USB-Anschluss nennen die Quellen nicht, daher
 fehlt er in der Tabelle „Protokolle je Verbindung“. Eine eGK im Leser genügt nicht für die
 VSDM-Prüfung über den Konnektor. Stecken eGK in Leser und Terminal, fragt die App.
+
+Auslegung (2026-12-24, Issue #375), Einrichtungsart: Wählbar sind Arztpraxis,
+Zahnarztpraxis, Psychotherapie, Krankenhaus, Vorsorge und Rehabilitation,
+öffentliche Apotheke, Krankenhausapotheke, Pflege, Geburtshilfe und
+Physiotherapie. Rettungsdienst, Kostenträger und weitere fehlen (Vereinfachung).
+Die Zulassungen stehen in `institutions.json`:
+
+| Aktion | Zugelassen | Quelle |
+|---|---|---|
+| VSDM-2.0-Prüfung | Arzt, Zahnarzt, Psychotherapie, Krankenhaus, beide Apothekenarten | gemSpec_VSDM_2 (A_26743) |
+| E-Rezept ausstellen | Arzt, Zahnarzt, Psychotherapie, Krankenhaus, Reha | gemSpec_FD_eRp (A_19018-01, A_19022-01) |
+| E-Rezept einlösen, zurückgeben, Quittung abrufen | beide Apothekenarten | gemSpec_FD_eRp (A_19166-02, A_19170-02, A_19230-01) |
+| eAU und Befund in die ePA hochladen | Arzt, Zahnarzt, Psychotherapie, Krankenhaus, Reha | gemSpec_Aktensystem_ePAfueralle (A_19303-26) |
+| Medikationsliste, Dokument der Pflege, ePA über TI-Gateway | alle außer Krankenhausapotheke | gemSpec_Aktensystem_ePAfueralle (A_23941-01) |
+
+Alle übrigen Aktionen schränkt die Einrichtungsart nicht ein. Für KIM und den
+PoPP-Service ist keine Einschränkung belegt. Bei VSDM 1.0 und Reha widersprechen
+sich die Quellen: gematik.de/rehabilitation nennt VSDM als wichtige Anwendung, in
+der Rollenliste Tab_SST_VSDM_65 (gemSpec_SST_VSDM) fehlt Reha. Die App sperrt
+VSDM 1.0 deshalb nicht. Stecken mehrere SMC-B oder HSM-B, genügt eine
+zugelassene. Die Sperre nennt die App vor allen anderen fehlenden Bedingungen,
+weil kein anderer Schritt sie behebt.
 
 Darstellung: Eine gesteckte Karte erscheint als Chip im Terminal mit der
 Beschriftung „gesteckt · ISO 7816“, eine per NFC gelesene eGK mit

@@ -50,7 +50,12 @@ export function Select({ id, value, options, onChange, ...aria }: Props) {
   const onKeyDown = (e: KeyboardEvent) => {
     const move = (i: number) => {
       e.preventDefault();
-      setActive(Math.max(0, Math.min(options.length - 1, i)));
+      const next = Math.max(0, Math.min(options.length - 1, i));
+      setActive(next);
+      // Der Fokus bleibt am Feld, daher scrollt der Browser lange Listen nicht selbst (#375).
+      root.current
+        ?.querySelector(`[id="${id}-opt-${String(next)}"]`)
+        ?.scrollIntoView({ block: "nearest" });
     };
     if (!open) {
       if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {

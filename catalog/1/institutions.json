@@ -1,0 +1,168 @@
+{
+  "types": [
+    {
+      "id": "oid_praxis_arzt",
+      "name": "Arztpraxis"
+    },
+    {
+      "id": "oid_zahnarztpraxis",
+      "name": "Zahnarztpraxis"
+    },
+    {
+      "id": "oid_praxis_psychotherapeut",
+      "name": "Psychotherapie"
+    },
+    {
+      "id": "oid_krankenhaus",
+      "name": "Krankenhaus"
+    },
+    {
+      "id": "oid_institution-vorsorge-reha",
+      "name": "Vorsorge und Rehabilitation"
+    },
+    {
+      "id": "oid_oeffentliche_apotheke",
+      "name": "Öffentliche Apotheke"
+    },
+    {
+      "id": "oid_krankenhausapotheke",
+      "name": "Krankenhausapotheke"
+    },
+    {
+      "id": "oid_institution-pflege",
+      "name": "Pflege"
+    },
+    {
+      "id": "oid_institution-geburtshilfe",
+      "name": "Geburtshilfe (Hebamme)"
+    },
+    {
+      "id": "oid_praxis-physiotherapeut",
+      "name": "Physiotherapie"
+    }
+  ],
+  "limits": [
+    {
+      "id": "vsdm2",
+      "actions": ["vsdm2-pruefen"],
+      "subject": "VSDM 2.0",
+      "allowed": [
+        "oid_praxis_arzt",
+        "oid_zahnarztpraxis",
+        "oid_praxis_psychotherapeut",
+        "oid_krankenhaus",
+        "oid_oeffentliche_apotheke",
+        "oid_krankenhausapotheke"
+      ],
+      "source": ["gemSpec_VSDM_2"],
+      "refs": [
+        {
+          "source": "gemSpec_VSDM_2",
+          "at": "A_26743"
+        }
+      ],
+      "status": "bestätigt"
+    },
+    {
+      "id": "erezept-verordnen",
+      "actions": ["erezept-ausstellen"],
+      "subject": "das Ausstellen von E-Rezepten",
+      "allowed": [
+        "oid_praxis_arzt",
+        "oid_zahnarztpraxis",
+        "oid_praxis_psychotherapeut",
+        "oid_krankenhaus",
+        "oid_institution-vorsorge-reha"
+      ],
+      "source": ["gemSpec_FD_eRp"],
+      "refs": [
+        {
+          "source": "gemSpec_FD_eRp",
+          "at": "A_19018-01"
+        },
+        {
+          "source": "gemSpec_FD_eRp",
+          "at": "A_19022-01"
+        }
+      ],
+      "status": "bestätigt"
+    },
+    {
+      "id": "erezept-abgeben",
+      "actions": [
+        "erezept-einloesen-egk",
+        "erezept-einloesen-code",
+        "erezept-cardlink-einloesen",
+        "erezept-popp-einloesen",
+        "erezept-zurueckgeben",
+        "erezept-quittung-abrufen"
+      ],
+      "subject": "das Einlösen von E-Rezepten",
+      "allowed": ["oid_oeffentliche_apotheke", "oid_krankenhausapotheke"],
+      "source": ["gemSpec_FD_eRp"],
+      "refs": [
+        {
+          "source": "gemSpec_FD_eRp",
+          "at": "A_19166-02"
+        },
+        {
+          "source": "gemSpec_FD_eRp",
+          "at": "A_19170-02"
+        },
+        {
+          "source": "gemSpec_FD_eRp",
+          "at": "A_19230-01"
+        }
+      ],
+      "status": "bestätigt"
+    },
+    {
+      "id": "epa-hochladen",
+      "actions": ["eau-epa-hochladen", "befund-epa-hochladen"],
+      "subject": "dieses Hochladen in die ePA",
+      "allowed": [
+        "oid_praxis_arzt",
+        "oid_zahnarztpraxis",
+        "oid_praxis_psychotherapeut",
+        "oid_krankenhaus",
+        "oid_institution-vorsorge-reha"
+      ],
+      "source": ["gemSpec_Aktensystem_ePAfueralle"],
+      "refs": [
+        {
+          "source": "gemSpec_Aktensystem_ePAfueralle",
+          "at": "A_19303-26"
+        }
+      ],
+      "status": "bestätigt"
+    },
+    {
+      "id": "epa-zugriff",
+      "actions": [
+        "epa-medikationsliste-einsehen",
+        "epa-dokument-pflege",
+        "epa-gateway"
+      ],
+      "subject": "den Zugriff auf die ePA",
+      "allowed": [
+        "oid_praxis_arzt",
+        "oid_zahnarztpraxis",
+        "oid_praxis_psychotherapeut",
+        "oid_krankenhaus",
+        "oid_institution-vorsorge-reha",
+        "oid_oeffentliche_apotheke",
+        "oid_institution-pflege",
+        "oid_institution-geburtshilfe",
+        "oid_praxis-physiotherapeut"
+      ],
+      "source": ["gemSpec_Aktensystem_ePAfueralle"],
+      "refs": [
+        {
+          "source": "gemSpec_Aktensystem_ePAfueralle",
+          "at": "A_23941-01"
+        }
+      ],
+      "status": "bestätigt"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Topology } from "./topology";
+import { Institution, Topology } from "./topology";
 
 // Zod-Schemas des Katalogs (D13). Alle Objekte sind strikt,
 // damit Tippfehler in den JSON-Dateien auffallen (D5).
@@ -270,6 +270,21 @@ export const flows = z.array(
   }),
 );
 
+/** Einrichtungsarten und die Aktionen, die nur einige von ihnen nutzen dürfen (K-14, #375). */
+export const institutions = z.strictObject({
+  types: z.array(z.strictObject({ id: Institution, name: Text })),
+  limits: z.array(
+    z.strictObject({
+      id: Id,
+      actions: z.array(Id).min(1),
+      /** Ergänzt die Meldung „… ist für ‹subject› nicht zugelassen“. */
+      subject: Text,
+      allowed: z.array(Institution).min(1),
+      ...sourced,
+    }),
+  ),
+});
+
 export const configDefaults = z.array(
   z.strictObject({
     field: Id,
@@ -400,6 +415,7 @@ export const catalogSchema = z.strictObject({
   protocols,
   actions,
   flows,
+  institutions,
   configDefaults,
   checks,
   presets,
@@ -503,6 +519,8 @@ export function checkReferences(c: Catalog): string[] {
     ["Verbindungsarten", c.protocols.connectionKinds],
     ["Aktionen", c.actions],
     ["Abläufe", c.flows],
+    ["Einrichtungsarten", c.institutions.types],
+    ["Zulassungen", c.institutions.limits],
     ["Prüfregeln", c.checks],
     ["Presets", c.presets],
     ["Tutorial-Personas", c.tutorial.personas],
@@ -559,6 +577,10 @@ export function checkReferences(c: Catalog): string[] {
     expr(`Aktion ${a.id}`, a.requires);
     ref(`Aktion ${a.id}`, a.flow, flowIds, "Ablauf");
   }
+  for (const l of c.institutions.limits)
+    l.actions.forEach((a) => {
+      ref(`Zulassung ${l.id}`, a, actionIds, "Aktion");
+    });
   const ends = new Set([...types, ...FLOW_ROLES]);
   for (const f of c.flows)
     for (const s of f.steps) {
@@ -655,6 +677,7 @@ export function checkReferences(c: Catalog): string[] {
       })),
     ),
   );
+  withSource("Zulassung", c.institutions.limits);
   withSource("Konfiguration", c.configDefaults);
   withSource("Prüfregel", c.checks);
   withSource("Preset", c.presets);

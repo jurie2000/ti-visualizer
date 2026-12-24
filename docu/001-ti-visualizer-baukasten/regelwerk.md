@@ -1433,7 +1433,7 @@ Auslegung (2026-11-29, Issue #263): Zylinder für Speicher, Größe nach Rolle u
 
 Auslegung (2026-11-29, Issue #263, Nachbesserung): Das Kriterium „ohne dass Elemente verdeckt sind“ (#259) gilt auch für Beschriftungen. Tiefensortierung allein reicht nicht, weil ein näherer Quader über dem Etikett des weiter hinten stehenden Geräts liegen kann; darum eigene Etikettebene und ohne Port-Liste.
 
-## 17. Räume und Stockwerke (Issues #385 bis #387)
+## 17. Räume und Stockwerke (Issues #385 bis #388)
 
 Neu 2026-12-24. Eine Zone kann ein Raum oder ein Stockwerk sein. Beides ordnet nur die Darstellung, Verbindungsregeln und Sicherheitsprüfung kennen es nicht.
 
@@ -1449,5 +1449,6 @@ Neu 2026-12-24. Eine Zone kann ein Raum oder ein Stockwerk sein. Beides ordnet n
 | B-8 | Im Grundriss enden Verbindungen zu anderen Stockwerken im Steigschacht. Daneben steht, zu welchem Gerät und Raum sie führen, ein Klick darauf öffnet dieses Stockwerk. Verbindungen aus dem Gebäude hinaus heißen „Außerhalb“, der Klick zeigt wieder alles. |
 | B-9 | In der isometrischen Ansicht liegen die Stockwerke nach ihrer Ebene übereinander, Stockwerke derselben Ebene nebeneinander. Räume haben hinten Wände, Stockwerke eine Bodenplatte. Verbindungen zwischen Stockwerken laufen senkrecht durch den Steigschacht. Das unterste Stockwerk und Geräte außerhalb bleiben liegen. Der Stapel ist nur Darstellung (I-2), ohne Stockwerk ändert sich nichts. Innerhalb eines Stockwerks gelten I-7 und I-8, ein höheres Stockwerk liegt über den tieferen. |
 | B-10 | In der isometrischen Ansicht bleibt ein gewähltes Stockwerk kräftig, alles andere tritt blass zurück und verliert seine Kantenlabels. Der Regler „Abstand“ an der Stockwerkleiste stellt den Abstand der Stockwerke ein. Er steht nicht in der Datei. |
+| B-11 | Läuft im Grundriss eine Simulation, zeigt die Ansicht das Stockwerk des Geräts, das das Paket zuletzt erreicht hat. Im Einzelschritt, am Ende und bei reduzierter Bewegung zählt das Ziel des Schritts. Außerhalb des Gebäudes bleibt das letzte Stockwerk stehen. Mit „Alle“ und in der isometrischen Ansicht ändert sich nichts. |
 
 Auslegung (2026-12-24, Issue #385): `quellen.md` enthält keine Vorgabe zur Gebäudedarstellung. Orientierung ist Issue #385.

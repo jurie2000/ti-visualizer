@@ -56,9 +56,24 @@
   border-width: 8px;
   background: var(--color-neutral-200);
 }
+.tiv-zone.is-gebaeude {
+  border: 6px double var(--zone);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--zone) 5%, transparent);
+}
 .tiv-zone.is-raum.is-selected,
-.tiv-zone.is-stockwerk.is-selected {
+.tiv-zone.is-stockwerk.is-selected,
+.tiv-zone.is-gebaeude.is-selected {
   border-color: var(--tiv-focus);
+}
+.tiv-zone.is-gebaeude > .tiv-zone__name {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: max-content;
+  max-width: 100%;
+  font-size: 2.75rem;
+  font-weight: 700;
 }
 .tiv-zone.is-stockwerk > .tiv-zone__name {
   position: absolute;

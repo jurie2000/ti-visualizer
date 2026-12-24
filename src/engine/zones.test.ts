@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { Edge, Node, Topology, Zone } from "../schema";
 import {
   autoGap,
+  buildingOf,
   containedNodes,
   containedZones,
   corridorPaths,
   floorName,
   floorOf,
   floorsOf,
+  floorsWith,
   mirrorZone,
   nextFloor,
   stackOf,
@@ -271,4 +273,49 @@ it("[B-15] nextFloor überspringt fehlende Ebenen und bleibt im eigenen Gebäude
   ];
   expect(nextFloor(zones, wing, 1)?.id).toBe("og2-b");
   expect(nextFloor(zones, wing, -1)).toBeUndefined();
+});
+
+describe("[B-17] Mehrere Gebäude", () => {
+  const at = (z: Zone, x: number): Zone => ({ ...z, area: { ...z.area, x } });
+  const house = (id: string, x: number): Zone => ({
+    id,
+    kind: "gebaeude",
+    tone: "neutral",
+    area: { x: x - 100, y: -100, w: 1200, h: 1200 },
+  });
+  const [a, aEg, aUg] = [
+    house("a", 0),
+    floor("a-eg", 0, 0),
+    floor("a-ug", -1, 500),
+  ];
+  const [b, bEg, bOg] = [
+    house("b", 3000),
+    at(floor("b-eg", 0, 500), 3000),
+    at(floor("b-og", 1, 0), 3000),
+  ];
+  const free = at(floor("frei", 5, 0), 9000);
+  const zones = [a, aEg, aUg, b, bEg, bOg, free];
+
+  it("ordnet Stockwerke ihrem Gebäude zu, die übrigen gehören zusammen", () => {
+    expect(buildingOf(bOg.area, zones)?.id).toBe("b");
+    expect(buildingOf(free.area, zones)).toBeUndefined();
+    const ids = (z: Zone) => floorsWith(z.area, zones).map((f) => f.id);
+    expect(ids(aEg)).toEqual(["a-eg", "a-ug"]);
+    expect(ids(bEg)).toEqual(["b-og", "b-eg"]);
+    expect(ids(free)).toEqual(["frei"]);
+    expect(containedZones(a, zones).map((z) => z.id)).toEqual(["a-eg", "a-ug"]);
+  });
+
+  it("Treppenhaus und Fahrstuhl führen nur im eigenen Gebäude weiter", () => {
+    expect(nextFloor(zones, aEg, 1)).toBeUndefined();
+    expect(nextFloor(zones, bEg, 1)?.id).toBe("b-og");
+  });
+
+  it("stapelt jedes Gebäude über seinem untersten Stockwerk", () => {
+    const stack = stackOf(zones, 300);
+    expect(stack({ x: 10, y: 510 })).toMatchObject({ x: 0, y: 0 });
+    expect(stack({ x: 10, y: 10 })).toMatchObject({ x: -300, y: 200 });
+    expect(stack({ x: 3010, y: 510 })).toMatchObject({ x: 0, y: 0 });
+    expect(stack({ x: 3010, y: 10 })).toMatchObject({ x: -300, y: 200 });
+  });
 });

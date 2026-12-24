@@ -73,8 +73,11 @@ export function ZoneActions({ zone }: { zone: Zone }) {
     useTopology.getState().removeZone(zone.id, withContents);
     useUi.getState().select(undefined);
   };
-  // Beim Stockwerk bleibt der Flur unten, deshalb nur waagerecht (B-14)
-  const axes = AXES.slice(0, zone.kind === "raum" ? 2 : zone.kind ? 1 : 0);
+  // Beim Stockwerk bleibt der Flur unten, deshalb nur waagerecht (B-14), ein Gebäude spiegelt nicht
+  const axes = AXES.slice(
+    0,
+    zone.kind === "raum" ? 2 : zone.kind === "stockwerk" ? 1 : 0,
+  );
   return (
     <div className="tiv-dactions">
       {axes.map(([axis, name]) => (

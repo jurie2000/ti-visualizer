@@ -41,7 +41,7 @@ export function FloorBar() {
   useEffect(() => {
     if (useTopology.getState().topology !== shownTopology())
       toast.show(
-        "Diese Datei enthält Räume oder Stockwerke. Der Modus Erweitert zeigt sie.",
+        "Diese Datei enthält Räume, Stockwerke oder Gebäude. Der Modus Erweitert zeigt sie.",
       );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nur beim Öffnen, nicht beim Wechsel des Modus
   }, [opened]);

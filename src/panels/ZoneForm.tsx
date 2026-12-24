@@ -152,6 +152,7 @@ const KINDS = [
   ["zone", "Zone"],
   ["raum", KIND_NAME.raum],
   ["stockwerk", KIND_NAME.stockwerk],
+  ["gebaeude", KIND_NAME.gebaeude],
 ] as const;
 
 const MOVES = [

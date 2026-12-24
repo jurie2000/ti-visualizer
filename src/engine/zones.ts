@@ -19,15 +19,28 @@ const centerOf = (n: Node, size: { width: number; height: number }): Point => ({
 const holds = ({ x, y, w, h }: Rect, p: Point) =>
   p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
 
-/** Räume und Zonen eines Stockwerks (B-3): wie bei Geräten zählt die Mitte. */
-export const containedZones = (floor: Zone, zones: readonly Zone[]): Zone[] =>
-  floor.kind === "stockwerk"
+const middleOf = ({ x, y, w, h }: Rect): Point => ({
+  x: x + w / 2,
+  y: y + h / 2,
+});
+
+/** Räume und Zonen eines Stockwerks (B-3), dazu die Stockwerke eines Gebäudes (B-17): wie bei Geräten zählt die Mitte. */
+export const containedZones = (parent: Zone, zones: readonly Zone[]): Zone[] =>
+  parent.kind === "stockwerk" || parent.kind === "gebaeude"
     ? zones.filter(
-        ({ kind, area: a }) =>
-          kind !== "stockwerk" &&
-          holds(floor.area, { x: a.x + a.w / 2, y: a.y + a.h / 2 }),
+        ({ kind, area }) =>
+          kind !== "gebaeude" &&
+          kind !== parent.kind &&
+          holds(parent.area, middleOf(area)),
       )
     : [];
+
+/** Gebäude, in dem eine Fläche liegt (B-17), `undefined` außerhalb aller gezeichneten Gebäude. */
+export const buildingOf = (
+  area: Rect,
+  zones: readonly Zone[],
+): Zone | undefined =>
+  zones.find((z) => z.kind === "gebaeude" && holds(z.area, middleOf(area)));
 
 /** Stockwerk, in dem ein Gerät oder eine Zone liegt (B-3); ein Stockwerk liegt in sich selbst. */
 export function floorOf(
@@ -50,22 +63,29 @@ export const floorsOf = (zones: readonly Zone[]): Zone[] =>
     .filter((z) => z.kind === "stockwerk")
     .sort((a, b) => (b.level ?? 0) - (a.level ?? 0));
 
+/** Stockwerke des Gebäudes, in dem `area` liegt (B-17); ohne Gebäude gehören die übrigen zusammen. */
+export const floorsWith = (area: Rect, zones: readonly Zone[]): Zone[] => {
+  const building = buildingOf(area, zones);
+  return floorsOf(zones).filter((f) => buildingOf(f.area, zones) === building);
+};
+
 /** Abstand der Zeichenebenen zweier Stockwerke; darin haben Zonen, Quader und Etiketten Platz. */
 const BAND = 20_000;
 
 /**
- * Lage eines Punkts im gestapelten Gebäude (B-9): Versatz in der Ebene und
+ * Lage eines Punkts in seinem gestapelten Gebäude (B-9, B-17): Versatz in der Ebene und
  * Zeichenebene seines Stockwerks. Ein gleicher Versatz in x und y hebt in der
  * Projektion senkrecht an. Das unterste Stockwerk und alles außerhalb bleiben liegen.
  */
 export function stackOf(zones: readonly Zone[], gap: number) {
   const floors = floorsOf(zones);
-  const levels = [...new Set(floors.map((f) => f.level ?? 0))];
-  const base = floors.find((f) => (f.level ?? 0) === levels.at(-1));
   return (p: Point): Point & { band: number } => {
     const floor = floors.find((f) => holds(f.area, p));
+    const own = floor ? floorsWith(floor.area, zones) : [];
+    const levels = [...new Set(own.map((f) => f.level ?? 0))];
+    const base = own.find((f) => (f.level ?? 0) === levels.at(-1));
     // Stockwerke einer Ebene behalten ihre Lage zueinander, das erste richtet die Ebene aus
-    const first = floors.find((f) => f.level === floor?.level);
+    const first = own.find((f) => f.level === floor?.level);
     if (!floor || !first || !base) return { x: 0, y: 0, band: 0 };
     const above = levels.indexOf(floor.level ?? 0);
     const lift = (levels.length - 1 - above) * gap;
@@ -100,7 +120,7 @@ export function nextFloor(
 ): Zone | undefined {
   const steps = (z: Zone) => ((z.level ?? 0) - (from.level ?? 0)) * dir;
   const shift = (z: Zone) => Math.abs(z.area.x - from.area.x);
-  return floorsOf(zones)
+  return floorsWith(from.area, zones)
     .filter((z) => steps(z) > 0)
     .sort((a, b) => steps(a) - steps(b) || shift(a) - shift(b))[0];
 }

@@ -53,13 +53,18 @@ export const TONE_NAME: Record<Tone, string> = {
 export const KIND_NAME: Record<ZoneKind, string> = {
   raum: "Raum",
   stockwerk: "Stockwerk",
+  gebaeude: "Gebäude",
 };
 export const ACCESS_NAME: Record<Access, string> = {
   treppenhaus: "Treppenhaus",
   fahrstuhl: "Fahrstuhl",
 };
-/** Stockwerke liegen unter Räumen, Räume unter Zonen. React Flow hebt gewählte Knoten um 1000: der Abstand hält die Reihenfolge. */
-const KIND_Z: Record<ZoneKind, number> = { raum: -4000, stockwerk: -6000 };
+/** Gebäude liegen unter Stockwerken, Stockwerke unter Räumen, Räume unter Zonen. React Flow hebt gewählte Knoten um 1000: der Abstand hält die Reihenfolge. */
+const KIND_Z: Record<ZoneKind, number> = {
+  raum: -4000,
+  stockwerk: -6000,
+  gebaeude: -8000,
+};
 
 /**
  * Bildet die Topologie auf React-Flow-Elemente ab. Die Topologie bleibt die

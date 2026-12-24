@@ -142,3 +142,54 @@ describe("FR-15 Zonen im Store", () => {
     expect(zones().find((z) => z.id === plain)).not.toHaveProperty("shape");
   });
 });
+
+describe("[B-17] Gebäude im Store", () => {
+  const add = (tool: "gebaeude" | "stockwerk" | "raum", x: number, y = 0) => {
+    const side = { gebaeude: 1000, stockwerk: 400, raum: 100 }[tool];
+    const r = s().addZone({ x, y, w: side, h: side }, undefined, tool);
+    if (!r.ok || !r.id) throw new Error("addZone");
+    return r.id;
+  };
+  const get = (id: string) => zones().find((z) => z.id === id);
+
+  it("jedes Gebäude hat einen Namen, eigene Ebenen und ein eigenes Treppenhaus", () => {
+    const [a, b] = [add("gebaeude", 0), add("gebaeude", 2000)];
+    expect([get(a)?.label, get(b)?.label]).toEqual(["Gebäude 1", "Gebäude 2"]);
+    const aEg = add("stockwerk", 10);
+    const aOg = add("stockwerk", 10, 500);
+    const bEg = add("stockwerk", 2010);
+    expect([aEg, aOg, bEg].map((id) => get(id)?.label)).toEqual([
+      "EG",
+      "1. OG",
+      "EG",
+    ]);
+    s().setZone(aEg, { access: "fahrstuhl" });
+    expect(get(aOg)?.access).toBe("fahrstuhl");
+    expect(get(bEg)?.access).toBeUndefined();
+    expect(get(add("stockwerk", 2010, 500))?.access).toBeUndefined();
+  });
+
+  it("nimmt Stockwerke, Räume und Geräte beim Verschieben und Entfernen mit", () => {
+    const a = add("gebaeude", 0);
+    const eg = add("stockwerk", 10);
+    const raum = add("raum", 20);
+    const pc = device(30, 30);
+    s().moveZone(a, { x: 100, y: 0 });
+    expect([get(eg)?.area.x, get(raum)?.area.x, pos(pc)?.x]).toEqual([
+      110, 120, 130,
+    ]);
+    s().removeZone(a, true);
+    expect(zones()).toEqual([]);
+    expect(s().topology.nodes).toEqual([]);
+  });
+
+  it("macht aus einer Zone ein Gebäude und behält ihren Namen", () => {
+    s().addZone({ x: 0, y: 0, w: 900, h: 900 }, "Standort A");
+    s().setZone("zone-1", { kind: "gebaeude" });
+    expect(get("zone-1")).toMatchObject({
+      kind: "gebaeude",
+      label: "Standort A",
+      withContents: true,
+    });
+  });
+});

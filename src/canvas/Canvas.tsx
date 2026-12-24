@@ -277,7 +277,12 @@ export function Canvas() {
             height: resize.h,
             measured: { width: resize.w, height: resize.h },
           };
-        if ((n.type === "zone" && !view.zones) || (!iso && off(n.id)))
+        if (
+          (n.type === "zone" && !view.zones) ||
+          (!iso && off(n.id)) ||
+          // Isometrisch liegen die Stockwerke übereinander, der Umriss im Plan passt dann nicht mehr
+          (iso && n.type === "zone" && n.data.zone.kind === "gebaeude")
+        )
           return { ...n, hidden: true };
         const measured = n.type === "zone" ? undefined : sizes[n.id];
         if (!measured && !stack)

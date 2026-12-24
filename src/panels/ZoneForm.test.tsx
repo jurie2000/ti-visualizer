@@ -72,7 +72,7 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
   it("färbt per Auswahl der festen Töne", async () => {
     const user = userEvent.setup();
     render(<DetailPanel />);
-    expect(screen.getAllByRole("radio")).toHaveLength(10);
+    expect(screen.getAllByRole("radio")).toHaveLength(11);
     await user.click(screen.getByRole("radio", { name: "Akzent" }));
     expect(zones()[0]?.tone).toBe("accent");
   });

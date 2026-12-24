@@ -33,7 +33,7 @@ export const Tone = z.enum(["sage", "accent", "neutral"]);
 /** Form einer Zone (T-715); ohne Angabe gilt `rect`, so bleiben ältere Dateien gültig. */
 export const ZoneShape = z.enum(["rect", "ellipse"]);
 /** Bauliche Art einer Zone (B-1); ohne Angabe eine einfache Zone, so bleiben ältere Dateien gültig. */
-export const ZoneKind = z.enum(["raum", "stockwerk"]);
+export const ZoneKind = z.enum(["raum", "stockwerk", "gebaeude"]);
 /** Tür eines Raums (B-14): Wand und Lage darauf, gezählt von links oder oben. Ohne Angabe unten rechts. */
 export const Door = z.object({
   side: z.enum(["top", "right", "bottom", "left"]),

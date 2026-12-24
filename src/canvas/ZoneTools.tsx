@@ -1,5 +1,5 @@
 import { Panel, useReactFlow } from "@xyflow/react";
-import { Building2, Circle, DoorOpen, Square } from "lucide-react";
+import { Building2, Circle, DoorOpen, Layers, Square } from "lucide-react";
 import { useEffect, useState, type PointerEvent } from "react";
 import { useSettings, useTopology, useUi } from "../store";
 import type { ZoneTool } from "../store/uiStore";
@@ -14,7 +14,8 @@ const TOOLS: { shape: ZoneTool; label: string; Icon: typeof Square }[] = [
   { shape: "rect", label: "Rechteck", Icon: Square },
   { shape: "ellipse", label: "Ellipse", Icon: Circle },
   { shape: "raum", label: "Raum", Icon: DoorOpen },
-  { shape: "stockwerk", label: "Stockwerk", Icon: Building2 },
+  { shape: "stockwerk", label: "Stockwerk", Icon: Layers },
+  { shape: "gebaeude", label: "Gebäude", Icon: Building2 },
 ];
 
 const hint = (tool: ZoneTool, label: string) =>

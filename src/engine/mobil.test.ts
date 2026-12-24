@@ -53,18 +53,23 @@ describe("Dienst-Smartphone (#254)", () => {
     expect(fehler.map((f) => f.id)).toEqual([]);
   });
 
+  // gemSpec_VSDM_2 A_26743: Geburtshilfe steht nicht in der Liste der erlaubten Einrichtungen
+  it("[#360] das Preset bietet der Hebamme kein VSDM 2.0 an", () => {
+    expect(preset.nodes.map((n) => n.type)).not.toContain("vsdm2");
+    expect(run(preset, "vsdm2-pruefen").enabled).toBe(false);
+  });
+
   it.each(["simple", "advanced"] as const)(
-    "Aktionsfolge im Modus %s: HSM-B, Access Token, PoPP-Token, VSDM 2.0 und ePA, wie der Player sie ausführt",
+    "Aktionsfolge im Modus %s: HSM-B, Access Token, PoPP-Token und ePA, wie der Player sie ausführt",
     (mode) => {
       let t = preset;
       const folge = [
         "zeta-anmelden-hsmb",
         "popp-token-beantragen",
-        "vsdm2-pruefen",
         "epa-gateway",
       ];
-      // Vor den Token sind VSDM 2.0 und ePA gesperrt, die beiden Token-Aktionen offen
-      expect(run(t, "vsdm2-pruefen", mode).disabledReason).toContain(
+      // Die Token bauen aufeinander auf: erst ZETA, dann PoPP, dann ePA
+      expect(run(t, "popp-token-beantragen", mode).disabledReason).toContain(
         "ZETA-Token",
       );
       expect(run(t, "epa-gateway", mode).disabledReason).toContain(
@@ -396,14 +401,14 @@ describe("Dienst-Smartphone (#254)", () => {
 
   it("ein PoPP-Token einer fremden eGK genügt nicht", () => {
     const t = tokens(preset, { zeta: preset.simDate, popp: ["egk-9"] });
-    expect(run(t, "vsdm2-pruefen").disabledReason).toBe(
+    expect(run(t, "epa-gateway").disabledReason).toBe(
       "Kein PoPP-Token für diese eGK ausgestellt.",
     );
   });
 
-  it("ein abgelaufener ZETA-Token sperrt VSDM 2.0", () => {
+  it("ein abgelaufener ZETA-Token sperrt den PoPP-Token", () => {
     const t = tokens(preset, { zeta: "2026-10-31", popp: ["egk-1"] });
-    expect(run(t, "vsdm2-pruefen")).toMatchObject({
+    expect(run(t, "popp-token-beantragen")).toMatchObject({
       enabled: false,
       disabledReason: "Kein gültiger ZETA-Token für diesen Simulationstag.",
     });
@@ -415,7 +420,7 @@ describe("Dienst-Smartphone (#254)", () => {
     ).toBe("Das TI-Gateway mit HSM-B ist nicht erreichbar.");
   });
 
-  it("ohne Internetkante sind alle vier Aktionen gesperrt", () => {
+  it("ohne Internetkante sind alle drei Aktionen gesperrt", () => {
     const t = {
       ...cutAt(preset, "mobil-1"),
       tokens: { zeta: preset.simDate, popp: ["egk-1"] },
@@ -423,7 +428,6 @@ describe("Dienst-Smartphone (#254)", () => {
     for (const id of [
       "zeta-anmelden-hsmb",
       "popp-token-beantragen",
-      "vsdm2-pruefen",
       "epa-gateway",
     ])
       expect(run(withEgk(t, "egk-1"), id).enabled, id).toBe(false);

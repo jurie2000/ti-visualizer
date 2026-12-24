@@ -19,6 +19,7 @@ import {
   LIMITS,
   type AnyCard,
   type Edge,
+  type Access,
   type Door,
   type Point,
   type Rect,
@@ -88,6 +89,8 @@ interface TopologyState {
       level?: number;
       /** Tür eines Raums (B-14). */
       door?: Door;
+      /** Treppenhaus oder Fahrstuhl (B-15), gilt für alle Stockwerke; `none` entfernt ihn. */
+      access?: Access | "none";
       /** Eigener Beschreibungstext (leer löscht ihn, dann gilt die Standardbeschreibung). */
       description?: string;
       /** Verschieben mit den Geräten in der Zone. */
@@ -139,6 +142,10 @@ const withoutNodes = (t: Topology, gone: ReadonlySet<string>): Topology => ({
     ),
   edges: t.edges.filter((e) => e.ends.every((end) => !gone.has(end.node))),
 });
+
+/** Treppenhaus oder Fahrstuhl des Gebäudes (B-15): neue Stockwerke übernehmen ihn. */
+const accessOf = (zones: readonly Zone[]) =>
+  zones.find((z) => z.kind === "stockwerk" && z.access)?.access;
 
 /** Ein neues Stockwerk kommt oben drauf, das erste ist das Erdgeschoss. */
 const nextLevel = (zones: readonly Zone[]) =>
@@ -299,6 +306,7 @@ export const useTopology = create<TopologyState>((set, get) => {
       const kind = tool === "raum" || tool === "stockwerk" ? tool : undefined;
       const shape = kind ? undefined : (tool as ZoneShape | undefined);
       const level = kind === "stockwerk" ? nextLevel(t.zones) : undefined;
+      const access = kind === "stockwerk" ? accessOf(t.zones) : undefined;
       const name =
         label ?? (level === undefined ? undefined : floorName(level));
       commit({
@@ -311,6 +319,7 @@ export const useTopology = create<TopologyState>((set, get) => {
             ...(shape && { shape }),
             ...(kind && { kind, withContents: true }),
             ...(level !== undefined && { level }),
+            ...(access && { access }),
             tone: kind ? "neutral" : "sage",
             area: {
               x: clamp(area.x),
@@ -354,6 +363,7 @@ export const useTopology = create<TopologyState>((set, get) => {
         kind: oldKind,
         level: oldLevel,
         door: oldDoor,
+        access: oldAccess,
         ...rest
       } = zone;
       const newKind = patch.kind ?? oldKind;
@@ -365,8 +375,16 @@ export const useTopology = create<TopologyState>((set, get) => {
           : undefined;
       if (level !== undefined && !Zone.shape.level.safeParse(level).success)
         return fail("Die Ebene muss eine ganze Zahl von -9 bis 99 sein.");
-      // Der vorgegebene Name folgt der Ebene, ein eigener bleibt
       const door = kind === "raum" ? (patch.door ?? oldDoor) : undefined;
+      const access = patch.access ?? oldAccess ?? accessOf(t.zones);
+      // Alle Stockwerke haben denselben Weg, damit der Turm durchgeht (B-15)
+      const withAccess = (z: Zone): Zone => {
+        if (z.kind !== "stockwerk") return z;
+        const next = { ...z };
+        delete next.access;
+        return access && access !== "none" ? { ...next, access } : next;
+      };
+      // Der vorgegebene Name folgt der Ebene, ein eigener bleibt
       const auto =
         !oldLabel ||
         (oldLevel !== undefined && oldLabel === floorName(oldLevel));
@@ -376,28 +394,30 @@ export const useTopology = create<TopologyState>((set, get) => {
       commit({
         ...t,
         zones: t.zones.map((z) =>
-          z.id === id
-            ? {
-                ...rest,
-                ...(kept && { label: kept }),
-                ...(keptText && { description: keptText }),
-                tone: tone ?? zone.tone,
-                ...(keptShape && { shape: keptShape }),
-                ...(kind && { kind }),
-                ...(level !== undefined && { level }),
-                ...(door && { door }),
-                ...((withContents ?? oldWith ?? (kind && true)) !==
-                  undefined && {
-                  withContents: withContents ?? oldWith ?? true,
-                }),
-                area: {
-                  x: x === undefined ? zone.area.x : clamp(x),
-                  y: y === undefined ? zone.area.y : clamp(y),
-                  w: w ?? zone.area.w,
-                  h: h ?? zone.area.h,
-                },
-              }
-            : z,
+          withAccess(
+            z.id === id
+              ? {
+                  ...rest,
+                  ...(kept && { label: kept }),
+                  ...(keptText && { description: keptText }),
+                  tone: tone ?? zone.tone,
+                  ...(keptShape && { shape: keptShape }),
+                  ...(kind && { kind }),
+                  ...(level !== undefined && { level }),
+                  ...(door && { door }),
+                  ...((withContents ?? oldWith ?? (kind && true)) !==
+                    undefined && {
+                    withContents: withContents ?? oldWith ?? true,
+                  }),
+                  area: {
+                    x: x === undefined ? zone.area.x : clamp(x),
+                    y: y === undefined ? zone.area.y : clamp(y),
+                    w: w ?? zone.area.w,
+                    h: h ?? zone.area.h,
+                  },
+                }
+              : z,
+          ),
         ),
       });
       return { ok: true };

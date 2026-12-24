@@ -102,6 +102,66 @@
   text-align: center;
 }
 
+/* Treppenhaus oder Fahrstuhl rechts oben am Stockwerk (B-15). Maß wie ACCESS_SIZE in deviceStyle.ts */
+.tiv-access {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 120px;
+  height: 120px;
+}
+.tiv-access__plan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--color-neutral-700);
+}
+.tiv-access__plan rect {
+  fill: var(--color-neutral-200);
+  stroke-width: 8px;
+}
+.tiv-access__plan path {
+  fill: var(--color-neutral-100);
+  stroke-width: 2px;
+}
+.tiv-access__plan .tiv-access__slab {
+  fill: var(--color-neutral-600);
+  stroke: none;
+}
+.tiv-access__plan .tiv-access__wall {
+  fill: color-mix(in srgb, var(--color-neutral-600) 18%, transparent);
+  stroke-width: 2px;
+}
+.tiv-access__plan .tiv-access__sign {
+  fill: none;
+  stroke-width: 5px;
+}
+.tiv-access__go {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  gap: 4px;
+  transform-origin: 0 0;
+  transform: translate(-50%, -50%);
+}
+.react-flow.is-iso .tiv-access__go {
+  transform: var(--tiv-unrot) translate(-50%, -50%);
+}
+.tiv-access__go button {
+  width: 52px;
+  height: 44px;
+  border: 2px solid var(--color-accent);
+  border-radius: 10px;
+  background: var(--color-neutral-100);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
 /* Stockwerkleiste und Verweise am Steigschacht (B-7, B-8) */
 .tiv-floors {
   display: flex;

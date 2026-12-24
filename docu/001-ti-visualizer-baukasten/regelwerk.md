@@ -1433,7 +1433,7 @@ Auslegung (2026-11-29, Issue #263): Zylinder für Speicher, Größe nach Rolle u
 
 Auslegung (2026-11-29, Issue #263, Nachbesserung): Das Kriterium „ohne dass Elemente verdeckt sind“ (#259) gilt auch für Beschriftungen. Tiefensortierung allein reicht nicht, weil ein näherer Quader über dem Etikett des weiter hinten stehenden Geräts liegen kann; darum eigene Etikettebene und ohne Port-Liste.
 
-## 17. Räume und Stockwerke (Issues #385 bis #389, #395 bis #397)
+## 17. Räume und Stockwerke (Issues #385 bis #389, #395 bis #398)
 
 Neu 2026-12-24. Eine Zone kann ein Raum oder ein Stockwerk sein. Beides ordnet nur die Darstellung, Verbindungsregeln und Sicherheitsprüfung kennen es nicht.
 
@@ -1453,5 +1453,6 @@ Neu 2026-12-24. Eine Zone kann ein Raum oder ein Stockwerk sein. Beides ordnet n
 | B-12 | Entf oder Rücktaste, das Detailpanel und das Kontextmenü entfernen eine gewählte Zone, einen Raum oder ein Stockwerk. Die Geräte bleiben stehen. Raum und Stockwerk lassen sich auch „Samt Inhalt“ entfernen: mit ihren Geräten, deren Verbindungen und beim Stockwerk mit seinen Räumen. Jede Aktion ist ein Rückgängig-Schritt, während der Simulation ist sie gesperrt. |
 | B-13 | Im gestapelten Gebäude zeigt ein Gerät nur seinen Kurznamen. Name und Karten erscheinen, wenn das Gerät oder sein Stockwerk gewählt ist. Kantenlabels erscheinen nur bei Auswahl, bei Störung und im aktuellen Schritt der Simulation. Der Abstand richtet sich nach der Tiefe der Stockwerke, sodass keines das darunter verdeckt, bis der Regler ihn festlegt. |
 | B-14 | Die Tür eines Raums liegt auf einer der vier Wände, dort am Anfang, in der Mitte oder am Ende. Ohne Angabe liegt sie unten rechts. Ein Raum lässt sich waagerecht und senkrecht spiegeln, Tür, Geräte und Gelenkpunkte zwischen ihnen spiegeln mit. Ein Stockwerk lässt sich nur waagerecht spiegeln: Räume und Geräte tauschen die Seiten, Flur und Steigschacht bleiben. Spiegeln ist ein Rückgängig-Schritt und auch in der isometrischen Ansicht möglich. `door` ist ein optionales Feld, `schemaVersion` bleibt 1 (B-5). |
+| B-15 | Ein Gebäude hat optional ein Treppenhaus oder einen Fahrstuhl. Die Wahl steht im Detailpanel eines Stockwerks, gilt für alle Stockwerke und für neue. Der Weg liegt rechts oben am Stockwerk neben dem Steigschacht, in der isometrischen Ansicht als Turm bis zum nächsten Stockwerk. Die Knöpfe ▲ und ▼ zeigen das nächste Stockwerk darüber oder darunter, wie die Stockwerkleiste (B-7). Kabel laufen nur durch den Steigschacht (B-4). `access` ist ein optionales Feld, `schemaVersion` bleibt 1 (B-5). |
 
 Auslegung (2026-12-24, Issue #385): `quellen.md` enthält keine Vorgabe zur Gebäudedarstellung. Orientierung ist Issue #385.

@@ -5,6 +5,8 @@ import {
   containedZones,
   corridorPaths,
   floorName,
+  floorOf,
+  floorsOf,
 } from "./zones";
 
 const size = { width: 100, height: 40 };
@@ -88,6 +90,21 @@ describe("Räume und Stockwerke (B-2 bis B-4)", () => {
   it("[B-3] ein Stockwerk enthält seine Räume, ein Raum keine", () => {
     const ids = (z: Zone) => containedZones(z, zones).map((r) => r.id);
     expect(zones.map(ids)).toEqual([["r1", "r2"], ["r3"], [], [], []]);
+  });
+
+  it("[B-3] findet das Stockwerk von Gerät, Raum und Stockwerk", () => {
+    const of = (id: string) => floorOf(id, { zones, nodes }, size)?.id;
+    expect(["c", "r2", "eg", "draussen"].map(of)).toEqual([
+      "eg",
+      "og",
+      "eg",
+      undefined,
+    ]);
+  });
+
+  it("[B-7] ordnet Stockwerke von oben nach unten", () => {
+    const mixed = [floor("ug", -1, 0), floor("og", 1, 0), floor("eg", 0, 0)];
+    expect(floorsOf(mixed).map((f) => f.id)).toEqual(["og", "eg", "ug"]);
   });
 
   it("[B-4] führt Kanten zwischen Räumen durch den Flur und zwischen Stockwerken durch den Schacht", () => {

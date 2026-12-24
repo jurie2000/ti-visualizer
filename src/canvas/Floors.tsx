@@ -1,0 +1,190 @@
+import { Panel, useReactFlow, ViewportPortal } from "@xyflow/react";
+import { useEffect, useRef } from "react";
+import { containedNodes, floorOf, floorsOf } from "../engine/zones";
+import type { Point, Zone } from "../schema";
+import { isoActive, useCatalog, useTopology, useUi } from "../store";
+import { NODE_SIZE } from "./deviceStyle";
+import { useFit } from "./iso";
+import type { ConnectionFlowEdge } from "./toFlow";
+
+const show = (floor: string | undefined) => {
+  // Eine Auswahl auf dem alten Stockwerk würde die Ansicht sofort zurückholen
+  useUi.getState().select(undefined);
+  useUi.getState().setView({ floor });
+};
+
+/** Stockwerkleiste (B-7): erscheint nur bei Topologien mit Stockwerk. */
+export function FloorBar() {
+  const topology = useTopology((s) => s.topology);
+  const selection = useUi((s) => s.selection);
+  const floor = useUi((s) => s.view.floor);
+  const iso = useUi(isoActive);
+  const fit = useFit();
+  const floors = floorsOf(topology.zones);
+  const exists = floors.some((f) => f.id === floor);
+
+  // Ein gewähltes, neues oder verschobenes Gerät bleibt sichtbar, auch außerhalb des Grundrisses
+  const count = useRef(topology.nodes.length);
+  useEffect(() => {
+    const added =
+      topology.nodes.length > count.current
+        ? topology.nodes.at(-1)?.id
+        : undefined;
+    count.current = topology.nodes.length;
+    const { view, setView } = useUi.getState();
+    if (!view.floor) return;
+    const picked =
+      selection?.kind === "node" || selection?.kind === "zone"
+        ? selection.id
+        : undefined;
+    const id = added ?? picked;
+    if (!id) return;
+    const next = floorOf(id, topology, NODE_SIZE)?.id;
+    if (next !== view.floor) setView({ floor: next });
+  }, [selection, topology]);
+
+  // Entferntes oder umgewandeltes Stockwerk: zurück zu „Alle“
+  useEffect(() => {
+    if (floor && !exists) useUi.getState().setView({ floor: undefined });
+  }, [floor, exists]);
+
+  const last = useRef(floor);
+  useEffect(() => {
+    if (last.current === floor) return;
+    last.current = floor;
+    // erst nach dem Neuzeichnen, wie bei „Sortieren“
+    const t = setTimeout(fit, 30);
+    return () => {
+      clearTimeout(t);
+    };
+  }, [floor, fit]);
+
+  if (floors.length === 0 || iso) return null;
+  return (
+    <Panel position="top-center" className="tiv-floorbar">
+      <div role="group" aria-label="Stockwerke" className="tiv-floors">
+        {[undefined, ...floors].map((f) => (
+          <button
+            key={f?.id ?? "alle"}
+            type="button"
+            className="tiv-drawbar__btn"
+            aria-pressed={floor === f?.id}
+            onClick={() => {
+              show(f?.id);
+            }}
+          >
+            {f ? (f.label ?? "Stockwerk") : "Alle"}
+          </button>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+/** Verweise am Steigschacht (B-8): wohin die Verbindungen des Grundrisses weiterlaufen. */
+export function FloorLinks({
+  floor,
+  edges,
+}: {
+  floor: Zone;
+  edges: ConnectionFlowEdge[];
+}) {
+  const topology = useTopology((s) => s.topology);
+  const catalog = useCatalog((s) => s.catalog);
+  const { getInternalNode } = useReactFlow();
+  const here = new Set(
+    containedNodes(floor, topology.nodes, NODE_SIZE).map((n) => n.id),
+  );
+  const nameOf = (id: string) => {
+    const node = topology.nodes.find((n) => n.id === id);
+    return (
+      catalog.deviceTypes.find((d) => d.id === node?.type)?.abbr ??
+      node?.label ??
+      id
+    );
+  };
+  const roomOf = (id: string) => {
+    const room = topology.zones.find(
+      (z) =>
+        z.kind === "raum" &&
+        containedNodes(z, topology.nodes, NODE_SIZE).some((n) => n.id === id),
+    );
+    return room?.label ? ` (${room.label})` : "";
+  };
+  const links = new Map<string, { target: Zone | undefined; from: string[] }>();
+  const stubs: { id: string; kind: string; points: Point[] }[] = [];
+  for (const e of edges) {
+    const out = here.has(e.source);
+    if (out === here.has(e.target)) continue;
+    const [near, far] = out ? [e.source, e.target] : [e.target, e.source];
+    const link = links.get(far) ?? {
+      target: floorOf(far, topology, NODE_SIZE),
+      from: [],
+    };
+    link.from.push(nameOf(near));
+    links.set(far, link);
+    const node = getInternalNode(near);
+    const via = e.data?.via ?? [];
+    const [a, b] = out ? via : [...via].reverse();
+    if (!node || !a || !b) continue;
+    const y =
+      node.internals.positionAbsolute.y +
+      (node.measured.height ?? NODE_SIZE.height);
+    stubs.push({
+      id: e.id,
+      kind: e.data?.kind ?? "phys",
+      points: [{ x: a.x, y }, a, b],
+    });
+  }
+  const level = (z: Zone | undefined) => z?.level ?? -Infinity;
+  const list = [...links].sort(
+    ([, a], [, b]) => level(b.target) - level(a.target),
+  );
+  const { x, y, w } = floor.area;
+  return (
+    <ViewportPortal>
+      <svg className="tiv-floorstubs" aria-hidden="true">
+        {stubs.map((s) => (
+          <polyline
+            key={s.id}
+            points={s.points
+              .map((p) => `${String(p.x)},${String(p.y)}`)
+              .join(" ")}
+            style={{
+              stroke: `var(--tiv-edge-${s.kind})`,
+              strokeWidth: `var(--tiv-edge-${s.kind}-width)`,
+              strokeDasharray: `var(--tiv-edge-${s.kind}-dash)`,
+            }}
+          />
+        ))}
+      </svg>
+      <ul
+        className="tiv-floorlinks nodrag nopan"
+        aria-label="Weiter auf anderen Stockwerken"
+        style={{
+          transform: `translate(${String(x + w + 20)}px, ${String(y)}px)`,
+        }}
+      >
+        {list.map(([id, { target, from }]) => (
+          <li key={id}>
+            <button
+              type="button"
+              onClick={() => {
+                show(target?.id);
+              }}
+            >
+              <strong>
+                {target
+                  ? `${level(target) > level(floor) ? "▲" : "▼"} ${target.label ?? "Stockwerk"}`
+                  : "▶ Außerhalb"}
+                : {nameOf(id)}
+                {roomOf(id)}
+              </strong>
+              <span>ab {[...new Set(from)].join(", ")}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </ViewportPortal>
+  );
+}

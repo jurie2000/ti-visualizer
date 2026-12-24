@@ -85,6 +85,7 @@ function install(
   useTopology.getState().replace(topology);
   // Eine Auswahl der alten Topologie darf kein Gerät der neuen treffen
   useUi.getState().select(undefined);
+  useUi.getState().setView({ floor: undefined });
   // Eine andere Topologie beendet das Tutorial (der Fortschritt bleibt gespeichert)
   useUi.getState().setTutorial(false);
   // Dasselbe Objekt übergeben: der Vergleich „ungespeichert“ läuft per Referenz

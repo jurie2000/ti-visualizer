@@ -104,6 +104,58 @@
   text-align: center;
 }
 
+/* Stockwerkleiste und Verweise am Steigschacht (B-7, B-8) */
+.tiv-floors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--color-divider);
+  border-radius: 22px;
+  background: var(--color-neutral-100);
+  box-shadow: var(--shadow-sm);
+}
+.tiv-floorstubs {
+  position: absolute;
+  z-index: -1;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.tiv-floorstubs polyline {
+  fill: none;
+}
+.tiv-floorlinks {
+  position: absolute;
+  display: grid;
+  gap: 6px;
+  width: 260px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: auto;
+}
+.tiv-floorlinks button {
+  display: grid;
+  width: 100%;
+  padding: 4px 12px;
+  border: 1px solid var(--color-accent);
+  border-radius: 10px;
+  background: var(--color-neutral-100);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+/* Schmale Fenster: unter die Leisten „Rückgängig“ und „Zone zeichnen“ */
+@media (max-width: 900px) {
+  .tiv-floorbar {
+    margin-top: 64px;
+  }
+}
+
 /* Zonen-Werkzeug (T-715, Mockup `drawBar`): Leiste oben rechts, Formen nur bei Hover/Fokus/aktivem Werkzeug, Fläche zum Aufziehen */
 .tiv-drawbar__bar {
   display: flex;

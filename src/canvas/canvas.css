@@ -951,3 +951,14 @@
   transform-origin: 0 0;
   transform: var(--tiv-unrot) translate(-50%, -92px);
 }
+
+/* Lädt die 3D-Ansicht (R-1), deckt der Hinweis den Plan ab */
+.tiv-canvas__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  margin: 0;
+  padding-top: 140px;
+  background: var(--color-bg);
+  text-align: center;
+}

@@ -26,6 +26,8 @@ export interface ViewSettings {
   minimap: boolean;
   /** Isometrische Ansicht (I-1): nur Darstellung, sperrt die Lagebearbeitung. */
   iso: boolean;
+  /** 3D-Ansicht (R-1): nur Darstellung, sperrt die Lagebearbeitung. */
+  space: boolean;
   /** Grundriss (B-7, B-18): ID des einzeln gezeigten Stockwerks oder Gebäudes, `undefined` zeigt alle. */
   floor: string | undefined;
   /** Abstand der Stockwerke in der isometrischen Ansicht (B-10), in Flusskoordinaten; `undefined` nach ihrer Tiefe (B-13). */
@@ -42,6 +44,7 @@ export const DEFAULT_VIEW: ViewSettings = {
   handles: true,
   minimap: true,
   iso: false,
+  space: false,
   floor: undefined,
   floorGap: undefined,
   route: "curve",
@@ -154,3 +157,9 @@ export const useUi = create<{
 /** Ebene ist isometrisch oder kippt noch zurück: die Lage bleibt gesperrt (I-4, I-6). */
 export const isoActive = (s: { view: { iso: boolean }; tilted: boolean }) =>
   s.view.iso || s.tilted;
+
+/** Räumliche Ansicht, isometrisch oder 3D: In ihr lässt sich nichts ablegen oder verschieben (I-4, R-1). */
+export const spatial = (s: {
+  view: { iso: boolean; space: boolean };
+  tilted: boolean;
+}) => isoActive(s) || s.view.space;

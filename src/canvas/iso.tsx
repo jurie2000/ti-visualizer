@@ -21,11 +21,11 @@ import {
 import type { ConnectionFlowEdge } from "./toFlow";
 import {
   GUIDE_MIN_WIDTH,
-  isoActive,
   simLocked,
   useSettings,
   useSim,
   shownTopology,
+  spatial,
   useTopology,
   useUi,
 } from "../store";
@@ -318,6 +318,6 @@ export function IsoViewport({ iso }: { iso: boolean }) {
 /** Lage ist gesperrt: während der Simulation und in der isometrischen Ansicht (I-4). */
 export function useEditLocked() {
   const sim = useSim((s) => s.sim);
-  const iso = useUi(isoActive);
-  return simLocked(sim) || iso;
+  const away = useUi(spatial);
+  return simLocked(sim) || away;
 }

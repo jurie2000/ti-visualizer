@@ -12,6 +12,8 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -25,6 +27,7 @@ import {
   openDropped,
   shownTopology,
   simLocked,
+  spatial,
   useCatalog,
   useSettings,
   useShownTopology,
@@ -73,6 +76,9 @@ import {
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
+
+/** Die 3D-Bibliothek lädt erst beim Öffnen der Ansicht (R-1). */
+const SpaceView = lazy(() => import("./space/SpaceView"));
 
 const nodeTypes: NodeTypes = {
   device: DeviceNode,
@@ -165,6 +171,7 @@ export function Canvas() {
   const select = useUi((s) => s.select);
   const view = useUi((s) => s.view);
   const iso = useUi(isoActive);
+  const away = useUi(spatial);
   // Positionen während des Ziehens: erst beim Loslassen geht ein Schritt in den Verlauf
   const [drag, setDrag] = useState<Record<string, Point>>({});
   // Gemessene Größen von React Flow. Ohne sie verlieren neu gebaute Knoten ihre
@@ -417,11 +424,11 @@ export function Canvas() {
       return;
     }
     e.preventDefault();
-    if (locked || iso) {
+    if (locked || away) {
       toast.show(
         locked
           ? "Während der Simulation ist die Topologie gesperrt."
-          : "In der isometrischen Ansicht lässt sich nichts ablegen.",
+          : "In der räumlichen Ansicht lässt sich nichts ablegen. Wechsle zum Plan.",
       );
       return;
     }
@@ -447,6 +454,7 @@ export function Canvas() {
             reduceMotion && "is-reduced-motion",
             !view.handles && "is-no-handles",
             iso && "is-iso",
+            view.space && "is-space",
           ]
             .filter(Boolean)
             .join(" ") || undefined
@@ -462,8 +470,8 @@ export function Canvas() {
         onSelectionEnd={() => {
           marquee.current = false;
         }}
-        nodesDraggable={!locked && !iso}
-        nodesConnectable={!locked && !iso}
+        nodesDraggable={!locked && !away}
+        nodesConnectable={!locked && !away}
         onConnect={connecting.onConnect}
         onConnectEnd={connecting.onConnectEnd}
         onClickConnectStart={connecting.onClickConnectStart}
@@ -476,7 +484,7 @@ export function Canvas() {
         }}
         isValidConnection={connecting.isValidConnection}
         onKeyDown={(e) => {
-          if (!locked && !iso) connecting.onKeyDown(e);
+          if (!locked && !away) connecting.onKeyDown(e);
           menu.onKeyDown(e);
         }}
         onNodeContextMenu={menu.onNodeContextMenu}
@@ -505,14 +513,26 @@ export function Canvas() {
         {!reduceMotion && <SimPacket hop={hop} onHop={setHop} />}
         <ZoneTools />
         <UndoTools />
-        <ZoomBar />
+        {view.space ? (
+          <Suspense
+            fallback={
+              <p className="tiv-canvas__loading" role="status">
+                3D-Ansicht lädt …
+              </p>
+            }
+          >
+            <SpaceView />
+          </Suspense>
+        ) : (
+          <ZoomBar />
+        )}
         <FloorBar />
-        {floor && !iso && view.edges && (
+        {floor && !iso && !view.space && view.edges && (
           <FloorLinks floor={floor} edges={flow.edges} />
         )}
         <SecurityBadge />
         <GuideCard />
-        {view.minimap && !iso && (
+        {view.minimap && !iso && !view.space && (
           <MiniMap
             pannable
             zoomable

@@ -6,7 +6,7 @@ import {
   categoryColor,
 } from "../canvas/deviceStyle";
 import {
-  isoActive,
+  spatial,
   simLocked,
   useCatalog,
   useSim,
@@ -39,8 +39,10 @@ export function PalettePanel({
       toast.show("Während der Simulation ist die Topologie gesperrt.");
       return;
     }
-    if (isoActive(useUi.getState())) {
-      toast.show("In der isometrischen Ansicht lässt sich nichts ablegen.");
+    if (spatial(useUi.getState())) {
+      toast.show(
+        "In der räumlichen Ansicht lässt sich nichts ablegen. Wechsle zum Plan.",
+      );
       return;
     }
     const canvas = document.querySelector(".react-flow");

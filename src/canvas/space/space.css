@@ -1,0 +1,25 @@
+/* Räumliche Ansicht (R-1): liegt über der Fläche, unter den Leisten (z-index 5) */
+.tiv-space {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--color-bg);
+}
+.tiv-space canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.tiv-space canvas:active {
+  cursor: grabbing;
+}
+.tiv-space__note {
+  margin: 0;
+  padding: 140px 24px 24px;
+  text-align: center;
+}
+/* Der Plan darunter ist weder sichtbar noch per Tastatur erreichbar */
+.react-flow.is-space > .react-flow__renderer {
+  visibility: hidden;
+}

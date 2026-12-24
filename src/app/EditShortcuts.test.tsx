@@ -116,7 +116,7 @@ describe("Editor-Hilfen: Kürzel (FR-16, D10, T-508)", () => {
     await user.keyboard("{Control>}v{/Control}");
     expect(t().topology.nodes).toHaveLength(1);
     expect(
-      await screen.findByText(/In der isometrischen Ansicht/),
+      await screen.findByText(/In der räumlichen Ansicht/),
     ).toBeInTheDocument();
     await user.keyboard("{Delete}");
     expect(t().topology.nodes).toHaveLength(0);

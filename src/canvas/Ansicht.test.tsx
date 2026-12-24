@@ -216,7 +216,7 @@ describe("I-1 bis I-5 Isometrische Ansicht", () => {
       },
     });
     expect(useTopology.getState().topology.nodes).toHaveLength(before);
-    await screen.findByText(/isometrischen Ansicht/);
+    await screen.findByText(/räumlichen Ansicht/);
   });
 
   it("I-4 sperrt Gelenkpunkte und Zonen-Anfasser, das Zonenwerkzeug fällt zurück", async () => {

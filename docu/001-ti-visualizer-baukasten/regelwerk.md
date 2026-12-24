@@ -1470,12 +1470,13 @@ Neu 2026-12-24. Eine Zone kann ein Raum, ein Stockwerk oder ein Gebäude sein. A
 
 Auslegung (2026-12-24, Issue #385): `quellen.md` enthält keine Vorgabe zur Gebäudedarstellung. Orientierung ist Issue #385.
 
-## 18. 3D-Ansicht (Issue #421)
+## 18. 3D-Ansicht (Issues #410, #421)
 
 Neu 2026-12-25. Die 3D-Ansicht zeigt dieselbe Topologie als Szene, die sich drehen lässt.
 
 | ID | Regel |
 |---|---|
+| R-1 | „3D-Ansicht“ in der Zoomleiste oder im Detailpanel ohne Auswahl öffnet die Szene, „Zum Plan“ führt zurück. Sie ist nur Darstellung: Lage und Verbindungen lassen sich dort nicht bearbeiten. Die Ansicht steht nicht in der Datei. Drehen und Zoomen gehen mit Maus, Finger und Knöpfen, „Übersicht“ und „Von oben“ stellen den Blick ein. Die 3D-Bibliothek lädt erst beim Öffnen. Ohne WebGL erscheint ein Hinweis. |
 | R-2 | Jedes Gebäude steht dort, wo sein Erdgeschoss im Plan liegt. Die übrigen Stockwerke liegen darüber und darunter, der Regler „Abstand“ stellt den Abstand ein (B-10). Das Bodenraster liegt auf Höhe der Erdgeschosse. Alles außerhalb eines Gebäudes steht auf dem Boden. |
 | R-3 | Ein Raum hat eine Bodenfarbe nach seinem Farbton, Wände und eine offene Tür an der eingestellten Stelle (B-14). Ein Gerät ist ein Quader in der Farbe seiner Kategorie, eine einfache Zone eine flache Markierung am Boden. |
 | R-4 | Wände sind nur von innen sichtbar. Die Wand zwischen Kamera und Raum verdeckt deshalb aus keiner Richtung den Blick. |

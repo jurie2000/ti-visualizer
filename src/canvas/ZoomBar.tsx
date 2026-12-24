@@ -1,7 +1,7 @@
 import { Panel, useReactFlow, useViewportStore } from "@xyflow/react";
-import { LayoutGrid, Minus, Plus } from "lucide-react";
+import { Box, LayoutGrid, Minus, Plus } from "lucide-react";
 import { arrange } from "../engine/layout";
-import { useCatalog, useTopology } from "../store";
+import { useCatalog, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { NODE_SIZE } from "./deviceStyle";
 import { useEditLocked, useFit } from "./iso";
@@ -73,6 +73,15 @@ export function ZoomBar() {
         >
           <LayoutGrid size={15} aria-hidden="true" />
           Sortieren
+        </Button>
+        <Button
+          className="tiv-zoom__fit"
+          onClick={() => {
+            useUi.getState().setView({ space: true, iso: false });
+          }}
+        >
+          <Box size={15} aria-hidden="true" />
+          3D-Ansicht
         </Button>
       </div>
     </Panel>

@@ -7,6 +7,7 @@ import {
   floorsOf,
   placeOf,
 } from "../engine/zones";
+import { spaceGap } from "../engine/space";
 import type { Point, Zone } from "../schema";
 import {
   shownTopology,
@@ -59,7 +60,9 @@ export function FloorBar() {
   const selection = useUi((s) => s.selection);
   const floor = useUi((s) => s.view.floor);
   const iso = useUi((s) => s.view.iso);
-  const auto = autoGap(topology.zones);
+  const space = useUi((s) => s.view.space);
+  const spatial = iso || space;
+  const auto = (space ? spaceGap : autoGap)(topology.zones);
   const floorGap = useUi((s) => s.view.floorGap) ?? auto;
   const fit = useFit();
   const floors = floorsOf(topology.zones);
@@ -175,7 +178,7 @@ export function FloorBar() {
           ))}
         </div>
       )}
-      {(!multi || listed.length > 0 || iso) && (
+      {(!multi || listed.length > 0 || spatial) && (
         <div role="group" aria-label="Stockwerke" className="tiv-floors">
           {(!multi || listed.length > 0) && (
             <FloorButton id={building?.id} shown={floor} name="Alle" />
@@ -188,7 +191,7 @@ export function FloorBar() {
               name={f.label ?? "Stockwerk"}
             />
           ))}
-          {iso && (
+          {spatial && (
             <label className="tiv-floors__gap">
               Abstand
               <input

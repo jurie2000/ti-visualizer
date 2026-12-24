@@ -79,18 +79,17 @@ describe("Grundriss (B-7, B-8)", () => {
     expect(shownDevices()).not.toContain("core");
     expect(shownDevices()).not.toContain("gw1");
     expect(screen.queryByRole("group", { name: /^Raum: Labor/ })).toBeNull();
-    await user.click(floorButton("Alle"));
+    fireEvent.click(floorButton("Alle"));
     expect(shownDevices()).toHaveLength(all);
   });
 
-  it("[B-8] ein Verweis am Steigschacht wechselt das Stockwerk", async () => {
-    const user = userEvent.setup();
+  it("[B-8] ein Verweis am Steigschacht wechselt das Stockwerk", () => {
     render(<Canvas />, { wrapper });
-    await user.click(floorButton("EG"));
+    fireEvent.click(floorButton("EG"));
     const links = screen.getByRole("list", {
       name: "Weiter auf anderen Stockwerken",
     });
-    await user.click(
+    fireEvent.click(
       within(links).getByRole("button", { name: /▼ UG: .*\(Netzwerkraum\)/ }),
     );
     expect(useUi.getState().view.floor).toBe("z-ug");
@@ -116,8 +115,7 @@ describe("Grundriss (B-7, B-8)", () => {
     expect(useUi.getState().view.floor).toBeUndefined();
   });
 
-  it("[B-9, B-10] isometrisch bleibt alles sichtbar, das Übrige tritt zurück, die Datei bleibt gleich", async () => {
-    const user = userEvent.setup();
+  it("[B-9, B-10] isometrisch bleibt alles sichtbar, das Übrige tritt zurück, die Datei bleibt gleich", () => {
     const before = useTopology.getState().topology;
     render(<Canvas />, { wrapper });
     expect(screen.queryByLabelText("Abstand")).toBeNull();
@@ -125,7 +123,7 @@ describe("Grundriss (B-7, B-8)", () => {
     act(() => {
       useUi.getState().setView({ iso: true });
     });
-    await user.click(floorButton("EG"));
+    fireEvent.click(floorButton("EG"));
     expect(shownDevices()).toHaveLength(all);
     const dim = (id: string) =>
       document

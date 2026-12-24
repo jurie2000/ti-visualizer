@@ -59,3 +59,9 @@ export async function öffneKarteStecken(page: Page, gerät: Locator) {
     .getByRole("button", { name: "Karte stecken" })
     .click();
 }
+
+/** Für Tests der Fläche: Begleitkarte weg (#363) und das Preset wieder über die ganze Breite einpassen. */
+export async function schliesseBegleitkarte(page: Page) {
+  await page.getByRole("button", { name: "Begleitkarte schließen" }).click();
+  await page.getByRole("button", { name: "Übersicht" }).click();
+}

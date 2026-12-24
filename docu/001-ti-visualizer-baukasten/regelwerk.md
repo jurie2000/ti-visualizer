@@ -1287,6 +1287,14 @@ zeigt „Leer starten“, die ersten drei Presets aus `presets.json` und die
 Kachel „Preset-Bibliothek“. Die Bibliothek unter `#/presets` zeigt alle
 Presets. Neue Presets werden hinten angehängt und erscheinen nur dort.
 
+Auslegung (2026-12-24, #363), Begleitkarte: Beim Öffnen eines Presets mit
+Eintrag in `guides.json` erscheint eine Karte mit Mittelpunkt, Aufgaben und
+mindestens einem Fehler zum Zeigen. Eine Aufgabe gilt als erledigt, wenn
+eine Aktion ohne Problem durchlief, eine Aktion an einem Gerät gesperrt ist,
+eine Prüfregel anschlägt oder eine Prüfregel nicht mehr anschlägt. Der Haken
+bleibt bis zum nächsten Öffnen und wird nicht gespeichert. Die CI prüft, dass
+beim Öffnen nichts erledigt ist und alle Aufgaben der Reihe nach lösbar sind.
+
 Quelle: Mockup (`design/mockup/TI Visualizer.dc.html`, `PRESETS`). Belege
 für die einzelnen Verbindungen siehe Abschnitt 4.2.
 

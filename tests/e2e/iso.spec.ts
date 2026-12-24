@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { öffneDetails, räumePanelsAuf } from "./leisten";
+import { öffneDetails, räumePanelsAuf, schliesseBegleitkarte } from "./leisten";
 
 const gerät = (page: Page, id: string) =>
   page.locator(`.react-flow__node[data-id="${id}"]`);
@@ -77,6 +77,7 @@ test.describe("iso", { tag: "@iso" }, () => {
     await page.goto("./");
     await page.getByRole("button", { name: /^Arztpraxis Dr/ }).click();
     await expect(page.locator(".react-flow__node").first()).toBeVisible();
+    await schliesseBegleitkarte(page);
     await page.getByRole("button", { name: "Erweitert" }).click();
   });
 
@@ -211,7 +212,7 @@ test.describe("iso", { tag: "@iso" }, () => {
       .getByRole("menuitem", { name: /^Medikationsplan auslesen/ })
       .click();
     await laufeBisEnde(page);
-    await page.getByRole("button", { name: "Schließen" }).click();
+    await page.getByRole("button", { name: "Schließen", exact: true }).click();
 
     await schalteIso(page);
     await warteAufKippung(page, "flach");

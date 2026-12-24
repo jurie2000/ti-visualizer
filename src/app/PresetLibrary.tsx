@@ -1,11 +1,63 @@
+import { useState } from "react";
 import { openTopology, useCatalog } from "../store";
 import { PresetCard } from "./PresetCard";
+import { presetMarks } from "./presetMarks";
 
 /** Adresse der Preset-Bibliothek (#225): zeigt alle Presets des Katalogs. */
 export const PRESETS_HASH = "#/presets";
 
+const STUFEN = ["1.0", "2.0"] as const;
+const ZUGAENGE = ["Konnektor", "TI-Gateway"] as const;
+
+/** Ein Filter: erneutes Anklicken des gewählten Werts hebt ihn auf. */
+function Filter<T extends string>({
+  label,
+  options,
+  value,
+  text,
+  onChange,
+}: {
+  label: string;
+  options: readonly T[];
+  value: T | null;
+  text: (o: T) => string;
+  onChange: (v: T | null) => void;
+}) {
+  return (
+    <div className="tiv-filter" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          className="tiv-filter__btn"
+          aria-pressed={value === o}
+          onClick={() => {
+            onChange(value === o ? null : o);
+          }}
+        >
+          {text(o)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function PresetLibrary() {
   const presets = useCatalog((s) => s.catalog.presets);
+  const [query, setQuery] = useState("");
+  const [stufe, setStufe] = useState<(typeof STUFEN)[number] | null>(null);
+  const [zugang, setZugang] = useState<(typeof ZUGAENGE)[number] | null>(null);
+  const q = query.trim().toLocaleLowerCase("de");
+  const shown = presets
+    .map((p) => ({ p, marks: presetMarks(p.topology) }))
+    .filter(
+      ({ p, marks }) =>
+        (!stufe || marks.stufen.includes(stufe)) &&
+        (!zugang || marks.zugang === zugang) &&
+        `${p.topology.name} ${p.topology.description}`
+          .toLocaleLowerCase("de")
+          .includes(q),
+    );
   return (
     <section className="tiv-start" aria-labelledby="tiv-presets-h">
       <p className="tiv-start__kicker">Presets</p>
@@ -17,11 +69,43 @@ export function PresetLibrary() {
       <p>
         <a href="#/">Zur Startansicht</a>
       </p>
-      <ul className="tiv-start__list">
-        {presets.map((p) => (
+      <div className="tiv-filters">
+        <input
+          type="search"
+          className="tiv-filters__search"
+          aria-label="Presets durchsuchen"
+          placeholder="Suchen, zum Beispiel ePA oder KIM"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+          }}
+        />
+        <Filter
+          label="Zugang zur TI"
+          options={ZUGAENGE}
+          value={zugang}
+          text={(o) => o}
+          onChange={setZugang}
+        />
+        <Filter
+          label="TI-Stufe"
+          options={STUFEN}
+          value={stufe}
+          text={(o) => `TI ${o}`}
+          onChange={setStufe}
+        />
+      </div>
+      <p role="status" className="tiv-filters__count">
+        {shown.length === 0
+          ? "Kein Preset passt. Ändere die Suche oder nimm einen Filter heraus."
+          : `${String(shown.length)} von ${String(presets.length)} Presets`}
+      </p>
+      <ul className="tiv-start__list tiv-start__list--library">
+        {shown.map(({ p, marks }) => (
           <PresetCard
             key={p.id}
             topology={p.topology}
+            marks={marks}
             onOpen={() => {
               openTopology(p.topology, p.id);
             }}

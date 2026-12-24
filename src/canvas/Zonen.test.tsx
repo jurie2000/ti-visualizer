@@ -269,3 +269,43 @@ describe("FR-15 Zonen auf der Canvas", () => {
     });
   });
 });
+
+describe("Räume und Stockwerke (B-1 bis B-6)", () => {
+  beforeEach(() => {
+    s().reset(emptyTopology());
+    s().addZone({ x: 0, y: 0, w: 900, h: 400 }, undefined, "stockwerk");
+    s().addZone({ x: 20, y: 20, w: 300, h: 300 }, "Labor", "raum");
+    s().addNode("pc", { x: 60, y: 80 });
+  });
+
+  it("[B-1] zeigt Art und Name an, „Sortieren“ ist gesperrt", () => {
+    render(<Canvas />, { wrapper });
+    expect(
+      screen.getByRole("group", { name: /^Stockwerk: EG, / }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: /^Raum: Labor, / }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sortieren" })).toBeDisabled();
+  });
+
+  it("[B-2] das nächste Stockwerk kommt oben drauf", () => {
+    s().addZone({ x: 0, y: -500, w: 900, h: 400 }, undefined, "stockwerk");
+    expect(s().topology.zones.at(-1)).toMatchObject({
+      label: "1. OG",
+      level: 1,
+    });
+  });
+
+  it("[B-3] ein verschobenes Stockwerk nimmt Räume und Geräte in einem Schritt mit", () => {
+    s().moveZone("zone-1", { x: 100, y: 50 });
+    const { zones, nodes } = s().topology;
+    expect(zones.map((z) => [z.area.x, z.area.y])).toEqual([
+      [100, 50],
+      [120, 70],
+    ]);
+    expect(nodes[0]?.position).toEqual({ x: 160, y: 130 });
+    s().undo();
+    expect(s().topology.zones[1]?.area.x).toBe(20);
+  });
+});

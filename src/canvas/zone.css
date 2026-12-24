@@ -43,6 +43,67 @@
   justify-content: center;
   padding-top: 8%;
 }
+/* Räume und Stockwerke (B-1): Wände, Tür zum Flur, Flur und Steigschacht. Maße wie CORRIDOR und SHAFT in engine/zones.ts */
+.tiv-zone.is-raum,
+.tiv-zone.is-stockwerk {
+  border: 6px solid var(--color-neutral-700);
+  border-radius: 2px;
+}
+.tiv-zone.is-raum {
+  background: color-mix(in srgb, var(--zone) 7%, var(--color-neutral-100));
+}
+.tiv-zone.is-stockwerk {
+  border-width: 8px;
+  background: var(--color-neutral-200);
+}
+.tiv-zone.is-raum.is-selected,
+.tiv-zone.is-stockwerk.is-selected {
+  border-color: var(--tiv-focus);
+}
+.tiv-zone.is-stockwerk > .tiv-zone__name {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: max-content;
+  max-width: 260px;
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+.tiv-zone__door {
+  position: absolute;
+  right: 24px;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  border-bottom: 6px solid var(--color-neutral-200);
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent 41px,
+    var(--color-neutral-700) 42px 43px,
+    transparent 44px
+  );
+}
+.tiv-zone__door::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  height: 100%;
+  background: var(--color-neutral-700);
+}
+.tiv-zone__shaft {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: 102px;
+  padding-top: 6px;
+  border: 2px dashed var(--color-neutral-600);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
 /* Zonen-Werkzeug (T-715, Mockup `drawBar`): Leiste oben rechts, Formen nur bei Hover/Fokus/aktivem Werkzeug, Fläche zum Aufziehen */
 .tiv-drawbar__bar {
   display: flex;

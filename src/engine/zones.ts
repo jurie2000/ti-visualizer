@@ -1,4 +1,4 @@
-import type { Node, Zone } from "../schema";
+import type { Node, Point, Rect, Topology, Zone } from "../schema";
 
 /**
  * Geräte einer Zone (FR-15): Die Zugehörigkeit ergibt sich aus der Lage, die
@@ -9,10 +9,77 @@ export function containedNodes(
   nodes: readonly Node[],
   size: { width: number; height: number },
 ): Node[] {
-  const { x, y, w, h } = zone.area;
-  return nodes.filter((n) => {
-    const cx = n.position.x + size.width / 2;
-    const cy = n.position.y + size.height / 2;
-    return cx >= x && cx <= x + w && cy >= y && cy <= y + h;
-  });
+  return nodes.filter((n) => holds(zone.area, centerOf(n, size)));
+}
+
+const centerOf = (n: Node, size: { width: number; height: number }): Point => ({
+  x: n.position.x + size.width / 2,
+  y: n.position.y + size.height / 2,
+});
+const holds = ({ x, y, w, h }: Rect, p: Point) =>
+  p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
+
+/** Räume und Zonen eines Stockwerks (B-3): wie bei Geräten zählt die Mitte. */
+export const containedZones = (floor: Zone, zones: readonly Zone[]): Zone[] =>
+  floor.kind === "stockwerk"
+    ? zones.filter(
+        ({ kind, area: a }) =>
+          kind !== "stockwerk" &&
+          holds(floor.area, { x: a.x + a.w / 2, y: a.y + a.h / 2 }),
+      )
+    : [];
+
+/** Vorgabe für den Namen eines Stockwerks. */
+export const floorName = (level: number) =>
+  level === 0
+    ? "EG"
+    : level === -1
+      ? "UG"
+      : `${String(Math.abs(level))}. ${level > 0 ? "OG" : "UG"}`;
+
+/** Flur und Steigschacht liegen am unteren und rechten Rand eines Stockwerks (B-4, Maße auch in zone.css). */
+export const CORRIDOR = 70;
+export const SHAFT = 110;
+/** So viele Leitungen liegen nebeneinander, danach beginnt die Zählung von vorn. */
+const LANES = 12;
+
+/**
+ * Leitungswege durch Flur und Steigschacht (B-4): Zwischenpunkte je Kante, deren
+ * Enden in verschiedenen Räumen oder Stockwerken liegen. Kanten mit eigenen
+ * Gelenkpunkten (FR-23) und Geräte außerhalb eines Stockwerks bleiben ohne Weg.
+ */
+export function corridorPaths(
+  t: Pick<Topology, "nodes" | "edges" | "zones">,
+  size: { width: number; height: number },
+): Map<string, Point[]> {
+  const paths = new Map<string, Point[]>();
+  if (!t.zones.some((z) => z.kind === "stockwerk")) return paths;
+  const at = new Map(
+    t.nodes.map((n) => {
+      const c = centerOf(n, size);
+      const zone = (kind: Zone["kind"]) =>
+        t.zones.find((z) => z.kind === kind && holds(z.area, c));
+      return [n.id, { x: c.x, floor: zone("stockwerk"), room: zone("raum") }];
+    }),
+  );
+  for (const e of t.edges) {
+    const a = at.get(e.ends[0].node);
+    const b = at.get(e.ends[1].node);
+    if (e.waypoints?.length || !a?.floor || !b?.floor) continue;
+    if (a.floor === b.floor && a.room === b.room) continue;
+    const lane = paths.size % LANES;
+    const y = ({ area }: Zone) => area.y + area.h - 18 - lane * 4;
+    const x = ({ area }: Zone) => area.x + area.w - 20 - lane * 7;
+    paths.set(e.id, [
+      { x: a.x, y: y(a.floor) },
+      ...(a.floor === b.floor
+        ? []
+        : [
+            { x: x(a.floor), y: y(a.floor) },
+            { x: x(b.floor), y: y(b.floor) },
+          ]),
+      { x: b.x, y: y(b.floor) },
+    ]);
+  }
+  return paths;
 }

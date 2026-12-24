@@ -240,6 +240,8 @@ classDiagram
         label?: string
         area: x, y, w, h
         tone: Tone
+        kind?: raum | stockwerk
+        level?: int
     }
     Topology *-- "*" Node : nodes
     Topology *-- "*" Edge : edges

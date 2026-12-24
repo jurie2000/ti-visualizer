@@ -84,12 +84,14 @@ export function routePath(
   route: Route,
   hub: "a" | "b" = "a",
   waypoints: readonly Point[] = [],
+  labelAtStart = false,
 ): { d: string; mid: Point } {
   const pt = (p: Point) => `${String(p.x)},${String(p.y)}`;
   const pts = polyline(a, b, waypoints);
   if (pts) {
     // Mitte des mittleren Abschnitts, damit das Label auf der Linie liegt
-    const i = Math.floor((pts.length - 1) / 2);
+    // Im Steigschacht liegen viele Leitungen nebeneinander (B-4): dort steht es am ersten Abschnitt
+    const i = labelAtStart ? 0 : Math.floor((pts.length - 1) / 2);
     const [s, e] = [pts[i] as Point, pts[i + 1] as Point];
     return {
       d: `M ${pts.map(pt).join(" L ")}`,

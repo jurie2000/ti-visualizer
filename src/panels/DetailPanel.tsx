@@ -7,6 +7,7 @@ import {
   categoryColor,
 } from "../canvas/deviceStyle";
 import { describeEdge } from "../canvas/edgeKind";
+import { KIND_NAME } from "../canvas/toFlow";
 import { containedNodes } from "../engine/zones";
 import { runChecks } from "../engine/checks";
 import { matches } from "../engine/rules";
@@ -337,7 +338,11 @@ function Body({ sel }: { sel: Selection }) {
     if (zone) {
       found = true;
       title = zone.label ?? zone.id;
-      head = { Icon: Layers, color: ZONE_COLOR[zone.tone], kicker: "Zone" };
+      head = {
+        Icon: Layers,
+        color: ZONE_COLOR[zone.tone],
+        kicker: zone.kind ? KIND_NAME[zone.kind] : "Zone",
+      };
       content = (
         <>
           <p className="tiv-dbody tiv-dbody--text">

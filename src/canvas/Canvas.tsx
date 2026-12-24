@@ -37,7 +37,7 @@ import { SecurityBadge } from "./SecurityBadge";
 import { ZoomBar } from "./ZoomBar";
 import { SimPacket } from "./SimPacket";
 import { SimPlayer } from "./SimPlayer";
-import { containedNodes } from "../engine/zones";
+import { containedNodes, containedZones } from "../engine/zones";
 import { DRAG_TYPE, NODE_SIZE, categoryColor } from "./deviceStyle";
 import {
   toFlow,
@@ -235,7 +235,13 @@ export function Canvas() {
         if (zone) {
           // Mit `withContents` ziehen die Geräte in der Zone mit (FR-15), der Store bucht alles als einen Schritt
           const inside = zone.withContents
-            ? containedNodes(zone, topology.nodes, NODE_SIZE)
+            ? [
+                ...containedNodes(zone, topology.nodes, NODE_SIZE),
+                ...containedZones(zone, topology.zones).map((z) => ({
+                  id: z.id,
+                  position: { x: z.area.x, y: z.area.y },
+                })),
+              ]
             : [];
           if (c.dragging) {
             const dx = position.x - zone.area.x;

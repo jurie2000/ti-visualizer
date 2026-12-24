@@ -13,6 +13,8 @@ export function ZoomBar() {
   const zoom = useViewportStore((s) => s.transform[2]);
   const locked = useEditLocked();
   const fit = useFit();
+  // „Sortieren“ kennt keine Räume und würde das Gebäude auflösen (B-6)
+  const built = useTopology((s) => s.topology.zones.some((z) => z.kind));
   return (
     <Panel position="bottom-left" className="tiv-zoom">
       <div role="group" aria-label="Ansicht" className="tiv-zoom__bar">
@@ -43,7 +45,10 @@ export function ZoomBar() {
         </Button>
         <Button
           className="tiv-zoom__fit"
-          disabled={locked}
+          disabled={locked || built}
+          title={
+            built ? "Mit Räumen oder Stockwerken nicht möglich" : undefined
+          }
           onClick={() => {
             const t = useTopology.getState();
             // gemessene Kachelgrößen (Kartenmarken, Anschlüsse, Namenszeilen)

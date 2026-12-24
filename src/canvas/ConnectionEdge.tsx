@@ -92,8 +92,19 @@ export function ConnectionEdge({
   const b = square(boxOf(to));
   const base = data.waypoints;
   // Beim Ziehen zeigt die Linie den Zwischenstand, gespeichert wird beim Loslassen
-  const pts = drag ? withPoint(base, drag.add, drag.i, drag.p) : base;
-  const { d: path, mid } = routePath(a, b, route, data.hub, pts);
+  const pts = drag
+    ? withPoint(base, drag.add, drag.i, drag.p)
+    : base.length > 0
+      ? base
+      : data.via;
+  const { d: path, mid } = routePath(
+    a,
+    b,
+    route,
+    data.hub,
+    pts,
+    pts === data.via,
+  );
   const { x, y } = mid;
   // Beschriftung „Wichtige“: einfache Ethernet- und WLAN-Labels entfallen; Störung und Auswahl bleiben (Mockup `trivial`)
   const trivial = !data.fault && (data.kind === "phys" || data.kind === "wlan");

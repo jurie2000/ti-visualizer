@@ -73,13 +73,13 @@ describe("T-720a Sortieren (FR-16)", () => {
   // Praxis, Krankenhaus und Klinikum sind von Hand angeordnet: „Sortieren“ kennt die Krankenkasse
   // und den Verzeichnisdienst nicht als Dienste und legt sie nach links (#359). Das Verfahren lässt Kanten übrig, die
   // nicht im Baum der Breitensuche liegen: timc1-tim1 (Gerät ohne Weg zur Wurzel
-  // unten links, Fachdienst rechts, kreuzt die Kanten zu ePA und IDP) und im Klinikum die Querverbindungen zu kis1.
+  // unten links, Fachdienst rechts, kreuzt die Kanten zu ePA und IDP).
+  // Das Klinikum hat Räume und Stockwerke, dort ist „Sortieren“ gesperrt (B-6).
   // Orthogonale Führung (T-713b) und Anschlusspunkte (#106) sind nicht Teil von T-720a.
   it.each([
     ["praxis", 0, 8],
     ["apotheke", 0, 0],
     ["krankenhaus", 0, 11],
-    ["klinikum", 8, 20], // VPN-Knoten entfällt (#241)
   ])("T-720a Kreuzungen %s: vorher %i, nachher %i", (id, vorher, nachher) => {
     expect(crossings(preset(id))).toBe(vorher);
     expect(crossings(sorted(preset(id)))).toBe(nachher);
@@ -113,7 +113,13 @@ describe("T-720a Sortieren (FR-16)", () => {
   it.each(["praxis", "apotheke", "krankenhaus", "klinikum"])(
     "T-720a Zonenrahmen überdecken kein fremdes Gerät (%s)",
     (id) => {
-      const t = preset(id);
+      // Beim Klinikum nur drei Abteilungen als einfache Zonen, mit Stockwerken ist „Sortieren“ gesperrt (B-6)
+      const zones = id === "klinikum" ? ["z-na", "z-rad", "z-lab"] : undefined;
+      const p = preset(id);
+      const t = {
+        ...p,
+        zones: p.zones.filter((z) => zones?.includes(z.id) ?? true),
+      };
       const r = sorted(t);
       t.zones.forEach((z, i) => {
         const vorher = new Set(

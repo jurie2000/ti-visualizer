@@ -57,9 +57,31 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
   it("färbt per Auswahl der festen Töne", async () => {
     const user = userEvent.setup();
     render(<DetailPanel />);
-    expect(screen.getAllByRole("radio")).toHaveLength(7);
+    expect(screen.getAllByRole("radio")).toHaveLength(10);
     await user.click(screen.getByRole("radio", { name: "Akzent" }));
     expect(zones()[0]?.tone).toBe("accent");
+  });
+
+  it("[B-1, B-2] macht aus der Zone ein Stockwerk, die Ebene bestimmt den vorgegebenen Namen", async () => {
+    const user = userEvent.setup();
+    render(<DetailPanel />);
+    await user.click(screen.getByRole("radio", { name: "Stockwerk" }));
+    expect(zones()[0]).toMatchObject({
+      kind: "stockwerk",
+      level: 0,
+      label: "EG",
+      withContents: true,
+    });
+    const level = screen.getByLabelText("Ebene");
+    await user.clear(level);
+    await user.type(level, "-1{Enter}");
+    expect(zones()[0]).toMatchObject({ level: -1, label: "UG" });
+    await user.clear(level);
+    await user.type(level, "1,5{Enter}");
+    expect(await screen.findByRole("alert")).toHaveTextContent("ganze Zahl");
+    await user.click(screen.getByRole("radio", { name: "Zone" }));
+    expect(zones()[0]).not.toHaveProperty("kind");
+    expect(zones()[0]).not.toHaveProperty("level");
   });
 
   it("T-712e: jedes Farbfeld trägt Punkt und Namen (nie nur Farbe) und bleibt Radioknopf im Segment", () => {

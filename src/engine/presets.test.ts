@@ -4,7 +4,9 @@ import { availableActions, issueToken } from "./actions";
 import { plugCard } from "./cards";
 import { runChecks } from "./checks";
 import { autoPorts, validateConnection } from "./rules";
+import { tileSize } from "./layout";
 import { bindFlow } from "./simulation";
+import { containedNodes, containedZones, CORRIDOR, SHAFT } from "./zones";
 
 const catalog = loadCatalog();
 
@@ -15,7 +17,45 @@ const expand = (s: Selector): string[] =>
         .filter((t) => t.capabilities.includes(s.capability))
         .map((t) => t.id);
 
+const SIZE = { width: 148, height: 64 };
+
 describe("Presets (Regelwerk 13)", () => {
+  it.each(["klinikum"])(
+    "[B-1, B-4] %s: Räume lassen Flur und Schacht frei, Kacheln liegen einzeln in ihrem Raum",
+    (id) => {
+      const t = catalog.presets.find((p) => p.id === id)?.topology;
+      if (!t) throw new Error("Preset fehlt");
+      const floors = t.zones.filter((z) => z.kind === "stockwerk");
+      expect(new Set(floors.map((f) => f.level)).size).toBe(floors.length);
+      for (const f of floors) {
+        const rooms = containedZones(f, t.zones);
+        const inRooms = rooms.flatMap((r) => containedNodes(r, t.nodes, SIZE));
+        expect(inRooms.length, f.id).toBe(
+          containedNodes(f, t.nodes, SIZE).length,
+        );
+        for (const { area: r } of rooms) {
+          expect(r.x + r.w).toBeLessThanOrEqual(f.area.x + f.area.w - SHAFT);
+          expect(r.y + r.h).toBeLessThanOrEqual(f.area.y + f.area.h - CORRIDOR);
+          const tiles = containedNodes({ area: r }, t.nodes, SIZE).map((n) => ({
+            id: n.id,
+            ...n.position,
+            ...tileSize(n, catalog, SIZE),
+          }));
+          for (const a of tiles) {
+            expect(a.y + a.height, a.id).toBeLessThanOrEqual(r.y + r.h);
+            expect(a.x + a.width, a.id).toBeLessThanOrEqual(r.x + r.w);
+            for (const b of tiles)
+              if (a.id < b.id && Math.abs(a.x - b.x) < SIZE.width)
+                expect(
+                  Math.max(b.y - (a.y + a.height), a.y - (b.y + b.height)),
+                  `${a.id}/${b.id}`,
+                ).toBeGreaterThanOrEqual(0);
+          }
+        }
+      }
+    },
+  );
+
   it("[A-5] jede Kante jedes Presets besteht validateConnection ohne Doppelbelegung", () => {
     expect(catalog.presets.map((p) => p.id)).toEqual([
       "praxis",

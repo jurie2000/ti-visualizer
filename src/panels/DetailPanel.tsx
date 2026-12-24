@@ -11,7 +11,15 @@ import { KIND_NAME } from "../canvas/toFlow";
 import { containedNodes } from "../engine/zones";
 import { runChecks } from "../engine/checks";
 import { matches } from "../engine/rules";
-import type { Catalog, Edge, Node, SourceRef, Topology, Zone } from "../schema";
+import type {
+  Catalog,
+  Edge,
+  Node,
+  SourceRef,
+  Topology,
+  Zone,
+  ZoneKind,
+} from "../schema";
 import {
   useCatalog,
   useSettings,
@@ -230,6 +238,14 @@ function EdgeDetail({
 const ZONE_TEXT =
   "Zonen gliedern die Fläche, etwa nach Abteilung oder Raum. Sie sind nur Beschriftung und ändern nichts an den Verbindungen.";
 
+const KIND_TEXT: Record<ZoneKind, string> = {
+  raum: "Ein Raum gehört zu dem Stockwerk, auf dem er liegt. Geräte darin ziehen beim Verschieben mit. Die Tür stellst du unter „Zone bearbeiten“ ein.",
+  stockwerk:
+    "Zeichne Räume hinein und setze Geräte ein. Kabel laufen durch den Flur und den Steigschacht zu den anderen Stockwerken des Gebäudes.",
+  gebaeude:
+    "Zeichne Stockwerke hinein. Jedes Gebäude zählt seine Stockwerke selbst. Kabel nach draußen laufen durch den Hausanschluss im Erdgeschoss.",
+};
+
 const ZONE_COLOR: Record<Zone["tone"], string> = {
   sage: "var(--color-accent-2)",
   accent: "var(--color-accent)",
@@ -347,7 +363,7 @@ function Body({ sel }: { sel: Selection }) {
       content = (
         <>
           <p className="tiv-dbody tiv-dbody--text">
-            {zone.description ?? ZONE_TEXT}
+            {zone.description ?? (zone.kind ? KIND_TEXT[zone.kind] : ZONE_TEXT)}
           </p>
           {/* key: eine andere Zone startet wieder eingeklappt */}
           <ZoneForm key={zone.id} zone={zone} />

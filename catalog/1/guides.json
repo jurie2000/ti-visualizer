@@ -116,10 +116,10 @@
     "faults": [
       {
         "text": "Simuliere einen Ausfall des VSDM-Fachdienstes (TI 1.0). Welche der beiden Prüfungen geht noch?",
-        "done": { "locked": "vsdm-pruefen", "node": "pc-1" }
+        "done": { "reported": "P-1" }
       },
       {
-        "text": "Simuliere zusätzlich einen Ausfall des ZETA Guard. Warum scheitert jetzt auch VSDM 2.0?",
+        "text": "Nimm den Dienst wieder in Betrieb. Zieh die SMC-B und stecke eine neue mit der Einrichtungsart „Vorsorge und Rehabilitation“. Welche Prüfung sperrt die App jetzt, und geht das E-Rezept noch?",
         "done": { "locked": "vsdm2-pruefen", "node": "pc-1" }
       }
     ],
@@ -263,7 +263,7 @@
   },
   {
     "preset": "reha-klinik",
-    "focus": "Welche Dienste eine Einrichtung nutzen darf, hängt auch von ihrer Art ab. Reha-Einrichtungen stehen nicht in der Liste für VSDM 2.0 (A_26743). VSDM 1.0 ist plausibel, aber nicht ausdrücklich belegt.",
+    "focus": "Welche Dienste eine Einrichtung nutzen darf, hängt auch von ihrer Art ab. VSDM 2.0 ist für Reha nicht zugelassen (A_26743). Bei VSDM 1.0 widersprechen sich die Quellen: Die gematik nennt VSDM als wichtige Anwendung für Reha, in der Rollenliste der Spezifikation (Tab_SST_VSDM_65) fehlt sie.",
     "devices": ["pc1", "kt1", "gw1", "vsdm1", "kim1"],
     "tasks": [
       {
@@ -285,7 +285,12 @@
         "done": { "locked": "vsdm-pruefen", "node": "pc1" }
       }
     ],
-    "source": ["gemSpec_VSDM_2", "gemSysL_VSDM", "gemSpec_CM_KOMLE"],
+    "source": [
+      "gemSpec_VSDM_2",
+      "gemSpec_SST_VSDM",
+      "gematik_Reha",
+      "gemSpec_CM_KOMLE"
+    ],
     "status": "Vereinfachung"
   },
   {

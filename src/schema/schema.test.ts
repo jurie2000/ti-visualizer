@@ -206,7 +206,12 @@ describe("Topology", () => {
     expect(again).toEqual(first);
     const gateway = again.nodes.find((n) => n.type === "gateway");
     expect(gateway?.cards).toEqual([
-      { kind: "hsmb", expires: "2029-11-23", software: "pvs-1" },
+      {
+        kind: "hsmb",
+        institution: "oid_institution-geburtshilfe",
+        expires: "2029-11-23",
+        software: "pvs-1",
+      },
     ]);
   });
 

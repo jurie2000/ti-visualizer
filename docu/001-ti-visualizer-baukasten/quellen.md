@@ -100,6 +100,7 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 | [Spezifikation Aktensystem ePA für alle](https://gemspec.gematik.de/docs/gemSpec/gemSpec_Aktensystem_ePAfueralle/latest/) | ePA-Aktensystem, Befugnis per eGK oder PoPP | `epa`, Ablauf `epa` |
 | [Release ePA für alle](https://gemspec.gematik.de/releases/ePA_fuer_alle/) | Dokumentensatz ePA für alle | `epa` |
 | [gematik: KIM](https://www.gematik.de/anwendungen/kim/faq) | KIM für Einrichtungen, FAQ | `kim` |
+| [gematik: Rehabilitation und Vorsorge](https://www.gematik.de/rehabilitation) | Anwendungen für Reha- und Vorsorgeeinrichtungen, nennt KIM, VSDM und ePA | Preset Reha-Klinik |
 | [Spezifikation KOM-LE-Clientmodul (gemSpec_CM_KOMLE)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_CM_KOMLE/latest/index.html) | KIM-Clientmodul: Signieren, Verschlüsseln, Zugang zum Fachdienst | KIM-Clientmodul (neu) |
 | [Spezifikation KOM-LE-Fachdienst (gemSpec_FD_KOMLE)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_FD_KOMLE/latest/) | KIM-Fachdienst | `kim` |
 | [Fachverfahren und Dienstkennungen KIM](https://fachportal.gematik.de/test-und-serviceprodukte/fachverfahren-und-dienstkennungen-kim) | eAU-Dienstkennungen, Empfänger Krankenkasse | Ablauf `eau`, Krankenkasse (neu) |

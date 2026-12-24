@@ -45,6 +45,21 @@ describe("Editor-Hilfen: Kürzel (FR-16, D10, T-508)", () => {
     expect(useUi.getState().selection).toBeUndefined();
   });
 
+  it("[B-12] Entf löscht die gewählte Zone, das Gerät darin bleibt", async () => {
+    const user = userEvent.setup();
+    ui();
+    const pc = add("pc");
+    const zone = t().addZone({ x: -10, y: -10, w: 400, h: 400 });
+    act(() => {
+      useUi.getState().select({ kind: "zone", id: (zone.ok && zone.id) || "" });
+    });
+    await user.click(screen.getByRole("button", { name: "Fläche" }));
+    await user.keyboard("{Delete}");
+    expect(t().topology.zones).toEqual([]);
+    expect(t().topology.nodes.map((n) => n.id)).toEqual([pc]);
+    expect(useUi.getState().selection).toBeUndefined();
+  });
+
   it("FR-16 Entf löscht die gewählte Kante", async () => {
     const user = userEvent.setup();
     ui();

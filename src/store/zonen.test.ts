@@ -105,6 +105,20 @@ describe("FR-15 Zonen im Store", () => {
     expect(zones()).toHaveLength(1);
   });
 
+  it("[B-12] samt Inhalt gehen Geräte und Räume mit, Äußeres bleibt, ein Schritt", () => {
+    const floor = zone();
+    s().setZone(floor, { kind: "stockwerk", w: 400, h: 400 });
+    s().addZone({ x: 10, y: 10, w: 200, h: 200 }, undefined, "raum");
+    device(50, 50);
+    const outside = device(900, 50);
+    const before = s().topology;
+    s().removeZone(floor, true);
+    expect(zones()).toEqual([]);
+    expect(s().topology.nodes.map((n) => n.id)).toEqual([outside]);
+    s().undo();
+    expect(s().topology).toEqual(before);
+  });
+
   it("T-716: setZone setzt Lage und Größe in einem Schritt, Form bleibt", () => {
     const id = zone();
     s().setZone(id, { shape: "ellipse" });

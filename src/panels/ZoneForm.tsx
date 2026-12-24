@@ -1,14 +1,7 @@
 import { useState } from "react";
 import { KIND_NAME, TONE_NAME } from "../canvas/toFlow";
 import { LIMITS, Tone, ZoneKind, type Zone } from "../schema";
-import {
-  simLocked,
-  useSim,
-  useTopology,
-  useUi,
-  type ActionResult,
-} from "../store";
-import { Button } from "../ui/Button";
+import { simLocked, useSim, useTopology, type ActionResult } from "../store";
 
 /** Eingabe, die erst bei Verlassen oder Enter übernommen wird (ein Rückgängig-Schritt je Änderung). */
 function Field({
@@ -96,10 +89,9 @@ const MOVES = [
   [true, "Zone mit Elementen"],
 ] as const;
 
-/** Zone bearbeiten (FR-15): benennen, Form, einfärben (feste Töne), entfernen. Größe und Lage gehören der Fläche: Aufziehen und Verschieben mit der Maus, Verschieben auch mit Pfeiltasten (T-715, T-716). */
+/** Zone bearbeiten (FR-15): benennen, Form, einfärben (feste Töne). Größe und Lage gehören der Fläche: Aufziehen und Verschieben mit der Maus, Verschieben auch mit Pfeiltasten (T-715, T-716). */
 export function ZoneForm({ zone }: { zone: Zone }) {
   const setZone = useTopology((s) => s.setZone);
-  const removeZone = useTopology((s) => s.removeZone);
   const locked = simLocked(useSim((s) => s.sim));
   return (
     <details className="tiv-fold">
@@ -208,16 +200,6 @@ export function ZoneForm({ zone }: { zone: Zone }) {
             ))}
           </div>
         </fieldset>
-        <div className="tiv-dactions">
-          <Button
-            onClick={() => {
-              removeZone(zone.id);
-              useUi.getState().select(undefined);
-            }}
-          >
-            Zone entfernen
-          </Button>
-        </div>
       </fieldset>
     </details>
   );

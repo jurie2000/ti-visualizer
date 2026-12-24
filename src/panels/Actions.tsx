@@ -1,3 +1,5 @@
+import { KIND_NAME } from "../canvas/toFlow";
+import type { Zone } from "../schema";
 import { simLocked, useSim, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 
@@ -55,6 +57,37 @@ export function Actions({
       >
         {node ? "Gerät entfernen" : "Verbindung löschen"}
       </Button>
+    </div>
+  );
+}
+
+/** Aktionen unter dem Detail einer Zone (B-12): Raum und Stockwerk lassen sich auch samt Inhalt entfernen. */
+export function ZoneActions({ zone }: { zone: Zone }) {
+  const locked = simLocked(useSim((s) => s.sim));
+  const remove = (withContents: boolean) => {
+    useTopology.getState().removeZone(zone.id, withContents);
+    useUi.getState().select(undefined);
+  };
+  return (
+    <div className="tiv-dactions">
+      <Button
+        disabled={locked}
+        onClick={() => {
+          remove(false);
+        }}
+      >
+        {zone.kind ? KIND_NAME[zone.kind] : "Zone"} entfernen
+      </Button>
+      {zone.kind && (
+        <Button
+          disabled={locked}
+          onClick={() => {
+            remove(true);
+          }}
+        >
+          Samt Inhalt entfernen
+        </Button>
+      )}
     </div>
   );
 }

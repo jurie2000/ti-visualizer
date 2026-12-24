@@ -92,8 +92,8 @@ interface TopologyState {
   ) => ActionResult;
   /** Setzt die obere linke Ecke; mit `withContents` ziehen die Geräte in der Zone als ein Schritt mit, beim Stockwerk auch seine Räume (B-3). */
   moveZone: (id: string, to: Point) => void;
-  /** Entfernt nur die Zone, die Geräte bleiben. */
-  removeZone: (id: string) => void;
+  /** Entfernt nur die Zone; mit `withContents` auch ihre Geräte und beim Stockwerk seine Räume (B-12). */
+  removeZone: (id: string, withContents?: boolean) => void;
   /** Schaltet die Störung von Gerät oder Kante um. */
   toggleFault: (id: string) => void;
   /** Lehnt zu lange Texte ab (Grenzen aus `LIMITS`). */
@@ -106,6 +106,28 @@ interface TopologyState {
 
 const MAX_SIDE = 100_000;
 const clamp = (v: number) => Math.max(-LIMITS.coord, Math.min(LIMITS.coord, v));
+
+/** Entfernt Geräte samt ihren Verbindungen. K-10: ein HSM-B ohne Software bleibt stecken, nur die Zuordnung entfällt. */
+const withoutNodes = (t: Topology, gone: ReadonlySet<string>): Topology => ({
+  ...t,
+  nodes: t.nodes
+    .filter((n) => !gone.has(n.id))
+    .map((n) =>
+      n.cards?.some(
+        (c) => c.kind === "hsmb" && c.software && gone.has(c.software),
+      )
+        ? {
+            ...n,
+            cards: n.cards.map((c) =>
+              c.kind === "hsmb" && c.software && gone.has(c.software)
+                ? { kind: c.kind, expires: c.expires, id: c.id }
+                : c,
+            ),
+          }
+        : n,
+    ),
+  edges: t.edges.filter((e) => e.ends.every((end) => !gone.has(end.node))),
+});
 
 /** Ein neues Stockwerk kommt oben drauf, das erste ist das Erdgeschoss. */
 const nextLevel = (zones: readonly Zone[]) =>
@@ -189,26 +211,7 @@ export const useTopology = create<TopologyState>((set, get) => {
     },
 
     removeNode: (id) => {
-      const t = get().topology;
-      commit({
-        ...t,
-        // K-10: ein HSM-B ohne Software bleibt stecken, nur die Zuordnung entfällt
-        nodes: t.nodes
-          .filter((n) => n.id !== id)
-          .map((n) =>
-            n.cards?.some((c) => c.kind === "hsmb" && c.software === id)
-              ? {
-                  ...n,
-                  cards: n.cards.map((c) =>
-                    c.kind === "hsmb" && c.software === id
-                      ? { kind: c.kind, expires: c.expires, id: c.id }
-                      : c,
-                  ),
-                }
-              : n,
-          ),
-        edges: t.edges.filter((e) => e.ends.every((end) => end.node !== id)),
-      });
+      commit(withoutNodes(get().topology, new Set([id])));
     },
 
     connect: (a, b, ports) => {
@@ -425,9 +428,21 @@ export const useTopology = create<TopologyState>((set, get) => {
       });
     },
 
-    removeZone: (id) => {
+    removeZone: (id, withContents) => {
       const t = get().topology;
-      commit({ ...t, zones: t.zones.filter((z) => z.id !== id) });
+      const zone = t.zones.find((z) => z.id === id);
+      if (!zone) return;
+      const zones = new Set([id]);
+      const nodes = new Set<string>();
+      if (withContents) {
+        for (const z of containedZones(zone, t.zones)) zones.add(z.id);
+        for (const n of containedNodes(zone, t.nodes, NODE_SIZE))
+          nodes.add(n.id);
+      }
+      commit({
+        ...withoutNodes(t, nodes),
+        zones: t.zones.filter((z) => !zones.has(z.id)),
+      });
     },
 
     toggleFault: (id) => {

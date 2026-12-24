@@ -20,7 +20,7 @@ import {
   type Selection,
 } from "../store";
 import { LEXICON_HASH } from "../app/LexiconPage";
-import { Actions } from "./Actions";
+import { Actions, ZoneActions } from "./Actions";
 import { CardSlots } from "./CardSlots";
 import { ConfigForm } from "./ConfigForm";
 import { PortList } from "./PortList";
@@ -343,6 +343,7 @@ function Body({ sel }: { sel: Selection }) {
         color: ZONE_COLOR[zone.tone],
         kicker: zone.kind ? KIND_NAME[zone.kind] : "Zone",
       };
+      actions = <ZoneActions zone={zone} />;
       content = (
         <>
           <p className="tiv-dbody tiv-dbody--text">

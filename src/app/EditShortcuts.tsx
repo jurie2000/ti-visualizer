@@ -65,10 +65,11 @@ export function EditShortcuts() {
   };
   const remove = () => {
     const sel = useUi.getState().selection;
-    if (sel?.kind !== "node" && sel?.kind !== "edge") return;
+    if (!sel || sel.kind === "multi") return;
     run(() => {
       const t = useTopology.getState();
       if (sel.kind === "node") t.removeNode(sel.id);
+      else if (sel.kind === "zone") t.removeZone(sel.id);
       else t.removeEdge(sel.id);
       useUi.getState().select(undefined);
     });

@@ -18,7 +18,7 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
     rows: [
       [label("C"), "Gerät kopieren"],
       [label("V"), "Kopie einfügen"],
-      ["Entf oder Rücktaste", "Gerät oder Verbindung löschen"],
+      ["Entf oder Rücktaste", "Gerät, Verbindung oder Zone löschen"],
     ],
   },
   {

@@ -2,18 +2,33 @@ import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
 import { useState, type KeyboardEvent, type MouseEvent } from "react";
 import { TerminalDialog } from "../dialogs/TerminalDialog";
 import { availableActions } from "../engine/actions";
-import { useCatalog, useSettings, useTopology, useUi } from "../store";
+import {
+  simLocked,
+  useCatalog,
+  useSettings,
+  useSim,
+  useTopology,
+  useUi,
+} from "../store";
 import { useToast } from "../ui/Toast";
 import { labelOwner } from "./iso";
+import { KIND_NAME } from "./toFlow";
 import { ContextMenu, type MenuEntry } from "./ContextMenu";
 
-type Target = { kind: "node" | "edge"; id: string; x: number; y: number };
+type Target = {
+  kind: "node" | "edge" | "zone";
+  id: string;
+  x: number;
+  y: number;
+};
 
-/** Kontextmenü an Gerät und Verbindung (FR-6, FR-7, FR-18): Rechtsklick, Menütaste, Umschalt+F10. */
+/** Kontextmenü an Gerät, Verbindung und Zone (FR-6, FR-7, FR-18, B-12): Rechtsklick, Menütaste, Umschalt+F10. */
 export function useContextMenu() {
   const topology = useTopology((s) => s.topology);
   const toggleFault = useTopology((s) => s.toggleFault);
   const setWaypoints = useTopology((s) => s.setWaypoints);
+  const removeZone = useTopology((s) => s.removeZone);
+  const locked = simLocked(useSim((s) => s.sim));
   const catalog = useCatalog((s) => s.catalog);
   const mode = useSettings((s) => s.mode);
   const toast = useToast();
@@ -61,6 +76,22 @@ export function useContextMenu() {
           : []),
       ];
     }
+    if (t.kind === "zone") {
+      const kind = topology.zones.find((z) => z.id === t.id)?.kind;
+      const remove = (label: string, withContents: boolean): MenuEntry => ({
+        id: withContents ? "remove-all" : "remove",
+        label,
+        ...(locked && { disabledReason: "Während der Simulation gesperrt." }),
+        onSelect: () => {
+          removeZone(t.id, withContents);
+          useUi.getState().select(undefined);
+        },
+      });
+      return [
+        remove(`${kind ? KIND_NAME[kind] : "Zone"} entfernen`, false),
+        ...(kind ? [remove("Samt Inhalt entfernen", true)] : []),
+      ];
+    }
     const node = topology.nodes.find((x) => x.id === t.id);
     if (!node) return [];
     const actions = availableActions(node, topology, catalog, mode).map(
@@ -104,23 +135,26 @@ export function useContextMenu() {
     ];
   };
 
-  const known = (kind: Target["kind"], id: string) =>
-    (kind === "node" ? topology.nodes : topology.edges).some(
-      (x) => x.id === id,
-    );
-
-  const open = (kind: Target["kind"], id: string, x: number, y: number) => {
-    if (known(kind, id)) setTarget({ kind, id, x, y });
+  const open = (item: "node" | "edge", id: string, x: number, y: number) => {
+    const has = (list: { id: string }[]) => list.some((e) => e.id === id);
+    // Für React Flow ist auch eine Zone ein Knoten
+    const kind =
+      item === "node" && has(topology.zones) ? ("zone" as const) : item;
+    if (
+      kind === "zone" ||
+      has(item === "node" ? topology.nodes : topology.edges)
+    )
+      setTarget({ kind, id, x, y });
   };
 
   // Tastatur-Menü (und `contextmenu` ohne Maus) öffnet am Rand des Elements.
-  const openAt = (el: Element, kind: Target["kind"], id: string) => {
+  const openAt = (el: Element, kind: "node" | "edge", id: string) => {
     const r = el.getBoundingClientRect();
     open(kind, id, r.left, r.bottom);
   };
 
   const onMouse =
-    (kind: Target["kind"]) => (e: MouseEvent, item: FlowNode | FlowEdge) => {
+    (kind: "node" | "edge") => (e: MouseEvent, item: FlowNode | FlowEdge) => {
       e.preventDefault();
       // Das Etikett der isometrischen Ansicht öffnet das Menü seines Geräts
       const id = labelOwner(item.id) ?? item.id;
@@ -152,7 +186,12 @@ export function useContextMenu() {
         <ContextMenu
           x={target.x}
           y={target.y}
-          title={target.kind === "node" ? nameOf(target.id) : "Verbindung"}
+          title={
+            target.kind === "edge"
+              ? "Verbindung"
+              : (topology.zones.find((z) => z.id === target.id)?.label ??
+                nameOf(target.id))
+          }
           entries={entries(target)}
           onClose={close}
         />

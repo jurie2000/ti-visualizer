@@ -99,3 +99,21 @@ test.describe("edit Sortieren", { tag: "@edit" }, () => {
     }
   }
 });
+
+test("Issue #419: das erste Element auf leerer Fläche bleibt, wo es aufgezogen wurde", async ({
+  page,
+}) => {
+  await page.goto("#/start");
+  await page.getByRole("button", { name: /^Leer starten/ }).click();
+  await page.getByRole("button", { name: "Zone zeichnen" }).hover();
+  await page.getByRole("button", { name: "Rechteck als Zone" }).click();
+  await page.mouse.move(150, 250);
+  await page.mouse.down();
+  await page.mouse.move(350, 400, { steps: 4 });
+  await page.mouse.up();
+  const zone = page.locator(".react-flow__node-zone");
+  await expect(zone).toBeVisible();
+  await expect
+    .poll(async () => Math.round((await zone.boundingBox())?.x ?? 0))
+    .toBe(150);
+});

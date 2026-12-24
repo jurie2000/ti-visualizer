@@ -239,6 +239,11 @@ export function Canvas() {
     [topology.zones, view.iso, view.floorGap],
   );
 
+  // Auf leerer Fläche bliebe das Einpassen bis zum ersten Element offen, es spränge dann in die Mitte (#419)
+  const [filled] = useState(
+    topology.nodes.length > 0 || topology.zones.length > 0,
+  );
+
   const edges = useMemo(
     () =>
       flow.edges.map((e) => {
@@ -486,7 +491,7 @@ export function Canvas() {
         }}
         onDrop={onDrop}
         deleteKeyCode={null}
-        fitView
+        fitView={filled}
         minZoom={0.2}
         maxZoom={2}
         fitViewOptions={{ maxZoom: 1, padding: fitPadding() }}

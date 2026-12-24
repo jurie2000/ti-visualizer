@@ -6,6 +6,7 @@ import {
   type Topology,
 } from "../schema";
 import { hsmbGateways, offers } from "./actions";
+import { cardState } from "./cards";
 import {
   isCloudHosted,
   resolvePath,
@@ -245,7 +246,8 @@ function senderOn(
  * Schritte eines Ablaufs auf die Topologie gebunden (FR-8, Regelwerk 7).
  * Rollen folgen dem Pfad vom Auslöser (Regelwerk 7 „Rollenbindung“); was kein
  * Pfad erreicht, bleibt ohne Knoten. Passen mehrere Terminals, bindet erst die
- * Wahl der Nutzer (`terminal`) T. K folgt dem Terminal, sonst dem Pfad.
+ * Wahl der Nutzer (`terminal`) T, außer die Karte des Schritts (`card`) steckt
+ * nur in einem davon. K folgt dem Terminal, sonst dem Pfad.
  */
 export function bindFlow(
   flow: Flow,
@@ -255,14 +257,22 @@ export function bindFlow(
   terminal?: string,
 ): BoundStep[] {
   const bind = roleBinder(trigger, topology, catalog, terminal, flow.id);
-  const choosing =
-    !terminal && terminalFor(topology, trigger.id, catalog).status === "choose";
+  const choice = terminalFor(topology, trigger.id, catalog);
+  const choosing = !terminal && choice.status === "choose";
   const p = bind("P");
   // NFC geht vor Cloud: ein Smartphone liest die eGK selbst, auch wenn seine Software im Rechenzentrum läuft.
   const nfc = caps(catalog, trigger).includes("nfcCard");
   const t = topology.nodes.find((n) => n.id === bind("T"));
   const reader = t && caps(catalog, t).includes("egkReader");
   const cloud = p !== undefined && isCloudHosted(topology, p, catalog);
+  // Karten auf mehrere Terminals verteilt: der Schritt läuft zu dem einen mit seiner Karte (#370).
+  const holder = (card: Flow["steps"][number]["card"]) => {
+    if (choice.status !== "choose") return undefined;
+    const [first, ...more] = choice.candidates.filter(
+      (id) => card && cardState(topology, id, card).plugged,
+    );
+    return more.length === 0 ? first : undefined;
+  };
   const bindStep = (s: Flow["steps"][number]): BoundStep => {
     const base = {
       label: s.label,
@@ -278,8 +288,8 @@ export function bindFlow(
       const anchor = bind(s.from === "E" ? s.to : s.from);
       return { ...base, nodes: [], edges: [], ...(anchor && { anchor }) };
     }
-    const a = bind(s.from);
-    const b = bind(s.to);
+    const a = bind(s.from) ?? (s.from === "T" ? holder(s.card) : undefined);
+    const b = bind(s.to) ?? (s.to === "T" ? holder(s.card) : undefined);
     const open = [s.from, s.to].some((x) => x === "T" || x === "K");
     const r: Path | Problem =
       a && b

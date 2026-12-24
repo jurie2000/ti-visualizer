@@ -965,6 +965,16 @@ Rollenbindung: Knoten werden über den Pfad nach 6.0 bestimmt, nicht
 Geräte eines Typs (z. B. KIM-Clientmodule), geht das mit direkter Kante zum
 Primärsystem vor, sonst gilt der Pfad (Issue #256).
 
+Auslegung (2026-12-24, Issue #370): Stecken die Karten eines Ablaufs in
+verschiedenen Terminals, läuft jeder Schritt zu dem Terminal mit seiner Karte
+(Feld `card` im Katalog). „Notfalldatensatz unterschreiben“ läuft also zum HBA,
+„Auf die eGK schreiben“ zur eGK. Steckt die Karte in mehreren Terminals, wählt
+der Nutzer (6.0).
+gemSpec_Kon (V5.28.0) verlangt kein gemeinsames Terminal: Die eGK steckt lokal
+am Arbeitsplatz, HBA und SMC-B dürfen in einem anderen Terminal des Mandanten
+stecken (TIP1-A_4524-03, TIP1-A_4572). Card-to-Card spricht beide Terminals an,
+gezeigt wird das mit der eGK. Status: Vereinfachung.
+
 **Anzeige am Arbeitsplatz (Vereinfachung, Auslegung 2026-11-21, Issue #229):**
 Läuft die Software eines Ablaufs auf einem Cloud-Server und wird er am
 Arbeitsplatz ausgelöst, ist der letzte Schritt „Anzeige am Arbeitsplatz“:

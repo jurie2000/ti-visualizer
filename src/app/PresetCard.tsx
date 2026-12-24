@@ -94,6 +94,11 @@ export function PresetCard({
                 TI {s}
               </span>
             ))}
+            {marks.arten.map((a) => (
+              <span key={a} className="tiv-preset__mark">
+                {a}
+              </span>
+            ))}
             {marks.zugang && (
               <span className="tiv-preset__mark">{marks.zugang}</span>
             )}

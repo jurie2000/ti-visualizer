@@ -47,7 +47,9 @@ export function ZoomBar() {
           className="tiv-zoom__fit"
           disabled={locked || built}
           title={
-            built ? "Mit Räumen oder Stockwerken nicht möglich" : undefined
+            built
+              ? "Mit Räumen oder Stockwerken (Modus Erweitert) nicht möglich"
+              : undefined
           }
           onClick={() => {
             const t = useTopology.getState();

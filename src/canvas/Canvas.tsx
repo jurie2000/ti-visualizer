@@ -23,9 +23,11 @@ import type { Point } from "../schema";
 import {
   isoActive,
   openDropped,
+  shownTopology,
   simLocked,
   useCatalog,
   useSettings,
+  useShownTopology,
   useSim,
   useTopology,
   useUi,
@@ -148,7 +150,7 @@ export function selectionFrom(
  * Verbinden (T-204) steckt in `useConnecting`, das Kontextmenü (T-404) in `useContextMenu`.
  */
 export function Canvas() {
-  const topology = useTopology((s) => s.topology);
+  const topology = useShownTopology();
   const moveNodes = useTopology((s) => s.moveNodes);
   const moveZone = useTopology((s) => s.moveZone);
   const addNode = useTopology((s) => s.addNode);
@@ -224,7 +226,7 @@ export function Canvas() {
   useEffect(() => {
     const { view, setView } = useUi.getState();
     if (!simNode || !view.floor || view.iso) return;
-    const next = floorOf(simNode, useTopology.getState().topology, NODE_SIZE);
+    const next = floorOf(simNode, shownTopology(), NODE_SIZE);
     if (next && next.id !== view.floor) setView({ floor: next.id });
   }, [simNode]);
   // Gestapeltes Gebäude (B-9). Beim Zurückkippen liegt der Plan sofort wieder flach,

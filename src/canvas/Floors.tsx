@@ -2,7 +2,16 @@ import { Panel, useReactFlow, ViewportPortal } from "@xyflow/react";
 import { useEffect, useRef } from "react";
 import { autoGap, containedNodes, floorOf, floorsOf } from "../engine/zones";
 import type { Point, Zone } from "../schema";
-import { useCatalog, useTopology, useUi } from "../store";
+import {
+  shownTopology,
+  useCatalog,
+  useOpen,
+  useSettings,
+  useShownTopology,
+  useTopology,
+  useUi,
+} from "../store";
+import { useToast } from "../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "./deviceStyle";
 import { useFit } from "./iso";
 import type { ConnectionFlowEdge } from "./toFlow";
@@ -16,7 +25,7 @@ export const showFloor = (floor: string | undefined) => {
 
 /** Stockwerkleiste (B-7): erscheint nur bei Topologien mit Stockwerk. */
 export function FloorBar() {
-  const topology = useTopology((s) => s.topology);
+  const topology = useShownTopology();
   const selection = useUi((s) => s.selection);
   const floor = useUi((s) => s.view.floor);
   const iso = useUi((s) => s.view.iso);
@@ -25,6 +34,29 @@ export function FloorBar() {
   const fit = useFit();
   const floors = floorsOf(topology.zones);
   const exists = floors.some((f) => f.id === floor);
+
+  // Geöffnete Datei mit Gebäude, das der Modus Einfach nicht zeigt (B-16)
+  const opened = useOpen((s) => s.opened);
+  const toast = useToast();
+  useEffect(() => {
+    if (useTopology.getState().topology !== shownTopology())
+      toast.show(
+        "Diese Datei enthält Räume oder Stockwerke. Der Modus Erweitert zeigt sie.",
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur beim Öffnen, nicht beim Wechsel des Modus
+  }, [opened]);
+
+  // Ein gewählter Raum verschwindet beim Wechsel nach Einfach, Entf dürfte ihn sonst ungesehen löschen
+  const mode = useSettings((s) => s.mode);
+  useEffect(() => {
+    const { selection, select } = useUi.getState();
+    if (
+      mode === "simple" &&
+      selection?.kind === "zone" &&
+      !shownTopology().zones.some((z) => z.id === selection.id)
+    )
+      select(undefined);
+  }, [mode]);
 
   // Ein gewähltes, neues oder verschobenes Gerät bleibt sichtbar, auch außerhalb des Grundrisses
   const count = useRef(topology.nodes.length);
@@ -53,18 +85,24 @@ export function FloorBar() {
 
   // Isometrisch bleibt die Kamera beim Wechsel stehen, nur der Abstand ändert den Platzbedarf.
   // Den Wechsel der Ansicht selbst passt IsoViewport ein (I-3).
-  const last = useRef({ iso, floor, floorGap });
+  const stacked = floors.length > 0;
+  const last = useRef({ iso, floor, floorGap, stacked });
   useEffect(() => {
     const old = last.current;
-    last.current = { iso, floor, floorGap };
+    last.current = { iso, floor, floorGap, stacked };
     if (old.iso !== iso) return;
-    if (iso ? old.floorGap === floorGap : old.floor === floor) return;
+    if (
+      iso
+        ? old.floorGap === floorGap && old.stacked === stacked
+        : old.floor === floor
+    )
+      return;
     // erst nach dem Neuzeichnen, wie bei „Sortieren“
     const t = setTimeout(fit, 30);
     return () => {
       clearTimeout(t);
     };
-  }, [floor, floorGap, iso, fit]);
+  }, [floor, floorGap, stacked, iso, fit]);
 
   if (floors.length === 0) return null;
   return (

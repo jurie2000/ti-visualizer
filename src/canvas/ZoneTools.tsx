@@ -1,7 +1,7 @@
 import { Panel, useReactFlow } from "@xyflow/react";
 import { Building2, Circle, DoorOpen, Square } from "lucide-react";
 import { useEffect, useState, type PointerEvent } from "react";
-import { useTopology, useUi } from "../store";
+import { useSettings, useTopology, useUi } from "../store";
 import type { ZoneTool } from "../store/uiStore";
 import { useToast } from "../ui/Toast";
 import { useEditLocked } from "./iso";
@@ -35,6 +35,12 @@ export function ZoneTools() {
   const tool = useUi((s) => s.zoneTool);
   const locked = useEditLocked();
   const active = tool !== undefined && !locked;
+  // Räume und Stockwerke nur in Erweitert (B-16)
+  const mode = useSettings((s) => s.mode);
+  const tools = TOOLS.filter(
+    (t) => mode === "advanced" || !(t.shape in KIND_NAME),
+  );
+  const gone = tool && !tools.some((t) => t.shape === tool);
   const { screenToFlowPosition } = useReactFlow();
   const addZone = useTopology((s) => s.addZone);
   const toast = useToast();
@@ -44,8 +50,8 @@ export function ZoneTools() {
 
   // Startet die Simulation oder die isometrische Ansicht, ist die Fläche gesperrt (I-4): das Werkzeug fällt zurück
   useEffect(() => {
-    if (locked && tool) useUi.getState().setZoneTool(undefined);
-  }, [locked, tool]);
+    if ((locked || gone) && tool) useUi.getState().setZoneTool(undefined);
+  }, [locked, gone, tool]);
 
   useEffect(() => {
     if (!tool) return;
@@ -107,7 +113,7 @@ export function ZoneTools() {
           >
             Zone zeichnen
           </button>
-          {TOOLS.map(({ shape, label, Icon }) => (
+          {tools.map(({ shape, label, Icon }) => (
             <button
               key={shape}
               type="button"

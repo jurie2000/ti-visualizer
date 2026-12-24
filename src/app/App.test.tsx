@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useSettings, useTopology } from "../store";
+import { useCatalog, useSettings, useTopology } from "../store";
 import { App } from "./App";
 
 describe("App-Shell", () => {
@@ -53,7 +53,9 @@ describe("App-Shell", () => {
       await screen.findByRole("heading", { name: "Preset-Bibliothek" }),
     ).toBeInTheDocument();
     expect(location.hash).toBe("#/presets");
-    expect(screen.getAllByRole("listitem")).toHaveLength(7);
+    expect(screen.getAllByRole("listitem")).toHaveLength(
+      useCatalog.getState().catalog.presets.length,
+    );
     expect(
       screen.getByRole("button", {
         name: /^Praxis, TI 2\.0 im Parallelbetrieb/,

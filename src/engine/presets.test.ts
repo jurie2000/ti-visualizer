@@ -22,6 +22,7 @@ describe("Presets (Regelwerk 13)", () => {
       "klinikum",
       "praxis-parallel",
       "hebamme-mobil",
+      "pflege-mobil",
       "kim-hebamme-krankenhaus",
     ]);
     for (const { id, topology } of catalog.presets) {

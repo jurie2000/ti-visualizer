@@ -569,3 +569,44 @@ describe("Dienst-Smartphone (#254)", () => {
     expect(egkSchritt?.problem).toEqual({ kind: "fehlt" });
   });
 });
+
+describe("Ambulante Pflege mobil (#362)", () => {
+  const pflege = catalog.presets.find((p) => p.id === "pflege-mobil")
+    ?.topology as Topology;
+
+  it.each(["simple", "advanced"] as const)(
+    "im Modus %s laufen KIM, ZETA-Anmeldung, PoPP-Token und ePA nacheinander durch",
+    (mode) => {
+      expect(
+        runChecks(pflege, mode, catalog)
+          .filter((f) => f.severity !== "Hinweis")
+          .map((f) => f.id),
+      ).toEqual([]);
+      let t = pflege;
+      expect(run(t, "epa-gateway", mode).enabled).toBe(false);
+      for (const id of [
+        "kim-senden",
+        "zeta-anmelden-hsmb",
+        "popp-token-beantragen",
+        "epa-gateway",
+      ]) {
+        const mobil = node(t, "mobil-1");
+        const a = run(t, id, mode);
+        expect(a.enabled, `${id}: ${a.disabledReason ?? ""}`).toBe(true);
+        const steps = bindFlow(flowOf(actionOf(id).flow), mobil, t, catalog);
+        expect(steps.filter((s) => s.problem).map((s) => s.label)).toEqual([]);
+        const { issues } = actionOf(id);
+        if (issues) t = issueToken(issues, mobil, t, catalog);
+      }
+    },
+  );
+
+  // gemSpec_VSDM_2 A_26743: Pflege steht nicht in der Liste der erlaubten Einrichtungen
+  it("die Pflege-Software bietet keine VSDM-2.0-Prüfung an", () => {
+    expect(
+      availableActions(node(pflege, "mobil-1"), pflege, catalog).map(
+        (a) => a.id,
+      ),
+    ).not.toContain("vsdm2-pruefen");
+  });
+});

@@ -2764,6 +2764,360 @@
     "status": "Vereinfachung"
   },
   {
+    "id": "pflege-mobil",
+    "topology": {
+      "name": "Ambulante Pflege, mobiler Zugriff (TI 2.0)",
+      "description": "Der Pflegedienst liest beim Hausbesuch die eGK per NFC und bekommt damit einen PoPP-Token. Damit sieht er die ePA ein. KIM-Nachrichten sendet er ebenfalls von unterwegs.",
+      "simDate": "2026-11-01",
+      "nodes": [
+        {
+          "id": "pflege-1",
+          "type": "pflege",
+          "position": {
+            "x": 80,
+            "y": 60
+          },
+          "fault": false
+        },
+        {
+          "id": "kimcm-1",
+          "type": "kimcm",
+          "position": {
+            "x": 340,
+            "y": 60
+          },
+          "fault": false
+        },
+        {
+          "id": "mobil-1",
+          "type": "mobil",
+          "position": {
+            "x": 80,
+            "y": 260
+          },
+          "fault": false,
+          "label": "Dienst-Smartphone",
+          "cards": [
+            {
+              "kind": "egk",
+              "id": "mobil-1-egk",
+              "expires": "2029-12-31",
+              "pinActive": false
+            }
+          ]
+        },
+        {
+          "id": "internet-1",
+          "type": "internet",
+          "position": {
+            "x": 660,
+            "y": 260
+          },
+          "fault": false
+        },
+        {
+          "id": "zeta-1",
+          "type": "zeta",
+          "position": {
+            "x": 960,
+            "y": 40
+          },
+          "fault": false
+        },
+        {
+          "id": "popp-1",
+          "type": "popp",
+          "position": {
+            "x": 960,
+            "y": 170
+          },
+          "fault": false
+        },
+        {
+          "id": "gateway-1",
+          "type": "gateway",
+          "position": {
+            "x": 660,
+            "y": 480
+          },
+          "fault": false,
+          "config": {
+            "mask": "255.255.255.0",
+            "mode": "reihe",
+            "dhcp": false,
+            "dhcpServer": false,
+            "vlan": "TI",
+            "certExpires": "2029-03-31",
+            "timeOffset": 0,
+            "updateOk": true,
+            "ip": "192.168.10.2",
+            "lastTimeSync": "2026-11-01"
+          },
+          "cards": [
+            {
+              "kind": "hsmb",
+              "expires": "2029-12-31",
+              "software": "pflege-1"
+            }
+          ]
+        },
+        {
+          "id": "kim-1",
+          "type": "kim",
+          "position": {
+            "x": 960,
+            "y": 400
+          },
+          "fault": false
+        },
+        {
+          "id": "epa-1",
+          "type": "epa",
+          "position": {
+            "x": 960,
+            "y": 540
+          },
+          "fault": false
+        },
+        {
+          "id": "idp-1",
+          "type": "idp",
+          "position": {
+            "x": 1188,
+            "y": 540
+          },
+          "fault": false
+        },
+        {
+          "id": "zentral-1",
+          "type": "zentral",
+          "position": {
+            "x": 960,
+            "y": 680
+          },
+          "fault": false
+        },
+        {
+          "id": "vzd-1",
+          "type": "vzd",
+          "position": {
+            "x": 1188,
+            "y": 680
+          },
+          "fault": false
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-pflege-1-mobil-1",
+          "ends": [
+            {
+              "node": "pflege-1",
+              "port": "host"
+            },
+            {
+              "node": "mobil-1",
+              "port": "soft"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-pflege-1-kimcm-1",
+          "ends": [
+            {
+              "node": "pflege-1",
+              "port": "app"
+            },
+            {
+              "node": "kimcm-1",
+              "port": "lan0"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-mobil-1-internet-1",
+          "ends": [
+            {
+              "node": "mobil-1",
+              "port": "net"
+            },
+            {
+              "node": "internet-1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gateway-1-internet-1",
+          "ends": [
+            {
+              "node": "gateway-1",
+              "port": "wan"
+            },
+            {
+              "node": "internet-1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-zeta-1-internet-1",
+          "ends": [
+            {
+              "node": "zeta-1",
+              "port": "net"
+            },
+            {
+              "node": "internet-1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-popp-1-internet-1",
+          "ends": [
+            {
+              "node": "popp-1",
+              "port": "net"
+            },
+            {
+              "node": "internet-1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gateway-1-kim-1",
+          "ends": [
+            {
+              "node": "gateway-1",
+              "port": "ti"
+            },
+            {
+              "node": "kim-1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gateway-1-epa-1",
+          "ends": [
+            {
+              "node": "gateway-1",
+              "port": "ti"
+            },
+            {
+              "node": "epa-1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gateway-1-idp-1",
+          "ends": [
+            {
+              "node": "gateway-1",
+              "port": "ti"
+            },
+            {
+              "node": "idp-1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gateway-1-zentral-1",
+          "ends": [
+            {
+              "node": "gateway-1",
+              "port": "ti"
+            },
+            {
+              "node": "zentral-1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-zentral-1-vzd-1",
+          "ends": [
+            {
+              "node": "zentral-1",
+              "port": "netz"
+            },
+            {
+              "node": "vzd-1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        }
+      ],
+      "zones": [
+        {
+          "id": "zone-1",
+          "shape": "rect",
+          "tone": "sage",
+          "area": {
+            "x": 20,
+            "y": 0,
+            "w": 520,
+            "h": 440
+          },
+          "label": "Unterwegs"
+        },
+        {
+          "id": "zone-2",
+          "shape": "rect",
+          "tone": "sage",
+          "area": {
+            "x": 600,
+            "y": 430,
+            "w": 270,
+            "h": 220
+          },
+          "label": "Rechenzentrum"
+        },
+        {
+          "id": "zone-3",
+          "shape": "rect",
+          "tone": "sage",
+          "area": {
+            "x": 930,
+            "y": 0,
+            "w": 210,
+            "h": 280
+          },
+          "label": "TI 2.0"
+        },
+        {
+          "id": "zone-4",
+          "shape": "rect",
+          "tone": "sage",
+          "area": {
+            "x": 930,
+            "y": 350,
+            "w": 440,
+            "h": 460
+          },
+          "label": "TI 1.0"
+        }
+      ]
+    },
+    "source": ["editor"],
+    "status": "Vereinfachung"
+  },
+  {
     "id": "kim-hebamme-krankenhaus",
     "topology": {
       "name": "KIM: Hebamme und Krankenhaus",

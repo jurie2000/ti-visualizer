@@ -929,6 +929,18 @@
 .tiv-isolabel .tiv-node__abbr > svg:first-child {
   display: none;
 }
+/* Im Gebäude steht nur der Kurzname da, dafür größer (B-13) */
+.tiv-isolabel.is-brief .tiv-node__body {
+  width: max-content;
+  min-height: 0;
+  padding: 2px 8px;
+}
+.tiv-isolabel.is-brief .tiv-node__text {
+  padding: 0;
+}
+.tiv-isolabel.is-brief .tiv-node__abbr {
+  font-size: 1.125rem;
+}
 .react-flow.is-iso .react-flow__node.is-sim .tiv-node::after {
   position: absolute;
   top: 50%;

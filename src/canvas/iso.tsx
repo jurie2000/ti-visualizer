@@ -153,6 +153,8 @@ export function isoBounds(...rects: Rect[]): Rect {
 /** Rand beim Einpassen wie vor React Flow 13 (dort `0.1`), Zahlen gelten jetzt als Pixel (#257). */
 const FIT_PADDING = "4.5454%";
 
+const FLOOR_BAR_SPACE = "110px";
+
 /** Rand beim Einpassen; die offene Begleitkarte bleibt links frei, sonst liegt sie auf den Geräten ihrer Aufgaben (#363). */
 export const fitPadding = (): NonNullable<FitViewOptions["padding"]> =>
   useUi.getState().guide?.view === "open" && window.innerWidth > GUIDE_MIN_WIDTH
@@ -173,14 +175,21 @@ export function useFit() {
       const { zones } = useTopology.getState().topology;
       const area = zones.find((z) => z.id === floor)?.area;
       let bounds: Rect;
+      let padding = fitPadding();
       if (iso) {
         const shown = getNodes().filter((n) => !n.hidden);
         if (shown.length === 0) return;
-        // Gestapelte Stockwerke liegen in der Ebene schräg zueinander: je Knoten projizieren
-        bounds =
-          floorsOf(zones).length > 0
-            ? isoBounds(...shown.map((n) => getNodesBounds([n])))
-            : isoBounds(getNodesBounds(shown));
+        if (floorsOf(zones).length > 0) {
+          // Gestapelte Stockwerke liegen in der Ebene schräg zueinander: je Knoten projizieren
+          bounds = isoBounds(...shown.map((n) => getNodesBounds([n])));
+          // Die Stockwerkleiste und die Namen der obersten Räume brauchen oben Platz (B-13)
+          padding = {
+            ...(typeof padding === "object"
+              ? padding
+              : { x: padding, bottom: padding }),
+            top: FLOOR_BAR_SPACE,
+          };
+        } else bounds = isoBounds(getNodesBounds(shown));
       } else if (area) {
         // Links steht der Name, rechts stehen die Verweise am Steigschacht (B-7, B-8)
         bounds = {
@@ -195,7 +204,7 @@ export function useFit() {
       }
       const { width, height } = viewportStore.getState();
       void setViewport(
-        getViewportForBounds(bounds, width, height, 0.2, 2, fitPadding()),
+        getViewportForBounds(bounds, width, height, 0.2, 2, padding),
         options,
       );
     },

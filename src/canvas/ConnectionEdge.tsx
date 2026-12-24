@@ -109,7 +109,7 @@ export function ConnectionEdge({
   // Beschriftung „Wichtige“: einfache Ethernet- und WLAN-Labels entfallen; Störung und Auswahl bleiben (Mockup `trivial`)
   const trivial = !data.fault && (data.kind === "phys" || data.kind === "wlan");
   const showLabel =
-    !data.dim &&
+    !data.quiet &&
     (labels === "all" ||
       (labels === "key" && (!trivial || selected)) ||
       (labels === "none" && data.fault));

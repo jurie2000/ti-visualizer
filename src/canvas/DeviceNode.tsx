@@ -75,9 +75,12 @@ export function DeviceNode({
 function NodeBody({
   data,
   selected,
+  brief,
 }: {
   data: DeviceFlowNode["data"];
   selected?: boolean;
+  /** Nur der Kurzname (B-13). */
+  brief?: boolean | undefined;
 }) {
   const { node, device } = data;
   const advanced = useSettings((s) => s.mode === "advanced");
@@ -104,29 +107,33 @@ function NodeBody({
             />
           )}
         </span>
-        <span className="tiv-node__name">{node.label ?? device.name}</span>
-        {advanced && (
-          <ul className="tiv-ports-row" aria-label="Anschlüsse">
-            {device.ports.map((p) => {
-              const free = isFree(topology, node.id, p);
-              return (
-                <li
-                  key={p.id}
-                  className={free ? "is-free" : "is-used"}
-                  aria-label={`${p.name}: ${free ? "frei" : "belegt"}`}
-                >
-                  <span aria-hidden="true">{free ? "○" : "●"}</span>
-                  <span aria-hidden="true">{p.name}</span>
-                </li>
-              );
-            })}
-          </ul>
+        {!brief && (
+          <>
+            <span className="tiv-node__name">{node.label ?? device.name}</span>
+            {advanced && (
+              <ul className="tiv-ports-row" aria-label="Anschlüsse">
+                {device.ports.map((p) => {
+                  const free = isFree(topology, node.id, p);
+                  return (
+                    <li
+                      key={p.id}
+                      className={free ? "is-free" : "is-used"}
+                      aria-label={`${p.name}: ${free ? "frei" : "belegt"}`}
+                    >
+                      <span aria-hidden="true">{free ? "○" : "●"}</span>
+                      <span aria-hidden="true">{p.name}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <div className="tiv-node__slot">
+              {node.cards?.map((c) => (
+                <CardMark key={c.kind} nodeId={node.id} card={c} />
+              ))}
+            </div>
+          </>
         )}
-        <div className="tiv-node__slot">
-          {node.cards?.map((c) => (
-            <CardMark key={c.kind} nodeId={node.id} card={c} />
-          ))}
-        </div>
       </div>
     </div>
   );
@@ -137,12 +144,13 @@ function NodeBody({
  * Quadern, damit der Quader eines näheren Geräts sie nie verdeckt.
  */
 export function IsoLabel({ data, selected }: NodeProps<DeviceFlowNode>) {
+  const brief = data.brief && !selected;
   return (
     <div
-      className="tiv-isolabel"
+      className={`tiv-isolabel${brief ? " is-brief" : ""}`}
       style={{ "--cat": categoryColor(data.device.category) } as CSSProperties}
     >
-      <NodeBody data={data} selected={selected} />
+      <NodeBody data={data} selected={selected} brief={brief} />
     </div>
   );
 }

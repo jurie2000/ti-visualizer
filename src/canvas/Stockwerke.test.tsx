@@ -13,6 +13,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../schema";
 import {
   DEFAULT_VIEW,
+  emptyTopology,
   openTopology,
   useFile,
   useSettings,
@@ -66,12 +67,25 @@ describe("Grundriss (B-7, B-8)", () => {
     expect(screen.queryByRole("group", { name: "Stockwerke" })).toBeNull();
   });
 
-  it("[B-7] zeigt per Tastatur nur das gewählte Stockwerk, „Alle“ wieder jedes Gerät", async () => {
+  // Kleines Gebäude: userEvent braucht auf dem Klinikum in der CI bis zu 5 s
+  it("[B-7] die Leiste geht per Tastatur", async () => {
     const user = userEvent.setup();
+    useTopology.getState().reset(emptyTopology());
+    const area = { x: 0, y: 0, w: 900, h: 400 };
+    useTopology.getState().addZone(area, undefined, "stockwerk");
+    useTopology
+      .getState()
+      .addZone({ ...area, y: -500 }, undefined, "stockwerk");
     render(<Canvas />, { wrapper });
-    const all = shownDevices().length;
     floorButton("EG").focus();
     await user.keyboard("{Enter}");
+    expect(floorButton("EG")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("[B-7] zeigt nur das gewählte Stockwerk, „Alle“ wieder jedes Gerät", async () => {
+    render(<Canvas />, { wrapper });
+    const all = shownDevices().length;
+    fireEvent.click(floorButton("EG"));
     expect(floorButton("EG")).toHaveAttribute("aria-pressed", "true");
     await waitFor(() => {
       expect(shownDevices()).toContain("na_pc");
@@ -142,6 +156,58 @@ describe("Grundriss (B-7, B-8)", () => {
     });
     expect(at()).not.toBe(old);
     expect(useTopology.getState().topology).toBe(before);
+  });
+
+  it("[B-13] im Gebäude stehen nur Kurznamen da, ausführlich beim gewählten Gerät und Stockwerk", () => {
+    render(<Canvas />, { wrapper });
+    const label = (id: string) =>
+      document.querySelector(`[data-id="${id}~label"]`);
+    const names = (id: string) =>
+      label(id)?.querySelectorAll(".tiv-node__name").length;
+    act(() => {
+      useUi.getState().setView({ iso: true });
+    });
+    expect([names("na_pc"), names("core")]).toEqual([0, 0]);
+    expect(label("na_pc")).toHaveTextContent("PC");
+    fireEvent.click(floorButton("EG"));
+    expect([names("na_pc"), names("core")]).toEqual([1, 0]);
+    fireEvent.click(floorButton("Alle"));
+    act(() => {
+      useUi.getState().select({ kind: "node", id: "core" });
+    });
+    expect([names("na_pc"), names("core")]).toEqual([0, 1]);
+  });
+
+  it("[B-13] Kantenlabels im Gebäude nur bei Auswahl, Störung und im aktuellen Schritt", async () => {
+    render(<Canvas />, { wrapper });
+    const count = () => document.querySelectorAll(".tiv-edge-label").length;
+    await waitFor(() => {
+      expect(count()).toBeGreaterThan(10);
+    });
+    act(() => {
+      useUi.getState().setView({ iso: true });
+    });
+    expect(count()).toBe(0);
+    act(() => {
+      useUi.getState().select({ kind: "edge", id: "e-na_sw-core" });
+    });
+    expect(count()).toBe(1);
+    act(() => {
+      useUi.getState().select(undefined);
+      useTopology.getState().toggleFault("e-na_pc-na_sw");
+    });
+    expect(count()).toBe(1);
+    act(() => {
+      useSim.getState().begin("Test", "core", [
+        {
+          label: "Schritt",
+          text: "",
+          nodes: ["core", "rt1"],
+          edges: ["e-core-rt1"],
+        },
+      ]);
+    });
+    expect(count()).toBe(2);
   });
 
   it("[B-7] ein gelöschtes Stockwerk oder eine andere Topologie zeigt wieder alles", () => {

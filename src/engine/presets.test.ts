@@ -206,6 +206,37 @@ describe("Presets (Regelwerk 13)", () => {
         }
   });
 
+  it("[#370] keine Aktion verlangt eine Terminalwahl, die das Menü nicht anbietet", () => {
+    for (const { id, topology: t } of catalog.presets)
+      for (const n of t.nodes)
+        for (const a of availableActions(n, t, catalog)) {
+          const flow = catalog.actions.find((x) => x.id === a.id)?.flow;
+          const f = catalog.flows.find((x) => x.id === flow);
+          if (!a.enabled || a.chooseTerminal || !f) continue;
+          const offen = bindFlow(f, n, t, catalog, a.terminal)
+            .filter((s) => s.problem?.kind === "terminal-waehlen")
+            .map((s) => s.label);
+          expect(offen, `${id}: ${n.id} ${a.id}`).toEqual([]);
+        }
+  });
+
+  it("[#370] Arztpraxis: Schritte laufen zu dem Terminal, in dem ihre Karte steckt", () => {
+    const t = catalog.presets.find((p) => p.id === "praxis")?.topology;
+    const pc = t?.nodes.find((n) => n.id === "pc1");
+    const flow = catalog.flows.find((f) => f.id === "notfalldatenSchreiben");
+    if (!t || !pc || !flow) throw new Error("Preset praxis unvollständig");
+    const terminals = bindFlow(flow, pc, t, catalog).flatMap((s) => {
+      const kt = s.nodes.find((n) => n.startsWith("kt"));
+      return kt ? [[s.label, kt]] : [];
+    });
+    expect(terminals).toEqual([
+      ["Notfalldatensatz unterschreiben", "kt1"],
+      ["Karten prüfen", "kt2"],
+      ["Auf die eGK schreiben", "kt2"],
+      ["Speichern bestätigen", "kt2"],
+    ]);
+  });
+
   it("[P-34] kein Preset löst P-34 aus", () => {
     for (const { id, topology } of catalog.presets) {
       const found = runChecks(topology, "advanced", catalog).map((f) => f.id);

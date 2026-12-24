@@ -258,6 +258,8 @@ export const flows = z.array(
         /** Protokolle, Operationen und Weg (#316). Gilt für alle Textvarianten. */
         tech: Text.optional(),
         protocol: Id.optional(),
+        /** Karte, die der Schritt am Terminal (Rolle T) nutzt: bei verteilten Karten bestimmt sie das Terminal (#370). */
+        card: z.enum(["egk", "hba", "smcb"]).optional(),
         /** Entfällt, wenn das Gerät fehlt oder nicht erreichbar ist (#281). */
         optional: z.boolean().optional(),
         /** Fundstellen des Schritts; sonst gelten die des Ablaufs. */

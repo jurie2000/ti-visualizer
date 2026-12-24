@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useCatalog } from "../store";
+import { useCatalog, useSettings, useTopology } from "../store";
 import { PresetLibrary } from "./PresetLibrary";
 
 const total = () => useCatalog.getState().catalog.presets.length;
@@ -51,6 +51,37 @@ describe("PresetLibrary (#378)", () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "TI 1.0" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("ordnet nach Modus, eine leere Gruppe entfällt (#405)", async () => {
+    const user = userEvent.setup();
+    render(<PresetLibrary />);
+    const names = (group: string) =>
+      within(screen.getByRole("region", { name: group }))
+        .getAllByRole("button")
+        .map((b) => b.querySelector(".tiv-preset__title")?.textContent);
+    expect(names("Einfach")).toHaveLength(8);
+    expect(names("Einfach")).toContain("Arztpraxis Dr. Behrens");
+    expect(names("Erweitert")).toEqual([
+      "Kreiskrankenhaus Nord mit TI-Gateway",
+      "Klinikum St. Anna",
+      "Praxis, TI 2.0 im Parallelbetrieb",
+      "MVZ Stadtmitte, Cloud-PVS",
+      "Universitätsklinikum, On-Premises",
+    ]);
+    await user.type(screen.getByRole("searchbox"), "Klinikum St");
+    expect(screen.queryByRole("region", { name: "Einfach" })).toBeNull();
+  });
+
+  it("ein Preset öffnet in seinem Modus (#405)", async () => {
+    const user = userEvent.setup();
+    useSettings.setState({ mode: "simple" });
+    render(<PresetLibrary />);
+    await user.click(screen.getByRole("button", { name: /^Klinikum St/ }));
+    expect(useSettings.getState().mode).toBe("advanced");
+    expect(useTopology.getState().topology.name).toBe("Klinikum St. Anna");
+    await user.click(screen.getByRole("button", { name: /^Arztpraxis Dr/ }));
+    expect(useSettings.getState().mode).toBe("simple");
   });
 
   it("nennt den Grund, wenn nichts passt", async () => {

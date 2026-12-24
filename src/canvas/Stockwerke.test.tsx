@@ -284,8 +284,7 @@ describe("Treppenhaus und Fahrstuhl (B-15)", () => {
       .topology.zones.filter((z) => z.kind === "stockwerk")
       .map((z) => z.access);
 
-  it("[B-15] gilt für alle Stockwerke, auch neue, und führt von Stockwerk zu Stockwerk", async () => {
-    const user = userEvent.setup();
+  it("[B-15] gilt für alle Stockwerke, auch neue, und führt von Stockwerk zu Stockwerk", () => {
     render(<Canvas />, { wrapper });
     expect(screen.queryByRole("button", { name: /hoch: / })).toBeNull();
     act(() => {
@@ -295,8 +294,9 @@ describe("Treppenhaus und Fahrstuhl (B-15)", () => {
     act(() => {
       useUi.getState().setView({ floor: "z-eg" });
     });
-    screen.getByRole("button", { name: "Fahrstuhl hoch: 1. OG" }).focus();
-    await user.keyboard("{Enter}");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Fahrstuhl hoch: 1. OG" }),
+    );
     expect(floorButton("1. OG")).toHaveAttribute("aria-pressed", "true");
     expect(useUi.getState().selection).toBeUndefined();
     fireEvent.click(
@@ -318,6 +318,21 @@ describe("Treppenhaus und Fahrstuhl (B-15)", () => {
       useTopology.getState().setZone("z-og2", { access: "none" });
     });
     expect(access().some(Boolean)).toBe(false);
+  });
+
+  it("[B-15] geht per Tastatur, ohne das Stockwerk zu wählen", async () => {
+    const user = userEvent.setup();
+    const { reset, addZone, setZone } = useTopology.getState();
+    reset(emptyTopology());
+    const area = { x: 0, y: 0, w: 900, h: 400 };
+    const eg = addZone(area, undefined, "stockwerk");
+    addZone({ ...area, y: -500 }, undefined, "stockwerk");
+    setZone((eg.ok && eg.id) || "", { access: "treppenhaus" });
+    render(<Canvas />, { wrapper });
+    screen.getByRole("button", { name: "Treppenhaus hoch: 1. OG" }).focus();
+    await user.keyboard("{Enter}");
+    expect(floorButton("1. OG")).toHaveAttribute("aria-pressed", "true");
+    expect(useUi.getState().selection).toBeUndefined();
   });
 });
 

@@ -1,6 +1,7 @@
 import { Panel } from "@xyflow/react";
 import {
   AlertTriangle,
+  ImageDown,
   Minus,
   Plus,
   RotateCcw,
@@ -30,6 +31,8 @@ import {
 import { containedNodes, containedZones } from "../../engine/zones";
 import type { Place } from "../../schema";
 import {
+  download,
+  suggestFileName,
   useCatalog,
   useSettings,
   simLocked,
@@ -39,6 +42,7 @@ import {
   useUi,
 } from "../../store";
 import { Button } from "../../ui/Button";
+import { useToast } from "../../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
 import { AT_PLAN, BuildingBar } from "./BuildingBar";
 import { buildSpace, SLAB } from "./build";
@@ -46,6 +50,7 @@ import { buildCables, cableRoutes } from "./cables";
 import { fitBoxes, freeArea } from "./frame";
 import { isPicked, labelsOf, placeLabels } from "./labels";
 import { mark } from "./mark";
+import { pictureOf } from "./picture";
 import { SpacePacket } from "./SpacePacket";
 import "./space.css";
 
@@ -58,6 +63,7 @@ interface Stage {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
+  sun: THREE.DirectionalLight;
   draw: () => void;
   /** Läuft nach jedem gezeichneten Bild. */
   drawn: () => void;
@@ -79,9 +85,17 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
   }
   gl.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
-  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-  sun.position.set(-3, 9, 5);
-  scene.add(sun, new THREE.AmbientLight(0xffffff, 2));
+  gl.shadowMap.enabled = true;
+  // Schatten ändern sich nur mit der Szene, Drehen und Zoomen kostet so nichts (R-12)
+  gl.shadowMap.autoUpdate = false;
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.intensity = 0.55;
+  sun.shadow.normalBias = 4;
+  // Himmel hell, Boden etwas dunkler: Flächen ohne Sonne behalten Form
+  const sky = new THREE.HemisphereLight(0xffffff, 0xb8b0a6, 2);
+  scene.add(sun, sun.target, sky);
   const camera = new THREE.PerspectiveCamera(28, 1, 20, 60_000);
   const controls = new OrbitControls(camera, canvas);
   // Nicht unter den Boden schauen
@@ -94,6 +108,7 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
     scene,
     camera,
     controls,
+    sun,
     draw: () => {
       cancelAnimationFrame(asked);
       asked = requestAnimationFrame(() => {
@@ -105,6 +120,25 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
   };
   controls.addEventListener("change", stage.draw);
   return stage;
+}
+
+/** Richtet die Sonne auf die Szene aus und zeichnet die Schatten neu. */
+function shade({ gl, sun }: Stage, group: THREE.Group) {
+  const { center, radius } = new THREE.Box3()
+    .setFromObject(group)
+    .getBoundingSphere(new THREE.Sphere());
+  const { camera } = sun.shadow;
+  sun.target.position.copy(center);
+  sun.position
+    .set(-3, 9, 5)
+    .setLength(radius * 2)
+    .add(center);
+  camera.left = camera.bottom = -radius;
+  camera.right = camera.top = radius;
+  camera.near = radius / 2;
+  camera.far = radius * 4;
+  camera.updateProjectionMatrix();
+  gl.shadowMap.needsUpdate = true;
 }
 
 /** Runder Knopf der Leiste mit Namen als Tooltip. */
@@ -414,13 +448,17 @@ export default function SpaceView({
     [reduceMotion],
   );
 
-  /** Alles Kräftige einpassen. */
-  const overview = useCallback(
-    (view: { around?: number; down?: number } = {}) => {
+  /** Passt die Elemente ein, die `shown` nennt. */
+  const fit = useCallback(
+    (
+      shown: (id: string) => boolean,
+      closest: number,
+      view: { around?: number; down?: number } = {},
+    ) => {
       const s = stage.current;
       if (!s || !built.current) return;
       const boxes = built.current.children
-        .filter((o) => chosen(String(o.userData["id"])) === 1)
+        .filter((o) => shown(String(o.userData["id"])))
         .map((o) => new THREE.Box3().setFromObject(o))
         .filter((b) => !b.isEmpty());
       const free = freeArea(s.gl.domElement);
@@ -444,11 +482,21 @@ export default function SpaceView({
       fly({
         ...to,
         target,
-        distance: Math.max(900, distance),
+        distance: Math.max(closest, distance),
         middle: free,
       });
     },
-    [fly, chosen],
+    [fly],
+  );
+  /** Wer selbst dreht oder zoomt, behält die Kamera bis zur „Übersicht“ oder zum Ende der Simulation (R-9). */
+  const steered = useRef(false);
+  /** Alles Kräftige einpassen. */
+  const overview = useCallback(
+    (view?: { around?: number; down?: number }) => {
+      steered.current = false;
+      fit((id) => chosen(id) === 1, 900, view);
+    },
+    [fit, chosen],
   );
 
   useEffect(() => {
@@ -466,7 +514,18 @@ export default function SpaceView({
     const stopFlight = () => {
       cancelAnimationFrame(flight.current);
     };
-    s.controls.addEventListener("start", stopFlight);
+    // Ein Klick ohne Bewegung übernimmt die Kamera nicht
+    let before = { at: s.camera.position.clone(), steered: false };
+    const grab = () => {
+      stopFlight();
+      before = { at: s.camera.position.clone(), steered: steered.current };
+      steered.current = true;
+    };
+    const letGo = () => {
+      if (before.at.equals(s.camera.position)) steered.current = before.steered;
+    };
+    s.controls.addEventListener("start", grab);
+    s.controls.addEventListener("end", letGo);
     const size = new ResizeObserver(() => {
       const { clientWidth: w, clientHeight: h } = el;
       if (!w || !h) return;
@@ -491,8 +550,7 @@ export default function SpaceView({
     const group = buildSpace({
       topology: showZones ? topology : { ...topology, zones: [] },
       at,
-      category: (type) =>
-        catalog.deviceTypes.find((d) => d.id === type)?.category ?? "",
+      look: (type) => catalog.deviceTypes.find((d) => d.id === type),
       weight,
     });
     if (showEdges) group.add(...buildCables(routes, weight).children);
@@ -507,11 +565,20 @@ export default function SpaceView({
     grid.material.transparent = true;
     grid.material.opacity = 0.35;
     grid.position.set(2000, -SLAB - 2, 1000);
-    s.scene.add(group, grid);
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(60_000, 60_000).rotateX(-Math.PI / 2),
+      new THREE.ShadowMaterial({ opacity: 0.5, depthWrite: false }),
+    );
+    ground.position.y = -SLAB - 3;
+    ground.receiveShadow = true;
+    s.scene.add(group, grid, ground);
+    if (group.children.length > 0) shade(s, group);
     s.draw();
     return () => {
-      s.scene.remove(group, grid);
+      s.scene.remove(group, grid, ground);
       grid.dispose();
+      ground.geometry.dispose();
+      ground.material.dispose();
       group.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
         const mesh = o as THREE.Mesh;
@@ -583,9 +650,58 @@ export default function SpaceView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nicht bei jeder Änderung der Topologie
   }, [floor]);
 
+  // Die Kamera zeigt Absender und Empfänger der Teilstrecke, am Ende wieder alles (R-9)
+  const followed = useRef(false);
+  const ended = useSim(({ sim }) => sim.status === "done");
+  useEffect(() => {
+    const cable = ended ? undefined : lit?.edges[hop];
+    if (reduceMotion || (!cable && !followed.current)) return;
+    if (cable) {
+      followed.current = true;
+      if (steered.current) return;
+      const ends = [lit?.nodes[hop], lit?.nodes[hop + 1], cable];
+      fit((id) => ends.includes(id), 1600);
+    } else if (ended || !lit) {
+      followed.current = false;
+      if (!steered.current) overview();
+      steered.current = false;
+    }
+    // Nach dem Einpassen des Stockwerks, sonst gewänne dessen Flug
+  }, [lit, hop, floor, ended, reduceMotion, fit, overview]);
+
+  const turnBy = (angleBy: number) => {
+    steered.current = true;
+    fly({ around: angle() + angleBy });
+  };
+  const toast = useToast();
+  const savePicture = async () => {
+    const s = stage.current;
+    if (!s) return;
+    const { gl, scene, camera } = s;
+    const shown = [...names.current.values()];
+    if (packet.current) shown.push(packet.current.el);
+    try {
+      const picture = await pictureOf(gl.domElement, shown, (scale) => {
+        const before = gl.getPixelRatio();
+        gl.setPixelRatio(scale);
+        gl.render(scene, camera);
+        // Erst das nächste Bild stellt die Auflösung zurück, sonst wäre dieses leer
+        requestAnimationFrame(() => {
+          gl.setPixelRatio(before);
+          gl.render(scene, camera);
+        });
+      });
+      const name = suggestFileName(stored, "-3d.png");
+      download(picture, name);
+      toast.show(`Bild gespeichert: ${name}`, "done");
+    } catch {
+      toast.show("Das Bild ließ sich nicht speichern.", "error");
+    }
+  };
   const nearer = (factor: number) => {
     const s = stage.current;
     if (!s) return;
+    steered.current = true;
     const now = s.controls.getDistance();
     fly({ distance: THREE.MathUtils.clamp(now * factor, 300, 30_000) });
   };
@@ -714,7 +830,7 @@ export default function SpaceView({
             Icon={RotateCcw}
             disabled={failed}
             onClick={() => {
-              fly({ around: angle() - Math.PI / 4 });
+              turnBy(-Math.PI / 4);
             }}
           />
           <Round
@@ -722,7 +838,7 @@ export default function SpaceView({
             Icon={RotateCw}
             disabled={failed}
             onClick={() => {
-              fly({ around: angle() + Math.PI / 4 });
+              turnBy(Math.PI / 4);
             }}
           />
           <Round
@@ -759,6 +875,12 @@ export default function SpaceView({
           >
             Von oben
           </Button>
+          <Round
+            name="Als Bild speichern"
+            Icon={ImageDown}
+            disabled={failed}
+            onClick={() => void savePicture()}
+          />
           <Button
             className="tiv-zoom__fit"
             onClick={() => {

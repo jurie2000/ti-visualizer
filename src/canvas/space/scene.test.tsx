@@ -34,10 +34,14 @@ vi.mock("three", async (original) => ({
   ...(await original<typeof THREE>()),
   WebGLRenderer: class {
     domElement: HTMLCanvasElement;
+    shadowMap = {};
     constructor({ canvas }: { canvas: HTMLCanvasElement }) {
       this.domElement = canvas;
     }
     setPixelRatio() {}
+    getPixelRatio() {
+      return 1;
+    }
     setSize() {}
     dispose() {}
     render(scene: THREE.Scene, camera: THREE.Camera) {
@@ -143,7 +147,13 @@ describe("[R-1] Blick der 3D-Ansicht", () => {
       await press(name);
       const all = new THREE.Box2();
       shot.scene.traverse((o) => {
-        if (!(o instanceof THREE.Mesh) || o instanceof LineSegments2) return;
+        // Kabel und die Schattenfläche zählen nicht
+        if (
+          !(o instanceof THREE.Mesh) ||
+          !o.userData["id"] ||
+          o instanceof LineSegments2
+        )
+          return;
         const at = (o as THREE.Mesh).geometry.getAttribute("position");
         for (let i = 0; i < at.count; i++) {
           const p = new THREE.Vector3().fromBufferAttribute(at, i);
@@ -303,6 +313,127 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
       useUi.setState({ guide: undefined });
     });
   });
+});
+
+it("[R-13] speichert die Ansicht samt Namen als Bild (#463)", async () => {
+  await open();
+  const texts: string[] = [];
+  const own: Record<string, unknown> = {
+    fillText: (text: string) => texts.push(text),
+    measureText: () => ({ width: 10 }),
+  };
+  const pen = new Proxy(own, {
+    get: (known, key: string) => known[key] ?? (() => undefined),
+  });
+  const context = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
+  context.mockReturnValue(pen as never);
+  const blob = new Blob(["x"], { type: "image/png" });
+  const toBlob = vi
+    .spyOn(HTMLCanvasElement.prototype, "toBlob")
+    .mockImplementation((done) => {
+      done(blob);
+    });
+  HTMLImageElement.prototype.decode = () => Promise.resolve();
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, 50, 20),
+  );
+  const createUrl = vi.fn(() => "blob:x");
+  URL.createObjectURL = createUrl;
+  URL.revokeObjectURL = vi.fn();
+  const saved: string[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push(this.download);
+  });
+  await press("Als Bild speichern");
+  expect(saved).toEqual([expect.stringMatching(/-3d\.png$/)]);
+  expect(createUrl).toHaveBeenCalledWith(blob);
+  expect(texts).toContain("EG");
+  toBlob.mockImplementation((done) => {
+    done(null);
+  });
+  await press("Als Bild speichern");
+  expect(
+    screen.getByText("Das Bild ließ sich nicht speichern."),
+  ).toBeInTheDocument();
+  expect(saved).toHaveLength(1);
+});
+
+it("[R-9] die Kamera folgt der Teilstrecke, bis man selbst dreht (#462)", async () => {
+  await open();
+  const { nodes, edges } = useTopology.getState().topology;
+  useSettings.setState({ reduceMotion: false });
+  const steps = edges.slice(0, 3).map((e) => ({
+    label: "",
+    text: "",
+    nodes: e.ends.map((end) => end.node),
+    edges: [e.id],
+  }));
+  const landed = () =>
+    act(async () => {
+      await new Promise((done) => setTimeout(done, 700));
+    });
+  const eye = () => shot.camera.getWorldPosition(new THREE.Vector3());
+  const go = async (event: "start" | "next") => {
+    act(() => {
+      if (event === "start") useSim.getState().begin("Test", "x", steps);
+      else useSim.getState().send("next");
+    });
+    await landed();
+  };
+  const first = eye();
+  await go("start");
+  const near = eye();
+  expect(near.distanceTo(first)).toBeGreaterThan(100);
+  for (const id of steps[0]?.nodes ?? []) {
+    const at = nodes.find((n) => n.id === id)?.position;
+    if (!at) throw new Error("Gerät fehlt");
+    const { clientX, clientY } = onScreen(
+      at.x + NODE_SIZE.width / 2,
+      at.y + NODE_SIZE.height / 2,
+    );
+    expect(clientX).toBeGreaterThan(0);
+    expect(clientX).toBeLessThan(W);
+    expect(clientY).toBeGreaterThan(0);
+    expect(clientY).toBeLessThan(H);
+  }
+  await press("Nach rechts drehen");
+  await landed();
+  const own = eye();
+  await go("next");
+  expect(eye().distanceTo(own)).toBeLessThan(1);
+  await press("Übersicht");
+  await landed();
+  await go("next");
+  const last = eye();
+  expect(last.distanceTo(own)).toBeGreaterThan(100);
+  act(() => {
+    useSim.getState().close();
+  });
+  await landed();
+  expect(eye().distanceTo(last)).toBeGreaterThan(100);
+});
+
+it("[R-12] die Sonne beleuchtet die ganze Szene (#460)", async () => {
+  await open();
+  const sun = shot.scene.children.find(
+    (o) => o instanceof THREE.DirectionalLight,
+  );
+  const floor = shot.scene.children.find((o) => o instanceof THREE.Group);
+  if (!sun || !floor) throw new Error("Licht oder Szene fehlt");
+  const { camera } = sun.shadow;
+  sun.shadow.updateMatrices(sun);
+  const seen = new THREE.Frustum().setFromProjectionMatrix(
+    new THREE.Matrix4().multiplyMatrices(
+      camera.projectionMatrix,
+      camera.matrixWorldInverse,
+    ),
+  );
+  for (const o of floor.children.filter((c) => !c.userData["cable"]))
+    expect(seen.containsPoint(o.getWorldPosition(new THREE.Vector3()))).toBe(
+      true,
+    );
 });
 
 describe("[R-10] Gebäude in der 3D-Ansicht bewegen", () => {

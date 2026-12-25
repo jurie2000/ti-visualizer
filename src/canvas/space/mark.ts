@@ -22,7 +22,8 @@ export function mark(scene: THREE.Group, extra: (id: string) => number) {
       });
       continue;
     }
-    const shape = new THREE.EdgesGeometry(geometry);
+    // Runde Flächen bekommen keine Linien, nur echte Kanten
+    const shape = new THREE.EdgesGeometry(geometry, 30);
     const paint = new THREE.LineBasicMaterial({ color });
     const lines = new THREE.LineSegments(shape, paint);
     // Eine neu gebaute Szene ist hier noch nicht gezeichnet

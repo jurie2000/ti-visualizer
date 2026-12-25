@@ -182,6 +182,24 @@ describe("T-406 Detailpanel (FR-11)", () => {
     expect(screen.getByRole("heading", { name: "Praxis" })).toBeInTheDocument();
   });
 
+  it("#435: ein Raum ohne eigenen Namen heißt wie auf der Fläche", () => {
+    useTopology.getState().reset({
+      ...topo,
+      zones: [
+        {
+          id: "zone-3",
+          kind: "raum",
+          area: { x: 0, y: 0, w: 200, h: 200 },
+          tone: "sage",
+        },
+      ],
+    });
+    render(<DetailPanel />);
+    select("zone", "zone-3");
+    expect(screen.getByRole("heading", { name: "Raum" })).toBeInTheDocument();
+    expect(screen.queryByText("zone-3")).toBeNull();
+  });
+
   it("meldet eine gelöschte Auswahl", () => {
     render(<DetailPanel />);
     select("node", "weg");

@@ -72,6 +72,11 @@ export const useUi = create<{
   /** Zone, deren Anfasser gerade gezogen wird (T-716), samt vorläufiger Lage und Größe bis zum Loslassen. */
   zoneResize:
     { id: string; x: number; y: number; w: number; h: number } | undefined;
+  /** Zone, deren Namensfeld im Detailpanel den Fokus bekommt (#437); `fresh` direkt nach dem Aufziehen. */
+  naming: { id: string; fresh: boolean } | undefined;
+  /** Wählt die Zone und öffnet ihr Namensfeld. */
+  nameZone: (id: string, fresh?: boolean) => void;
+  stopNaming: () => void;
   setZoneResize: (
     r: { id: string; x: number; y: number; w: number; h: number } | undefined,
   ) => void;
@@ -99,12 +104,19 @@ export const useUi = create<{
   connectPort: undefined,
   zoneTool: undefined,
   zoneResize: undefined,
+  naming: undefined,
   view: DEFAULT_VIEW,
   setView: (patch) => {
     set((s) => ({ view: { ...s.view, ...patch } }));
   },
   select: (selection) => {
-    set({ selection });
+    set({ selection, naming: undefined });
+  },
+  nameZone: (id, fresh = false) => {
+    set({ selection: { kind: "zone", id }, naming: { id, fresh } });
+  },
+  stopNaming: () => {
+    set({ naming: undefined });
   },
   startAction: (pendingAction) => {
     set({ pendingAction });

@@ -51,6 +51,8 @@ export const KIND_NAME: Record<ZoneKind, string> = {
   stockwerk: "Stockwerk",
   gebaeude: "Gebäude",
 };
+export const zoneName = (zone: Zone) =>
+  zone.label ?? (zone.kind ? KIND_NAME[zone.kind] : "Zone");
 export const ACCESS_NAME: Record<Access, string> = {
   treppenhaus: "Treppenhaus",
   fahrstuhl: "Fahrstuhl",

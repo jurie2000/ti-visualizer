@@ -40,6 +40,29 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
     expect(fold()).not.toHaveAttribute("open");
   });
 
+  it("#437: nach dem Aufziehen ist das Namensfeld offen, Entf löscht die Zone nur ohne Eingabe", async () => {
+    const user = userEvent.setup();
+    render(<DetailPanel />);
+    const id = zones()[0]?.id ?? "";
+    act(() => {
+      useUi.getState().nameZone(id, true);
+    });
+    const name = screen.getByLabelText("Name");
+    expect(name).toHaveFocus();
+    await user.keyboard("Praxis{Home}{Delete}{Enter}{Delete}");
+    expect(zones()[0]?.label).toBe("raxis");
+    act(() => {
+      useUi.getState().nameZone(id);
+    });
+    await user.keyboard("{Delete}{Enter}");
+    expect(zones()[0]?.label).toBeUndefined();
+    act(() => {
+      useUi.getState().nameZone(id, true);
+    });
+    await user.keyboard("{Delete}");
+    expect(zones()).toHaveLength(0);
+  });
+
   it("[B-16] in Einfach gibt es keine Art, Form und Farbe bleiben", () => {
     useSettings.setState({ mode: "simple" });
     render(<DetailPanel />);

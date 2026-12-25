@@ -101,6 +101,33 @@ test.describe("edit Sortieren", { tag: "@edit" }, () => {
   }
 });
 
+test("Issue #437: Zone nach dem Aufziehen und per Doppelklick benennen", async ({
+  page,
+}) => {
+  await page.goto("#/start");
+  await page.getByRole("button", { name: /^Leer starten/ }).click();
+  await page.getByRole("button", { name: "Zone zeichnen" }).hover();
+  await page.getByRole("button", { name: "Rechteck als Zone" }).click();
+  await page.mouse.move(250, 250);
+  await page.mouse.down();
+  await page.mouse.move(550, 450, { steps: 4 });
+  await page.mouse.up();
+  const feld = page.getByLabel("Name", { exact: true });
+  await expect(feld).toBeFocused();
+  // Nicht schneller als das Aufklappen des Panels (150 ms)
+  await page.keyboard.type("Praxis", { delay: 50 });
+  await page.keyboard.press("Enter");
+  const name = page.locator(".tiv-zone__name");
+  await expect(name).toHaveText("Praxis");
+  await page.keyboard.press("Escape");
+  await expect(feld).toBeHidden();
+  await name.dblclick();
+  await expect(feld).toBeFocused();
+  await page.keyboard.type("Empfang");
+  await page.keyboard.press("Tab");
+  await expect(name).toHaveText("Empfang");
+});
+
 test("Issue #419: das erste Element auf leerer Fläche bleibt, wo es aufgezogen wurde", async ({
   page,
 }) => {

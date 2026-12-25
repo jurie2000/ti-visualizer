@@ -6,7 +6,7 @@ import type { Access, Door, Zone } from "../schema";
 import { MIN_ZONE } from "./ZoneTools";
 import { ACCESS_SIZE } from "./deviceStyle";
 import { showFloor } from "./Floors";
-import { ACCESS_NAME, KIND_NAME, type ZoneFlowNode } from "./toFlow";
+import { ACCESS_NAME, zoneName, type ZoneFlowNode } from "./toFlow";
 import "./zone.css";
 import { useEditLocked } from "./fit";
 
@@ -112,8 +112,14 @@ export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
           setZone(zone.id, { x: r.x, y: r.y, w: r.w, h: r.h });
         }}
       />
-      <span className="tiv-zone__name">
-        {zone.label ?? (zone.kind ? KIND_NAME[zone.kind] : "Zone")}
+      {/* Tastaturweg: Zone wählen, dann „Zone bearbeiten“ im Detailpanel */}
+      <span
+        className="tiv-zone__name"
+        onDoubleClick={() => {
+          if (!locked) useUi.getState().nameZone(zone.id);
+        }}
+      >
+        {zoneName(zone)}
         {selected && (
           <CircleCheck size={14} aria-hidden="true" className="tiv-zone__sel" />
         )}

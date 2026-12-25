@@ -58,6 +58,7 @@ interface Stage {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
+  sun: THREE.DirectionalLight;
   draw: () => void;
   /** Läuft nach jedem gezeichneten Bild. */
   drawn: () => void;
@@ -79,9 +80,17 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
   }
   gl.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
-  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-  sun.position.set(-3, 9, 5);
-  scene.add(sun, new THREE.AmbientLight(0xffffff, 2));
+  gl.shadowMap.enabled = true;
+  // Schatten ändern sich nur mit der Szene, Drehen und Zoomen kostet so nichts (R-12)
+  gl.shadowMap.autoUpdate = false;
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.intensity = 0.55;
+  sun.shadow.normalBias = 4;
+  // Himmel hell, Boden etwas dunkler: Flächen ohne Sonne behalten Form
+  const sky = new THREE.HemisphereLight(0xffffff, 0xb8b0a6, 2);
+  scene.add(sun, sun.target, sky);
   const camera = new THREE.PerspectiveCamera(28, 1, 20, 60_000);
   const controls = new OrbitControls(camera, canvas);
   // Nicht unter den Boden schauen
@@ -94,6 +103,7 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
     scene,
     camera,
     controls,
+    sun,
     draw: () => {
       cancelAnimationFrame(asked);
       asked = requestAnimationFrame(() => {
@@ -105,6 +115,25 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
   };
   controls.addEventListener("change", stage.draw);
   return stage;
+}
+
+/** Richtet die Sonne auf die Szene aus und zeichnet die Schatten neu. */
+function shade({ gl, sun }: Stage, group: THREE.Group) {
+  const { center, radius } = new THREE.Box3()
+    .setFromObject(group)
+    .getBoundingSphere(new THREE.Sphere());
+  const { camera } = sun.shadow;
+  sun.target.position.copy(center);
+  sun.position
+    .set(-3, 9, 5)
+    .setLength(radius * 2)
+    .add(center);
+  camera.left = camera.bottom = -radius;
+  camera.right = camera.top = radius;
+  camera.near = radius / 2;
+  camera.far = radius * 4;
+  camera.updateProjectionMatrix();
+  gl.shadowMap.needsUpdate = true;
 }
 
 /** Runder Knopf der Leiste mit Namen als Tooltip. */
@@ -507,11 +536,20 @@ export default function SpaceView({
     grid.material.transparent = true;
     grid.material.opacity = 0.35;
     grid.position.set(2000, -SLAB - 2, 1000);
-    s.scene.add(group, grid);
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(60_000, 60_000).rotateX(-Math.PI / 2),
+      new THREE.ShadowMaterial({ opacity: 0.5, depthWrite: false }),
+    );
+    ground.position.y = -SLAB - 3;
+    ground.receiveShadow = true;
+    s.scene.add(group, grid, ground);
+    if (group.children.length > 0) shade(s, group);
     s.draw();
     return () => {
-      s.scene.remove(group, grid);
+      s.scene.remove(group, grid, ground);
       grid.dispose();
+      ground.geometry.dispose();
+      ground.material.dispose();
       group.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
         const mesh = o as THREE.Mesh;

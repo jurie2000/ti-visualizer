@@ -69,6 +69,14 @@ describe("3D-Szene", () => {
     expect(parts("raum", () => 0)).toEqual([]);
   });
 
+  it("[R-12] Kräftiges wirft Schatten, Blasses nicht (#460)", () => {
+    for (const id of ["eg", "raum", "pc"]) {
+      const casts = (w: number) => parts(id, () => w).map((m) => m.castShadow);
+      expect(new Set(casts(1))).toEqual(new Set([true]));
+      expect(new Set(casts(0.2))).toEqual(new Set([false]));
+    }
+  });
+
   it("[R-2, B-15] Treppe reicht bis zum nächsten Stockwerk, der Fahrstuhl hat eine Kabine", () => {
     const build = (access: "treppenhaus" | "fahrstuhl") =>
       buildSpace({

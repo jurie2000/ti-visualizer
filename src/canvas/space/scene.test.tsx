@@ -34,6 +34,7 @@ vi.mock("three", async (original) => ({
   ...(await original<typeof THREE>()),
   WebGLRenderer: class {
     domElement: HTMLCanvasElement;
+    shadowMap = {};
     constructor({ canvas }: { canvas: HTMLCanvasElement }) {
       this.domElement = canvas;
     }
@@ -143,7 +144,13 @@ describe("[R-1] Blick der 3D-Ansicht", () => {
       await press(name);
       const all = new THREE.Box2();
       shot.scene.traverse((o) => {
-        if (!(o instanceof THREE.Mesh) || o instanceof LineSegments2) return;
+        // Kabel und die Schattenfläche zählen nicht
+        if (
+          !(o instanceof THREE.Mesh) ||
+          !o.userData["id"] ||
+          o instanceof LineSegments2
+        )
+          return;
         const at = (o as THREE.Mesh).geometry.getAttribute("position");
         for (let i = 0; i < at.count; i++) {
           const p = new THREE.Vector3().fromBufferAttribute(at, i);
@@ -303,6 +310,27 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
       useUi.setState({ guide: undefined });
     });
   });
+});
+
+it("[R-12] die Sonne beleuchtet die ganze Szene (#460)", async () => {
+  await open();
+  const sun = shot.scene.children.find(
+    (o) => o instanceof THREE.DirectionalLight,
+  );
+  const floor = shot.scene.children.find((o) => o instanceof THREE.Group);
+  if (!sun || !floor) throw new Error("Licht oder Szene fehlt");
+  const { camera } = sun.shadow;
+  sun.shadow.updateMatrices(sun);
+  const seen = new THREE.Frustum().setFromProjectionMatrix(
+    new THREE.Matrix4().multiplyMatrices(
+      camera.projectionMatrix,
+      camera.matrixWorldInverse,
+    ),
+  );
+  for (const o of floor.children.filter((c) => !c.userData["cable"]))
+    expect(seen.containsPoint(o.getWorldPosition(new THREE.Vector3()))).toBe(
+      true,
+    );
 });
 
 describe("[R-10] Gebäude in der 3D-Ansicht bewegen", () => {

@@ -53,6 +53,8 @@ export function buildSpace({
       color: c,
       transparent: opacity < 1,
       opacity,
+      // Wände werfen nur dort Schatten, wo man sie sieht (R-4)
+      shadowSide: THREE.FrontSide,
       // Blasses verdeckt nichts
       depthWrite: opacity >= 1,
     });
@@ -71,6 +73,9 @@ export function buildSpace({
     mesh.position.set(by.x + d.x, by.up + up, by.y + d.y);
     mesh.rotation.y = -by.turn;
     mesh.userData = { id };
+    // Blasses wirft keinen Schatten (R-12)
+    mesh.castShadow = [material].flat().every((m) => m.opacity >= 1);
+    mesh.receiveShadow = true;
     root.add(mesh);
     return mesh;
   };

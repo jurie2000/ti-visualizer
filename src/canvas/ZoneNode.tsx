@@ -112,7 +112,13 @@ export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
           setZone(zone.id, { x: r.x, y: r.y, w: r.w, h: r.h });
         }}
       />
-      <span className="tiv-zone__name">
+      {/* Tastaturweg: Zone wählen, dann „Zone bearbeiten“ im Detailpanel */}
+      <span
+        className="tiv-zone__name"
+        onDoubleClick={() => {
+          if (!locked) useUi.getState().nameZone(zone.id);
+        }}
+      >
         {zoneName(zone)}
         {selected && (
           <CircleCheck size={14} aria-hidden="true" className="tiv-zone__sel" />

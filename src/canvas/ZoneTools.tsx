@@ -93,7 +93,7 @@ export function ZoneTools() {
       return;
     }
     useUi.getState().setZoneTool(undefined);
-    if (r.id) useUi.getState().select({ kind: "zone", id: r.id });
+    if (r.id) useUi.getState().nameZone(r.id, true);
   };
 
   return (

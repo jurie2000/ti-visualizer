@@ -44,6 +44,7 @@ export function App() {
   const guide = useUi((s) => s.guide !== undefined);
   const selection = useUi((s) => s.selection);
   const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
+  const naming = useUi((s) => s.naming !== undefined);
   const [reveal, setReveal] = useState<{ id: string; n: number }>();
   const paletteRail = usePaletteRail((id) => {
     setReveal((r) => ({ id, n: (r?.n ?? 0) + 1 }));
@@ -211,7 +212,7 @@ export function App() {
                   label="Detailpanel"
                   overlayOpen={overlay === "detail"}
                   autoOpen={selection}
-                  hold={plugging}
+                  hold={plugging || naming}
                   rail={[
                     {
                       label: selection ? "Details" : "Legende",

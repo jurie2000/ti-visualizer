@@ -15,7 +15,12 @@ it("[R-10] dreht mit Vorschau und übernimmt erst beim Loslassen", () => {
   const onPreview = vi.fn();
   const onPlace = vi.fn();
   const bar = (z: Zone) => (
-    <BuildingBar building={z} onPreview={onPreview} onPlace={onPlace} />
+    <BuildingBar
+      building={z}
+      clash={false}
+      onPreview={onPreview}
+      onPlace={onPlace}
+    />
   );
   const { rerender } = render(bar(building));
   const slider = screen.getByRole("slider", { name: /Drehen/ });
@@ -29,4 +34,27 @@ it("[R-10] dreht mit Vorschau und übernimmt erst beim Loslassen", () => {
   expect(onPlace).toHaveBeenCalledExactlyOnceWith(turned);
   fireEvent.click(screen.getByRole("button", { name: "Wie im Plan" }));
   expect(onPlace).toHaveBeenLastCalledWith(AT_PLAN);
+});
+
+it("[R-10] dreht nach beiden Seiten, die Datei behält 0 bis 359 Grad (#444)", () => {
+  const onPreview = vi.fn();
+  render(
+    <BuildingBar
+      building={{ ...building, place: { ...AT_PLAN, turn: 330 } }}
+      clash={false}
+      onPreview={onPreview}
+      onPlace={vi.fn()}
+    />,
+  );
+  const slider = screen.getByRole("slider", { name: /Drehen/ });
+  expect(slider).toHaveValue("-30");
+  for (const [value, turn] of [
+    ["-180", 180],
+    ["-5", 355],
+    ["0", 0],
+  ] as const) {
+    fireEvent.change(slider, { target: { value } });
+    expect(onPreview).toHaveBeenLastCalledWith({ ...AT_PLAN, turn });
+    expect(slider).toHaveValue(value);
+  }
 });

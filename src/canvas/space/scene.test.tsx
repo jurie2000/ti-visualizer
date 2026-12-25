@@ -11,6 +11,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { isFree } from "../../engine/space";
 import { spaceGap, spaceOf } from "../../engine/space";
 import { loadCatalog, type Topology } from "../../schema";
 import {
@@ -377,5 +378,40 @@ describe("[R-10] Gebäude in der 3D-Ansicht bewegen", () => {
     act(() => {
       useSim.getState().close();
     });
+  });
+
+  it("[R-11] in ein anderes Gebäude gezogen rückt es daneben (#445)", async () => {
+    const second = house.zones.map((z) => ({
+      ...z,
+      id: `${z.id}2`,
+      ...(z.label && { label: "Haus B" }),
+      area: { ...z.area, x: z.area.x + 2000 },
+    }));
+    const canvas = await open({ ...house, zones: [...house.zones, ...second] });
+    await press("Gebäude: Haus A");
+    await press("Von oben");
+    const from = { ...onScreen(600, 350), pointerId: 1, buttons: 1 };
+    const to = { ...from, clientX: onScreen(2100, 350).clientX };
+    fireEvent.pointerDown(name(), from);
+    fireEvent.pointerMove(canvas, to);
+    await frames();
+    expect(screen.getAllByText(/steht im Weg/)).toHaveLength(2);
+    fireEvent.pointerUp(canvas, to);
+    await frames();
+    expect(screen.queryByText(/steht im Weg/)).toBeNull();
+    const free = () => {
+      const at = place();
+      return (
+        !!at && isFree(useTopology.getState().topology.zones, "h", at, 120)
+      );
+    };
+    expect(free()).toBe(true);
+    // Die Pfeiltaste schiebt es auch nicht hinein
+    fireEvent.keyDown(name(), { key: "ArrowRight", shiftKey: true });
+    expect(free()).toBe(true);
+    act(() => {
+      useTopology.getState().undo();
+    });
+    expect(free()).toBe(true);
   });
 });

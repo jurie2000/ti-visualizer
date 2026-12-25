@@ -1,4 +1,5 @@
-import type { Point, Topology, Zone } from "../schema";
+import { LIMITS } from "../schema";
+import type { Place, Point, Topology, Zone } from "../schema";
 import {
   buildingOf,
   containedNodes,
@@ -66,6 +67,100 @@ export function spaceOf(zones: readonly Zone[], gap: number) {
     const r = rotate({ x: x - pivot.x, y: y - pivot.y }, turn);
     return { x: pivot.x + r.x + dx, y: pivot.y + r.y + dy, up, turn };
   };
+}
+
+/** Grundfläche eines Stockwerks im Raum: Mitte, halbe Seiten und Drehung. */
+interface Block extends Point {
+  w: number;
+  h: number;
+  turn: number;
+}
+
+/** Freier Streifen zwischen zwei Gebäuden. */
+const ALLEY = 40;
+
+/** Zwei gedrehte Rechtecke überschneiden sich, wenn sie sich auf jeder ihrer Achsen überdecken. */
+function overlap(a: Block, b: Block): boolean {
+  const reach = (of: Block, turn: number) =>
+    of.w * Math.abs(Math.cos(of.turn - turn)) +
+    of.h * Math.abs(Math.sin(of.turn - turn));
+  return [a.turn, b.turn].every((turn) =>
+    [turn, turn + Math.PI / 2].every(
+      (axis) =>
+        // Gerundet, sonst zählt ein Rechenrest als Überschneidung
+        Math.round(
+          Math.abs(
+            (b.x - a.x) * Math.cos(axis) + (b.y - a.y) * Math.sin(axis),
+          ) -
+            reach(a, axis) -
+            reach(b, axis),
+        ) < ALLEY,
+    ),
+  );
+}
+
+/** Prüft für das Gebäude `id` an `place`, ob es um `dx`, `dy` versetzt frei stünde. `access` ist die Breite des Treppenhauses. */
+function room(
+  zones: readonly Zone[],
+  id: string,
+  place: Place,
+  access: number,
+) {
+  const moved = zones.map((z) => (z.id === id ? { ...z, place } : z));
+  const at = spaceOf(moved, 0);
+  const own: Block[] = [];
+  const others: Block[] = [];
+  for (const { area, access: way } of floorsOf(moved)) {
+    const { x, y, turn } = at({
+      x: area.x + area.w / 2,
+      y: area.y + area.h / 2,
+    });
+    // Treppenhaus und Fahrstuhl stehen rechts am Stockwerk (B-15)
+    const side = way ? access / 2 : 0;
+    const off = rotate({ x: side, y: 0 }, turn);
+    (buildingOf(area, moved)?.id === id ? own : others).push({
+      x: x + off.x,
+      y: y + off.y,
+      w: area.w / 2 + side,
+      h: area.h / 2,
+      turn,
+    });
+  }
+  return (dx: number, dy: number) =>
+    !own.some((a) =>
+      others.some((b) => overlap({ ...a, x: a.x + dx, y: a.y + dy }, b)),
+    );
+}
+
+/** Steht das Gebäude `id` an `place` neben allen anderen (R-11)? */
+export const isFree = (
+  zones: readonly Zone[],
+  id: string,
+  place: Place,
+  access: number,
+) => room(zones, id, place, access)(0, 0);
+
+/** `place` selbst, wenn dort frei ist, sonst die nächste freie Stelle mit derselben Drehung (R-11). */
+export function freePlace(
+  zones: readonly Zone[],
+  id: string,
+  place: Place,
+  access: number,
+): Place {
+  const free = room(zones, id, place, access);
+  if (free(0, 0)) return place;
+  const [step, ways] = [10, 32];
+  for (let far = step; far <= LIMITS.coord; far += step)
+    for (let i = 0; i < ways; i++) {
+      const way = (i * 2 * Math.PI) / ways;
+      const [dx, dy] = [
+        Math.round(far * Math.cos(way)),
+        Math.round(far * Math.sin(way)),
+      ];
+      if (free(dx, dy))
+        return { ...place, dx: place.dx + dx, dy: place.dy + dy };
+    }
+  return place;
 }
 
 /** Abstand der Stockwerke im Raum, bei dem man beim schrägen Blick in jedes hineinsieht. */

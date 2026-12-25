@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { label, OWN_KEYS } from "../app/keys";
+import { label, OWN_KEYS, REDO } from "../app/keys";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import "./shortcuts.css";
@@ -16,6 +16,8 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
   {
     title: "Bearbeiten",
     rows: [
+      [label("Z"), "Einen Schritt zurück"],
+      [REDO, "Einen Schritt vor"],
       [label("C"), "Gerät kopieren"],
       [label("V"), "Kopie einfügen"],
       ["Entf oder Rücktaste", "Gerät, Verbindung oder Zone löschen"],

@@ -45,6 +45,35 @@ describe("Editor-Hilfen: Kürzel (FR-16, D10, T-508)", () => {
     expect(useUi.getState().selection).toBeUndefined();
   });
 
+  it("[U-3] Strg+Z nimmt zurück, Strg+Y und Strg+Umschalt+Z stellen wieder her, im Textfeld nicht", async () => {
+    const user = userEvent.setup();
+    ui();
+    add("pc");
+    const count = () => t().topology.nodes.length;
+    await user.keyboard("{Control>}z{/Control}");
+    expect(count()).toBe(0);
+    await user.keyboard("{Control>}y{/Control}");
+    expect(count()).toBe(1);
+    await user.keyboard("{Control>}z{/Control}");
+    await user.keyboard("{Control>}{Shift>}Z{/Shift}{/Control}");
+    expect(count()).toBe(1);
+    await user.click(screen.getByLabelText("Feld"));
+    await user.keyboard("{Control>}z{/Control}");
+    expect(count()).toBe(1);
+  });
+
+  it("[U-3] während der Simulation bleibt Strg+Z gesperrt", async () => {
+    const user = userEvent.setup();
+    ui();
+    add("pc");
+    act(() => {
+      useSim.setState({ sim: { ...IDLE, status: "running" } });
+    });
+    await user.keyboard("{Control>}z{/Control}");
+    expect(t().topology.nodes).toHaveLength(1);
+    expect(screen.getByRole("status")).toHaveTextContent(/gesperrt/);
+  });
+
   it("[B-12] Entf löscht die gewählte Zone, das Gerät darin bleibt", async () => {
     const user = userEvent.setup();
     ui();

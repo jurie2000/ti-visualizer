@@ -115,11 +115,10 @@ test.describe("space", { tag: "@space" }, () => {
     const turn = page.getByRole("slider", { name: /Drehen/ });
     await turn.press("ArrowRight");
     await expect(turn).not.toHaveValue("0");
-    await page.getByRole("button", { name: "Rückgängig" }).click();
-    const undo = page.getByRole("button", { name: "Einen Schritt zurück" });
-    await undo.click();
+    // Der Fokus liegt noch auf dem Regler (U-3)
+    await page.keyboard.press("Control+z");
     await expect(turn).toHaveValue("0");
-    await undo.click();
+    await page.getByRole("button", { name: "Einen Schritt zurück" }).click();
     await expect
       .poll(async () => Math.abs((await spot()).x - from.x))
       .toBeLessThan(2);

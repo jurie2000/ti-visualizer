@@ -47,13 +47,4 @@ describe("#173 Rückgängig-Leiste", () => {
     await user.click(vor());
     expect(s().topology.nodes).toHaveLength(1);
   });
-
-  it("U-1: der Titel klappt die Knöpfe per Klick auf und zu", async () => {
-    const user = userEvent.setup();
-    render(<Canvas />, { wrapper });
-    const titel = screen.getByRole("button", { name: "Rückgängig" });
-    expect(titel).toHaveAttribute("aria-expanded", "false");
-    await user.click(titel);
-    expect(titel).toHaveAttribute("aria-expanded", "true");
-  });
 });

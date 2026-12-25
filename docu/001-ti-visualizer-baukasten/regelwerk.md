@@ -1418,10 +1418,11 @@ Neu 2026-11-15. Die Schritte-Historie (D25) hat ein eigenes Bedienfeld.
 
 | ID | Regel |
 |---|---|
-| U-1 | Oben links auf der Fläche liegt die Leiste „Rückgängig“ mit den Knöpfen „Einen Schritt zurück“ und „Einen Schritt vor“. Aufbau, Optik und Auf-/Zuklappen (Hover, Fokus, Klick auf den Titel) wie die Zonenleiste. |
+| U-1 | Oben links auf der Fläche liegt die Leiste „Rückgängig“ mit den Knöpfen „Einen Schritt zurück“ und „Einen Schritt vor“. Beide sind immer sichtbar, die Optik ist wie bei der Zonenleiste. |
 | U-2 | Gibt es keinen Schritt zurück bzw. vor, ist der jeweilige Knopf deaktiviert. Während die Simulation die Fläche sperrt, sind beide deaktiviert. |
+| U-3 | Strg+Z geht einen Schritt zurück, Strg+Y und Strg+Umschalt+Z einen vor (macOS: ⌘Z und ⌘⇧Z), auch in der 3D-Ansicht. In Textfeldern, Dialogen und Menüs gilt das Rückgängig des Browsers. |
 
-Auslegung (2026-11-15): Kein neues Tastenkürzel (siehe Auslegung zu L-10).
+Auslegung (2026-12-25, Issue #441): Die Kürzel gelten seit Issue #441 und ersetzen die Auslegung vom 2026-11-15. Sie sind Kombinationen mit Strg oder ⌘, WCAG 2.1.4 betrifft nur einzelne Zeichen.
 
 ## 16. Isometrische Ansicht (entfernt)
 

@@ -13,7 +13,14 @@ import {
 } from "vitest";
 import { spaceGap, spaceOf } from "../../engine/space";
 import { loadCatalog, type Topology } from "../../schema";
-import { DEFAULT_VIEW, useSettings, useTopology, useUi } from "../../store";
+import {
+  DEFAULT_VIEW,
+  emptyTopology,
+  useSettings,
+  useSim,
+  useTopology,
+  useUi,
+} from "../../store";
 import { ToastProvider } from "../../ui/Toast";
 import { Canvas } from "../Canvas";
 import { NODE_SIZE } from "../deviceStyle";
@@ -256,6 +263,82 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
     expect(onScreen(node.x, node.y).clientX - before).toBeCloseTo(192);
     act(() => {
       useUi.setState({ guide: undefined });
+    });
+  });
+});
+
+describe("[R-10] Gebäude in der 3D-Ansicht bewegen", () => {
+  const area = { x: 0, y: 0, w: 1200, h: 700 };
+  const house: Topology = {
+    ...emptyTopology(),
+    zones: [
+      { id: "h", kind: "gebaeude", label: "Haus A", tone: "neutral", area },
+      {
+        id: "eg",
+        kind: "stockwerk",
+        level: 0,
+        tone: "neutral",
+        area: { x: 100, y: 100, w: 1000, h: 500 },
+      },
+    ],
+  };
+  const place = () => useTopology.getState().topology.zones[0]?.place;
+  const name = () => screen.getByRole("button", { name: "Gebäude: Haus A" });
+  const drag = async (from: HTMLElement, canvas: HTMLElement, dx: number) => {
+    const at = onScreen(600, 350);
+    const to = { ...at, clientX: at.clientX + dx, pointerId: 1, buttons: 1 };
+    fireEvent.pointerDown(from, { ...at, pointerId: 1, buttons: 1 });
+    fireEvent.pointerMove(canvas, to);
+    await frames();
+    const during = place();
+    fireEvent.pointerUp(canvas, to);
+    await frames();
+    return during;
+  };
+
+  it("Ziehen am gewählten Gebäude und an seinem Namen verschiebt es, ein Schritt je Zug", async () => {
+    const canvas = await open(house);
+    await press("Von oben");
+    // Ohne Auswahl dreht das Ziehen nur die Ansicht
+    await drag(canvas, canvas, 100);
+    expect(place()).toBeUndefined();
+    await press("Gebäude: Haus A");
+    await press("Von oben");
+    // Während des Ziehens ist nichts gespeichert
+    expect(await drag(canvas, canvas, 100)).toBeUndefined();
+    const first = place();
+    expect(first?.dx).toBeGreaterThan(50);
+    expect(Math.abs(first?.dy ?? 99)).toBeLessThanOrEqual(10);
+    await drag(name(), canvas, 100);
+    expect(place()?.dx).toBeGreaterThan(first?.dx ?? 0);
+    act(() => {
+      useTopology.getState().undo();
+    });
+    expect(place()).toEqual(first);
+  });
+
+  it("Pfeiltasten verschieben aus Sicht der Kamera, während der Simulation nicht", async () => {
+    await open(house);
+    await press("Gebäude: Haus A");
+    await press("Von oben");
+    fireEvent.keyDown(name(), { key: "ArrowRight" });
+    fireEvent.keyDown(name(), { key: "ArrowUp", shiftKey: true });
+    fireEvent.keyDown(name(), { key: "a" });
+    expect(place()).toEqual({ dx: 20, dy: -100, turn: 0 });
+    await press("Nach rechts drehen");
+    await press("Nach rechts drehen");
+    fireEvent.keyDown(name(), { key: "ArrowRight" });
+    expect(place()).toEqual({ dx: 20, dy: -120, turn: 0 });
+    act(() => {
+      useSim
+        .getState()
+        .begin("Test", "x", [{ label: "", text: "", nodes: [], edges: [] }]);
+    });
+    expect(screen.queryByRole("slider", { name: /Drehen/ })).toBeNull();
+    fireEvent.keyDown(name(), { key: "ArrowRight" });
+    expect(place()?.dy).toBe(-120);
+    act(() => {
+      useSim.getState().close();
     });
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { öffnePalette } from "./leisten";
+import { öffneKarteStecken, öffnePalette } from "./leisten";
 
 const preset = (page: Page) =>
   page.getByRole("button", { name: /^Arztpraxis Dr/ }).click();
@@ -68,6 +68,30 @@ test.describe("responsive", { tag: "@responsive" }, () => {
       return el.contains(treffer);
     });
     expect(oben).toBe(true);
+  });
+
+  test("„Karte stecken“ dunkelt die ganze Seite gleichmäßig ab (#436)", async ({
+    page,
+  }) => {
+    await page.goto("./");
+    await preset(page);
+    await öffneKarteStecken(
+      page,
+      page.locator('.react-flow__node[data-id="kt1"]'),
+    );
+    const hintergrund = await page
+      .getByRole("dialog", { name: "Karte stecken" })
+      .evaluate((el) => {
+        const { backgroundColor, backgroundImage } = getComputedStyle(
+          el,
+          "::backdrop",
+        );
+        return { backgroundColor, backgroundImage };
+      });
+    expect(hintergrund).toEqual({
+      backgroundColor: "rgba(32, 30, 29, 0.38)",
+      backgroundImage: "none",
+    });
   });
 
   test("Kopfleiste 1024 px: Knöpfe erreichbar, kein Seitenscroll", async ({

@@ -75,4 +75,53 @@ test.describe("space", { tag: "@space" }, () => {
     ).toBeVisible();
     await laufeBisEnde(page);
   });
+
+  test("[R-10] Haus B im MVZ ziehen, drehen und zurücknehmen", async ({
+    page,
+  }) => {
+    await page.goto("#/presets");
+    await page.getByRole("button", { name: /^MVZ Stadtmitte/ }).click();
+    await page.getByRole("button", { name: "Begleitkarte schließen" }).click();
+    await page
+      .getByTestId("rf__wrapper")
+      .getByRole("button", { name: "3D-Ansicht" })
+      .click();
+    const house = page.getByRole("button", { name: "Gebäude: Haus B" });
+    await house.click();
+    const spot = async () => {
+      const box = await house.boundingBox();
+      if (!box) throw new Error("Haus B ist nicht zu sehen");
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    // Die Kamera fliegt zum gewählten Haus, erst danach stimmt die Stelle
+    let last = await spot();
+    await expect
+      .poll(async () => {
+        const now = await spot();
+        const still = now.x === last.x && now.y === last.y;
+        last = now;
+        return still;
+      })
+      .toBe(true);
+    const from = last;
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 80, from.y + 40, { steps: 5 });
+    await page.mouse.up();
+    await expect
+      .poll(async () => (await spot()).x - from.x)
+      .toBeGreaterThan(30);
+
+    const turn = page.getByRole("slider", { name: /Drehen/ });
+    await turn.press("ArrowRight");
+    await expect(turn).not.toHaveValue("0");
+    await page.getByRole("button", { name: "Rückgängig" }).click();
+    const undo = page.getByRole("button", { name: "Einen Schritt zurück" });
+    await undo.click();
+    await expect(turn).toHaveValue("0");
+    await undo.click();
+    await expect
+      .poll(async () => Math.abs((await spot()).x - from.x))
+      .toBeLessThan(2);
+  });
 });

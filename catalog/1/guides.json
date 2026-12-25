@@ -227,7 +227,7 @@
     ],
     "faults": [
       {
-        "text": "Simuliere einen Ausfall des Routers an Standort A und öffne das Menü an beiden PCs. Warum bietet AP-1 keine Aktion mehr an, während AP-2 weiterarbeitet?",
+        "text": "Simuliere einen Ausfall des Routers in Haus A und öffne das Menü an beiden PCs. Warum bietet AP-1 keine Aktion mehr an, während AP-2 weiterarbeitet?",
         "done": { "reported": "P-1" }
       },
       {

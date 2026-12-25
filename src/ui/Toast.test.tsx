@@ -26,6 +26,16 @@ function Trigger() {
       >
         fehler
       </button>
+      {["eins", "zwei"].map((t) => (
+        <button
+          key={t}
+          onClick={() => {
+            show(`Verbunden: ${t}`, "done");
+          }}
+        >
+          {t}
+        </button>
+      ))}
     </>
   );
 }
@@ -90,6 +100,15 @@ describe("Toast", () => {
       vi.advanceTimersByTime(9000);
     });
     expect(screen.getByText("Kaputt")).toBeInTheDocument();
+  });
+
+  it("eine Bestätigung ersetzt die vorige, Fehler und Hinweise bleiben (#439)", () => {
+    setup();
+    for (const name of ["fehler", "los", "eins", "zwei"])
+      fireEvent.click(screen.getByRole("button", { name }));
+    expect(
+      [...screen.getByRole("status").children].map((t) => t.textContent),
+    ).toEqual(["Kaputt", "Hallo", "Verbunden: zwei"]);
   });
 
   it("räumt offene Timer beim Entfernen auf (#381)", () => {

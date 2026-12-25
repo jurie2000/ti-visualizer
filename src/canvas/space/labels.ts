@@ -105,9 +105,10 @@ function spotOf(
       depth: p.z,
     };
   });
-  return spots.reduce((best, s) =>
-    (kind === "stockwerk" ? s.x < best.x : s.depth > best.depth) ? s : best,
+  const [best] = spots.sort((a, b) =>
+    kind === "stockwerk" ? a.x - b.x : b.depth - a.depth,
   );
+  return best;
 }
 
 /**
@@ -132,7 +133,9 @@ export function placeLabels(
   for (const { label, el } of items.sort(
     (a, b) => Number(b.first) - Number(a.first),
   )) {
-    const { x, y, behind } = spotOf(label, camera, width, height);
+    const spot = spotOf(label, camera, width, height);
+    if (!spot) continue;
+    const { x, y, behind } = spot;
     let shown = false;
     for (const brief of label.Icon ? [false, true] : [false]) {
       el.classList.toggle("is-brief", brief);

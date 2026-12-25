@@ -520,8 +520,7 @@ export default function SpaceView({
     const group = buildSpace({
       topology: showZones ? topology : { ...topology, zones: [] },
       at,
-      category: (type) =>
-        catalog.deviceTypes.find((d) => d.id === type)?.category ?? "",
+      look: (type) => catalog.deviceTypes.find((d) => d.id === type),
       weight,
     });
     if (showEdges) group.add(...buildCables(routes, weight).children);

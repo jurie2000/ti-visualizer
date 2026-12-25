@@ -6,7 +6,8 @@ import type { Catalog, Point, Topology } from "../../schema";
 import type { Selection } from "../../store";
 import { FALLBACK_ICON, ICONS, NODE_SIZE } from "../deviceStyle";
 import { KIND_NAME } from "../toFlow";
-import { DEVICE, WALL } from "./build";
+import { WALL } from "./build";
+import { DEVICE } from "./devices";
 
 export interface SpaceLabel {
   id: string;

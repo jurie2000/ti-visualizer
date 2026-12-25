@@ -2,12 +2,12 @@ import * as THREE from "three";
 import { DEFAULT_DOOR, DOOR, doorAt, nextFloor } from "../../engine/zones";
 import { rotate, type Spot } from "../../engine/space";
 import type { Point, Tone, Topology, Zone } from "../../schema";
+import { deviceShape } from "./devices";
 import { ACCESS_SIZE, categoryColor, NODE_SIZE } from "../deviceStyle";
 
 /** Maße im Raum, in Plankoordinaten. */
 export const WALL = 96;
 export const SLAB = 18;
-export const DEVICE = { w: 84, h: 66, d: 64 };
 
 const TONE: Record<Tone, string> = {
   sage: "var(--color-accent-2)",
@@ -28,8 +28,8 @@ export function colorOf(css: string) {
 export interface SpaceModel {
   topology: Topology;
   at: (p: Point) => Spot;
-  /** Kategorie eines Gerätetyps, bestimmt die Farbe. */
-  category: (type: string) => string;
+  /** Kategorie und Symbol eines Gerätetyps bestimmen Farbe und Form. */
+  look: (type: string) => { category: string; icon: string } | undefined;
   /** Deckkraft eines Elements: 1 kräftig, dazwischen blass, 0 ausgeblendet (R-5). */
   weight: (id: string) => number;
 }
@@ -38,7 +38,7 @@ export interface SpaceModel {
 export function buildSpace({
   topology,
   at,
-  category,
+  look,
   weight,
 }: SpaceModel): THREE.Group {
   const root = new THREE.Group();
@@ -220,12 +220,15 @@ export function buildSpace({
       x: n.position.x + NODE_SIZE.width / 2,
       y: n.position.y + NODE_SIZE.height / 2,
     });
+    const { category = "", icon = "" } = look(n.type) ?? {};
+    const own = color(categoryColor(category));
+    const light = own.clone().lerp(new THREE.Color(0xffffff), 0.75);
     add(
       n.id,
-      box(DEVICE.w, DEVICE.h, DEVICE.d),
-      paint(color(categoryColor(category(n.type))), opacity),
+      deviceShape(icon),
+      [paint(own, opacity), paint(light, opacity)],
       by,
-      DEVICE.h / 2 + 4,
+      4,
     );
   }
   return root;

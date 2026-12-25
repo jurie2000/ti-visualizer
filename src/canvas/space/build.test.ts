@@ -31,7 +31,7 @@ const parts = (id: string, weight: (id: string) => number = () => 1) =>
   buildSpace({
     topology,
     at: spaceOf(topology.zones, 300),
-    category: () => "computer",
+    look: () => ({ category: "computer", icon: "screen" }),
     weight,
   }).children.filter(
     (o): o is THREE.Mesh<THREE.BufferGeometry, THREE.Material> =>
@@ -62,10 +62,10 @@ describe("3D-Szene", () => {
   });
 
   it("[R-5] Blasses ist durchsichtig, Ausgeblendetes fehlt", () => {
-    expect(parts("pc", () => 0.2)[0]?.material).toMatchObject({
-      opacity: 0.2,
-      transparent: true,
-    });
+    expect(parts("pc", () => 0.2)[0]?.material).toMatchObject([
+      { opacity: 0.2, transparent: true },
+      { opacity: 0.2, transparent: true },
+    ]);
     expect(parts("raum", () => 0)).toEqual([]);
   });
 
@@ -87,7 +87,7 @@ describe("3D-Szene", () => {
           ),
         },
         at: spaceOf(topology.zones, 300),
-        category: () => "computer",
+        look: () => ({ category: "computer", icon: "screen" }),
         weight: () => 1,
       }).children.filter((o) => o.userData["id"] === "eg");
     const stairs = build("treppenhaus");
@@ -109,7 +109,7 @@ describe("3D-Szene", () => {
           zones: [{ id: "z", tone: "accent", area, ...(shape && { shape }) }],
         },
         at: spaceOf([], 300),
-        category: () => "",
+        look: () => undefined,
         weight: () => 1,
       }).children[0];
     expect(plate()?.scale.toArray()).toEqual([1000, 1, 500]);

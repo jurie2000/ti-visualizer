@@ -11,7 +11,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
-import { validateConnection } from "../engine/rules";
+import { portPairs, validateConnection } from "../engine/rules";
 import { refsOf } from "../schema";
 import { useCatalog, useSettings, useTopology, useUi } from "../store";
 import type { PickPair } from "../dialogs/PortPicker";
@@ -45,7 +45,7 @@ export function useConnecting() {
     if (connectionStore.getState().connectionClickStartHandle === null)
       return false;
     connectionStore.setState({ connectionClickStartHandle: null });
-    toast.show("Verbinden abgebrochen.");
+    toast.show("Verbinden abgebrochen.", "done");
     return true;
   };
 
@@ -83,17 +83,31 @@ export function useConnecting() {
   };
 
   const tryConnect = (a: string, b: string) => {
+    let ports: { a: string; b: string } | undefined;
     // A-3: im Modus Erweitert wählt der Nutzer die Anschlüsse; die Paarprüfung läuft vorher
     if (useSettings.getState().mode === "advanced") {
       const r = check(a, b);
+      if (!r.ok) {
+        reject(r.reason ?? "Verbindung nicht möglich.", r.ruleId);
+        return;
+      }
       const from = useUi.getState().connectPort;
-      if (r.ok)
-        setPicking({ a, b, ...(from?.node === a && { portA: from.port }) });
-      else reject(r.reason ?? "Verbindung nicht möglich.", r.ruleId);
-      return;
+      const portA = from?.node === a ? from.port : undefined;
+      const [only, ...others] = portPairs(
+        useTopology.getState().topology,
+        a,
+        b,
+        useCatalog.getState().catalog,
+      ).filter((p) => p.free);
+      // Ein im Detailpanel angeklickter Anschluss, der nicht passt, bleibt eine Wahl
+      if (!only || others.length > 0 || (portA && portA !== only.a)) {
+        setPicking({ a, b, ...(portA && { portA }) });
+        return;
+      }
+      ports = only;
     }
-    const r = connect(a, b);
-    if (r.ok) toast.show(`Verbunden: ${nameOf(a)} mit ${nameOf(b)}.`);
+    const r = connect(a, b, ports);
+    if (r.ok) toast.show(`Verbunden: ${nameOf(a)} mit ${nameOf(b)}.`, "done");
     else reject(r.reason, r.ruleId);
   };
 
@@ -111,6 +125,7 @@ export function useConnecting() {
     });
     toast.show(
       `Quelle ${nameOf(connectPort.node)} gewählt. Jetzt das Zielgerät anklicken, Esc oder ein Klick auf die freie Fläche bricht ab.`,
+      "done",
     );
     // nur der gewählte Anschluss löst aus
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -147,6 +162,7 @@ export function useConnecting() {
       if (nodeId)
         toast.show(
           `Quelle ${nameOf(nodeId)} gewählt. Jetzt das Zielgerät anklicken, Esc oder ein Klick auf die freie Fläche bricht ab.`,
+          "done",
         );
     }) satisfies OnConnectStart,
     /** Zweiter Klick ohne Verbindung (Zielfläche oder Punkt eines Geräts): Grund nennen. */
@@ -162,7 +178,7 @@ export function useConnecting() {
       const to = target?.closest(".react-flow__node")?.getAttribute("data-id");
       if (!from || !to) return;
       if (from === to) {
-        toast.show("Verbinden abgebrochen.");
+        toast.show("Verbinden abgebrochen.", "done");
         return;
       }
       const r = check(from, to);
@@ -178,7 +194,7 @@ export function useConnecting() {
       if (!from) return;
       connectionStore.setState({ connectionClickStartHandle: null });
       clickFrom.current = undefined;
-      if (from === node.id) toast.show("Verbinden abgebrochen.");
+      if (from === node.id) toast.show("Verbinden abgebrochen.", "done");
       else tryConnect(from, node.id);
       useUi.getState().setConnectPort(undefined);
     },
@@ -187,7 +203,7 @@ export function useConnecting() {
       if (e.key === "Escape" && cancelClick()) return;
       if (e.key === "Escape" && source) {
         setSource(undefined);
-        toast.show("Verbinden abgebrochen.");
+        toast.show("Verbinden abgebrochen.", "done");
         return;
       }
       const el = e.target as HTMLElement;
@@ -202,11 +218,12 @@ export function useConnecting() {
         setSource(id);
         toast.show(
           `Quelle ${nameOf(id)} gewählt. Mit Tab zum Zielgerät gehen und V drücken, Esc bricht ab.`,
+          "done",
         );
         return;
       }
       setSource(undefined);
-      if (source === id) toast.show("Verbinden abgebrochen.");
+      if (source === id) toast.show("Verbinden abgebrochen.", "done");
       else tryConnect(source, id);
     },
   };

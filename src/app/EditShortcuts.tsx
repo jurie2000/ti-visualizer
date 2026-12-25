@@ -31,7 +31,7 @@ export function EditShortcuts() {
       clip: copyNodes(useTopology.getState().topology, [sel.id]),
       pastes: 0,
     };
-    toast.show("Gerät kopiert.");
+    toast.show("Gerät kopiert.", "done");
     return true;
   };
   const paste = () => {

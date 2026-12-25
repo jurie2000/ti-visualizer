@@ -127,6 +127,28 @@ describe("PortPicker", () => {
     ]);
   });
 
+  it("[A-3] Erweitert: ohne Wahl entsteht die Verbindung sofort und ist ein Rückgängig-Schritt (#438)", async () => {
+    const kt3 = add("kt");
+    const vorher = useTopology.getState().topology;
+    const user = userEvent.setup();
+    render(app);
+    node(kt3).focus();
+    await user.keyboard("v");
+    node("kon1").focus();
+    await user.keyboard("v");
+    expect(
+      screen.queryByRole("dialog", { name: "Anschlüsse wählen" }),
+    ).toBeNull();
+    expect(useTopology.getState().topology.edges.at(-1)?.ends).toEqual([
+      { node: kt3, port: "lan0" },
+      { node: "kon1", port: "lan" },
+    ]);
+    act(() => {
+      useTopology.getState().undo();
+    });
+    expect(useTopology.getState().topology).toEqual(vorher);
+  });
+
   it("[G-3] ein belegter Anschluss ist als belegt gekennzeichnet und liefert die Meldung", async () => {
     const user = userEvent.setup();
     render(app);

@@ -10,9 +10,16 @@ import {
   type ReactNode,
 } from "react";
 
-/** `error` trägt ein Icon und die Fehlerfarben, die Art steht nie nur in der Farbe. */
-type ToastKind = "info" | "error";
-const DURATION: Record<ToastKind, number> = { info: 5000, error: 10000 };
+/**
+ * `error` trägt ein Icon und die Fehlerfarben, die Art steht nie nur in der Farbe.
+ * `done` bestätigt eine Handlung: nur die neueste ist sichtbar, sonst stapeln sie sich (#439).
+ */
+type ToastKind = "info" | "done" | "error";
+const DURATION: Record<ToastKind, number> = {
+  info: 5000,
+  done: 5000,
+  error: 10000,
+};
 type ToastItem = { id: number; text: string; kind: ToastKind };
 type ToastApi = { show: (text: string, kind?: ToastKind) => void };
 
@@ -39,7 +46,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback(
     (text: string, kind: ToastKind = "info") => {
       const id = next.current++;
-      setItems((list) => [...list, { id, text, kind }]);
+      setItems((list) => [
+        ...(kind === "done" ? list.filter((t) => t.kind !== "done") : list),
+        { id, text, kind },
+      ]);
       const timer = setTimeout(() => {
         timers.current.delete(timer);
         dismiss(id);

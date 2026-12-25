@@ -252,7 +252,9 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
     if (!node) throw new Error("Gerät fehlt");
     const before = onScreen(node.x, node.y).clientX;
     act(() => {
-      useUi.setState({ guide: { preset: "klinikum", view: "open", done: [] } });
+      useUi.setState({
+        guide: { preset: "krankenhaus", view: "open", done: [] },
+      });
     });
     await frames();
     expect(onScreen(node.x, node.y).clientX - before).toBeCloseTo(192);

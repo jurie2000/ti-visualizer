@@ -5,7 +5,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 export const DEVICE = { w: 84, h: 66, d: 64 };
 
 /** Teile einer Form, auf dem Boden stehend, Vorderseite nach unten im Plan. */
-interface Form {
+export interface Form {
   /** In der Farbe der Kategorie. */
   body: THREE.BufferGeometry[];
   /** Heller abgesetzt: Bildschirm, Anschlüsse, Kartenschlitz. */
@@ -15,7 +15,7 @@ interface Form {
 const { w: W, h: H, d: D } = DEVICE;
 
 /** Quader mit der Mitte bei `x`, `z`, unten auf Höhe `y`. */
-const box = (w: number, h: number, d: number, x = 0, y = 0, z = 0) =>
+export const box = (w: number, h: number, d: number, x = 0, y = 0, z = 0) =>
   new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z);
 const row = <T>(n: number, make: (i: number) => T) =>
   Array.from({ length: n }, (_, i) => make(i - (n - 1) / 2));
@@ -96,11 +96,12 @@ const FORMS: Record<string, () => Form> = {
   globe: cloud,
 };
 
-/** Form eines Geräts als ein Netz mit zwei Materialgruppen: Gehäuse, Abgesetztes. */
-export function deviceShape(icon: string): THREE.BufferGeometry {
-  const { body, detail } = (FORMS[icon] ?? block)();
+/** Ein Netz mit zwei Materialgruppen: Gehäuse, Abgesetztes. */
+export function shapeOf({ body, detail }: Form): THREE.BufferGeometry {
   const parts = [body, detail].map((list) => mergeGeometries(list));
   const shape = mergeGeometries(parts, true);
   for (const g of [...body, ...detail, ...parts]) g.dispose();
   return shape;
 }
+
+export const deviceShape = (icon: string) => shapeOf((FORMS[icon] ?? block)());

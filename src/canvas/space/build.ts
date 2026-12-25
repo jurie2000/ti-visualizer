@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { DEFAULT_DOOR, DOOR, doorAt, nextFloor } from "../../engine/zones";
 import { rotate, type Spot } from "../../engine/space";
 import type { Point, Tone, Topology, Zone } from "../../schema";
-import { deviceShape } from "./devices";
+import { deviceShape, shapeOf } from "./devices";
+import { furnish } from "./furniture";
 import { ACCESS_SIZE, categoryColor, NODE_SIZE } from "../deviceStyle";
 
 /** Maße im Raum, in Plankoordinaten. */
@@ -151,6 +152,19 @@ export function buildSpace({
     const ground = color("var(--color-neutral-100)").lerp(tone, 0.3);
     add(z.id, box(w, 3, h), paint(ground, opacity), by, 1.5);
     const wallColor = color("var(--color-neutral-400)").lerp(tone, 0.4);
+    // Blasser als Geräte, ein Klick darauf wählt den Raum
+    const wood = color("var(--color-neutral-400)").lerp(ground, 0.35);
+    const top = wood.clone().lerp(new THREE.Color(0xffffff), 0.3);
+    for (const { form, x, y, turn } of furnish(z, topology.nodes.map(centre)))
+      add(
+        z.id,
+        shapeOf(form()),
+        [paint(wood, opacity), paint(top, opacity)],
+        by,
+        3,
+        x,
+        y,
+      ).rotation.y += turn;
     const door = z.door ?? DEFAULT_DOOR;
     for (const [side, length, turn, dx, dy] of [
       ["top", w, 0, 0, -h / 2],
@@ -196,6 +210,11 @@ export function buildSpace({
     }
   };
 
+  /** Mitte eines Geräts im Plan. */
+  const centre = ({ position: p }: Topology["nodes"][number]) => ({
+    x: p.x + NODE_SIZE.width / 2,
+    y: p.y + NODE_SIZE.height / 2,
+  });
   for (const z of topology.zones) {
     const opacity = weight(z.id);
     if (opacity === 0 || z.kind === "gebaeude") continue;
@@ -216,10 +235,7 @@ export function buildSpace({
   for (const n of topology.nodes) {
     const opacity = weight(n.id);
     if (opacity === 0) continue;
-    const by = at({
-      x: n.position.x + NODE_SIZE.width / 2,
-      y: n.position.y + NODE_SIZE.height / 2,
-    });
+    const by = at(centre(n));
     const { category = "", icon = "" } = look(n.type) ?? {};
     const own = color(categoryColor(category));
     const light = own.clone().lerp(new THREE.Color(0xffffff), 0.75);

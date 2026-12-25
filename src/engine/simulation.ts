@@ -39,6 +39,24 @@ export type Problem =
   | { kind: "ausgefallen"; at: string; reached: Path } // Störung auf dem Weg; `reached` bis dorthin
   | { kind: "terminal-waehlen" }; // mehrere Terminals passen, T und K sind offen
 
+/** Warum ein Schritt nicht weiterkommt, leer ohne Grund. */
+export function problemText(step: BoundStep, nameOf: (id: string) => string) {
+  switch (step.problem?.kind) {
+    case "terminal-waehlen":
+      return "Kartenterminal wählen";
+    case "ausgefallen":
+      return `${nameOf(step.problem.at)} ist ausgefallen.`;
+    case "kein-weg":
+      return "Zwischen den Geräten dieses Schritts gibt es keinen Weg.";
+    case "fehlt":
+      return "Ein Gerät dieses Schritts fehlt in der Topologie.";
+    case undefined:
+      return step.anchor === undefined && step.nodes.length === 0
+        ? "Dieser Schritt läuft außerhalb der Topologie."
+        : "";
+  }
+}
+
 const caps = (c: Cat, n: Node) =>
   c.deviceTypes.find((d) => d.id === n.type)?.capabilities ?? [];
 

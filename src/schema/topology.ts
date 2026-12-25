@@ -13,6 +13,8 @@ export const LIMITS = {
   description: 2000,
   coord: 100_000,
   waypoints: 20,
+  scenarios: 20,
+  chapters: 30,
 } as const;
 
 const text = (max: number) => z.string().max(max);
@@ -191,6 +193,33 @@ export const Zone = Element.extend({
   description: text(LIMITS.description).optional(),
 });
 
+/** Kapitel eines Szenarios (S-1). Gelöschte Geräte bleiben stehen, das Kapitel nennt sie dann als fehlend. */
+export const Chapter = z
+  .object({
+    id: key,
+    kind: z.enum(["rettungswagen", "zufuss", "aktion", "heimweg"]),
+    text: text(LIMITS.description).optional(),
+    node: key.optional(),
+    action: key.optional(),
+    /** Der Patient geht mit zum Arbeitsplatz. */
+    along: z.boolean().optional(),
+  })
+  .refine((c) => c.kind !== "aktion" || (c.node && c.action), {
+    error: "Ein Kapitel mit Aktion braucht Gerät und Aktion",
+  });
+const hasDuplicates = (list: readonly { id: string }[]) =>
+  new Set(list.map((x) => x.id)).size < list.length;
+/** Mehrere Aktionen als Geschichte (S-1). */
+export const Scenario = z
+  .object({
+    id: key,
+    name: text(LIMITS.name),
+    chapters: z.array(Chapter).max(LIMITS.chapters),
+  })
+  .refine((s) => !hasDuplicates(s.chapters), {
+    error: "Ein Kapitel ist doppelt",
+  });
+
 /** Zustand der Simulation (Regelwerk 6.1): ZETA-Token mit Ausstellungstag, PoPP-Token je eGK-ID, KIM-Nachrichten je Absender-ID. */
 export const Tokens = z.object({
   zeta: date.optional(),
@@ -207,11 +236,15 @@ export const Topology = z
     nodes: z.array(Node).max(LIMITS.nodes),
     edges: z.array(Edge).max(LIMITS.edges),
     zones: z.array(Zone).max(LIMITS.zones),
+    scenarios: z.array(Scenario).max(LIMITS.scenarios).optional(),
   })
   .superRefine((t, ctx) => {
     const issue = (path: (string | number)[], message: string) => {
       ctx.addIssue({ code: "custom", path, message });
     };
+
+    if (hasDuplicates(t.scenarios ?? []))
+      issue(["scenarios"], "Ein Szenario ist doppelt");
 
     const ids = new Set<string>();
     for (const list of ["nodes", "edges", "zones"] as const) {
@@ -257,6 +290,8 @@ export type ZoneShape = z.infer<typeof ZoneShape>;
 export type ZoneKind = z.infer<typeof ZoneKind>;
 export type Door = z.infer<typeof Door>;
 export type Access = z.infer<typeof Access>;
+export type Chapter = z.infer<typeof Chapter>;
+export type Scenario = z.infer<typeof Scenario>;
 export type Facility = z.infer<typeof Facility>;
 export type Endpoint = z.infer<typeof Endpoint>;
 export type Card = z.infer<typeof Card>;

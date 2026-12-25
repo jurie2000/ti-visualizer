@@ -8,3 +8,4 @@ export * from "./autosave";
 export * from "./openFile";
 export * from "./simStore";
 export * from "./edit";
+export * from "./scenarioStore";

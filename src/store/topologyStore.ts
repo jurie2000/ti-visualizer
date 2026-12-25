@@ -23,6 +23,7 @@ import {
   type Edge,
   type Access,
   type Facility,
+  type Scenario,
   type Door,
   type Place,
   type Point,
@@ -116,6 +117,9 @@ interface TopologyState {
   mirrorZone: (id: string, axis: "x" | "y") => void;
   /** Entfernt nur die Zone; mit `withContents` auch ihre Geräte und beim Stockwerk seine Räume (B-12). */
   removeZone: (id: string, withContents?: boolean) => void;
+  /** Legt ein Szenario an oder ersetzt es (S-1), Texte sind bereinigt und gekürzt. */
+  saveScenario: (scenario: Scenario) => ActionResult;
+  removeScenario: (id: string) => void;
   /** Schaltet die Störung von Gerät oder Kante um. */
   toggleFault: (id: string) => void;
   /** Lehnt zu lange Texte ab (Grenzen aus `LIMITS`). */
@@ -363,6 +367,41 @@ export const useTopology = create<TopologyState>((set, get) => {
         ],
       });
       return { ok: true, id };
+    },
+
+    saveScenario: (scenario) => {
+      const t = get().topology;
+      const all = t.scenarios ?? [];
+      const next: Scenario = {
+        ...scenario,
+        name: strip(scenario.name).trim().slice(0, LIMITS.name) || "Szenario",
+        chapters: scenario.chapters.map(({ text, ...c }) => {
+          const clean = strip(text ?? "", true).trim();
+          return clean ? { ...c, text: clean.slice(0, LIMITS.description) } : c;
+        }),
+      };
+      if (next.chapters.length > LIMITS.chapters)
+        return fail(
+          `Mehr als ${String(LIMITS.chapters)} Kapitel sind nicht möglich.`,
+        );
+      const known = all.some((s) => s.id === next.id);
+      if (!known && all.length >= LIMITS.scenarios)
+        return fail(
+          `Mehr als ${String(LIMITS.scenarios)} Szenarien sind nicht möglich.`,
+        );
+      commit({
+        ...t,
+        scenarios: known
+          ? all.map((s) => (s.id === next.id ? next : s))
+          : [...all, next],
+      });
+      return { ok: true, id: next.id };
+    },
+
+    removeScenario: (id) => {
+      const { scenarios = [], ...t } = get().topology;
+      const left = scenarios.filter((s) => s.id !== id);
+      commit({ ...t, ...(left.length > 0 && { scenarios: left }) });
     },
 
     setZone: (id, patch) => {

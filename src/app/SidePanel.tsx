@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { simLocked, useSettings, useSim } from "../store";
+import { simLocked, useScenario, useSettings, useSim } from "../store";
 
 export interface RailItem {
   label: string;
@@ -135,15 +135,23 @@ export function SidePanel({
   }, []);
 
   // Der Ablauf der Simulation liegt unter dem Panel, sein Ende wäre verdeckt (#446)
-  useEffect(
-    () =>
-      useSim.subscribe((s, prev) => {
-        if (!simLocked(s.sim) || simLocked(prev.sim)) return;
-        window.clearTimeout(timer.current);
-        setShown(false);
-      }),
-    [],
-  );
+  useEffect(() => {
+    const hide = () => {
+      window.clearTimeout(timer.current);
+      setShown(false);
+    };
+    const offSim = useSim.subscribe((s, prev) => {
+      if (simLocked(s.sim) && !simLocked(prev.sim)) hide();
+    });
+    // Ein Szenario zeigt schon vor der ersten Aktion Wege auf der Fläche (S-2)
+    const offScenario = useScenario.subscribe(({ run }, prev) => {
+      if (run && !prev.run) hide();
+    });
+    return () => {
+      offSim();
+      offScenario();
+    };
+  }, []);
 
   const togglePin = () => {
     const set = useSettings.getState().set;

@@ -5,6 +5,7 @@ import {
   Edge,
   LIMITS,
   Node,
+  Scenario,
   Settings,
   TivFile,
   Tokens,
@@ -94,7 +95,12 @@ const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 export const strip = (s: string, keepNewline = false) =>
   s.replace(HIDDEN, (c) => (keepNewline && c === "\n" ? c : ""));
 
-const KINDS = { Node: "Gerät", Edge: "Verbindung", Zone: "Zone" } as const;
+const KINDS = {
+  Node: "Gerät",
+  Edge: "Verbindung",
+  Zone: "Zone",
+  Scenario: "Szenario",
+} as const;
 
 /**
  * Liest eine `.tiv.json` (Text) und prüft sie als nicht vertrauenswürdige
@@ -151,8 +157,10 @@ export function parseData(data: unknown, catalog: Catalog): ParseResult {
     ["nodes", LIMITS.nodes, "Geräte"],
     ["edges", LIMITS.edges, "Verbindungen"],
     ["zones", LIMITS.zones, "Zonen"],
+    ["scenarios", LIMITS.scenarios, "Szenarien"],
   ] as const) {
-    const list = raw[key];
+    // Ältere Dateien haben keine Szenarien
+    const list = raw[key] ?? (key === "scenarios" ? [] : undefined);
     if (!Array.isArray(list)) return fail(MESSAGES.noTopology);
     if (list.length > max)
       return fail(`Die Datei hat mehr als ${String(max)} ${label}.`);
@@ -183,7 +191,16 @@ export function parseData(data: unknown, catalog: Catalog): ParseResult {
   );
   known(
     raw,
-    ["name", "description", "simDate", "tokens", "nodes", "edges", "zones"],
+    [
+      "name",
+      "description",
+      "simDate",
+      "tokens",
+      "nodes",
+      "edges",
+      "zones",
+      "scenarios",
+    ],
     "topology",
   );
 
@@ -249,6 +266,15 @@ export function parseData(data: unknown, catalog: Catalog): ParseResult {
         ? l
         : { ...l, description: clean(l.description, true) };
     }),
+    ...(t.scenarios && {
+      scenarios: t.scenarios.map((s) => ({
+        ...s,
+        name: clean(s.name),
+        chapters: s.chapters.map((c) =>
+          c.text === undefined ? c : { ...c, text: clean(c.text, true) },
+        ),
+      })),
+    }),
   };
   if (stripped)
     add({
@@ -307,6 +333,7 @@ function dropped(
 }
 
 type NodeT = z.infer<typeof Node>;
+type ScenarioT = z.infer<typeof Scenario>;
 type EdgeT = z.infer<typeof Edge>;
 type ZoneT = z.infer<typeof Zone>;
 
@@ -480,7 +507,21 @@ function build(
     () => true,
   );
 
-  return { ...meta, nodes: checkCards(nodes, catalog, add), edges, zones };
+  const scenarios = take<ScenarioT>(
+    raw.scenarios ?? [],
+    Scenario,
+    "Scenario",
+    "topology.scenarios",
+    () => true,
+  );
+
+  return {
+    ...meta,
+    nodes: checkCards(nodes, catalog, add),
+    edges,
+    zones,
+    ...(scenarios.length > 0 && { scenarios }),
+  };
 }
 
 /** `config` nur bei Gerätetypen mit `netConfig:<variante>`, nur Felder der Variante. */

@@ -3,14 +3,15 @@ import { useEffect, useRef, type KeyboardEvent } from "react";
 import { issueToken } from "../engine/actions";
 import {
   bindFlow,
+  problemText,
   stepDelayMs,
   TEMPO_MAX,
   TEMPO_MIN,
-  type BoundStep,
 } from "../engine/simulation";
 import {
   simLocked,
   useCatalog,
+  useScenario,
   useSettings,
   useSim,
   useTopology,
@@ -21,23 +22,6 @@ import { Button } from "../ui/Button";
 import { SourceRefs } from "../ui/SourceRefs";
 
 type Issues = NonNullable<Catalog["actions"][number]["issues"]>;
-
-function problemText(step: BoundStep, nameOf: (id: string) => string) {
-  switch (step.problem?.kind) {
-    case "terminal-waehlen":
-      return "Kartenterminal wählen";
-    case "ausgefallen":
-      return `${nameOf(step.problem.at)} ist ausgefallen.`;
-    case "kein-weg":
-      return "Zwischen den Geräten dieses Schritts gibt es keinen Weg.";
-    case "fehlt":
-      return "Ein Gerät dieses Schritts fehlt in der Topologie.";
-    case undefined:
-      return step.anchor === undefined && step.nodes.length === 0
-        ? "Dieser Schritt läuft außerhalb der Topologie."
-        : "";
-  }
-}
 
 /**
  * Player für die Simulation (FR-9, FR-10): übernimmt die gewählte Aktion aus
@@ -78,7 +62,8 @@ export function SimPlayer() {
   }, [pending, topology, catalog, begin]);
 
   useEffect(() => {
-    if (steps.length > 0) ref.current?.focus();
+    // Ein Szenario startet Abläufe von selbst, der Fokus bleibt auf seiner Karte
+    if (steps.length > 0 && !useScenario.getState().run) ref.current?.focus();
   }, [steps]);
 
   useEffect(() => {

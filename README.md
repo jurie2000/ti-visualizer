@@ -11,6 +11,7 @@ Der TI Visualizer ist ein Baukasten im Browser, mit dem du die deutsche **Telema
 - **Bauen:** Ziehe Geräte auf die Canvas und verbinde sie. Bei einer ungültigen Verbindung erklärt die App, warum sie nicht geht.
 - **Simulieren:** Verfolge Schritt für Schritt, wie zum Beispiel ein E-Rezept entsteht und in die TI gelangt.
 - **In 3D ansehen:** Drehe Gebäude, Stockwerke und Räume frei und verfolge die Kabel von Raum zu Raum.
+- **Szenarien erzählen:** Verbinde mehrere Aktionen zu einer Geschichte, etwa vom Rettungswagen bis zum Arztbrief, und spiele sie im Plan oder in 3D ab.
 - **Nachschlagen:** Das Lexikon erklärt jede Komponente und ihre typischen Störungen.
 - **Prüfen:** Die Sicherheitsprüfung zeigt Fehler im Aufbau und wie du sie behebst.
 - **Speichern:** Sichere deinen Aufbau als Datei und öffne ihn in jedem Browser wieder.

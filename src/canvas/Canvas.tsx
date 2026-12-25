@@ -44,6 +44,7 @@ import { ZoneTools } from "./ZoneTools";
 import { ZoneNode } from "./ZoneNode";
 import { FloorBar, FloorLinks } from "./Floors";
 import { GuideCard } from "./GuideCard";
+import { ScenarioCard } from "./ScenarioCard";
 import { SecurityBadge } from "./SecurityBadge";
 import { ZoomBar } from "./ZoomBar";
 import { SimPacket } from "./SimPacket";
@@ -480,6 +481,7 @@ export function Canvas() {
         )}
         <SecurityBadge />
         <GuideCard />
+        <ScenarioCard />
         {view.minimap && !space && (
           <MiniMap
             pannable

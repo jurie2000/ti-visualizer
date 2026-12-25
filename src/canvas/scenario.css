@@ -1,0 +1,144 @@
+/* Ergänzt die Karte (tutorial.css, guide.css) um Kapitel und Eingaben */
+.tiv-scenario {
+  scroll-padding: 48px 0 68px;
+}
+.tiv-scenario:focus {
+  outline: none;
+}
+.tiv-scenario .tiv-tutorial__head {
+  position: sticky;
+  top: -15px;
+  z-index: 1;
+  margin: -15px -17px 0;
+  padding: 11px 17px 5px;
+  background: var(--color-neutral-100);
+}
+.tiv-scenario .tiv-tutorial__nav {
+  position: sticky;
+  bottom: -16px;
+  z-index: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px -17px -16px;
+  padding: 10px 17px 14px;
+  background: var(--color-neutral-100);
+}
+.tiv-scenario .tiv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 9px;
+}
+.tiv-scenario__list {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tiv-scenario__list li {
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+.tiv-scenario__list li:has([aria-current], [aria-expanded="true"]) {
+  background: var(--color-bg);
+  border-color: var(--color-accent);
+}
+.tiv-scenario__list li > div:not(.tiv-scenario__row) {
+  padding: 0 10px 10px 44px;
+}
+.tiv-scenario__list li > .tiv-scenario__open {
+  display: grid;
+  gap: 8px;
+  padding-left: 10px;
+}
+.tiv-scenario__row {
+  display: flex;
+  align-items: center;
+}
+.tiv-scenario__list button:not(.tiv-tutorial__icon) {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 9px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.tiv-scenario__list button:not(.tiv-tutorial__icon):hover {
+  background: var(--color-neutral-200);
+}
+.tiv-scenario__list strong,
+.tiv-scenario__list small {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+.tiv-scenario__list small {
+  color: var(--color-neutral-700);
+}
+.tiv-scenario__list .tiv-tutorial__icon:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.tiv-scenario__no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background: var(--color-neutral-200);
+  border-radius: 999px;
+}
+.tiv-scenario__list [aria-current] .tiv-scenario__no {
+  color: var(--color-neutral-100);
+  background: var(--color-accent-700);
+}
+.tiv-scenario__list [data-done="true"] .tiv-scenario__no {
+  color: var(--tiv-ok-fg);
+  background: var(--tiv-ok-bg);
+}
+.tiv-scenario__edit {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tiv-scenario__edit h3 {
+  margin-bottom: 0;
+}
+.tiv-scenario__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tiv-scenario select {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: 999px;
+}
+.tiv-scenario__edit textarea {
+  height: 62px;
+}
+.tiv-scenario__edit .tiv-config__hint:empty {
+  display: none;
+}
+.tiv-scenario__action {
+  justify-self: start;
+}

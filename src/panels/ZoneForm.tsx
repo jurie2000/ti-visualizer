@@ -165,6 +165,13 @@ const KINDS = [
   ["gebaeude", KIND_NAME.gebaeude],
 ] as const;
 
+const FACILITIES = [
+  ["auto", "Automatisch"],
+  ["praxis", "Praxis"],
+  ["klinik", "Klinik"],
+  ["rechenzentrum", "Rechenzentrum"],
+] as const;
+
 const MOVES = [
   [false, "Nur Zone"],
   [true, "Zone mit Elementen"],
@@ -231,6 +238,17 @@ export function ZoneForm({ zone }: { zone: Zone }) {
             value={zone.kind ?? "zone"}
             onChange={(kind) => {
               setZone(zone.id, { kind });
+            }}
+          />
+        )}
+        {zone.kind === "gebaeude" && (
+          <Choice
+            legend="Gebäudeart in der 3D-Ansicht"
+            name={`zone-${zone.id}-facility`}
+            options={FACILITIES}
+            value={zone.facility ?? "auto"}
+            onChange={(facility) => {
+              setZone(zone.id, { facility });
             }}
           />
         )}

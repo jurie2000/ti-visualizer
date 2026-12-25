@@ -546,3 +546,128 @@ describe("[R-10] Gebäude in der 3D-Ansicht bewegen", () => {
     expect(free()).toBe(true);
   });
 });
+
+describe("[R-15] Häuser öffnen und schließen", () => {
+  const device = () => screen.queryByRole("button", { name: /^PC: / });
+  const one = (): Topology => {
+    const base = emptyTopology();
+    const house = (id: string, x: number): Topology["zones"] => [
+      {
+        id,
+        kind: "gebaeude",
+        label: `Haus ${id}`,
+        tone: "neutral",
+        area: { x, y: 0, w: 1200, h: 700 },
+      },
+      {
+        id: `${id}-eg`,
+        kind: "stockwerk",
+        level: 0,
+        tone: "neutral",
+        area: { x: x + 100, y: 100, w: 1000, h: 500 },
+      },
+    ];
+    return {
+      ...base,
+      zones: [...house("a", 0), ...house("b", 3000)],
+      nodes: [
+        { id: "pc", type: "pc", position: { x: 3500, y: 300 }, fault: false },
+      ],
+    };
+  };
+
+  it("anfangs ist das erste Haus offen, ein Klick auf Wand oder Dach öffnet und schließt", async () => {
+    const canvas = await open(one());
+    expect(device()).toBeNull();
+    const at = { ...onScreen(3600, 350), pointerId: 1 };
+    fireEvent.pointerDown(canvas, at);
+    fireEvent.pointerUp(canvas, at);
+    fireEvent.click(canvas, at);
+    await frames();
+    expect(device()).toBeInTheDocument();
+    expect(useUi.getState().selection).toEqual({ kind: "zone", id: "b" });
+    await press("Schließen");
+    expect(device()).toBeNull();
+    await press("Öffnen");
+    expect(device()).toBeInTheDocument();
+  });
+
+  it("alle auf einmal per Knopf; Gewähltes und Geräte der Simulation öffnen ihr Haus", async () => {
+    await open(one());
+    await press("Häuser öffnen");
+    expect(device()).toBeInTheDocument();
+    await press("Häuser schließen");
+    expect(device()).toBeNull();
+    act(() => {
+      useUi.getState().select({ kind: "node", id: "pc" });
+    });
+    await frames();
+    expect(device()).toBeInTheDocument();
+    act(() => {
+      useUi.getState().select(undefined);
+    });
+    await frames();
+    expect(device()).toBeNull();
+    act(() => {
+      useSim
+        .getState()
+        .begin("Test", "pc", [
+          { label: "", text: "", nodes: ["pc"], edges: [] },
+        ]);
+    });
+    await frames();
+    expect(device()).toBeInTheDocument();
+    act(() => {
+      useSim.getState().close();
+    });
+  });
+
+  it("die Stockwerke gleiten an ihren Platz, bei reduzierter Bewegung nicht", async () => {
+    useSettings.setState({ reduceMotion: false });
+    await open();
+    const top = () => {
+      let y = 0;
+      shot.scene.traverse((o) => {
+        if (o.userData["floor"]) y = Math.max(y, o.position.y);
+      });
+      return y;
+    };
+    const high = top();
+    fireEvent.click(screen.getByRole("button", { name: "Häuser schließen" }));
+    await act(() => new Promise((done) => setTimeout(done, 700)));
+    const low = top();
+    expect(low).toBeLessThan(high);
+    fireEvent.click(screen.getByRole("button", { name: "Häuser öffnen" }));
+    await act(() => new Promise((done) => setTimeout(done, 80)));
+    expect(top()).toBeLessThan(high);
+    await act(() => new Promise((done) => setTimeout(done, 700)));
+    expect(top()).toBeCloseTo(high);
+  });
+});
+
+it("[R-18] die Kulisse steht nur beim Abspielen und lässt sich abschalten", async () => {
+  await open();
+  const plants = () => {
+    let n = 0;
+    shot.scene.traverse((o) => {
+      if (o instanceof THREE.InstancedMesh) n++;
+    });
+    return n;
+  };
+  expect(plants()).toBe(0);
+  act(() => {
+    useSim
+      .getState()
+      .begin("Test", "x", [{ label: "", text: "", nodes: [], edges: [] }]);
+  });
+  await frames();
+  expect(plants()).toBeGreaterThan(0);
+  act(() => {
+    useUi.getState().setView({ scenery: false });
+  });
+  await frames();
+  expect(plants()).toBe(0);
+  act(() => {
+    useSim.getState().close();
+  });
+});

@@ -95,6 +95,26 @@ test.describe("space", { tag: "@space" }, () => {
     await laufeBisEnde(page);
   });
 
+  test("[R-15, R-18] Häuser schließen, Kulisse beim Abspielen (#472, #476)", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("#/presets");
+    await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
+    const names = page.getByRole("group", { name: "Elemente der 3D-Ansicht" });
+    const pc = names.getByRole("button", { name: /^PC: / });
+    await expect(pc.first()).toBeAttached();
+    await page.getByRole("button", { name: "Häuser schließen" }).click();
+    await expect(pc).toHaveCount(0);
+    await page.getByRole("button", { name: "Häuser öffnen" }).click();
+    await pc.first().press("Shift+F10");
+    await page.getByRole("menuitem", { name: /^E-Rezept ausstellen/ }).click();
+    await laufeBisEnde(page);
+    expect(errors).toEqual([]);
+  });
+
   test("[R-10] Haus B im MVZ ziehen, drehen und zurücknehmen", async ({
     page,
   }) => {

@@ -22,6 +22,7 @@ import {
   type AnyCard,
   type Edge,
   type Access,
+  type Facility,
   type Door,
   type Place,
   type Point,
@@ -96,6 +97,8 @@ interface TopologyState {
       access?: Access | "none";
       /** Platz eines Gebäudes in der 3D-Ansicht (R-10). */
       place?: Place;
+      /** Art eines Gebäudes (B-21), `auto` überlässt sie dem Vorschlag. */
+      facility?: Facility | "auto";
       /** Eigener Beschreibungstext (leer löscht ihn, dann gilt die Standardbeschreibung). */
       description?: string;
       /** Verschieben mit den Geräten in der Zone. */
@@ -394,6 +397,7 @@ export const useTopology = create<TopologyState>((set, get) => {
         door: oldDoor,
         access: oldAccess,
         place: oldPlace,
+        facility: oldFacility,
         ...rest
       } = zone;
       const newKind = patch.kind ?? oldKind;
@@ -410,6 +414,8 @@ export const useTopology = create<TopologyState>((set, get) => {
       const place = kind === "gebaeude" ? (patch.place ?? oldPlace) : undefined;
       if (place && !Zone.shape.place.safeParse(place).success)
         return fail("Der Platz liegt außerhalb der Fläche.");
+      const facility =
+        kind === "gebaeude" ? (patch.facility ?? oldFacility) : undefined;
       const access = patch.access ?? oldAccess ?? accessOf(floors);
       // Alle Stockwerke des Gebäudes haben denselben Weg, damit der Turm durchgeht (B-15)
       const sameBuilding = new Set([id, ...floors.map((f) => f.id)]);
@@ -448,6 +454,7 @@ export const useTopology = create<TopologyState>((set, get) => {
                   ...(place && (place.dx || place.dy || place.turn)
                     ? { place }
                     : {}),
+                  ...(facility && facility !== "auto" && { facility }),
                   ...((withContents ?? oldWith ?? (kind && true)) !==
                     undefined && {
                     withContents: withContents ?? oldWith ?? true,

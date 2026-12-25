@@ -30,7 +30,15 @@ const topology: Topology = {
   ],
 };
 const labels = (weight: (id: string) => number = () => 1) =>
-  labelsOf(topology, loadCatalog(), spaceOf(topology.zones, 300), weight, true);
+  labelsOf(
+    topology,
+    loadCatalog(),
+    spaceOf(topology.zones, 300),
+    weight,
+    true,
+    () => undefined,
+    new Map(),
+  );
 const camera = (x: number, z: number) => {
   const c = new THREE.PerspectiveCamera(28, 1.5, 20, 60_000);
   c.position.set(x, 2000, z);

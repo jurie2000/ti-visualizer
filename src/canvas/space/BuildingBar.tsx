@@ -8,12 +8,17 @@ export const AT_PLAN: Place = { dx: 0, dy: 0, turn: 0 };
 export function BuildingBar({
   building,
   clash,
+  closed,
+  onToggle,
   onPreview,
   onPlace,
 }: {
   building: Zone;
   /** Steht in der Vorschau in einem anderen Gebäude (R-11). */
   clash: boolean;
+  /** Von außen zu sehen, ohne Einblick (R-15). */
+  closed: boolean;
+  onToggle: () => void;
   /** Vorschau während des Ziehens am Regler. */
   onPreview: (place: Place) => void;
   /** Übernimmt den Platz als einen Rückgängig-Schritt. */
@@ -60,6 +65,7 @@ export function BuildingBar({
         />
         {turn}°
       </label>
+      <Button onClick={onToggle}>{closed ? "Öffnen" : "Schließen"}</Button>
       <Button
         disabled={!place.dx && !place.dy && !place.turn}
         onClick={() => {

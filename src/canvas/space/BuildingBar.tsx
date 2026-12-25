@@ -17,10 +17,12 @@ export function BuildingBar({
   onPlace: (place: Place) => void;
 }) {
   const place = building.place ?? AT_PLAN;
-  const [turning, setTurning] = useState(false);
+  // Stand des Reglers beim Ziehen: -180 und 180 Grad sind derselbe Platz, der Griff bliebe sonst nicht liegen
+  const [turning, setTurning] = useState<number>();
+  const turn = turning ?? (place.turn > 180 ? place.turn - 360 : place.turn);
   const done = () => {
-    if (turning) onPlace(place);
-    setTurning(false);
+    if (turning !== undefined) onPlace(place);
+    setTurning(undefined);
   };
   return (
     <div
@@ -34,20 +36,22 @@ export function BuildingBar({
         Drehen
         <input
           type="range"
-          min={0}
-          max={355}
+          min={-180}
+          max={180}
           step={5}
-          value={place.turn}
-          aria-valuetext={`${String(place.turn)} Grad`}
+          value={turn}
+          aria-valuetext={`${String(turn)} Grad`}
           onChange={(e) => {
-            setTurning(true);
-            onPreview({ ...place, turn: Number(e.target.value) });
+            const to = Number(e.target.value);
+            setTurning(to);
+            // Die Datei kennt nur 0 bis 359 Grad
+            onPreview({ ...place, turn: (to + 360) % 360 });
           }}
           onPointerUp={done}
           onKeyUp={done}
           onBlur={done}
         />
-        {place.turn}°
+        {turn}°
       </label>
       <Button
         disabled={!place.dx && !place.dy && !place.turn}

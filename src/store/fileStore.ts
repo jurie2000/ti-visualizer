@@ -83,14 +83,12 @@ const slug = (name: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
-/** Dateiname-Vorschlag aus dem Topologienamen, immer mit `.tiv.json`. */
-export const suggestFileName = (t: Topology) =>
-  `${slug(t.name) || "topologie"}${FILE_EXTENSION}`;
+/** Dateiname-Vorschlag aus dem Topologienamen, ohne Angabe mit `.tiv.json`. */
+export const suggestFileName = (t: Topology, ending = FILE_EXTENSION) =>
+  `${slug(t.name) || "topologie"}${ending}`;
 
-function download(text: string, fileName: string) {
-  const url = URL.createObjectURL(
-    new Blob([text], { type: "application/json" }),
-  );
+export function download(content: Blob, fileName: string) {
+  const url = URL.createObjectURL(content);
   const a = document.createElement("a");
   a.href = url;
   a.download = fileName;
@@ -123,7 +121,7 @@ export async function saveToFile(): Promise<boolean> {
     .showSaveFilePicker;
   if (!picker) {
     const name = suggestFileName(topology);
-    download(text, name);
+    download(new Blob([text], { type: "application/json" }), name);
     useFile.getState().markSaved(topology, name);
     return true;
   }

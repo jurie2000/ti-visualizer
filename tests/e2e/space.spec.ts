@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 async function laufeBisEnde(page: Page) {
@@ -33,6 +34,24 @@ test.describe("space", { tag: "@space" }, () => {
     await expect(scene).toHaveCount(0);
     await expect(page.locator(".react-flow__node").first()).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test("[R-13] speichert die Ansicht als PNG in doppelter Auflösung (#463)", async ({
+    page,
+  }) => {
+    await page.goto("#/presets");
+    await page.getByRole("button", { name: /^MVZ Stadtmitte/ }).click();
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
+    const scene = page.getByRole("img", { name: /^3D-Ansicht/ });
+    await expect(scene).toBeVisible();
+    const saved = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Als Bild speichern" }).click();
+    const file = await saved;
+    expect(file.suggestedFilename()).toMatch(/-3d\.png$/);
+    const png = await readFile(await file.path());
+    const box = await scene.boundingBox();
+    // Breite im Kopf der Datei
+    expect(png.readUInt32BE(16)).toBe(Math.round((box?.width ?? 0) * 2));
   });
 
   test("[R-7, R-8] Name wählt ein Gerät und öffnet Details und Menü", async ({

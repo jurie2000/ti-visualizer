@@ -1,6 +1,7 @@
 import { Panel } from "@xyflow/react";
 import {
   AlertTriangle,
+  ImageDown,
   Minus,
   Plus,
   RotateCcw,
@@ -30,6 +31,8 @@ import {
 import { containedNodes, containedZones } from "../../engine/zones";
 import type { Place } from "../../schema";
 import {
+  download,
+  suggestFileName,
   useCatalog,
   useSettings,
   simLocked,
@@ -39,6 +42,7 @@ import {
   useUi,
 } from "../../store";
 import { Button } from "../../ui/Button";
+import { useToast } from "../../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
 import { AT_PLAN, BuildingBar } from "./BuildingBar";
 import { buildSpace, SLAB } from "./build";
@@ -46,6 +50,7 @@ import { buildCables, cableRoutes } from "./cables";
 import { fitBoxes, freeArea } from "./frame";
 import { isPicked, labelsOf, placeLabels } from "./labels";
 import { mark } from "./mark";
+import { pictureOf } from "./picture";
 import { SpacePacket } from "./SpacePacket";
 import "./space.css";
 
@@ -668,6 +673,31 @@ export default function SpaceView({
     steered.current = true;
     fly({ around: angle() + angleBy });
   };
+  const toast = useToast();
+  const savePicture = async () => {
+    const s = stage.current;
+    if (!s) return;
+    const { gl, scene, camera } = s;
+    const shown = [...names.current.values()];
+    if (packet.current) shown.push(packet.current.el);
+    try {
+      const picture = await pictureOf(gl.domElement, shown, (scale) => {
+        const before = gl.getPixelRatio();
+        gl.setPixelRatio(scale);
+        gl.render(scene, camera);
+        // Erst das nächste Bild stellt die Auflösung zurück, sonst wäre dieses leer
+        requestAnimationFrame(() => {
+          gl.setPixelRatio(before);
+          gl.render(scene, camera);
+        });
+      });
+      const name = suggestFileName(stored, "-3d.png");
+      download(picture, name);
+      toast.show(`Bild gespeichert: ${name}`, "done");
+    } catch {
+      toast.show("Das Bild ließ sich nicht speichern.", "error");
+    }
+  };
   const nearer = (factor: number) => {
     const s = stage.current;
     if (!s) return;
@@ -845,6 +875,12 @@ export default function SpaceView({
           >
             Von oben
           </Button>
+          <Round
+            name="Als Bild speichern"
+            Icon={ImageDown}
+            disabled={failed}
+            onClick={() => void savePicture()}
+          />
           <Button
             className="tiv-zoom__fit"
             onClick={() => {

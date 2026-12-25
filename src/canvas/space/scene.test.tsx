@@ -39,6 +39,9 @@ vi.mock("three", async (original) => ({
       this.domElement = canvas;
     }
     setPixelRatio() {}
+    getPixelRatio() {
+      return 1;
+    }
     setSize() {}
     dispose() {}
     render(scene: THREE.Scene, camera: THREE.Camera) {
@@ -310,6 +313,51 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
       useUi.setState({ guide: undefined });
     });
   });
+});
+
+it("[R-13] speichert die Ansicht samt Namen als Bild (#463)", async () => {
+  await open();
+  const texts: string[] = [];
+  const own: Record<string, unknown> = {
+    fillText: (text: string) => texts.push(text),
+    measureText: () => ({ width: 10 }),
+  };
+  const pen = new Proxy(own, {
+    get: (known, key: string) => known[key] ?? (() => undefined),
+  });
+  const context = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
+  context.mockReturnValue(pen as never);
+  const blob = new Blob(["x"], { type: "image/png" });
+  const toBlob = vi
+    .spyOn(HTMLCanvasElement.prototype, "toBlob")
+    .mockImplementation((done) => {
+      done(blob);
+    });
+  HTMLImageElement.prototype.decode = () => Promise.resolve();
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, 50, 20),
+  );
+  const createUrl = vi.fn(() => "blob:x");
+  URL.createObjectURL = createUrl;
+  URL.revokeObjectURL = vi.fn();
+  const saved: string[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push(this.download);
+  });
+  await press("Als Bild speichern");
+  expect(saved).toEqual([expect.stringMatching(/-3d\.png$/)]);
+  expect(createUrl).toHaveBeenCalledWith(blob);
+  expect(texts).toContain("EG");
+  toBlob.mockImplementation((done) => {
+    done(null);
+  });
+  await press("Als Bild speichern");
+  expect(
+    screen.getByText("Das Bild ließ sich nicht speichern."),
+  ).toBeInTheDocument();
+  expect(saved).toHaveLength(1);
 });
 
 it("[R-9] die Kamera folgt der Teilstrecke, bis man selbst dreht (#462)", async () => {

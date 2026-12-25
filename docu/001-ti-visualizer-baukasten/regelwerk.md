@@ -1434,7 +1434,7 @@ Neu 2026-12-24. Eine Zone kann ein Raum, ein Stockwerk oder ein Gebäude sein. A
 | ID | Regel |
 |---|---|
 | B-1 | Eine Zone hat optional die Art `raum` oder `stockwerk`. Die Leiste „Zone zeichnen“ bietet beide an, im Detailpanel lässt sich die Art ändern. Räume haben Wände und eine Tür, Stockwerke tragen ihren Namen links neben der Fläche. Beide sind rechteckig. |
-| B-2 | Ein Stockwerk hat eine Ebene von -9 bis 99, 0 ist das Erdgeschoss. Ein neues Stockwerk kommt über das höchste seines Gebäudes (B-17), das erste ist das Erdgeschoss. Ohne eigenen Namen heißt es nach seiner Ebene (EG, 1. OG, UG). |
+| B-2 | Ein Stockwerk hat eine Ebene von -9 bis 99, 0 ist das Erdgeschoss. Ein neues Stockwerk kommt über das höchste seines Gebäudes (B-17), unterhalb des untersten gezeichnet bekommt es die nächsttiefere Ebene. Das erste ist das Erdgeschoss. Ohne eigenen Namen heißt es nach seiner Ebene (EG, 1. OG, UG). |
 | B-3 | Ein Raum gehört zu dem Stockwerk, in dem seine Mitte liegt, ein Gerät ebenso (wie FR-15). Neue Räume und Stockwerke nehmen ihren Inhalt beim Verschieben mit. |
 | B-4 | Am unteren Rand eines Stockwerks liegt der Flur (zwischen zwei Raumreihen nach B-20), am rechten der Steigschacht. Verbindungen zwischen Räumen laufen durch den Flur, Verbindungen zwischen Stockwerken zusätzlich durch den Schacht. Eigene Gelenkpunkte (L-3) haben Vorrang, Funk läuft direkt, ebenso Verbindungen aus Stockwerken hinaus, die zu keinem gezeichneten Gebäude gehören (sonst B-19). |
 | B-5 | `kind` und `level` sind optionale Felder, `schemaVersion` bleibt 1. Ältere Dateien sehen unverändert aus. |

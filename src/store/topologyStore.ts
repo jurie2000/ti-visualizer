@@ -152,9 +152,15 @@ const withoutNodes = (t: Topology, gone: ReadonlySet<string>): Topology => ({
 const accessOf = (floors: readonly Zone[]) =>
   floors.find((z) => z.access)?.access;
 
-/** Ein neues Stockwerk kommt oben auf sein Gebäude, das erste ist das Erdgeschoss (B-2, B-17). */
-const nextLevel = (floors: readonly Zone[]) =>
-  Math.min(99, Math.max(-1, ...floors.map((z) => z.level ?? 0)) + 1);
+/** Ein neues Stockwerk kommt oben auf sein Gebäude, unter dem untersten gezeichnet darunter, das erste ist das Erdgeschoss (B-2, B-17). */
+const nextLevel = (area: Rect, floors: readonly Zone[]) => {
+  const levels = floors.map((z) => z.level ?? 0);
+  const min = Math.min(...levels);
+  const lowest = floors.find((z) => (z.level ?? 0) === min);
+  const below =
+    lowest && area.y + area.h / 2 > lowest.area.y + lowest.area.h && min > -9;
+  return below ? min - 1 : Math.min(99, Math.max(-1, ...levels) + 1);
+};
 
 /** Vorgabe für den Namen eines Gebäudes, damit die Leiste mehrere unterscheidet. */
 const buildingName = (zones: readonly Zone[]) =>
@@ -309,7 +315,7 @@ export const useTopology = create<TopologyState>((set, get) => {
       const kind = ZoneKind.safeParse(tool).data;
       const shape = kind ? undefined : (tool as ZoneShape | undefined);
       const floors = floorsWith(area, t.zones);
-      const level = kind === "stockwerk" ? nextLevel(floors) : undefined;
+      const level = kind === "stockwerk" ? nextLevel(area, floors) : undefined;
       const access = kind === "stockwerk" ? accessOf(floors) : undefined;
       const name =
         label ??
@@ -396,7 +402,7 @@ export const useTopology = create<TopologyState>((set, get) => {
       const floors = floorsWith(zone.area, t.zones);
       const level =
         kind === "stockwerk"
-          ? (patch.level ?? oldLevel ?? nextLevel(floors))
+          ? (patch.level ?? oldLevel ?? nextLevel(zone.area, floors))
           : undefined;
       if (level !== undefined && !Zone.shape.level.safeParse(level).success)
         return fail("Die Ebene muss eine ganze Zahl von -9 bis 99 sein.");

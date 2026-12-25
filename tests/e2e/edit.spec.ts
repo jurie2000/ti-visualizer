@@ -51,8 +51,8 @@ test.describe("edit Sortieren", { tag: "@edit" }, () => {
     ["Arztpraxis", /^Arztpraxis Dr/],
     ["Apotheke", /^Apotheke am/],
     ["Reha-Klinik", /^Reha/],
-    // Die Krankenhäuser haben Räume, dort ist „Sortieren“ gesperrt (B-6)
-    ["MVZ", /^MVZ/],
+    // Krankenhäuser und MVZ haben Räume, dort ist „Sortieren“ gesperrt (B-6)
+    ["Hebamme und Krankenhaus", /^KIM: Hebamme/],
   ] as const) {
     for (const modus of ["Einfach", "Erweitert"]) {
       test(`T-720a Sortieren ohne Überlappung, mindestens 16 px Abstand: ${preset}, ${modus}`, async ({

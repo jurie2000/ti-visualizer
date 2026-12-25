@@ -2,7 +2,8 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Info } from "lucide-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useSettings } from "../store";
+import { IDLE } from "../engine/simulation";
+import { useSettings, useSim } from "../store";
 import { SidePanel } from "./SidePanel";
 
 const onClick = vi.fn();
@@ -114,6 +115,28 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     fireEvent.click(screen.getByRole("button", { name: /anheften$/ }));
     expect(useSettings.getState().pinnedPanels).toEqual([]);
     expect(wrap()).toHaveAttribute("data-open", "false");
+  });
+
+  it("#446: der Start der Simulation schließt es, angeheftet bleibt es offen", () => {
+    const start = () => {
+      act(() => {
+        useSim.setState({ sim: IDLE });
+        useSim.setState({ sim: { ...IDLE, status: "running" } });
+      });
+    };
+    render(view({ id: "pc1" }));
+    wait(150);
+    expect(wrap()).toHaveAttribute("data-open", "true");
+    start();
+    expect(wrap()).toHaveAttribute("data-open", "false");
+    act(() => {
+      useSettings.setState({ pinnedPanels: ["detail"] });
+    });
+    start();
+    expect(wrap()).toHaveAttribute("data-open", "true");
+    act(() => {
+      useSim.setState({ sim: IDLE });
+    });
   });
 
   it("Anheften kommt aus den Einstellungen zurück", () => {

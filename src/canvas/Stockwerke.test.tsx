@@ -430,7 +430,7 @@ describe("Mehrere Gebäude (B-18, B-19)", () => {
   it("[B-18] ein einzelnes Gebäude ändert die Leiste nicht", () => {
     render(<Canvas />, { wrapper });
     expect(screen.queryByRole("group", { name: "Gebäude" })).toBeNull();
-    expect(names("Stockwerke")).toEqual(["Alle", "1. OG", "EG"]);
+    expect(names("Stockwerke")).toEqual(["Alle", "EG", "UG"]);
   });
 
   it("[B-18] erst das Gebäude, dann seine Stockwerke", () => {
@@ -445,7 +445,7 @@ describe("Mehrere Gebäude (B-18, B-19)", () => {
     expect(names("Gebäude")).toEqual(["Alle", "Gebäude 1", "Gebäude 2"]);
     expect(screen.queryByRole("group", { name: "Stockwerke" })).toBeNull();
     pick("Gebäude 1");
-    expect(names("Stockwerke")).toEqual(["Alle", "1. OG", "EG"]);
+    expect(names("Stockwerke")).toEqual(["Alle", "EG", "UG"]);
     expect(shownDevices()).toEqual([a]);
     // Auswahl anderswo holt das andere Gebäude, danach alles
     act(() => {

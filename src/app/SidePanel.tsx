@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { useSettings } from "../store";
+import { simLocked, useSettings, useSim } from "../store";
 
 export interface RailItem {
   label: string;
@@ -133,6 +133,17 @@ export function SidePanel({
       document.removeEventListener("pointerdown", down);
     };
   }, []);
+
+  // Der Ablauf der Simulation liegt unter dem Panel, sein Ende wäre verdeckt (#446)
+  useEffect(
+    () =>
+      useSim.subscribe((s, prev) => {
+        if (!simLocked(s.sim) || simLocked(prev.sim)) return;
+        window.clearTimeout(timer.current);
+        setShown(false);
+      }),
+    [],
+  );
 
   const togglePin = () => {
     const set = useSettings.getState().set;

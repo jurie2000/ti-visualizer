@@ -14,7 +14,14 @@ import { ImpressumDialog } from "../dialogs/ImpressumDialog";
 import { DetailPanel } from "../panels/DetailPanel";
 import { PalettePanel, usePaletteRail } from "../panels/PalettePanel";
 import { TutorialCard } from "../panels/TutorialCard";
-import { initAutosave, useOpen, useSettings, useUi } from "../store";
+import {
+  initAutosave,
+  simLocked,
+  useOpen,
+  useSettings,
+  useSim,
+  useUi,
+} from "../store";
 import { Button } from "../ui/Button";
 import { ToastProvider } from "../ui/Toast";
 import { EditShortcuts } from "./EditShortcuts";
@@ -55,6 +62,14 @@ export function App() {
     if (overlay)
       document.querySelector<HTMLElement>(`.tiv-${overlay}`)?.focus();
   }, [overlay]);
+  // Beim Start der Simulation gibt auch die Überlagerung den Ablauf frei (#446)
+  useEffect(
+    () =>
+      useSim.subscribe((s, prev) => {
+        if (simLocked(s.sim) && !simLocked(prev.sim)) setOverlay(null);
+      }),
+    [],
+  );
   useEffect(() => {
     if (!overlay) return;
     const onKey = (e: KeyboardEvent) => {

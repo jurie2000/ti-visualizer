@@ -260,6 +260,21 @@
   /* Einklappen erst nach 0,6 s, damit die Leiste beim Wegzeigen nicht sofort verschwindet (#182) */
   transition: display 0s linear 3s allow-discrete;
 }
+/* Werkzeuge als Spalte unter dem Titel: er bleibt beim Aufklappen unter der Maus, die Gebäudeauswahl daneben frei (#434) */
+.tiv-drawbar--zone .tiv-drawbar__bar {
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 22px;
+}
+.tiv-drawbar__tools {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tiv-drawbar--zone .tiv-drawbar__hint {
+  max-width: 130px;
+  white-space: normal;
+}
 /* Sicherheits-Knopf teilt sich die Ecke: unter die Zonenleiste */
 .tiv-security {
   margin-top: 70px;

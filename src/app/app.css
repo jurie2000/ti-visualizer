@@ -1499,17 +1499,14 @@ a.tiv-btn {
   padding: 0 20px 20px;
 }
 @media (min-width: 1101px) {
-  /* Rechts 400 px frei (Schiene und Detailpanel): nicht abdunkeln, Dialog daneben mittig */
+  /* Rechts 400 px (Schiene und Detailpanel): Dialog daneben mittig */
   .tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) {
     inset-inline-end: 400px;
   }
-  .tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg))::backdrop {
-    background: linear-gradient(
-      to right,
-      rgb(32 30 29 / 38%) calc(100% - 400px),
-      transparent calc(100% - 400px)
-    );
-  }
+}
+/* Auch das Panel abdunkeln, es ist hinter dem Dialog nicht bedienbar (#436) */
+.tiv-dialog:has(.tiv-plug)::backdrop {
+  background: rgb(32 30 29 / 38%);
 }
 /* Sicherheitsprüfung: volle Breite neben dem Detailpanel, Hintergrund nicht abdunkeln */
 .tiv-dialog:has(.tiv-secdlg) {

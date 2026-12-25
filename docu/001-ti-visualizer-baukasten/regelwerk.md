@@ -259,7 +259,9 @@ Abschnitt 5.
   (Software ↔ Konnektor, Software ↔ KIM-Clientmodul, Software ↔ mobiles KT,
   RIS/LIS ↔ KIS). (Vereinfachung)
 - **A-3** Modus Einfach: Das System wählt das erste freie, verträgliche
-  Anschlusspaar. Modus Erweitert: Der Nutzer wählt. (Mockup)
+  Anschlusspaar. Modus Erweitert: Der Nutzer wählt. Passt auf beiden Seiten
+  nur ein freier Anschluss, entsteht die Verbindung ohne Nachfrage. (Mockup,
+  Issue #438)
 - **A-4** Läuft eine Verbindung über `wifi`, ist sie eine
   WLAN-Verbindung. (Mockup)
 - **A-5** Jede erlaubte Verbindung aus 4.2 und jede Kante der Presets

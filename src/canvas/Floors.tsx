@@ -94,9 +94,11 @@ export function FloorBar() {
   // Ein gewählter Raum verschwindet beim Wechsel nach Einfach, Entf dürfte ihn sonst ungesehen löschen
   const mode = useSettings((s) => s.mode);
   useEffect(() => {
-    const { selection, select } = useUi.getState();
+    const { selection, select, setView } = useUi.getState();
+    if (mode !== "simple") return;
+    // Die 3D-Ansicht gibt es nur in Erweitert (R-1)
+    setView({ space: false });
     if (
-      mode === "simple" &&
       selection?.kind === "zone" &&
       !shownTopology().zones.some((z) => z.id === selection.id)
     )

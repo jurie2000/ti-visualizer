@@ -354,6 +354,21 @@ describe("Nur im Modus Erweitert (B-16)", () => {
     });
   });
 
+  it("[R-1] die 3D-Ansicht gibt es nur in Erweitert, der Wechsel nach Einfach führt zum Plan (#471)", async () => {
+    render(<Canvas />, { wrapper });
+    expect(
+      screen.getByRole("button", { name: "3D-Ansicht" }),
+    ).toBeInTheDocument();
+    act(() => {
+      useUi.getState().setView({ space: true });
+    });
+    setMode("simple");
+    await waitFor(() => {
+      expect(useUi.getState().view.space).toBe(false);
+    });
+    expect(screen.queryByRole("button", { name: "3D-Ansicht" })).toBeNull();
+  });
+
   it("[B-16] einfache Zonen bleiben in Einfach sichtbar", () => {
     useTopology.getState().reset(preset("uniklinik"));
     setMode("simple");

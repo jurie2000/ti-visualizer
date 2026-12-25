@@ -1,7 +1,7 @@
 import { Panel, useReactFlow, useViewportStore } from "@xyflow/react";
 import { Box, LayoutGrid, Minus, Plus } from "lucide-react";
 import { arrange } from "../engine/layout";
-import { useCatalog, useTopology, useUi } from "../store";
+import { useCatalog, useSettings, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { NODE_SIZE } from "./deviceStyle";
 import { useEditLocked, useFit } from "./fit";
@@ -15,6 +15,7 @@ export function ZoomBar() {
   const fit = useFit();
   // „Sortieren“ kennt keine Räume und würde das Gebäude auflösen (B-6)
   const built = useTopology((s) => s.topology.zones.some((z) => z.kind));
+  const advanced = useSettings((s) => s.mode) === "advanced";
   return (
     <Panel position="bottom-left" className="tiv-zoom">
       <div role="group" aria-label="Ansicht" className="tiv-zoom__bar">
@@ -74,15 +75,17 @@ export function ZoomBar() {
           <LayoutGrid size={15} aria-hidden="true" />
           Sortieren
         </Button>
-        <Button
-          className="tiv-zoom__fit"
-          onClick={() => {
-            useUi.getState().setView({ space: true });
-          }}
-        >
-          <Box size={15} aria-hidden="true" />
-          3D-Ansicht
-        </Button>
+        {advanced && (
+          <Button
+            className="tiv-zoom__fit"
+            onClick={() => {
+              useUi.getState().setView({ space: true });
+            }}
+          >
+            <Box size={15} aria-hidden="true" />
+            3D-Ansicht
+          </Button>
+        )}
       </div>
     </Panel>
   );

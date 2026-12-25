@@ -47,6 +47,29 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await expect(page.getByRole("button", { name: "Details" })).toBeFocused();
   });
 
+  test("Aktionsfenster liegt über dem Detailpanel (#425)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("./");
+    await preset(page);
+    const pc = page.locator('.react-flow__node[data-id="pc1"]');
+    await pc.press("Enter");
+    await expect(
+      page.getByRole("complementary", { name: "Detailpanel" }),
+    ).toBeVisible();
+    await pc.press("Shift+F10");
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    const oben = await menu.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const treffer = document.elementFromPoint(
+        r.right - 20,
+        r.top + r.height / 2,
+      );
+      return el.contains(treffer);
+    });
+    expect(oben).toBe(true);
+  });
+
   test("Kopfleiste 1024 px: Knöpfe erreichbar, kein Seitenscroll", async ({
     page,
   }) => {

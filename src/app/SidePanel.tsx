@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type DragEvent as ReactDragEvent,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -78,6 +79,8 @@ export function SidePanel({
 }: Props) {
   const pinned = useSettings((s) => s.pinnedPanels.includes(id));
   const [shown, setShown] = useState(false);
+  // Ein daraus gezogenes Gerät hat das Panel verlassen: die Fläche darunter ist frei (#442)
+  const [away, setAway] = useState(false);
   const timer = useRef<number>(undefined);
   const hovering = useRef(false);
   const skipFocus = useRef(false);
@@ -151,7 +154,27 @@ export function SidePanel({
     skipFocus.current = false;
   };
 
-  const open = pinned || shown || !!hold;
+  const onDragStart = (e: ReactDragEvent) => {
+    const root = e.currentTarget;
+    // `dragleave` nennt nicht in jedem Browser das nächste Element, `dragover` schon
+    const over = (o: DragEvent) => {
+      if (!root.contains(o.target as Node)) setAway(true);
+    };
+    window.addEventListener("dragover", over);
+    window.addEventListener(
+      "dragend",
+      (end) => {
+        window.removeEventListener("dragover", over);
+        setAway(false);
+        if (end.dataTransfer?.dropEffect === "none") return;
+        window.clearTimeout(timer.current);
+        setShown(false);
+      },
+      { once: true },
+    );
+  };
+
+  const open = pinned || (shown && !away) || !!hold;
   return (
     <div
       role="presentation"
@@ -177,6 +200,7 @@ export function SidePanel({
           schedule(false, CLOSE_MS);
       }}
       onKeyDown={onKeyDown}
+      onDragStart={onDragStart}
     >
       <div
         ref={railRef}

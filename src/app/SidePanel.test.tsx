@@ -61,6 +61,29 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     expect(wrap()).toHaveAttribute("data-open", "false");
   });
 
+  it("#442: gibt beim Ziehen nach draußen die Fläche frei, nach einem Abbruch ist es wieder da", () => {
+    render(view(undefined));
+    const item = screen.getByRole("button", { name: "Inhalt" });
+    const ends = (dropEffect: string) => {
+      fireEvent.focus(item);
+      fireEvent.dragStart(item);
+      fireEvent.dragOver(item);
+      expect(wrap()).toHaveAttribute("data-open", "true");
+      fireEvent.dragOver(document.body);
+      expect(wrap()).toHaveAttribute("data-open", "false");
+      fireEvent.dragEnd(item, { dataTransfer: { dropEffect } });
+      return wrap().dataset["open"];
+    };
+    expect(ends("none")).toBe("true");
+    expect(ends("copy")).toBe("false");
+    act(() => {
+      useSettings.setState({ pinnedPanels: ["detail"] });
+    });
+    fireEvent.dragStart(item);
+    fireEvent.dragOver(document.body);
+    expect(wrap()).toHaveAttribute("data-open", "true");
+  });
+
   it("öffnet nicht, solange die Maustaste gedrückt ist (Ziehen, Verbinden)", () => {
     render(view());
     fireEvent.pointerDown(document.body);

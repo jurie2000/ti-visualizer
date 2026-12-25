@@ -38,6 +38,8 @@ vi.mock("three", async (original) => ({
   },
 }));
 
+// Der Aufbau samt Szene braucht in der CI ein Mehrfaches der lokalen Zeit
+vi.setConfig({ testTimeout: 20_000 });
 const [W, H] = [1200, 800];
 beforeAll(async () => {
   await import("./SpaceView");
@@ -60,8 +62,8 @@ beforeEach(() => {
     selection: undefined,
     view: { ...DEFAULT_VIEW, space: true },
   });
-  const klinikum = loadCatalog().presets.find((p) => p.id === "klinikum");
-  if (klinikum) useTopology.getState().reset(klinikum.topology);
+  const haus = loadCatalog().presets.find((p) => p.id === "krankenhaus");
+  if (haus) useTopology.getState().reset(haus.topology);
 });
 afterEach(() => {
   vi.restoreAllMocks();

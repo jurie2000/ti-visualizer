@@ -443,13 +443,17 @@ export default function SpaceView({
     [reduceMotion],
   );
 
-  /** Alles Kräftige einpassen. */
-  const overview = useCallback(
-    (view: { around?: number; down?: number } = {}) => {
+  /** Passt die Elemente ein, die `shown` nennt. */
+  const fit = useCallback(
+    (
+      shown: (id: string) => boolean,
+      closest: number,
+      view: { around?: number; down?: number } = {},
+    ) => {
       const s = stage.current;
       if (!s || !built.current) return;
       const boxes = built.current.children
-        .filter((o) => chosen(String(o.userData["id"])) === 1)
+        .filter((o) => shown(String(o.userData["id"])))
         .map((o) => new THREE.Box3().setFromObject(o))
         .filter((b) => !b.isEmpty());
       const free = freeArea(s.gl.domElement);
@@ -473,11 +477,21 @@ export default function SpaceView({
       fly({
         ...to,
         target,
-        distance: Math.max(900, distance),
+        distance: Math.max(closest, distance),
         middle: free,
       });
     },
-    [fly, chosen],
+    [fly],
+  );
+  /** Wer selbst dreht oder zoomt, behält die Kamera bis zur „Übersicht“ oder zum Ende der Simulation (R-9). */
+  const steered = useRef(false);
+  /** Alles Kräftige einpassen. */
+  const overview = useCallback(
+    (view?: { around?: number; down?: number }) => {
+      steered.current = false;
+      fit((id) => chosen(id) === 1, 900, view);
+    },
+    [fit, chosen],
   );
 
   useEffect(() => {
@@ -495,7 +509,18 @@ export default function SpaceView({
     const stopFlight = () => {
       cancelAnimationFrame(flight.current);
     };
-    s.controls.addEventListener("start", stopFlight);
+    // Ein Klick ohne Bewegung übernimmt die Kamera nicht
+    let before = { at: s.camera.position.clone(), steered: false };
+    const grab = () => {
+      stopFlight();
+      before = { at: s.camera.position.clone(), steered: steered.current };
+      steered.current = true;
+    };
+    const letGo = () => {
+      if (before.at.equals(s.camera.position)) steered.current = before.steered;
+    };
+    s.controls.addEventListener("start", grab);
+    s.controls.addEventListener("end", letGo);
     const size = new ResizeObserver(() => {
       const { clientWidth: w, clientHeight: h } = el;
       if (!w || !h) return;
@@ -620,9 +645,33 @@ export default function SpaceView({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nicht bei jeder Änderung der Topologie
   }, [floor]);
 
+  // Die Kamera zeigt Absender und Empfänger der Teilstrecke, am Ende wieder alles (R-9)
+  const followed = useRef(false);
+  const ended = useSim(({ sim }) => sim.status === "done");
+  useEffect(() => {
+    const cable = ended ? undefined : lit?.edges[hop];
+    if (reduceMotion || (!cable && !followed.current)) return;
+    if (cable) {
+      followed.current = true;
+      if (steered.current) return;
+      const ends = [lit?.nodes[hop], lit?.nodes[hop + 1], cable];
+      fit((id) => ends.includes(id), 1600);
+    } else if (ended || !lit) {
+      followed.current = false;
+      if (!steered.current) overview();
+      steered.current = false;
+    }
+    // Nach dem Einpassen des Stockwerks, sonst gewänne dessen Flug
+  }, [lit, hop, floor, ended, reduceMotion, fit, overview]);
+
+  const turnBy = (angleBy: number) => {
+    steered.current = true;
+    fly({ around: angle() + angleBy });
+  };
   const nearer = (factor: number) => {
     const s = stage.current;
     if (!s) return;
+    steered.current = true;
     const now = s.controls.getDistance();
     fly({ distance: THREE.MathUtils.clamp(now * factor, 300, 30_000) });
   };
@@ -751,7 +800,7 @@ export default function SpaceView({
             Icon={RotateCcw}
             disabled={failed}
             onClick={() => {
-              fly({ around: angle() - Math.PI / 4 });
+              turnBy(-Math.PI / 4);
             }}
           />
           <Round
@@ -759,7 +808,7 @@ export default function SpaceView({
             Icon={RotateCw}
             disabled={failed}
             onClick={() => {
-              fly({ around: angle() + Math.PI / 4 });
+              turnBy(Math.PI / 4);
             }}
           />
           <Round

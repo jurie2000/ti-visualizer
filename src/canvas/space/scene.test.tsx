@@ -312,6 +312,61 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
   });
 });
 
+it("[R-9] die Kamera folgt der Teilstrecke, bis man selbst dreht (#462)", async () => {
+  await open();
+  const { nodes, edges } = useTopology.getState().topology;
+  useSettings.setState({ reduceMotion: false });
+  const steps = edges.slice(0, 3).map((e) => ({
+    label: "",
+    text: "",
+    nodes: e.ends.map((end) => end.node),
+    edges: [e.id],
+  }));
+  const landed = () =>
+    act(async () => {
+      await new Promise((done) => setTimeout(done, 700));
+    });
+  const eye = () => shot.camera.getWorldPosition(new THREE.Vector3());
+  const go = async (event: "start" | "next") => {
+    act(() => {
+      if (event === "start") useSim.getState().begin("Test", "x", steps);
+      else useSim.getState().send("next");
+    });
+    await landed();
+  };
+  const first = eye();
+  await go("start");
+  const near = eye();
+  expect(near.distanceTo(first)).toBeGreaterThan(100);
+  for (const id of steps[0]?.nodes ?? []) {
+    const at = nodes.find((n) => n.id === id)?.position;
+    if (!at) throw new Error("Gerät fehlt");
+    const { clientX, clientY } = onScreen(
+      at.x + NODE_SIZE.width / 2,
+      at.y + NODE_SIZE.height / 2,
+    );
+    expect(clientX).toBeGreaterThan(0);
+    expect(clientX).toBeLessThan(W);
+    expect(clientY).toBeGreaterThan(0);
+    expect(clientY).toBeLessThan(H);
+  }
+  await press("Nach rechts drehen");
+  await landed();
+  const own = eye();
+  await go("next");
+  expect(eye().distanceTo(own)).toBeLessThan(1);
+  await press("Übersicht");
+  await landed();
+  await go("next");
+  const last = eye();
+  expect(last.distanceTo(own)).toBeGreaterThan(100);
+  act(() => {
+    useSim.getState().close();
+  });
+  await landed();
+  expect(eye().distanceTo(last)).toBeGreaterThan(100);
+});
+
 it("[R-12] die Sonne beleuchtet die ganze Szene (#460)", async () => {
   await open();
   const sun = shot.scene.children.find(

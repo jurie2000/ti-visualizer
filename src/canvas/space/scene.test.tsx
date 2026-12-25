@@ -1,6 +1,7 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import * as THREE from "three";
+import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import {
   afterEach,
   beforeAll,
@@ -15,6 +16,7 @@ import { loadCatalog, type Topology } from "../../schema";
 import { DEFAULT_VIEW, useSettings, useTopology, useUi } from "../../store";
 import { ToastProvider } from "../../ui/Toast";
 import { Canvas } from "../Canvas";
+import { NODE_SIZE } from "../deviceStyle";
 
 /** Letztes Bild: jsdom hat kein WebGL, der Ersatz merkt sich Szene und Kamera. */
 const shot = vi.hoisted(
@@ -156,5 +158,104 @@ describe("[R-1] Blick der 3D-Ansicht", () => {
     });
     await frames();
     expect(view().at.y).toBeLessThan(far.y);
+  });
+});
+
+describe("[R-8] Auswahl in der 3D-Ansicht", () => {
+  /** Klickt auf die Mitte eines Geräts, `move` zieht vor dem Loslassen. */
+  const click = (canvas: HTMLElement, id: string, move = 0) => {
+    const node = useTopology.getState().topology.nodes.find((n) => n.id === id);
+    if (!node) throw new Error(id);
+    const at = onScreen(
+      node.position.x + NODE_SIZE.width / 2,
+      node.position.y + NODE_SIZE.height / 2,
+    );
+    fireEvent.pointerDown(canvas, { ...at, pointerId: 1 });
+    const to = { ...at, clientX: at.clientX + move };
+    fireEvent.pointerUp(canvas, { ...to, pointerId: 1 });
+    fireEvent.click(canvas, to);
+    return to;
+  };
+  const outlines = () => {
+    let n = 0;
+    shot.scene.traverse((o) => {
+      if (o instanceof THREE.LineSegments && !(o instanceof THREE.GridHelper))
+        n++;
+    });
+    return n;
+  };
+
+  it("Klick wählt das Gerät und umrandet es, daneben hebt auf, Ziehen wählt nicht", async () => {
+    const canvas = await open();
+    await press("Von oben");
+    expect(outlines()).toBe(0);
+    click(canvas, "vsdm1", 40);
+    expect(useUi.getState().selection).toBeUndefined();
+    const at = click(canvas, "vsdm1");
+    expect(useUi.getState().selection).toEqual({ kind: "node", id: "vsdm1" });
+    await frames();
+    expect(outlines()).toBe(1);
+    fireEvent.pointerMove(canvas, { ...at, buttons: 0 });
+    expect(canvas).toHaveClass("is-hit");
+    fireEvent.pointerMove(canvas, { clientX: 1, clientY: 1, buttons: 0 });
+    expect(canvas).not.toHaveClass("is-hit");
+    fireEvent.pointerDown(canvas, { clientX: 1, clientY: 1, pointerId: 1 });
+    fireEvent.click(canvas, { clientX: 1, clientY: 1 });
+    expect(useUi.getState().selection).toBeUndefined();
+    await frames();
+    expect(outlines()).toBe(0);
+  });
+
+  it("ein gewähltes Kabel wird breiter", async () => {
+    await open();
+    const id = useTopology.getState().topology.edges[0]?.id;
+    const width = () => {
+      let w = 0;
+      shot.scene.traverse((o) => {
+        if (o instanceof LineSegments2 && o.userData["id"] === id)
+          w = o.material.linewidth;
+      });
+      return w;
+    };
+    const before = width();
+    act(() => {
+      useUi.getState().select({ kind: "edge", id: id ?? "" });
+    });
+    await frames();
+    expect(width()).toBe(before + 3);
+    act(() => {
+      useUi.getState().select(undefined);
+    });
+    await frames();
+    expect(width()).toBe(before);
+  });
+
+  it("Rechtsklick auf Gerät und Name öffnet das Kontextmenü", async () => {
+    const canvas = await open();
+    await press("Von oben");
+    fireEvent.contextMenu(canvas, click(canvas, "vsdm1"));
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    const name = screen.getByRole("button", { name: /^VSDM.*: / });
+    fireEvent.focus(name);
+    fireEvent.blur(name);
+    fireEvent.contextMenu(name);
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+  });
+
+  it("die offene Begleitkarte verdeckt die Szene nicht", async () => {
+    await open();
+    const node = useTopology.getState().topology.nodes[0]?.position;
+    if (!node) throw new Error("Gerät fehlt");
+    const before = onScreen(node.x, node.y).clientX;
+    act(() => {
+      useUi.setState({ guide: { preset: "klinikum", view: "open", done: [] } });
+    });
+    await frames();
+    expect(onScreen(node.x, node.y).clientX - before).toBeCloseTo(192);
+    act(() => {
+      useUi.setState({ guide: undefined });
+    });
   });
 });

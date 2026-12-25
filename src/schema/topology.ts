@@ -41,6 +41,8 @@ export const Door = z.object({
 });
 /** Weg zwischen den Stockwerken (B-15), an allen Stockwerken gleich; ohne Angabe keiner. */
 export const Access = z.enum(["treppenhaus", "fahrstuhl"]);
+/** Art eines Gebäudes (B-21); ohne Angabe schlägt die 3D-Ansicht eine vor. */
+export const Facility = z.enum(["praxis", "klinik", "rechenzentrum"]);
 
 const Element = z.object({ id: key, label: text(LIMITS.name).optional() });
 
@@ -182,6 +184,7 @@ export const Zone = Element.extend({
   door: Door.optional(),
   access: Access.optional(),
   place: Place.optional(),
+  facility: Facility.optional(),
   /** Verschieben nimmt die Geräte in der Zone mit (T-715); ohne Angabe bewegt es nur die Zone. */
   withContents: z.boolean().optional(),
   /** Eigener Text im Detailpanel; leer gilt die Standardbeschreibung (T-717). */
@@ -254,6 +257,7 @@ export type ZoneShape = z.infer<typeof ZoneShape>;
 export type ZoneKind = z.infer<typeof ZoneKind>;
 export type Door = z.infer<typeof Door>;
 export type Access = z.infer<typeof Access>;
+export type Facility = z.infer<typeof Facility>;
 export type Endpoint = z.infer<typeof Endpoint>;
 export type Card = z.infer<typeof Card>;
 export type PinCard = z.infer<typeof PinCard>;

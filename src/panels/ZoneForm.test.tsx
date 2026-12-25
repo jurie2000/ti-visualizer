@@ -63,6 +63,28 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
     expect(zones()).toHaveLength(0);
   });
 
+  it("[B-21] die Gebäudeart gibt es nur am Gebäude, „Automatisch“ nimmt sie zurück (#473)", async () => {
+    const user = userEvent.setup();
+    render(<DetailPanel />);
+    expect(screen.queryByLabelText("Klinik")).toBeNull();
+    const id = zones()[0]?.id ?? "";
+    act(() => {
+      useTopology.getState().setZone(id, { kind: "gebaeude" });
+    });
+    await user.click(
+      screen.getByText("Zone bearbeiten", { selector: "summary" }),
+    );
+    expect(screen.getByLabelText("Automatisch")).toBeChecked();
+    await user.click(screen.getByLabelText("Klinik"));
+    expect(zones()[0]?.facility).toBe("klinik");
+    act(() => {
+      useTopology.getState().setZone(id, { label: "Haupthaus" });
+    });
+    expect(zones()[0]?.facility).toBe("klinik");
+    await user.click(screen.getByLabelText("Automatisch"));
+    expect(zones()[0]).not.toHaveProperty("facility");
+  });
+
   it("[B-16] in Einfach gibt es keine Art, Form und Farbe bleiben", () => {
     useSettings.setState({ mode: "simple" });
     render(<DetailPanel />);

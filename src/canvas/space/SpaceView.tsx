@@ -27,9 +27,12 @@ import {
   spaceGap,
   spaceOf,
   weightsOf,
+  type Spot,
 } from "../../engine/space";
+import { centreOf } from "../../engine/houses";
+import { printOf, wayOf } from "../../engine/street";
 import { containedNodes, containedZones } from "../../engine/zones";
-import type { Place } from "../../schema";
+import type { Place, Point } from "../../schema";
 import {
   download,
   suggestFileName,
@@ -45,18 +48,23 @@ import { Button } from "../../ui/Button";
 import { useToast } from "../../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
 import { AT_PLAN, BuildingBar } from "./BuildingBar";
-import { buildSpace, SLAB } from "./build";
+import { buildSpace } from "./build";
 import { buildCables, cableRoutes } from "./cables";
 import { fitBoxes, freeArea } from "./frame";
+import { buildGround } from "./ground";
 import { isPicked, labelsOf, placeLabels } from "./labels";
 import { mark } from "./mark";
 import { pictureOf } from "./picture";
+import { buildScenery } from "./scenery";
+import { buildShell } from "./shell";
+import { roadOf, siteOf } from "./site";
 import { SpacePacket } from "./SpacePacket";
 import "./space.css";
 
 /** Blick beim Öffnen und bei „Übersicht“: schräg von vorn oben. */
 const VIEW = { around: 0.45, down: 0.95 };
 const FLY_MS = 450;
+const GROW_MS = 700;
 
 interface Stage {
   gl: THREE.WebGLRenderer;
@@ -67,6 +75,8 @@ interface Stage {
   draw: () => void;
   /** Läuft nach jedem gezeichneten Bild. */
   drawn: () => void;
+  /** Läuft vor jedem Bild, wenn die Kamera schon steht. */
+  before: () => void;
 }
 
 /** Rückt die Mitte des Bilds um `x` und `y` Pixel, etwa in die Mitte der freien Fläche. */
@@ -112,21 +122,20 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
     draw: () => {
       cancelAnimationFrame(asked);
       asked = requestAnimationFrame(() => {
+        stage.before();
         gl.render(scene, camera);
         stage.drawn();
       });
     },
     drawn: () => undefined,
+    before: () => undefined,
   };
   controls.addEventListener("change", stage.draw);
   return stage;
 }
 
 /** Richtet die Sonne auf die Szene aus und zeichnet die Schatten neu. */
-function shade({ gl, sun }: Stage, group: THREE.Group) {
-  const { center, radius } = new THREE.Box3()
-    .setFromObject(group)
-    .getBoundingSphere(new THREE.Sphere());
+function shade({ gl, sun }: Stage, { center, radius }: THREE.Sphere) {
   const { camera } = sun.shadow;
   sun.target.position.copy(center);
   sun.position
@@ -139,6 +148,17 @@ function shade({ gl, sun }: Stage, group: THREE.Group) {
   camera.far = radius * 4;
   camera.updateProjectionMatrix();
   gl.shadowMap.needsUpdate = true;
+}
+
+/** Gibt Formen und Materialien frei. */
+function dispose(...roots: THREE.Group[]) {
+  for (const root of roots)
+    root.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const mesh = o as THREE.Mesh;
+      mesh.geometry.dispose();
+      for (const m of [mesh.material].flat()) m.dispose();
+    });
 }
 
 /** Runder Knopf der Leiste mit Namen als Tooltip. */
@@ -208,10 +228,48 @@ export default function SpaceView({
   } = useUi((s) => s.view);
   const selection = useUi((s) => s.selection);
   const gap = floorGap ?? spaceGap(topology.zones);
-  const at = useMemo(() => spaceOf(topology.zones, gap), [topology.zones, gap]);
+  // Ohne Zonen gibt es auch keine Häuser
+  const plan = useMemo(
+    () => (showZones ? topology : { ...topology, zones: [] }),
+    [topology, showZones],
+  );
+  const site = useMemo(() => siteOf(plan, catalog), [plan, catalog]);
+  const street = useMemo(
+    () =>
+      showZones ? roadOf(siteOf(stored, catalog), stored.zones) : undefined,
+    [stored, catalog, showZones],
+  );
+  const steps = useSim((s) => s.steps);
+  // Von Hand geöffnete und geschlossene Häuser, anfangs ist das erste offen (R-15)
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const closedIds = site.houses
+    .filter(({ id }, i) => {
+      if (floor || (toggled[id] ?? i === 0)) return false;
+      const inside = (el: string | undefined) =>
+        el !== undefined && site.homes.get(el) === id;
+      // Gewähltes und alle Geräte der Simulation bleiben sichtbar
+      return (
+        ![...topology.zones, ...topology.nodes].some(
+          (el) => isPicked(selection, el.id) && inside(el.id),
+        ) && !steps.some((s) => s.nodes.some(inside) || inside(s.anchor))
+      );
+    })
+    .map((h) => h.id)
+    .join(" ");
+  const closed = useMemo(
+    () => new Set(closedIds.split(" ").filter(Boolean)),
+    [closedIds],
+  );
+  const at = useMemo(
+    () => spaceOf(topology.zones, gap, closed),
+    [topology.zones, gap, closed],
+  );
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage>(undefined);
   const built = useRef<THREE.Group>(undefined);
+  const shell = useRef<ReturnType<typeof buildShell>>(undefined);
+  /** Lage vor dem letzten Umbau, Ausgangspunkt der Bewegung beim Öffnen. */
+  const lastAt = useRef<(p: Point) => Spot>(undefined);
   const [failed, setFailed] = useState(false);
 
   // Deckkraft nach gewähltem Gebäude oder Stockwerk (R-5)
@@ -231,9 +289,23 @@ export default function SpaceView({
     },
     [chosen, inStep],
   );
+  /** Was in einem geschlossenen Haus steht, fehlt in der Szene. */
+  const seen = useCallback(
+    (id: string) => (closed.has(site.homes.get(id) ?? "") ? 0 : weight(id)),
+    [closed, site, weight],
+  );
   const labels = useMemo(
-    () => labelsOf(topology, catalog, at, weight, showZones),
-    [topology, catalog, at, weight, showZones],
+    () =>
+      labelsOf(
+        topology,
+        catalog,
+        at,
+        seen,
+        showZones,
+        (id) => site.facilities.get(id),
+        site.services,
+      ),
+    [topology, catalog, at, seen, showZones, site],
   );
   const routes = useMemo(
     () => cableRoutes(topology, catalog, at),
@@ -338,10 +410,24 @@ export default function SpaceView({
   const hitOf = (e: MouseEvent) => {
     const s = stage.current;
     if (!s || !built.current) return undefined;
-    const found = rayOf(e, s.camera).intersectObject(built.current)[0];
+    const walls = shell.current?.group.children.filter((o) => o.visible) ?? [];
+    const found = rayOf(e, s.camera).intersectObjects([
+      built.current,
+      ...walls,
+    ])[0];
     return (
-      found && { id: String(found.object.userData["id"]), point: found.point }
+      found && {
+        id: String(found.object.userData["id"]),
+        point: found.point,
+        wall: walls.includes(found.object),
+      }
     );
+  };
+  /** Öffnet oder schließt ein Haus (R-15). */
+  const toggle = (id: string) => {
+    const open = closed.has(id);
+    setToggled((t) => ({ ...t, [id]: open }));
+    pick(topology.zones.find((z) => z.id === id && z.kind === "gebaeude")?.id);
   };
   const hit = (e: MouseEvent) => hitOf(e)?.id;
   /** Name, dessen Druck an die Szene weitergeht. */
@@ -457,7 +543,10 @@ export default function SpaceView({
     ) => {
       const s = stage.current;
       if (!s || !built.current) return;
-      const boxes = built.current.children
+      const boxes = [
+        ...built.current.children,
+        ...(shell.current?.group.children ?? []),
+      ]
         .filter((o) => shown(String(o.userData["id"])))
         .map((o) => new THREE.Box3().setFromObject(o))
         .filter((b) => !b.isEmpty());
@@ -548,45 +637,159 @@ export default function SpaceView({
     const s = stage.current;
     if (!s) return;
     const group = buildSpace({
-      topology: showZones ? topology : { ...topology, zones: [] },
+      topology: plan,
       at,
       look: (type) => catalog.deviceTypes.find((d) => d.id === type),
-      weight,
+      weight: seen,
+      services: site.services,
     });
-    if (showEdges) group.add(...buildCables(routes, weight).children);
+    const cables = showEdges
+      ? buildCables(
+          // Kabel innerhalb eines geschlossenen Hauses sieht niemand
+          routes.filter(({ edge }) => edge.ends.some((e) => seen(e.node) > 0)),
+          weight,
+        ).children
+      : [];
+    if (cables.length > 0) group.add(...cables);
     built.current = group;
-    // Bodenraster auf Höhe der Erdgeschosse, darunter liegen die Untergeschosse
-    const line = new THREE.Color(
-      getComputedStyle(document.documentElement)
-        .getPropertyValue("--color-neutral-400")
-        .trim(),
-    );
-    const grid = new THREE.GridHelper(12_000, 60, line, line);
-    grid.material.transparent = true;
-    grid.material.opacity = 0.35;
-    grid.position.set(2000, -SLAB - 2, 1000);
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(60_000, 60_000).rotateX(-Math.PI / 2),
-      new THREE.ShadowMaterial({ opacity: 0.5, depthWrite: false }),
-    );
-    ground.position.y = -SLAB - 3;
-    ground.receiveShadow = true;
-    s.scene.add(group, grid, ground);
-    if (group.children.length > 0) shade(s, group);
-    s.draw();
-    return () => {
-      s.scene.remove(group, grid, ground);
-      grid.dispose();
-      ground.geometry.dispose();
-      ground.material.dispose();
-      group.traverse((o) => {
-        if (!(o instanceof THREE.Mesh)) return;
-        const mesh = o as THREE.Mesh;
-        mesh.geometry.dispose();
-        for (const m of [mesh.material].flat()) m.dispose();
-      });
+    const flat = spaceOf(topology.zones, 0);
+    const houses = site.houses.map((house) => {
+      const way = street && wayOf(house, flat, street);
+      return {
+        house,
+        way,
+        facility: site.facilities.get(house.id) ?? "praxis",
+        door: way?.door ?? 2,
+      };
+    });
+    // Blasse Häuser und einzelne Stockwerke bleiben ohne Hülle (R-5)
+    const walls = buildShell({
+      houses: houses.filter(({ house }) =>
+        house.floors.every((f) => chosen(f.id) === 1),
+      ),
+      closed,
+      at,
+    });
+    shell.current = walls;
+    const { center, radius } = new THREE.Box3()
+      .setFromObject(group)
+      .union(new THREE.Box3().setFromObject(walls.group))
+      .getBoundingSphere(new THREE.Sphere());
+    const ground = buildGround({
+      houses,
+      street,
+      at: flat,
+      devices: site.devices,
+      middle: { x: center.x, y: center.z },
+      radius,
+    });
+    s.scene.add(group, walls.group, ground);
+    s.before = () => {
+      if (walls.sink(s.camera)) s.gl.shadowMap.needsUpdate = true;
     };
-  }, [topology, catalog, at, routes, weight, showZones, showEdges, theme]);
+    if (radius > 0) shade(s, new THREE.Sphere(center, radius));
+    s.draw();
+    // Stockwerke gleiten beim Öffnen und Schließen an ihren Platz
+    const from = lastAt.current;
+    lastAt.current = at;
+    const moves = [...group.children, ...walls.group.children].flatMap((o) => {
+      const { id, floor } = o.userData as { id: string; floor?: string };
+      const c = centreOf(floor ?? id, topology, NODE_SIZE);
+      const by = c && from ? from(c).up - at(c).up : 0;
+      return by ? [{ o, y: o.position.y, by }] : [];
+    });
+    let glide = 0;
+    if (moves.length > 0 && !reduceMotion) {
+      const begun = performance.now();
+      const step = () => {
+        const p = Math.min((performance.now() - begun) / FLY_MS, 1);
+        for (const { o, y, by } of moves) o.position.y = y + by * (1 - p) ** 3;
+        for (const c of cables) c.visible = p === 1;
+        s.gl.shadowMap.needsUpdate = true;
+        s.draw();
+        if (p < 1) glide = requestAnimationFrame(step);
+      };
+      step();
+    }
+    return () => {
+      cancelAnimationFrame(glide);
+      s.scene.remove(group, walls.group, ground);
+      dispose(group, walls.group, ground);
+    };
+  }, [
+    topology,
+    plan,
+    site,
+    street,
+    closed,
+    chosen,
+    catalog,
+    at,
+    routes,
+    seen,
+    weight,
+    showEdges,
+    theme,
+    reduceMotion,
+  ]);
+
+  // Kulisse nur beim Abspielen: beim Planen soll nichts im Weg stehen (R-18)
+  const { scenery } = useUi((s) => s.view);
+  const playing = locked && scenery;
+  const grown = useRef(false);
+  useEffect(() => {
+    const s = stage.current;
+    if (!s || !playing) {
+      grown.current = false;
+      return;
+    }
+    const flat = spaceOf(stored.zones, 0);
+    const prints = site.houses.map((h) => printOf(h, flat, ACCESS_SIZE));
+    const spots = [
+      ...site.devices,
+      ...prints.flatMap(({ l, r, t, b }) => [
+        { x: l, y: t },
+        { x: r, y: b },
+      ]),
+    ];
+    const box = new THREE.Box2().setFromPoints(
+      spots.map(({ x, y }) => new THREE.Vector2(x, y)),
+    );
+    const group = buildScenery({
+      prints,
+      street,
+      ways: street ? site.houses.map((h) => wayOf(h, flat, street)) : [],
+      devices: site.devices,
+      lines: cableRoutes(stored, catalog, flat).map(({ points }) =>
+        points.map(({ x, z }) => ({ x, y: z })),
+      ),
+      middle: box.getCenter(new THREE.Vector2()),
+    });
+    s.scene.add(group);
+    // Wächst aus dem Boden
+    const begun = performance.now();
+    let growing = 0;
+    const grow = () => {
+      // Ein Umbau während des Ablaufs lässt sie nicht neu wachsen
+      const p =
+        reduceMotion || grown.current
+          ? 1
+          : Math.min((performance.now() - begun) / GROW_MS, 1);
+      if (p === 1) grown.current = true;
+      group.scale.y = Math.max(1 - (1 - p) ** 3, 0.001);
+      s.gl.shadowMap.needsUpdate = true;
+      s.draw();
+      if (p < 1) growing = requestAnimationFrame(grow);
+    };
+    grow();
+    return () => {
+      cancelAnimationFrame(growing);
+      s.scene.remove(group);
+      dispose(group);
+      s.gl.shadowMap.needsUpdate = true;
+      s.draw();
+    };
+  }, [playing, stored, catalog, site, street, reduceMotion, theme]);
 
   const card = useUi((u) => u.guide?.view);
   useEffect(() => {
@@ -742,7 +945,11 @@ export default function SpaceView({
               onPointerUp={release}
               onPointerCancel={release}
               onClick={(e) => {
-                if (still(e)) pick(pressed.current.name ?? hit(e));
+                if (!still(e)) return;
+                const { name } = pressed.current;
+                const found = name ? undefined : hitOf(e);
+                if (found?.wall && !floor) toggle(found.id);
+                else pick(name ?? found?.id);
               }}
               onContextMenu={(e) => {
                 e.preventDefault();
@@ -820,6 +1027,10 @@ export default function SpaceView({
           <BuildingBar
             building={building}
             clash={clash}
+            closed={closed.has(building.id)}
+            onToggle={() => {
+              toggle(building.id);
+            }}
             onPreview={preview}
             onPlace={place}
           />
@@ -875,6 +1086,21 @@ export default function SpaceView({
           >
             Von oben
           </Button>
+          {site.houses.length > 0 && !floor && (
+            <Button
+              className="tiv-zoom__fit"
+              disabled={failed}
+              onClick={() => {
+                const open = closed.size > 0;
+                if (!open) useUi.getState().select(undefined);
+                setToggled(
+                  Object.fromEntries(site.houses.map((h) => [h.id, open])),
+                );
+              }}
+            >
+              {closed.size > 0 ? "Häuser öffnen" : "Häuser schließen"}
+            </Button>
+          )}
           <Round
             name="Als Bild speichern"
             Icon={ImageDown}

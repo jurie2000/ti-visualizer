@@ -105,3 +105,48 @@ export function shapeOf({ body, detail }: Form): THREE.BufferGeometry {
 }
 
 export const deviceShape = (icon: string) => shapeOf((FORMS[icon] ?? block)());
+
+/** Betriebsgebäude eines Dienstes (R-17) mit seiner Höhe. */
+export interface Service {
+  form: "tower" | "gate" | "office";
+  height: number;
+}
+
+/** Zentrales Netz, Zugang zur TI, Fachdienste und Krankenkasse; `undefined` für Geräte vor Ort. */
+export function serviceOf(type: string, category: string): Service | undefined {
+  if (type === "zentral") return { form: "tower", height: 62 };
+  if (type === "gateway" || type === "vpn") return { form: "gate", height: 74 };
+  if (type === "kk") return { form: "office", height: 150 };
+  if (category === "service") return { form: "office", height: 112 };
+  return category === "zentral" || category === "ti2"
+    ? { form: "office", height: 90 }
+    : undefined;
+}
+
+/** Hell verputzt, abgesetzt ist die Farbe der Kategorie. */
+export function serviceShape({ form, height: h }: Service) {
+  if (form === "tower")
+    return shapeOf({
+      body: [new THREE.CylinderGeometry(50, 54, h, 28).translate(0, h / 2, 0)],
+      detail: [14, 34, 54].map((y) =>
+        new THREE.CylinderGeometry(56, 56, 8, 28).translate(0, y, 0),
+      ),
+    });
+  if (form === "gate")
+    return shapeOf({
+      body: [box(26, h, 70, -40), box(26, h, 70, 40)],
+      detail: [
+        box(112, 18, 78, 0, h - 14),
+        box(4, h - 18, 72, -26, 1),
+        box(4, h - 18, 72, 26, 1),
+      ],
+    });
+  const bands = row(Math.floor((h - 50) / 16), (i) => i).map((i) => {
+    const y = (h + 16) / 2 + i * 16;
+    return [box(82, 5, 87, 0, y), box(103, 5, 66, 0, y)];
+  });
+  return shapeOf({
+    body: [box(100, h, 84)],
+    detail: [box(106, 12, 90, 0, h - 10), box(28, 34, 88), ...bands.flat()],
+  });
+}

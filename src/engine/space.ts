@@ -1,5 +1,6 @@
 import { LIMITS } from "../schema";
 import type { Place, Point, Topology, Zone } from "../schema";
+import { STOREY } from "./houses";
 import {
   buildingOf,
   containedNodes,
@@ -25,11 +26,17 @@ export const rotate = ({ x, y }: Point, turn: number): Point => ({
 
 /**
  * Lage im Raum (R-2): Jedes Gebäude steht dort, wo sein Erdgeschoss im Plan liegt,
- * die übrigen Stockwerke liegen mit `gap` Abstand darüber und darunter.
+ * die übrigen Stockwerke liegen mit `gap` Abstand darüber und darunter. Das unterste
+ * steht auf dem Boden, sonst läge das Untergeschoss unter der Wiese. Bei Häusern in
+ * `closed` steht das Erdgeschoss auf dem Boden, die Stockwerke liegen dicht (R-15).
  * Versatz und Drehung um die Mitte des Erdgeschosses kommen dazu (R-10).
  * `x` und `y` bleiben Plankoordinaten, alles außerhalb steht auf dem Boden.
  */
-export function spaceOf(zones: readonly Zone[], gap: number) {
+export function spaceOf(
+  zones: readonly Zone[],
+  gap: number,
+  closed: ReadonlySet<string> = new Set(),
+) {
   const floors = floorsOf(zones);
   const spots = new Map(
     floors.map((floor) => {
@@ -38,15 +45,15 @@ export function spaceOf(zones: readonly Zone[], gap: number) {
       const levels = [...new Set(own.map((f) => f.level ?? 0))];
       // Stockwerke einer Ebene behalten ihre Lage zueinander, das erste richtet die Ebene aus
       const first = own.find((f) => f.level === floor.level) ?? floor;
+      const level = levels.indexOf(floor.level ?? 0);
       return [
         floor.id,
         {
           x: ground.area.x - first.area.x,
           y: ground.area.y - first.area.y,
-          up:
-            (levels.indexOf(ground.level ?? 0) -
-              levels.indexOf(floor.level ?? 0)) *
-            gap,
+          up: closed.has(buildingOf(floor.area, zones)?.id ?? ground.id)
+            ? (levels.indexOf(ground.level ?? 0) - level) * STOREY
+            : (levels.length - 1 - level) * gap,
         },
       ];
     }),

@@ -1,13 +1,14 @@
-import type { LucideIcon } from "lucide-react";
+import { Hospital, Server, Stethoscope, type LucideIcon } from "lucide-react";
 import * as THREE from "three";
 import type { Spot } from "../../engine/space";
-import { floorsWith, groundOf } from "../../engine/zones";
-import type { Catalog, Point, Topology } from "../../schema";
+import { STOREY } from "../../engine/houses";
+import { floorsWith } from "../../engine/zones";
+import type { Catalog, Facility, Point, Topology } from "../../schema";
 import type { Selection } from "../../store";
 import { FALLBACK_ICON, ICONS, NODE_SIZE } from "../deviceStyle";
 import { KIND_NAME } from "../toFlow";
 import { WALL } from "./build";
-import { DEVICE } from "./devices";
+import { DEVICE, type Service } from "./devices";
 
 export interface SpaceLabel {
   id: string;
@@ -15,11 +16,18 @@ export interface SpaceLabel {
   name: string;
   /** Name für Screenreader. */
   title: string;
-  Icon?: LucideIcon;
+  Icon?: LucideIcon | undefined;
   fault: boolean;
   /** Mögliche Stellen; welche gilt, hängt von der Blickrichtung ab. */
   anchors: THREE.Vector3[];
 }
+
+const FACILITY_ICON: Record<Facility | "none", LucideIcon | undefined> = {
+  praxis: Stethoscope,
+  klinik: Hospital,
+  rechenzentrum: Server,
+  none: undefined,
+};
 
 /** Beschriftungen aller kräftigen Elemente (R-7), Wichtiges zuerst. */
 export function labelsOf(
@@ -28,6 +36,8 @@ export function labelsOf(
   at: (p: Point) => Spot,
   weight: (id: string) => number,
   zones: boolean,
+  facility: (id: string) => Facility | undefined,
+  services: ReadonlyMap<string, Service>,
 ): SpaceLabel[] {
   const rank = { gebaeude: 0, stockwerk: 1, node: 2, raum: 3, zone: 4 };
   const labels: SpaceLabel[] = [];
@@ -37,11 +47,15 @@ export function labelsOf(
     const floors =
       kind === "gebaeude" ? floorsWith(z.area, topology.zones) : [];
     // Der Name eines Gebäudes steht über seinem obersten sichtbaren Stockwerk
-    const top = floors.find((f) => weight(f.id) === 1) ?? groundOf(floors) ?? z;
+    const open = floors.find((f) => weight(f.id) === 1);
+    const top = open ?? floors[0] ?? z;
     const { x, y, w, h } = top.area;
-    const lift = { gebaeude: WALL * 2, raum: WALL, stockwerk: 0, zone: 0 }[
-      kind
-    ];
+    const lift = {
+      gebaeude: open ? WALL * 2 : STOREY + 100,
+      raum: WALL,
+      stockwerk: 0,
+      zone: 0,
+    }[kind];
     const spot = (px: number, py: number) => {
       const s = at({ x: px, y: py });
       return new THREE.Vector3(s.x, s.up + lift, s.y);
@@ -52,6 +66,10 @@ export function labelsOf(
       kind,
       name: z.label ?? `Ebene ${String(z.level ?? 0)}`,
       title: `${z.kind ? KIND_NAME[z.kind] : "Zone"}: ${z.label ?? `Ebene ${String(z.level ?? 0)}`}`,
+      Icon:
+        kind === "gebaeude"
+          ? FACILITY_ICON[facility(z.id) ?? "none"]
+          : undefined,
       fault: false,
       anchors:
         kind === "raum" || kind === "gebaeude"
@@ -79,7 +97,13 @@ export function labelsOf(
       title: `${device.abbr}: ${name}${n.fault ? ", gestört" : ""}`,
       Icon: ICONS[device.icon] ?? FALLBACK_ICON,
       fault: n.fault,
-      anchors: [new THREE.Vector3(s.x, s.up + DEVICE.h + 14, s.y)],
+      anchors: [
+        new THREE.Vector3(
+          s.x,
+          s.up + (services.get(n.id)?.height ?? DEVICE.h) + 14,
+          s.y,
+        ),
+      ],
     });
   }
   return labels.sort((a, b) => rank[a.kind] - rank[b.kind]);

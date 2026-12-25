@@ -18,6 +18,8 @@ it("[R-10] dreht mit Vorschau und übernimmt erst beim Loslassen", () => {
     <BuildingBar
       building={z}
       clash={false}
+      closed={false}
+      onToggle={vi.fn()}
       onPreview={onPreview}
       onPlace={onPlace}
     />
@@ -42,6 +44,8 @@ it("[R-10] dreht nach beiden Seiten, die Datei behält 0 bis 359 Grad (#444)", (
     <BuildingBar
       building={{ ...building, place: { ...AT_PLAN, turn: 330 } }}
       clash={false}
+      closed={false}
+      onToggle={vi.fn()}
       onPreview={onPreview}
       onPlace={vi.fn()}
     />,

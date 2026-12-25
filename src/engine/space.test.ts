@@ -1,3 +1,4 @@
+import { STOREY } from "./houses";
 import { describe, expect, it } from "vitest";
 import type { Zone } from "../schema";
 import { freePlace, spaceGap, spaceOf, weightsOf } from "./space";
@@ -30,19 +31,19 @@ describe("[R-2] Lage im Raum", () => {
   ];
   const at = spaceOf(zones, 300);
 
-  it("stellt Stockwerke über und unter das Erdgeschoss ihres Gebäudes", () => {
-    expect(at({ x: 60, y: 60 })).toEqual({ x: 60, y: 560, up: 300, turn: 0 });
-    expect(at({ x: 60, y: 560 })).toEqual({ x: 60, y: 560, up: 0, turn: 0 });
+  it("stapelt die Stockwerke eines Gebäudes, das unterste steht auf dem Boden", () => {
+    expect(at({ x: 60, y: 60 })).toEqual({ x: 60, y: 560, up: 600, turn: 0 });
+    expect(at({ x: 60, y: 560 })).toEqual({ x: 60, y: 560, up: 300, turn: 0 });
     expect(at({ x: 60, y: 1060 })).toEqual({
       x: 60,
       y: 560,
-      up: -300,
+      up: 0,
       turn: 0,
     });
     expect(at({ x: 3060, y: 60 })).toEqual({ x: 3060, y: 60, up: 0, turn: 0 });
   });
 
-  it("lässt alles außerhalb und den Hausanschluss auf dem Boden", () => {
+  it("lässt alles außerhalb auf dem Boden, den Hausanschluss auf Höhe des Erdgeschosses", () => {
     expect(at({ x: 2000, y: 700 })).toEqual({
       x: 2000,
       y: 700,
@@ -52,9 +53,16 @@ describe("[R-2] Lage im Raum", () => {
     expect(at({ x: 1200, y: 900 })).toEqual({
       x: 1200,
       y: 900,
-      up: 0,
+      up: 300,
       turn: 0,
     });
+  });
+
+  it("[R-15] geschlossen steht das Erdgeschoss auf dem Boden, die Stockwerke liegen dicht", () => {
+    const shut = spaceOf(zones, 300, new Set(["a"]));
+    expect(shut({ x: 60, y: 60 }).up).toBe(STOREY);
+    expect(shut({ x: 60, y: 560 }).up).toBe(0);
+    expect(shut({ x: 60, y: 1060 }).up).toBe(-STOREY);
   });
 
   it("der Abstand wächst mit der Tiefe der Stockwerke", () => {

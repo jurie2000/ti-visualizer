@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { DEFAULT_DOOR, DOOR, doorAt, nextFloor } from "../../engine/zones";
 import { rotate, type Spot } from "../../engine/space";
 import type { Point, Tone, Topology, Zone } from "../../schema";
-import { deviceShape, shapeOf } from "./devices";
+import { deviceShape, serviceShape, shapeOf, type Service } from "./devices";
 import { furnish } from "./furniture";
 import { ACCESS_SIZE, categoryColor, NODE_SIZE } from "../deviceStyle";
 
@@ -33,6 +33,8 @@ export interface SpaceModel {
   look: (type: string) => { category: string; icon: string } | undefined;
   /** Deckkraft eines Elements: 1 kräftig, dazwischen blass, 0 ausgeblendet (R-5). */
   weight: (id: string) => number;
+  /** Betriebsgebäude statt eines Geräts, je ID (R-17). */
+  services?: ReadonlyMap<string, Service>;
 }
 
 /** Baut Gebäude, Räume und Geräte als Szene (R-2 bis R-4). Jedes Netz trägt die ID seines Elements in `userData`. */
@@ -41,6 +43,7 @@ export function buildSpace({
   at,
   look,
   weight,
+  services,
 }: SpaceModel): THREE.Group {
   const root = new THREE.Group();
   const colors = new Map<string, THREE.Color>();
@@ -239,6 +242,21 @@ export function buildSpace({
     const { category = "", icon = "" } = look(n.type) ?? {};
     const own = color(categoryColor(category));
     const light = own.clone().lerp(new THREE.Color(0xffffff), 0.75);
+    const service = services?.get(n.id);
+    if (service) {
+      const plaster = color("var(--color-neutral-300)").lerp(
+        new THREE.Color(0xffffff),
+        0.3,
+      );
+      add(
+        n.id,
+        serviceShape(service),
+        [paint(plaster, opacity), paint(own, opacity)],
+        by,
+        -SLAB - 3,
+      );
+      continue;
+    }
     add(
       n.id,
       deviceShape(icon),

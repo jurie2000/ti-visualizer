@@ -1,13 +1,17 @@
-import { useCatalog, useUi, type ViewSettings } from "../store";
+import { useCatalog, useSettings, useUi, type ViewSettings } from "../store";
 
-type Switch = "edges" | "zones" | "handles" | "minimap" | "space";
+type Switch = "edges" | "zones" | "handles" | "minimap" | "space" | "scenery";
 
 const TOGGLES: [Switch, string][] = [
   ["edges", "Verbindungen anzeigen"],
   ["zones", "Zonen anzeigen"],
   ["handles", "Anschlusspunkte anzeigen"],
   ["minimap", "Minimap anzeigen"],
+];
+/** Nur in Erweitert (R-1). */
+const ADVANCED_TOGGLES: typeof TOGGLES = [
   ["space", "3D-Ansicht"],
+  ["scenery", "Kulisse beim Abspielen (3D)"],
 ];
 
 const ROUTES: [ViewSettings["route"], string][] = [
@@ -59,6 +63,7 @@ function Segmented<K extends "route" | "labels">({
 export function ViewPanel() {
   const kinds = useCatalog((s) => s.catalog.protocols.connectionKinds);
   const view = useUi((s) => s.view);
+  const advanced = useSettings((s) => s.mode) === "advanced";
   return (
     <div className="tiv-view">
       <p className="tiv-dbody">
@@ -91,24 +96,26 @@ export function ViewPanel() {
       </section>
       <section aria-label="Ansicht">
         <h4>Ansicht</h4>
-        {TOGGLES.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            className="tiv-switch"
-            aria-pressed={view[key]}
-            onClick={() => {
-              useUi.getState().setView({
-                [key]: !view[key],
-              });
-            }}
-          >
-            <span>{label}</span>
-            <span className="tiv-switch__track" aria-hidden="true">
-              <span className="tiv-switch__knob" />
-            </span>
-          </button>
-        ))}
+        {(advanced ? [...TOGGLES, ...ADVANCED_TOGGLES] : TOGGLES).map(
+          ([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className="tiv-switch"
+              aria-pressed={view[key]}
+              onClick={() => {
+                useUi.getState().setView({
+                  [key]: !view[key],
+                });
+              }}
+            >
+              <span>{label}</span>
+              <span className="tiv-switch__track" aria-hidden="true">
+                <span className="tiv-switch__knob" />
+              </span>
+            </button>
+          ),
+        )}
         <Segmented name="Kantenführung" field="route" options={ROUTES} />
         <Segmented
           name="Protokoll-Labels"

@@ -4276,8 +4276,8 @@
           "id": "pc1",
           "type": "pc",
           "position": {
-            "x": 40,
-            "y": 60
+            "x": 170,
+            "y": 130
           },
           "fault": false,
           "label": "Arbeitsplatz-PC AP-1",
@@ -4289,8 +4289,8 @@
           "id": "kt1",
           "type": "kt",
           "position": {
-            "x": 40,
-            "y": 260
+            "x": 400,
+            "y": 130
           },
           "fault": false,
           "label": "eHealth-Kartenterminal AP-1",
@@ -4325,8 +4325,8 @@
           "id": "sw1",
           "type": "switch",
           "position": {
-            "x": 306,
-            "y": 160
+            "x": 170,
+            "y": 800
           },
           "fault": false
         },
@@ -4334,8 +4334,8 @@
           "id": "rt1",
           "type": "router",
           "position": {
-            "x": 572,
-            "y": 160
+            "x": 400,
+            "y": 800
           },
           "fault": false
         },
@@ -4343,8 +4343,8 @@
           "id": "pc2",
           "type": "pc",
           "position": {
-            "x": 40,
-            "y": 580
+            "x": 170,
+            "y": 1380
           },
           "fault": false,
           "label": "Arbeitsplatz-PC AP-2",
@@ -4356,8 +4356,8 @@
           "id": "kt2",
           "type": "kt",
           "position": {
-            "x": 40,
-            "y": 780
+            "x": 400,
+            "y": 1380
           },
           "fault": false,
           "label": "eHealth-Kartenterminal AP-2",
@@ -4392,8 +4392,8 @@
           "id": "sw2",
           "type": "switch",
           "position": {
-            "x": 306,
-            "y": 680
+            "x": 650,
+            "y": 1710
           },
           "fault": false
         },
@@ -4401,8 +4401,8 @@
           "id": "rt2",
           "type": "router",
           "position": {
-            "x": 572,
-            "y": 680
+            "x": 880,
+            "y": 1710
           },
           "fault": false
         },
@@ -4410,8 +4410,8 @@
           "id": "net1",
           "type": "internet",
           "position": {
-            "x": 838,
-            "y": 420
+            "x": 1560,
+            "y": 1150
           },
           "fault": false
         },
@@ -4419,8 +4419,8 @@
           "id": "pvs1",
           "type": "pvs",
           "position": {
-            "x": 1104,
-            "y": 60
+            "x": 2070,
+            "y": 90
           },
           "fault": false
         },
@@ -4428,8 +4428,8 @@
           "id": "cloud1",
           "type": "cloud",
           "position": {
-            "x": 1104,
-            "y": 240
+            "x": 2400,
+            "y": 150
           },
           "fault": false
         },
@@ -4437,8 +4437,8 @@
           "id": "gw1",
           "type": "gateway",
           "position": {
-            "x": 1104,
-            "y": 420
+            "x": 2810,
+            "y": 150
           },
           "fault": false
         },
@@ -4446,8 +4446,8 @@
           "id": "kimcm1",
           "type": "kimcm",
           "position": {
-            "x": 1370,
-            "y": 60
+            "x": 2070,
+            "y": 220
           },
           "fault": false
         },
@@ -4455,8 +4455,8 @@
           "id": "vsdm1",
           "type": "vsdm",
           "position": {
-            "x": 1676,
-            "y": 60
+            "x": 3500,
+            "y": 50
           },
           "fault": false
         },
@@ -4464,8 +4464,8 @@
           "id": "erp1",
           "type": "erp",
           "position": {
-            "x": 1904,
-            "y": 60
+            "x": 3728,
+            "y": 50
           },
           "fault": false
         },
@@ -4473,8 +4473,8 @@
           "id": "kim1",
           "type": "kim",
           "position": {
-            "x": 1676,
-            "y": 240
+            "x": 3500,
+            "y": 230
           },
           "fault": false
         },
@@ -4482,8 +4482,8 @@
           "id": "epa1",
           "type": "epa",
           "position": {
-            "x": 1676,
-            "y": 420
+            "x": 3500,
+            "y": 410
           },
           "fault": false
         },
@@ -4491,8 +4491,8 @@
           "id": "idp1",
           "type": "idp",
           "position": {
-            "x": 1904,
-            "y": 420
+            "x": 3728,
+            "y": 410
           },
           "fault": false
         },
@@ -4500,8 +4500,8 @@
           "id": "zentral1",
           "type": "zentral",
           "position": {
-            "x": 1676,
-            "y": 600
+            "x": 3500,
+            "y": 590
           },
           "fault": false
         },
@@ -4509,8 +4509,8 @@
           "id": "vzd1",
           "type": "vzd",
           "position": {
-            "x": 1904,
-            "y": 600
+            "x": 3728,
+            "y": 590
           },
           "fault": false
         },
@@ -4518,8 +4518,8 @@
           "id": "kk1",
           "type": "kk",
           "position": {
-            "x": 2152,
-            "y": 240
+            "x": 3976,
+            "y": 230
           },
           "fault": false
         }
@@ -4823,47 +4823,296 @@
       "zones": [
         {
           "id": "z-a",
-          "shape": "rect",
+          "kind": "gebaeude",
+          "withContents": true,
+          "tone": "neutral",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 1360,
+            "h": 1050
+          },
+          "label": "Haus A"
+        },
+        {
+          "id": "z-a-eg",
+          "kind": "stockwerk",
+          "level": 0,
+          "access": "treppenhaus",
+          "withContents": true,
+          "tone": "neutral",
+          "area": {
+            "x": 110,
+            "y": 30,
+            "w": 1090,
+            "h": 610
+          },
+          "label": "EG"
+        },
+        {
+          "id": "z-a-anm",
+          "kind": "raum",
+          "door": {
+            "side": "bottom",
+            "at": "middle"
+          },
+          "withContents": true,
+          "tone": "accent",
+          "area": {
+            "x": 130,
+            "y": 50,
+            "w": 460,
+            "h": 240
+          },
+          "label": "Anmeldung"
+        },
+        {
+          "id": "z-a-beh",
+          "kind": "raum",
+          "door": {
+            "side": "bottom",
+            "at": "middle"
+          },
+          "withContents": true,
           "tone": "sage",
           "area": {
-            "x": 20,
-            "y": 10,
-            "w": 740,
-            "h": 450
+            "x": 610,
+            "y": 50,
+            "w": 460,
+            "h": 240
           },
-          "label": "Standort A"
+          "label": "Behandlung"
+        },
+        {
+          "id": "z-a-war",
+          "kind": "raum",
+          "door": {
+            "side": "top",
+            "at": "middle"
+          },
+          "withContents": true,
+          "tone": "neutral",
+          "area": {
+            "x": 130,
+            "y": 380,
+            "w": 460,
+            "h": 240
+          },
+          "label": "Wartezimmer"
+        },
+        {
+          "id": "z-a-lab",
+          "kind": "raum",
+          "door": {
+            "side": "top",
+            "at": "middle"
+          },
+          "withContents": true,
+          "tone": "sage",
+          "area": {
+            "x": 610,
+            "y": 380,
+            "w": 460,
+            "h": 240
+          },
+          "label": "Labor"
+        },
+        {
+          "id": "z-a-ug",
+          "kind": "stockwerk",
+          "level": -1,
+          "access": "treppenhaus",
+          "withContents": true,
+          "tone": "neutral",
+          "area": {
+            "x": 110,
+            "y": 690,
+            "w": 1090,
+            "h": 330
+          },
+          "label": "UG"
+        },
+        {
+          "id": "z-a-tec",
+          "kind": "raum",
+          "withContents": true,
+          "tone": "accent",
+          "area": {
+            "x": 130,
+            "y": 710,
+            "w": 460,
+            "h": 240
+          },
+          "label": "Technik"
+        },
+        {
+          "id": "z-a-lag",
+          "kind": "raum",
+          "withContents": true,
+          "tone": "neutral",
+          "area": {
+            "x": 610,
+            "y": 710,
+            "w": 460,
+            "h": 240
+          },
+          "label": "Lager"
         },
         {
           "id": "z-b",
-          "shape": "rect",
+          "kind": "gebaeude",
+          "withContents": true,
+          "tone": "neutral",
+          "area": {
+            "x": 0,
+            "y": 1250,
+            "w": 1360,
+            "h": 670
+          },
+          "label": "Haus B"
+        },
+        {
+          "id": "z-b-eg",
+          "kind": "stockwerk",
+          "level": 0,
+          "withContents": true,
+          "tone": "neutral",
+          "area": {
+            "x": 110,
+            "y": 1280,
+            "w": 1090,
+            "h": 610
+          },
+          "label": "EG"
+        },
+        {
+          "id": "z-b-anm",
+          "kind": "raum",
+          "door": {
+            "side": "bottom",
+            "at": "middle"
+          },
+          "withContents": true,
+          "tone": "accent",
+          "area": {
+            "x": 130,
+            "y": 1300,
+            "w": 460,
+            "h": 240
+          },
+          "label": "Anmeldung"
+        },
+        {
+          "id": "z-b-beh",
+          "kind": "raum",
+          "door": {
+            "side": "bottom",
+            "at": "middle"
+          },
+          "withContents": true,
           "tone": "sage",
           "area": {
-            "x": 20,
-            "y": 530,
-            "w": 740,
-            "h": 450
+            "x": 610,
+            "y": 1300,
+            "w": 460,
+            "h": 240
           },
-          "label": "Standort B"
+          "label": "Behandlung"
+        },
+        {
+          "id": "z-b-war",
+          "kind": "raum",
+          "door": {
+            "side": "top",
+            "at": "middle"
+          },
+          "withContents": true,
+          "tone": "neutral",
+          "area": {
+            "x": 130,
+            "y": 1630,
+            "w": 460,
+            "h": 240
+          },
+          "label": "Wartezimmer"
+        },
+        {
+          "id": "z-b-tec",
+          "kind": "raum",
+          "door": {
+            "side": "top",
+            "at": "middle"
+          },
+          "withContents": true,
+          "tone": "accent",
+          "area": {
+            "x": 610,
+            "y": 1630,
+            "w": 460,
+            "h": 240
+          },
+          "label": "Technik"
         },
         {
           "id": "z-rz",
-          "shape": "rect",
-          "tone": "sage",
+          "kind": "gebaeude",
+          "withContents": true,
+          "tone": "neutral",
           "area": {
-            "x": 1084,
-            "y": 10,
-            "w": 456,
-            "h": 580
+            "x": 1900,
+            "y": 0,
+            "w": 1360,
+            "h": 430
           },
           "label": "Rechenzentrum"
+        },
+        {
+          "id": "z-rz-eg",
+          "kind": "stockwerk",
+          "level": 0,
+          "withContents": true,
+          "tone": "neutral",
+          "area": {
+            "x": 2010,
+            "y": 30,
+            "w": 1210,
+            "h": 370
+          },
+          "label": "EG"
+        },
+        {
+          "id": "z-srv",
+          "kind": "raum",
+          "withContents": true,
+          "tone": "sage",
+          "area": {
+            "x": 2030,
+            "y": 50,
+            "w": 640,
+            "h": 280
+          },
+          "label": "Serverraum"
+        },
+        {
+          "id": "z-zug",
+          "kind": "raum",
+          "withContents": true,
+          "tone": "accent",
+          "area": {
+            "x": 2690,
+            "y": 50,
+            "w": 400,
+            "h": 280
+          },
+          "label": "TI-Zugang"
         },
         {
           "id": "z-ti",
           "shape": "rect",
           "tone": "sage",
           "area": {
-            "x": 1656,
-            "y": 10,
+            "x": 3480,
+            "y": 0,
             "w": 416,
             "h": 720
           },

@@ -101,7 +101,7 @@ describe("Editor-Hilfen: Kürzel (FR-16, D10, T-508)", () => {
     expect(useUi.getState().selection).toEqual({ kind: "node", id: "pc-2" });
   });
 
-  it("I-4 in der isometrischen Ansicht ist Einfügen gesperrt, Löschen bleibt", async () => {
+  it("[R-1] in der 3D-Ansicht ist Einfügen gesperrt, Löschen bleibt", async () => {
     const user = userEvent.setup();
     ui();
     const pc = add("pc");
@@ -111,17 +111,15 @@ describe("Editor-Hilfen: Kürzel (FR-16, D10, T-508)", () => {
     await user.click(screen.getByRole("button", { name: "Fläche" }));
     await user.keyboard("{Control>}c{/Control}");
     act(() => {
-      useUi.getState().setView({ iso: true });
+      useUi.getState().setView({ space: true });
     });
     await user.keyboard("{Control>}v{/Control}");
     expect(t().topology.nodes).toHaveLength(1);
-    expect(
-      await screen.findByText(/In der isometrischen Ansicht/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/In der 3D-Ansicht/)).toBeInTheDocument();
     await user.keyboard("{Delete}");
     expect(t().topology.nodes).toHaveLength(0);
     act(() => {
-      useUi.getState().setView({ iso: false });
+      useUi.getState().setView({ space: false });
     });
   });
 

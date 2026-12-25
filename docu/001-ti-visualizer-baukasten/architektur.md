@@ -240,7 +240,7 @@ classDiagram
         label?: string
         area: x, y, w, h
         tone: Tone
-        kind?: raum | stockwerk
+        kind?: raum | stockwerk | gebaeude
         level?: int
         door?: side, at
         access?: treppenhaus | fahrstuhl

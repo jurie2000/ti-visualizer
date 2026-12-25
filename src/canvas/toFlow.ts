@@ -21,8 +21,6 @@ export interface DeviceNodeData extends Record<string, unknown> {
   node: TopoNode;
   device: DeviceType;
   category: Catalog["categories"][number] | undefined;
-  /** Etikett nur mit Kurzname (B-13). */
-  brief?: boolean;
 }
 export interface ZoneNodeData extends Record<string, unknown> {
   zone: Zone;
@@ -36,8 +34,6 @@ export interface ConnectionEdgeData extends Record<string, unknown> {
   waypoints: Point[];
   /** Weg durch Flur und Steigschacht (B-4), wenn keine eigenen Gelenkpunkte gesetzt sind. */
   via: Point[];
-  /** Ohne Label (B-10, B-13): im gestapelten Gebäude würde es andere Stockwerke verdecken. */
-  quiet?: boolean;
 }
 
 export type ZoneFlowNode = FlowNode<ZoneNodeData, "zone">;
@@ -53,13 +49,18 @@ export const TONE_NAME: Record<Tone, string> = {
 export const KIND_NAME: Record<ZoneKind, string> = {
   raum: "Raum",
   stockwerk: "Stockwerk",
+  gebaeude: "Gebäude",
 };
 export const ACCESS_NAME: Record<Access, string> = {
   treppenhaus: "Treppenhaus",
   fahrstuhl: "Fahrstuhl",
 };
-/** Stockwerke liegen unter Räumen, Räume unter Zonen. React Flow hebt gewählte Knoten um 1000: der Abstand hält die Reihenfolge. */
-const KIND_Z: Record<ZoneKind, number> = { raum: -4000, stockwerk: -6000 };
+/** Gebäude liegen unter Stockwerken, Stockwerke unter Räumen, Räume unter Zonen. React Flow hebt gewählte Knoten um 1000: der Abstand hält die Reihenfolge. */
+const KIND_Z: Record<ZoneKind, number> = {
+  raum: -4000,
+  stockwerk: -6000,
+  gebaeude: -8000,
+};
 
 /**
  * Bildet die Topologie auf React-Flow-Elemente ab. Die Topologie bleibt die

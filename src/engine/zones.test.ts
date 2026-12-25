@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { Edge, Node, Topology, Zone } from "../schema";
 import {
-  autoGap,
+  buildingOf,
   containedNodes,
   containedZones,
+  corridorOf,
   corridorPaths,
   floorName,
   floorOf,
   floorsOf,
+  floorsWith,
   mirrorZone,
   nextFloor,
-  stackOf,
+  placeOf,
 } from "./zones";
 
 const size = { width: 100, height: 40 };
@@ -106,40 +108,6 @@ describe("Räume und Stockwerke (B-2 bis B-4)", () => {
     ]);
   });
 
-  it("[B-13] der Abstand hält jedes Stockwerk über dem darunter, auch ein kleineres", () => {
-    const at = (id: string, level: number, w: number, h: number): Zone => ({
-      id,
-      kind: "stockwerk",
-      level,
-      tone: "neutral",
-      area: { x: 0, y: 1000 * level, w, h },
-    });
-    const zones = [at("eg", 0, 2000, 400), at("og", 1, 500, 604)];
-    const gap = autoGap(zones);
-    expect(gap).toBeGreaterThan(500);
-    // Vorderkante oben liegt hinter der Rückkante unten
-    const s = stackOf(zones, gap)({ x: 10, y: 1010 });
-    expect(500 + s.x).toBeLessThan(0);
-  });
-
-  it("[B-9] stapelt nach Ebene, das unterste Stockwerk und alles außerhalb bleiben liegen", () => {
-    const stack = stackOf(zones, 300);
-    expect(stack({ x: 50, y: 550 })).toMatchObject({ x: 0, y: 0 });
-    expect(stack({ x: 2000, y: 50 })).toEqual({ x: 0, y: 0, band: 0 });
-    // Das OG liegt im Plan 500 über dem EG: erst darüberlegen, dann um 300 anheben
-    expect(stack({ x: 50, y: 50 })).toMatchObject({ x: -300, y: 500 - 300 });
-    expect(stack({ x: 50, y: 50 }).band).toBeGreaterThan(
-      stack({ x: 50, y: 550 }).band,
-    );
-  });
-
-  it("[B-9] Stockwerke derselben Ebene bleiben nebeneinander", () => {
-    const wing = { ...floor("fluegel", 0, 500), id: "fluegel" };
-    wing.area = { ...wing.area, x: 1200 };
-    const stack = stackOf([floor("eg", 0, 500), wing], 300);
-    expect(stack({ x: 1250, y: 550 })).toEqual({ x: 0, y: 0, band: 0 });
-  });
-
   it("[B-7] ordnet Stockwerke von oben nach unten", () => {
     const mixed = [floor("ug", -1, 0), floor("og", 1, 0), floor("eg", 0, 0)];
     expect(floorsOf(mixed).map((f) => f.id)).toEqual(["og", "eg", "ug"]);
@@ -169,6 +137,22 @@ describe("Räume und Stockwerke (B-2 bis B-4)", () => {
     expect(nach?.x).toBe(100);
     expect(oben?.x).toBeGreaterThan(890);
     expect(unten).toEqual({ x: oben?.x, y: (oben?.y ?? 0) + 500 });
+  });
+
+  it("[B-20] gegenüberliegende Räume haben den Flur in der Mitte", () => {
+    const f = floor("f", 0, 0);
+    const row = (id: string, y: number, h: number): Zone => ({
+      id,
+      kind: "raum",
+      tone: "neutral",
+      area: { x: 20, y, w: 400, h },
+    });
+    const [top, bottom] = [row("oben", 10, 150), row("unten", 240, 150)];
+    // freier Streifen 160 bis 240, darin liegt das Bündel mittig
+    expect(corridorOf(f, [f, bottom, top])).toBe(224);
+    expect(corridorOf(f, [f, top])).toBe(382);
+    // Zu schmal für die Kabel: es bleibt beim unteren Rand
+    expect(corridorOf(f, [f, top, row("eng", 200, 180)])).toBe(382);
   });
 
   it("[B-4] ohne Stockwerk gibt es keine Wege", () => {
@@ -271,4 +255,85 @@ it("[B-15] nextFloor überspringt fehlende Ebenen und bleibt im eigenen Gebäude
   ];
   expect(nextFloor(zones, wing, 1)?.id).toBe("og2-b");
   expect(nextFloor(zones, wing, -1)).toBeUndefined();
+});
+
+describe("[B-17] Mehrere Gebäude", () => {
+  const at = (z: Zone, x: number): Zone => ({ ...z, area: { ...z.area, x } });
+  const house = (id: string, x: number): Zone => ({
+    id,
+    kind: "gebaeude",
+    tone: "neutral",
+    area: { x: x - 100, y: -100, w: 1200, h: 1200 },
+  });
+  const [a, aEg, aUg] = [
+    house("a", 0),
+    floor("a-eg", 0, 0),
+    floor("a-ug", -1, 500),
+  ];
+  const [b, bEg, bOg] = [
+    house("b", 3000),
+    at(floor("b-eg", 0, 500), 3000),
+    at(floor("b-og", 1, 0), 3000),
+  ];
+  const free = at(floor("frei", 5, 0), 9000);
+  const zones = [a, aEg, aUg, b, bEg, bOg, free];
+
+  it("ordnet Stockwerke ihrem Gebäude zu, die übrigen gehören zusammen", () => {
+    expect(buildingOf(bOg.area, zones)?.id).toBe("b");
+    expect(buildingOf(free.area, zones)).toBeUndefined();
+    const ids = (z: Zone) => floorsWith(z.area, zones).map((f) => f.id);
+    expect(ids(aEg)).toEqual(["a-eg", "a-ug"]);
+    expect(ids(bEg)).toEqual(["b-og", "b-eg"]);
+    expect(ids(free)).toEqual(["frei"]);
+    expect(containedZones(a, zones).map((z) => z.id)).toEqual(["a-eg", "a-ug"]);
+  });
+
+  it("Treppenhaus und Fahrstuhl führen nur im eigenen Gebäude weiter", () => {
+    expect(nextFloor(zones, aEg, 1)).toBeUndefined();
+    expect(nextFloor(zones, bEg, 1)?.id).toBe("b-og");
+  });
+
+  it("[B-19] führt Kabel aus dem Gebäude durch Schacht und Hausanschluss", () => {
+    const nodes = [
+      node("unten", 100, 600),
+      node("drüben", 3100, 600),
+      node("oben", 3100, 100),
+      node("netz", 2000, 0),
+      node("frei", 9100, 100),
+    ];
+    const edge = (from: string, to: string): Edge => ({
+      id: `${from}-${to}`,
+      ends: [
+        { node: from, port: "p" },
+        { node: to, port: "p" },
+      ],
+      fault: false,
+    });
+    const edges = [
+      edge("unten", "netz"),
+      edge("oben", "unten"),
+      edge("frei", "netz"),
+    ];
+    const paths = corridorPaths({ nodes, edges, zones }, size);
+    // UG: Flur, Schacht, im EG nach rechts hinaus
+    expect(paths.get("unten-netz")).toEqual([
+      { x: 150, y: 882 },
+      { x: 980, y: 882 },
+      { x: 980, y: 382 },
+      { x: 1100, y: 382 },
+    ]);
+    // Von Gebäude zu Gebäude: beide Hausanschlüsse, einander zugewandt
+    expect(paths.get("oben-unten")?.map((p) => p.x)).toEqual([
+      3150, 3973, 3973, 2900, 1100, 973, 973, 150,
+    ]);
+    // Ohne gezeichnetes Gebäude bleibt es bei der direkten Linie
+    expect(paths.has("frei-netz")).toBe(false);
+  });
+
+  it("[B-18] sucht beim gewählten Gebäude das Gebäude, sonst das Stockwerk", () => {
+    const t = { nodes: [node("pc", 3100, 100), node("frei", 2000, 0)], zones };
+    expect(placeOf("pc", a, t, size)?.id).toBe("b");
+    expect(placeOf("pc", aEg, t, size)?.id).toBe("b-og");
+    expect(placeOf("frei", a, t, size)).toBeUndefined();
+  });
 });

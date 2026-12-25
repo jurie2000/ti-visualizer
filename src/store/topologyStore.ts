@@ -8,7 +8,9 @@ import { tileSize } from "../engine/layout";
 import {
   containedNodes,
   containedZones,
+  corridorOf,
   floorName,
+  floorsWith,
   mirrorZone,
 } from "../engine/zones";
 import { strip } from "../persistence";
@@ -21,12 +23,13 @@ import {
   type Edge,
   type Access,
   type Door,
+  type Place,
   type Point,
   type Rect,
   type Tone,
   type Topology,
   Zone,
-  type ZoneKind,
+  ZoneKind,
   type ZoneShape,
 } from "../schema";
 import { useCatalog } from "./catalogStore";
@@ -91,6 +94,8 @@ interface TopologyState {
       door?: Door;
       /** Treppenhaus oder Fahrstuhl (B-15), gilt für alle Stockwerke; `none` entfernt ihn. */
       access?: Access | "none";
+      /** Platz eines Gebäudes in der 3D-Ansicht (R-10). */
+      place?: Place;
       /** Eigener Beschreibungstext (leer löscht ihn, dann gilt die Standardbeschreibung). */
       description?: string;
       /** Verschieben mit den Geräten in der Zone. */
@@ -102,7 +107,7 @@ interface TopologyState {
       h?: number;
     },
   ) => ActionResult;
-  /** Setzt die obere linke Ecke; mit `withContents` ziehen die Geräte in der Zone als ein Schritt mit, beim Stockwerk auch seine Räume (B-3). */
+  /** Setzt die obere linke Ecke; mit `withContents` ziehen die Geräte in der Zone als ein Schritt mit, beim Stockwerk auch seine Räume (B-3), beim Gebäude auch seine Stockwerke (B-17). */
   moveZone: (id: string, to: Point) => void;
   /** Spiegelt einen Raum samt Geräten oder den Inhalt eines Stockwerks (B-14); `x` vertauscht links und rechts. */
   mirrorZone: (id: string, axis: "x" | "y") => void;
@@ -144,18 +149,16 @@ const withoutNodes = (t: Topology, gone: ReadonlySet<string>): Topology => ({
 });
 
 /** Treppenhaus oder Fahrstuhl des Gebäudes (B-15): neue Stockwerke übernehmen ihn. */
-const accessOf = (zones: readonly Zone[]) =>
-  zones.find((z) => z.kind === "stockwerk" && z.access)?.access;
+const accessOf = (floors: readonly Zone[]) =>
+  floors.find((z) => z.access)?.access;
 
-/** Ein neues Stockwerk kommt oben drauf, das erste ist das Erdgeschoss. */
-const nextLevel = (zones: readonly Zone[]) =>
-  Math.min(
-    99,
-    Math.max(
-      -1,
-      ...zones.flatMap((z) => (z.kind === "stockwerk" ? [z.level ?? 0] : [])),
-    ) + 1,
-  );
+/** Ein neues Stockwerk kommt oben auf sein Gebäude, das erste ist das Erdgeschoss (B-2, B-17). */
+const nextLevel = (floors: readonly Zone[]) =>
+  Math.min(99, Math.max(-1, ...floors.map((z) => z.level ?? 0)) + 1);
+
+/** Vorgabe für den Namen eines Gebäudes, damit die Leiste mehrere unterscheidet. */
+const buildingName = (zones: readonly Zone[]) =>
+  `Gebäude ${String(zones.filter((z) => z.kind === "gebaeude").length + 1)}`;
 
 export const freeId = (prefix: string, t: Topology) => {
   const used = new Set([...t.nodes, ...t.edges, ...t.zones].map((e) => e.id));
@@ -303,18 +306,38 @@ export const useTopology = create<TopologyState>((set, get) => {
           `Mehr als ${String(LIMITS.zones)} Zonen sind nicht möglich.`,
         );
       const id = freeId("zone", t);
-      const kind = tool === "raum" || tool === "stockwerk" ? tool : undefined;
+      const kind = ZoneKind.safeParse(tool).data;
       const shape = kind ? undefined : (tool as ZoneShape | undefined);
-      const level = kind === "stockwerk" ? nextLevel(t.zones) : undefined;
-      const access = kind === "stockwerk" ? accessOf(t.zones) : undefined;
+      const floors = floorsWith(area, t.zones);
+      const level = kind === "stockwerk" ? nextLevel(floors) : undefined;
+      const access = kind === "stockwerk" ? accessOf(floors) : undefined;
       const name =
-        label ?? (level === undefined ? undefined : floorName(level));
+        label ??
+        (level !== undefined
+          ? floorName(level)
+          : kind === "gebaeude"
+            ? buildingName(t.zones)
+            : undefined);
+      // Ein Raum unterhalb des Flurs öffnet sich nach oben (B-20)
+      const home = t.zones.find(
+        (z) =>
+          z.kind === "stockwerk" &&
+          containedZones(z, [{ id, tone: "neutral", area }]).length > 0,
+      );
+      const below =
+        kind === "raum" &&
+        home &&
+        corridorOf(home, [...t.zones, { id, kind, tone: "neutral", area }]) <=
+          area.y;
       commit({
         ...t,
         zones: [
           ...t.zones,
           {
             id,
+            ...(below && {
+              door: { side: "top" as const, at: "end" as const },
+            }),
             ...(name && { label: name }),
             ...(shape && { shape }),
             ...(kind && { kind, withContents: true }),
@@ -364,22 +387,28 @@ export const useTopology = create<TopologyState>((set, get) => {
         level: oldLevel,
         door: oldDoor,
         access: oldAccess,
+        place: oldPlace,
         ...rest
       } = zone;
       const newKind = patch.kind ?? oldKind;
       const kind = newKind === "zone" ? undefined : newKind;
       const keptShape = kind ? undefined : (shape ?? oldShape);
+      const floors = floorsWith(zone.area, t.zones);
       const level =
         kind === "stockwerk"
-          ? (patch.level ?? oldLevel ?? nextLevel(t.zones))
+          ? (patch.level ?? oldLevel ?? nextLevel(floors))
           : undefined;
       if (level !== undefined && !Zone.shape.level.safeParse(level).success)
         return fail("Die Ebene muss eine ganze Zahl von -9 bis 99 sein.");
       const door = kind === "raum" ? (patch.door ?? oldDoor) : undefined;
-      const access = patch.access ?? oldAccess ?? accessOf(t.zones);
-      // Alle Stockwerke haben denselben Weg, damit der Turm durchgeht (B-15)
+      const place = kind === "gebaeude" ? (patch.place ?? oldPlace) : undefined;
+      if (place && !Zone.shape.place.safeParse(place).success)
+        return fail("Der Platz liegt außerhalb der Fläche.");
+      const access = patch.access ?? oldAccess ?? accessOf(floors);
+      // Alle Stockwerke des Gebäudes haben denselben Weg, damit der Turm durchgeht (B-15)
+      const sameBuilding = new Set([id, ...floors.map((f) => f.id)]);
       const withAccess = (z: Zone): Zone => {
-        if (z.kind !== "stockwerk") return z;
+        if (z.kind !== "stockwerk" || !sameBuilding.has(z.id)) return z;
         const next = { ...z };
         delete next.access;
         return access && access !== "none" ? { ...next, access } : next;
@@ -390,7 +419,11 @@ export const useTopology = create<TopologyState>((set, get) => {
         (oldLevel !== undefined && oldLabel === floorName(oldLevel));
       const keptText = text === undefined ? oldText : text;
       const kept =
-        name ?? (level !== undefined && auto ? floorName(level) : oldLabel);
+        name ??
+        (level !== undefined && auto
+          ? floorName(level)
+          : (oldLabel ??
+            (kind === "gebaeude" ? buildingName(t.zones) : undefined)));
       commit({
         ...t,
         zones: t.zones.map((z) =>
@@ -405,6 +438,10 @@ export const useTopology = create<TopologyState>((set, get) => {
                   ...(kind && { kind }),
                   ...(level !== undefined && { level }),
                   ...(door && { door }),
+                  // Ohne Versatz und Drehung bleibt die Datei wie vorher
+                  ...(place && (place.dx || place.dy || place.turn)
+                    ? { place }
+                    : {}),
                   ...((withContents ?? oldWith ?? (kind && true)) !==
                     undefined && {
                     withContents: withContents ?? oldWith ?? true,

@@ -1,10 +1,10 @@
 import { Panel, useReactFlow } from "@xyflow/react";
-import { Building2, Circle, DoorOpen, Square } from "lucide-react";
+import { Building2, Circle, DoorOpen, Layers, Square } from "lucide-react";
 import { useEffect, useState, type PointerEvent } from "react";
 import { useSettings, useTopology, useUi } from "../store";
 import type { ZoneTool } from "../store/uiStore";
 import { useToast } from "../ui/Toast";
-import { useEditLocked } from "./iso";
+import { useEditLocked } from "./fit";
 import { KIND_NAME } from "./toFlow";
 
 /** Mindestgröße einer aufgezogenen Zone in Flusskoordinaten (Mockup `zdraw`: 40 × 30). */
@@ -14,7 +14,8 @@ const TOOLS: { shape: ZoneTool; label: string; Icon: typeof Square }[] = [
   { shape: "rect", label: "Rechteck", Icon: Square },
   { shape: "ellipse", label: "Ellipse", Icon: Circle },
   { shape: "raum", label: "Raum", Icon: DoorOpen },
-  { shape: "stockwerk", label: "Stockwerk", Icon: Building2 },
+  { shape: "stockwerk", label: "Stockwerk", Icon: Layers },
+  { shape: "gebaeude", label: "Gebäude", Icon: Building2 },
 ];
 
 const hint = (tool: ZoneTool, label: string) =>
@@ -48,7 +49,7 @@ export function ZoneTools() {
   // Klick/Tippen klappt auf, wo es kein Hover gibt (Touch, Tastatur)
   const [open, setOpen] = useState(false);
 
-  // Startet die Simulation oder die isometrische Ansicht, ist die Fläche gesperrt (I-4): das Werkzeug fällt zurück
+  // Startet die Simulation oder die 3D-Ansicht, ist die Fläche gesperrt (R-1): das Werkzeug fällt zurück
   useEffect(() => {
     if ((locked || gone) && tool) useUi.getState().setZoneTool(undefined);
   }, [locked, gone, tool]);

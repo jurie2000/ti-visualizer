@@ -47,8 +47,8 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     {
-      name: "iso",
-      testMatch: "iso.spec.ts",
+      name: "space",
+      testMatch: "space.spec.ts",
       use: { ...devices["Desktop Chrome"] },
     },
     {

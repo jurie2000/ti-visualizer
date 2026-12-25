@@ -1,13 +1,13 @@
 import { useCatalog, useUi, type ViewSettings } from "../store";
 
-type Switch = "edges" | "zones" | "handles" | "minimap" | "iso";
+type Switch = "edges" | "zones" | "handles" | "minimap" | "space";
 
 const TOGGLES: [Switch, string][] = [
   ["edges", "Verbindungen anzeigen"],
   ["zones", "Zonen anzeigen"],
   ["handles", "Anschlusspunkte anzeigen"],
   ["minimap", "Minimap anzeigen"],
-  ["iso", "Isometrische Ansicht"],
+  ["space", "3D-Ansicht"],
 ];
 
 const ROUTES: [ViewSettings["route"], string][] = [
@@ -98,7 +98,9 @@ export function ViewPanel() {
             className="tiv-switch"
             aria-pressed={view[key]}
             onClick={() => {
-              useUi.getState().setView({ [key]: !view[key] });
+              useUi.getState().setView({
+                [key]: !view[key],
+              });
             }}
           >
             <span>{label}</span>

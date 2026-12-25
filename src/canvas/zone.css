@@ -56,9 +56,24 @@
   border-width: 8px;
   background: var(--color-neutral-200);
 }
+.tiv-zone.is-gebaeude {
+  border: 6px double var(--zone);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--zone) 5%, transparent);
+}
 .tiv-zone.is-raum.is-selected,
-.tiv-zone.is-stockwerk.is-selected {
+.tiv-zone.is-stockwerk.is-selected,
+.tiv-zone.is-gebaeude.is-selected {
   border-color: var(--tiv-focus);
+}
+.tiv-zone.is-gebaeude > .tiv-zone__name {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: max-content;
+  max-width: 100%;
+  font-size: 2.75rem;
+  font-weight: 700;
 }
 .tiv-zone.is-stockwerk > .tiv-zone__name {
   position: absolute;
@@ -126,29 +141,13 @@
   fill: var(--color-neutral-100);
   stroke-width: 2px;
 }
-.tiv-access__plan .tiv-access__slab {
-  fill: var(--color-neutral-600);
-  stroke: none;
-}
-.tiv-access__plan .tiv-access__wall {
-  fill: color-mix(in srgb, var(--color-neutral-600) 18%, transparent);
-  stroke-width: 2px;
-}
-.tiv-access__plan .tiv-access__sign {
-  fill: none;
-  stroke-width: 5px;
-}
 .tiv-access__go {
   position: absolute;
   top: 50%;
   left: 50%;
   display: grid;
   gap: 4px;
-  transform-origin: 0 0;
   transform: translate(-50%, -50%);
-}
-.react-flow.is-iso .tiv-access__go {
-  transform: var(--tiv-unrot) translate(-50%, -50%);
 }
 .tiv-access__go button {
   width: 52px;
@@ -172,6 +171,11 @@
   border-radius: 22px;
   background: var(--color-neutral-100);
   box-shadow: var(--shadow-sm);
+}
+.tiv-floorbar {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
 }
 .tiv-floorstubs {
   position: absolute;
@@ -222,6 +226,10 @@
 }
 
 /* Zonen-Werkzeug (T-715, Mockup `drawBar`): Leiste oben rechts, Formen nur bei Hover/Fokus/aktivem Werkzeug, Fläche zum Aufziehen */
+/* Aufgeklappt liegt die Leiste über der Stockwerkleiste (B-18) */
+.tiv-drawbar {
+  z-index: 6;
+}
 .tiv-drawbar__bar {
   display: flex;
   align-items: center;
@@ -321,66 +329,4 @@
 }
 .react-flow__resize-control.line.tiv-zone__line {
   border-color: var(--color-accent);
-}
-
-/* Isometrische Ansicht (I-8): Name aufrecht an der oberen Ecke der Zone */
-.react-flow.is-iso .tiv-zone__name {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: max-content;
-  max-width: 240px;
-  transform-origin: 0 0;
-  transform: var(--tiv-unrot) translate(-50%, 6px);
-}
-.react-flow.is-iso .tiv-zone.is-ellipse .tiv-zone__name {
-  left: 50%;
-  padding-top: 4px;
-}
-/* Gestapelte Stockwerke (B-9, B-10): Wände, Bodenplatte, Name an der linken Ecke */
-.tiv-solid {
-  position: absolute;
-  /* über den Rahmen der Zone hinaus bis zu ihrer Außenkante */
-  top: -6px;
-  left: -6px;
-  width: 1px;
-  height: 1px;
-  overflow: visible;
-  pointer-events: none;
-}
-.tiv-solid.is-stockwerk {
-  top: -8px;
-  left: -8px;
-}
-.tiv-solid.is-raum polygon {
-  fill: color-mix(in srgb, var(--zone) 25%, var(--color-neutral-100));
-  stroke: var(--color-neutral-700);
-  stroke-width: 2px;
-}
-.tiv-solid.is-raum .tiv-solid__door {
-  fill: var(--color-neutral-200);
-  filter: none;
-}
-.tiv-solid polygon {
-  fill: var(--color-neutral-600);
-}
-.tiv-solid polygon + polygon {
-  filter: brightness(0.88);
-}
-.react-flow.is-iso .tiv-zone.is-stockwerk > .tiv-zone__name {
-  top: 100%;
-  right: auto;
-  transform: var(--tiv-unrot) translate(calc(-100% - 12px), -50%);
-}
-.react-flow__node.is-dim,
-.react-flow__edge.is-dim {
-  opacity: 0.25;
-}
-/* Raumname über der hinteren Ecke, sonst liegt er im Winkel der Wände */
-.react-flow.is-iso .tiv-zone.is-raum > .tiv-zone__name {
-  max-width: 320px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
-  font-size: 1.125rem;
-  transform: var(--tiv-unrot) translate(-50%, calc(-100% - 30px));
 }

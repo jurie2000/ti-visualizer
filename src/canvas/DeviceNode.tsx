@@ -9,13 +9,13 @@ import { AlertTriangle, CircleCheck } from "lucide-react";
 import type { CSSProperties } from "react";
 import { FALLBACK_ICON, ICONS, categoryColor } from "./deviceStyle";
 import { isFree } from "../engine/rules";
-import { isoActive, useSettings, useTopology, useUi } from "../store";
+import { useSettings, useTopology } from "../store";
 import { CardMark } from "./CardChip";
 import type { DeviceFlowNode } from "./toFlow";
 
 /**
  * Gerät auf der Canvas: Kategorie-Leiste (Farbe) und Form (nie nur Farbe),
- * Icon, Kurzname, Name. In der isometrischen Ansicht (I-7) wird daraus ein Quader.
+ * Icon, Kurzname, Name.
  *
  * Erweiterungspunkte:
  * - Handles (T-204): Die Kanten laufen schwebend (siehe `ConnectionEdge`), die
@@ -37,21 +37,12 @@ export function DeviceNode({
     (s) => s.connectionClickStartHandle !== null,
   );
   const connecting = dragging || clicked;
-  const iso = useUi(isoActive);
   return (
     <div
       className={`tiv-node tiv-shape-${shape}${selected ? " is-selected" : ""}${node.fault ? " is-fault" : ""}`}
       style={{ "--cat": categoryColor(device.category) } as CSSProperties}
     >
-      {iso ? (
-        <span className="tiv-node__cube" aria-hidden="true">
-          <span className="tiv-node__top">
-            <DeviceIcon id={device.icon} size={24} />
-          </span>
-        </span>
-      ) : (
-        <NodeBody data={data} selected={selected} />
-      )}
+      <NodeBody data={data} selected={selected} />
       <Handle
         type="target"
         position={Position.Top}
@@ -62,7 +53,7 @@ export function DeviceNode({
       <Handle
         type="source"
         position={Position.Right}
-        // Gesperrte Fläche (Simulation, isometrische Ansicht): kein Verbinden per Ziehen
+        // Gesperrte Fläche (Simulation, 3D-Ansicht): kein Verbinden per Ziehen
         isConnectable={isConnectable}
         isConnectableStart={isConnectable}
         className="tiv-handle tiv-handle--source"
@@ -71,16 +62,13 @@ export function DeviceNode({
   );
 }
 
-/** Beschriftung eines Geräts. In der isometrischen Ansicht zeichnet sie `IsoLabel` als eigene Ebene. */
+/** Beschriftung eines Geräts. */
 function NodeBody({
   data,
   selected,
-  brief,
 }: {
   data: DeviceFlowNode["data"];
   selected?: boolean;
-  /** Nur der Kurzname (B-13). */
-  brief?: boolean | undefined;
 }) {
   const { node, device } = data;
   const advanced = useSettings((s) => s.mode === "advanced");
@@ -107,55 +95,35 @@ function NodeBody({
             />
           )}
         </span>
-        {!brief && (
-          <>
-            <span className="tiv-node__name">{node.label ?? device.name}</span>
-            {advanced && (
-              <ul className="tiv-ports-row" aria-label="Anschlüsse">
-                {device.ports.map((p) => {
-                  const free = isFree(topology, node.id, p);
-                  return (
-                    <li
-                      key={p.id}
-                      className={free ? "is-free" : "is-used"}
-                      aria-label={`${p.name}: ${free ? "frei" : "belegt"}`}
-                    >
-                      <span aria-hidden="true">{free ? "○" : "●"}</span>
-                      <span aria-hidden="true">{p.name}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            <div className="tiv-node__slot">
-              {node.cards?.map((c) => (
-                <CardMark key={c.kind} nodeId={node.id} card={c} />
-              ))}
-            </div>
-          </>
+        <span className="tiv-node__name">{node.label ?? device.name}</span>
+        {advanced && (
+          <ul className="tiv-ports-row" aria-label="Anschlüsse">
+            {device.ports.map((p) => {
+              const free = isFree(topology, node.id, p);
+              return (
+                <li
+                  key={p.id}
+                  className={free ? "is-free" : "is-used"}
+                  aria-label={`${p.name}: ${free ? "frei" : "belegt"}`}
+                >
+                  <span aria-hidden="true">{free ? "○" : "●"}</span>
+                  <span aria-hidden="true">{p.name}</span>
+                </li>
+              );
+            })}
+          </ul>
         )}
+        <div className="tiv-node__slot">
+          {node.cards?.map((c) => (
+            <CardMark key={c.kind} nodeId={node.id} card={c} />
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
-/**
- * Beschriftung in der isometrischen Ansicht (I-8): ein eigener Knoten über allen
- * Quadern, damit der Quader eines näheren Geräts sie nie verdeckt.
- */
-export function IsoLabel({ data, selected }: NodeProps<DeviceFlowNode>) {
-  const brief = data.brief && !selected;
-  return (
-    <div
-      className={`tiv-isolabel${brief ? " is-brief" : ""}`}
-      style={{ "--cat": categoryColor(data.device.category) } as CSSProperties}
-    >
-      <NodeBody data={data} selected={selected} brief={brief} />
-    </div>
-  );
-}
-
-function DeviceIcon({ id, size = 16 }: { id: string; size?: number }) {
+function DeviceIcon({ id }: { id: string }) {
   const Icon = ICONS[id] ?? FALLBACK_ICON;
-  return <Icon size={size} aria-hidden="true" />;
+  return <Icon size={16} aria-hidden="true" />;
 }

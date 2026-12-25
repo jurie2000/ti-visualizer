@@ -12,6 +12,8 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -21,7 +23,6 @@ import {
 } from "react";
 import type { Point } from "../schema";
 import {
-  isoActive,
   openDropped,
   shownTopology,
   simLocked,
@@ -37,7 +38,7 @@ import { useToast } from "../ui/Toast";
 import { ExclusionDialog } from "../dialogs/ExclusionDialog";
 import { PortPicker } from "../dialogs/PortPicker";
 import { ConnectionEdge } from "./ConnectionEdge";
-import { DeviceNode, IsoLabel } from "./DeviceNode";
+import { DeviceNode } from "./DeviceNode";
 import { UndoTools } from "./UndoTools";
 import { ZoneTools } from "./ZoneTools";
 import { ZoneNode } from "./ZoneNode";
@@ -47,14 +48,7 @@ import { SecurityBadge } from "./SecurityBadge";
 import { ZoomBar } from "./ZoomBar";
 import { SimPacket } from "./SimPacket";
 import { SimPlayer } from "./SimPlayer";
-import {
-  autoGap,
-  containedNodes,
-  containedZones,
-  floorOf,
-  floorsOf,
-  stackOf,
-} from "../engine/zones";
+import { containedNodes, containedZones, placeOf } from "../engine/zones";
 import { DRAG_TYPE, NODE_SIZE, categoryColor } from "./deviceStyle";
 import {
   toFlow,
@@ -62,22 +56,17 @@ import {
   type ConnectionFlowEdge,
   type ZoneFlowNode,
 } from "./toFlow";
-import {
-  fitPadding,
-  IsoViewport,
-  isoNodes,
-  labelOwner,
-  stackEdges,
-  stackNodes,
-} from "./iso";
+import { fitPadding } from "./fit";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
 
+/** Die 3D-Bibliothek lädt erst beim Öffnen der Ansicht (R-1). */
+const SpaceView = lazy(() => import("./space/SpaceView"));
+
 const nodeTypes: NodeTypes = {
   device: DeviceNode,
   zone: ZoneNode,
-  isoLabel: IsoLabel,
 };
 const edgeTypes: EdgeTypes = {
   connection: ConnectionEdge,
@@ -164,7 +153,7 @@ export function Canvas() {
   const locked = simLocked(sim);
   const select = useUi((s) => s.select);
   const view = useUi((s) => s.view);
-  const iso = useUi(isoActive);
+  const { space } = view;
   // Positionen während des Ziehens: erst beim Loslassen geht ein Schritt in den Verlauf
   const [drag, setDrag] = useState<Record<string, Point>>({});
   // Gemessene Größen von React Flow. Ohne sie verlieren neu gebaute Knoten ihre
@@ -181,19 +170,19 @@ export function Canvas() {
   const connecting = useConnecting();
   const menu = useContextMenu();
 
-  const wasIso = useRef(view.iso);
+  const wasSpace = useRef(space);
   useEffect(() => {
-    if (wasIso.current === view.iso) return;
-    wasIso.current = view.iso;
+    if (wasSpace.current === space) return;
+    wasSpace.current = space;
     connecting.cancelClick();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nur der Wechsel zählt
-  }, [view.iso]);
+  }, [space]);
 
   const flow = useMemo(
     () => toFlow(topology, catalog, selection, drag),
     [topology, catalog, selection, drag],
   );
-  // Grundriss (B-7): nur das gewählte Stockwerk mit seinen Räumen und Geräten
+  // Grundriss (B-7, B-18): nur das gewählte Stockwerk oder Gebäude mit seinem Inhalt
   const floor = topology.zones.find((z) => z.id === view.floor);
   const onFloor = useMemo(
     () =>
@@ -205,7 +194,7 @@ export function Canvas() {
       ]),
     [floor, topology],
   );
-  // Außerhalb des gewählten Stockwerks: flach ausgeblendet, isometrisch blass (B-10)
+  // Außerhalb des gewählten Stockwerks ausgeblendet
   const off = useCallback(
     (...ids: string[]) =>
       onFloor !== undefined && !ids.every((id) => onFloor.has(id)),
@@ -225,44 +214,33 @@ export function Canvas() {
   const simNode = at ?? lit?.anchor;
   useEffect(() => {
     const { view, setView } = useUi.getState();
-    if (!simNode || !view.floor || view.iso) return;
-    const next = floorOf(simNode, shownTopology(), NODE_SIZE);
+    if (!simNode || !view.floor) return;
+    const t = shownTopology();
+    const shown = t.zones.find((z) => z.id === view.floor);
+    const next = placeOf(simNode, shown, t, NODE_SIZE);
     if (next && next.id !== view.floor) setView({ floor: next.id });
   }, [simNode]);
-  // Gestapeltes Gebäude (B-9). Beim Zurückkippen liegt der Plan sofort wieder flach,
-  // damit das Einpassen stimmt (I-3).
-  const stack = useMemo(
-    () =>
-      view.iso && floorsOf(topology.zones).length > 0
-        ? stackOf(topology.zones, view.floorGap ?? autoGap(topology.zones))
-        : undefined,
-    [topology.zones, view.iso, view.floorGap],
+
+  // Auf leerer Fläche bliebe das Einpassen bis zum ersten Element offen, es spränge dann in die Mitte (#419)
+  const [filled] = useState(
+    topology.nodes.length > 0 || topology.zones.length > 0,
   );
 
   const edges = useMemo(
     () =>
       flow.edges.map((e) => {
-        const away = off(e.source, e.target);
-        if (!view.edges || (!iso && away)) return { ...e, hidden: true };
+        if (!view.edges || off(e.source, e.target))
+          return { ...e, hidden: true };
         const active = lit?.edges.includes(e.id);
-        // Labels im Gebäude nur, wo sie nichts verdecken oder gebraucht werden (B-10, B-13)
-        const quiet =
-          stack && !active && !e.selected && (away || !e.data?.fault);
         // Unverändertes behält seine Identität, sonst zeichnet React Flow alles neu
-        if (!quiet && !active && !away) return e;
+        if (!active) return e;
         return {
           ...e,
-          ...(quiet && e.data && { data: { ...e.data, quiet } }),
-          ...(active
-            ? {
-                className:
-                  lit?.edges[hop] === e.id ? "is-sim is-hop" : "is-sim",
-                ariaLabel: `${e.ariaLabel ?? ""}, aktueller Schritt`,
-              }
-            : away && { className: "is-dim" }),
+          className: lit?.edges[hop] === e.id ? "is-sim is-hop" : "is-sim",
+          ariaLabel: `${e.ariaLabel ?? ""}, aktueller Schritt`,
         };
       }),
-    [flow.edges, lit, hop, view.edges, iso, off, stack],
+    [flow.edges, lit, hop, view.edges, off],
   );
   const resize = useUi((s) => s.zoneResize);
   const nodes = useMemo(
@@ -277,21 +255,12 @@ export function Canvas() {
             height: resize.h,
             measured: { width: resize.w, height: resize.h },
           };
-        if ((n.type === "zone" && !view.zones) || (!iso && off(n.id)))
+        if ((n.type === "zone" && !view.zones) || off(n.id))
           return { ...n, hidden: true };
         const measured = n.type === "zone" ? undefined : sizes[n.id];
-        if (!measured && !stack)
-          return off(n.id) ? { ...n, className: "is-dim" } : n;
-        const m = {
-          ...n,
-          ...(measured && { measured }),
-          // Etikett im Gebäude nur auf dem gewählten Stockwerk ausführlich (B-13)
-          ...(n.type === "device" &&
-            stack && { data: { ...n.data, brief: !floor || off(n.id) } }),
-        } as typeof n;
-        return off(n.id) ? { ...m, className: "is-dim" } : m;
+        return measured ? { ...n, measured } : n;
       }),
-    [flow.nodes, sizes, resize, view.zones, iso, off, stack, floor],
+    [flow.nodes, sizes, resize, view.zones, off],
   );
 
   const onNodesChange: OnNodesChange<DeviceFlowNode | ZoneFlowNode> = (
@@ -352,7 +321,7 @@ export function Canvas() {
           }
         } else if (c.dragging) setDrag((d) => ({ ...d, [c.id]: position }));
         else dropped[c.id] = position;
-      } else if (c.type === "dimensions" && c.dimensions && !labelOwner(c.id)) {
+      } else if (c.type === "dimensions" && c.dimensions) {
         const size = c.dimensions;
         setSizes((m) => ({ ...m, [c.id]: size }));
       }
@@ -378,7 +347,7 @@ export function Canvas() {
       ...(lit?.nodes ?? []),
       ...(lit?.anchor ? [lit.anchor] : []),
     ]);
-    const marked = nodes.map((n) =>
+    return nodes.map((n) =>
       litNodes.has(n.id)
         ? {
             ...n,
@@ -389,12 +358,7 @@ export function Canvas() {
           ? { ...n, className: "is-source" }
           : n,
     );
-    return iso ? isoNodes(stack ? stackNodes(marked, stack) : marked) : marked;
-  }, [nodes, lit, connecting.source, iso, stack]);
-  const shownEdges = useMemo(
-    () => (stack ? stackEdges(edges, topology.nodes, stack) : edges),
-    [edges, topology.nodes, stack],
-  );
+  }, [nodes, lit, connecting.source]);
 
   // Drop aus der Palette: Mauszeiger ist die Mitte des neuen Geräts
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -410,11 +374,11 @@ export function Canvas() {
       return;
     }
     e.preventDefault();
-    if (locked || iso) {
+    if (locked || space) {
       toast.show(
         locked
           ? "Während der Simulation ist die Topologie gesperrt."
-          : "In der isometrischen Ansicht lässt sich nichts ablegen.",
+          : "In der 3D-Ansicht lässt sich nichts ablegen. Wechsle zum Plan.",
       );
       return;
     }
@@ -430,7 +394,7 @@ export function Canvas() {
     <>
       <ReactFlow
         nodes={shown}
-        edges={shownEdges}
+        edges={edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
@@ -439,13 +403,13 @@ export function Canvas() {
           [
             reduceMotion && "is-reduced-motion",
             !view.handles && "is-no-handles",
-            iso && "is-iso",
+            space && "is-space",
           ]
             .filter(Boolean)
             .join(" ") || undefined
         }
         selectionMode={SelectionMode.Partial}
-        selectionKeyCode={iso ? null : "Shift"}
+        selectionKeyCode="Shift"
         // Bereich aufziehen: Umschalt+Ziehen (React-Flow-Standard); Ziehen allein verschiebt die Ansicht
         // Neuer Bereich beginnt ohne die alte Auswahl
         onSelectionStart={() => {
@@ -455,21 +419,16 @@ export function Canvas() {
         onSelectionEnd={() => {
           marquee.current = false;
         }}
-        nodesDraggable={!locked && !iso}
-        nodesConnectable={!locked && !iso}
+        nodesDraggable={!locked && !space}
+        nodesConnectable={!locked && !space}
         onConnect={connecting.onConnect}
         onConnectEnd={connecting.onConnectEnd}
         onClickConnectStart={connecting.onClickConnectStart}
         onClickConnectEnd={connecting.onClickConnectEnd}
-        onNodeClick={(e, n) => {
-          // Klick auf ein Etikett der isometrischen Ansicht wählt sein Gerät
-          const owner = labelOwner(n.id);
-          if (owner) select({ kind: "node", id: owner });
-          else connecting.onNodeClick(e, n);
-        }}
+        onNodeClick={connecting.onNodeClick}
         isValidConnection={connecting.isValidConnection}
         onKeyDown={(e) => {
-          if (!locked && !iso) connecting.onKeyDown(e);
+          if (!locked && !space) connecting.onKeyDown(e);
           menu.onKeyDown(e);
         }}
         onNodeContextMenu={menu.onNodeContextMenu}
@@ -486,7 +445,7 @@ export function Canvas() {
         }}
         onDrop={onDrop}
         deleteKeyCode={null}
-        fitView
+        fitView={filled}
         minZoom={0.2}
         maxZoom={2}
         fitViewOptions={{ maxZoom: 1, padding: fitPadding() }}
@@ -494,18 +453,34 @@ export function Canvas() {
         ariaLabelConfig={ariaLabelConfig}
       >
         <Background />
-        {iso && <IsoViewport iso={view.iso} />}
-        {!reduceMotion && <SimPacket hop={hop} onHop={setHop} />}
+        {!reduceMotion && !space && <SimPacket hop={hop} onHop={setHop} />}
         <ZoneTools />
         <UndoTools />
-        <ZoomBar />
+        {space ? (
+          <Suspense
+            fallback={
+              <p className="tiv-canvas__loading" role="status">
+                3D-Ansicht lädt …
+              </p>
+            }
+          >
+            <SpaceView
+              onMenu={menu.openFor}
+              lit={lit}
+              hop={hop}
+              onHop={setHop}
+            />
+          </Suspense>
+        ) : (
+          <ZoomBar />
+        )}
         <FloorBar />
-        {floor && !iso && view.edges && (
+        {floor && !space && view.edges && (
           <FloorLinks floor={floor} edges={flow.edges} />
         )}
         <SecurityBadge />
         <GuideCard />
-        {view.minimap && !iso && (
+        {view.minimap && !space && (
           <MiniMap
             pannable
             zoomable

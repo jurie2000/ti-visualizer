@@ -51,8 +51,8 @@ test.describe("edit Sortieren", { tag: "@edit" }, () => {
     ["Arztpraxis", /^Arztpraxis Dr/],
     ["Apotheke", /^Apotheke am/],
     ["Reha-Klinik", /^Reha/],
-    // Die Krankenhäuser haben Räume, dort ist „Sortieren“ gesperrt (B-6)
-    ["MVZ", /^MVZ/],
+    // Krankenhäuser und MVZ haben Räume, dort ist „Sortieren“ gesperrt (B-6)
+    ["Hebamme und Krankenhaus", /^KIM: Hebamme/],
   ] as const) {
     for (const modus of ["Einfach", "Erweitert"]) {
       test(`T-720a Sortieren ohne Überlappung, mindestens 16 px Abstand: ${preset}, ${modus}`, async ({
@@ -98,4 +98,22 @@ test.describe("edit Sortieren", { tag: "@edit" }, () => {
       });
     }
   }
+});
+
+test("Issue #419: das erste Element auf leerer Fläche bleibt, wo es aufgezogen wurde", async ({
+  page,
+}) => {
+  await page.goto("#/start");
+  await page.getByRole("button", { name: /^Leer starten/ }).click();
+  await page.getByRole("button", { name: "Zone zeichnen" }).hover();
+  await page.getByRole("button", { name: "Rechteck als Zone" }).click();
+  await page.mouse.move(150, 250);
+  await page.mouse.down();
+  await page.mouse.move(350, 400, { steps: 4 });
+  await page.mouse.up();
+  const zone = page.locator(".react-flow__node-zone");
+  await expect(zone).toBeVisible();
+  await expect
+    .poll(async () => Math.round((await zone.boundingBox())?.x ?? 0))
+    .toBe(150);
 });

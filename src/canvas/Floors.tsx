@@ -1,6 +1,7 @@
 import { Panel, useReactFlow, ViewportPortal } from "@xyflow/react";
 import { useEffect, useRef } from "react";
-import { autoGap, containedNodes, floorOf, floorsOf } from "../engine/zones";
+import { buildingOf, containedNodes, floorsOf, placeOf } from "../engine/zones";
+import { spaceGap } from "../engine/space";
 import type { Point, Zone } from "../schema";
 import {
   shownTopology,
@@ -13,27 +14,71 @@ import {
 } from "../store";
 import { useToast } from "../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "./deviceStyle";
-import { useFit } from "./iso";
-import type { ConnectionFlowEdge } from "./toFlow";
+import { useFit } from "./fit";
+import { KIND_NAME, type ConnectionFlowEdge } from "./toFlow";
 
-/** Zeigt ein Stockwerk, `undefined` zeigt alle (B-7). */
+/** Zeigt ein Stockwerk oder Gebäude, `undefined` zeigt alle (B-7). */
 export const showFloor = (floor: string | undefined) => {
   // Eine Auswahl auf dem alten Stockwerk würde die Ansicht sofort zurückholen
   useUi.getState().select(undefined);
   useUi.getState().setView({ floor });
 };
 
-/** Stockwerkleiste (B-7): erscheint nur bei Topologien mit Stockwerk. */
+/** Knopf der Leiste, ohne `id` zeigt er alles. */
+function FloorButton({
+  id,
+  shown,
+  name,
+}: {
+  id?: string | undefined;
+  shown: string | undefined;
+  name: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="tiv-drawbar__btn"
+      aria-pressed={shown === id}
+      onClick={() => {
+        showFloor(id);
+      }}
+    >
+      {name}
+    </button>
+  );
+}
+
+/** Stockwerkleiste (B-7), bei mehreren Gebäuden mit einer Zeile zur Wahl des Gebäudes (B-18). */
 export function FloorBar() {
   const topology = useShownTopology();
   const selection = useUi((s) => s.selection);
   const floor = useUi((s) => s.view.floor);
-  const iso = useUi((s) => s.view.iso);
-  const auto = autoGap(topology.zones);
+  const space = useUi((s) => s.view.space);
+  const auto = spaceGap(topology.zones);
   const floorGap = useUi((s) => s.view.floorGap) ?? auto;
   const fit = useFit();
   const floors = floorsOf(topology.zones);
-  const exists = floors.some((f) => f.id === floor);
+  const shown = topology.zones.find(
+    (z) => z.id === floor && (z.kind === "stockwerk" || z.kind === "gebaeude"),
+  );
+  const exists = shown !== undefined;
+  // Erst das Gebäude, dann seine Stockwerke (B-18); Stockwerke ohne Gebäude stehen bei „Alle“
+  const buildings = topology.zones.filter((z) => z.kind === "gebaeude");
+  const multi =
+    buildings.length > 1 ||
+    (buildings.length === 1 &&
+      floors.some((f) => !buildingOf(f.area, topology.zones)));
+  const building =
+    shown?.kind === "gebaeude"
+      ? shown
+      : shown && multi
+        ? buildingOf(shown.area, topology.zones)
+        : undefined;
+  const listed = !multi
+    ? floors
+    : building
+      ? floors.filter((f) => buildingOf(f.area, topology.zones) === building)
+      : floors.filter((f) => !buildingOf(f.area, topology.zones));
 
   // Geöffnete Datei mit Gebäude, das der Modus Einfach nicht zeigt (B-16)
   const opened = useOpen((s) => s.opened);
@@ -41,7 +86,7 @@ export function FloorBar() {
   useEffect(() => {
     if (useTopology.getState().topology !== shownTopology())
       toast.show(
-        "Diese Datei enthält Räume oder Stockwerke. Der Modus Erweitert zeigt sie.",
+        "Diese Datei enthält Räume, Stockwerke oder Gebäude. Der Modus Erweitert zeigt sie.",
       );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nur beim Öffnen, nicht beim Wechsel des Modus
   }, [opened]);
@@ -74,7 +119,12 @@ export function FloorBar() {
         : undefined;
     const id = added ?? picked;
     if (!id) return;
-    const next = floorOf(id, topology, NODE_SIZE)?.id;
+    const next = placeOf(
+      id,
+      topology.zones.find((z) => z.id === view.floor),
+      topology,
+      NODE_SIZE,
+    )?.id;
     if (next !== view.floor) setView({ floor: next });
   }, [selection, topology]);
 
@@ -83,65 +133,71 @@ export function FloorBar() {
     if (floor && !exists) useUi.getState().setView({ floor: undefined });
   }, [floor, exists]);
 
-  // Isometrisch bleibt die Kamera beim Wechsel stehen, nur der Abstand ändert den Platzbedarf.
-  // Den Wechsel der Ansicht selbst passt IsoViewport ein (I-3).
-  const stacked = floors.length > 0;
-  const last = useRef({ iso, floor, floorGap, stacked });
+  // Den Blick in 3D passt SpaceView ein
+  const last = useRef(floor);
   useEffect(() => {
-    const old = last.current;
-    last.current = { iso, floor, floorGap, stacked };
-    if (old.iso !== iso) return;
-    if (
-      iso
-        ? old.floorGap === floorGap && old.stacked === stacked
-        : old.floor === floor
-    )
-      return;
+    if (last.current === floor) return;
+    last.current = floor;
     // erst nach dem Neuzeichnen, wie bei „Sortieren“
     const t = setTimeout(fit, 30);
     return () => {
       clearTimeout(t);
     };
-  }, [floor, floorGap, stacked, iso, fit]);
+  }, [floor, fit]);
 
-  if (floors.length === 0) return null;
+  if (floors.length === 0 && !multi) return null;
   return (
     <Panel position="top-center" className="tiv-floorbar">
-      <div role="group" aria-label="Stockwerke" className="tiv-floors">
-        {[undefined, ...floors].map((f) => (
-          <button
-            key={f?.id ?? "alle"}
-            type="button"
-            className="tiv-drawbar__btn"
-            aria-pressed={floor === f?.id}
-            onClick={() => {
-              showFloor(f?.id);
-            }}
-          >
-            {f ? (f.label ?? "Stockwerk") : "Alle"}
-          </button>
-        ))}
-        {iso && (
-          <label className="tiv-floors__gap">
-            Abstand
-            <input
-              type="range"
-              min={150}
-              max={Math.max(800, auto)}
-              step={10}
-              value={floorGap}
-              onChange={(e) => {
-                useUi.getState().setView({ floorGap: Number(e.target.value) });
-              }}
+      {multi && (
+        <div role="group" aria-label="Gebäude" className="tiv-floors">
+          <FloorButton shown={building?.id} name="Alle" />
+          {buildings.map((b) => (
+            <FloorButton
+              key={b.id}
+              id={b.id}
+              shown={building?.id}
+              name={b.label ?? "Gebäude"}
             />
-          </label>
-        )}
-      </div>
+          ))}
+        </div>
+      )}
+      {(!multi || listed.length > 0 || space) && (
+        <div role="group" aria-label="Stockwerke" className="tiv-floors">
+          {(!multi || listed.length > 0) && (
+            <FloorButton id={building?.id} shown={floor} name="Alle" />
+          )}
+          {listed.map((f) => (
+            <FloorButton
+              key={f.id}
+              id={f.id}
+              shown={floor}
+              name={f.label ?? "Stockwerk"}
+            />
+          ))}
+          {space && (
+            <label className="tiv-floors__gap">
+              Abstand
+              <input
+                type="range"
+                min={150}
+                max={Math.max(800, auto)}
+                step={10}
+                value={floorGap}
+                onChange={(e) => {
+                  useUi
+                    .getState()
+                    .setView({ floorGap: Number(e.target.value) });
+                }}
+              />
+            </label>
+          )}
+        </div>
+      )}
     </Panel>
   );
 }
 
-/** Verweise am Steigschacht (B-8): wohin die Verbindungen des Grundrisses weiterlaufen. */
+/** Verweise am Steigschacht (B-8): wohin die Verbindungen des Grundrisses oder Gebäudes weiterlaufen. */
 export function FloorLinks({
   floor,
   edges,
@@ -178,24 +234,47 @@ export function FloorLinks({
     if (out === here.has(e.target)) continue;
     const [near, far] = out ? [e.source, e.target] : [e.target, e.source];
     const link = links.get(far) ?? {
-      target: floorOf(far, topology, NODE_SIZE),
+      target: placeOf(far, floor, topology, NODE_SIZE),
       from: [],
     };
     link.from.push(nameOf(near));
     links.set(far, link);
     const node = getInternalNode(near);
     const via = e.data?.via ?? [];
-    const [a, b] = out ? via : [...via].reverse();
-    if (!node || !a || !b) continue;
+    const path = out ? via : [...via].reverse();
+    const [a] = path;
+    if (!node || !a) continue;
+    // Bis zum Steigschacht oder Hausanschluss, beim Gebäude auch durch seine Stockwerke (B-19)
+    const box = floor.area;
+    const inside = path.findIndex(
+      (p) =>
+        p.x < box.x ||
+        p.x > box.x + box.w ||
+        p.y < box.y ||
+        p.y > box.y + box.h,
+    );
+    const end = Math.max(2, inside < 0 ? path.length : inside);
+    const top = node.internals.positionAbsolute.y;
+    // Der Flur liegt über oder unter dem Gerät (B-20)
     const y =
-      node.internals.positionAbsolute.y +
-      (node.measured.height ?? NODE_SIZE.height);
+      a.y < top ? top : top + (node.measured.height ?? NODE_SIZE.height);
     stubs.push({
       id: e.id,
       kind: e.data?.kind ?? "phys",
-      points: [{ x: a.x, y }, a, b],
+      points: [{ x: a.x, y }, ...path.slice(0, end)],
     });
   }
+  const own = buildingOf(floor.area, topology.zones);
+  /** Ziel des Verweises: im eigenen Gebäude mit Pfeil nach oben oder unten, sonst mit Gebäudename (B-19). */
+  const goal = (z: Zone | undefined) => {
+    if (!z) return "▶ Außerhalb";
+    const name = z.label ?? KIND_NAME[z.kind ?? "stockwerk"];
+    if (z.kind === "gebaeude") return `▶ ${name}`;
+    const other = buildingOf(z.area, topology.zones);
+    if (other !== own)
+      return `▶ ${other ? `${other.label ?? KIND_NAME.gebaeude}, ` : ""}${name}`;
+    return `${level(z) > level(floor) ? "▲" : "▼"} ${name}`;
+  };
   const level = (z: Zone | undefined) => z?.level ?? -Infinity;
   const list = [...links].sort(
     ([, a], [, b]) => level(b.target) - level(a.target),
@@ -235,10 +314,7 @@ export function FloorLinks({
               }}
             >
               <strong>
-                {target
-                  ? `${level(target) > level(floor) ? "▲" : "▼"} ${target.label ?? "Stockwerk"}`
-                  : "▶ Außerhalb"}
-                : {nameOf(id)}
+                {goal(target)}: {nameOf(id)}
                 {roomOf(id)}
               </strong>
               <span>ab {[...new Set(from)].join(", ")}</span>

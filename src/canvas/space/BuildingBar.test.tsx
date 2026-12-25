@@ -15,7 +15,12 @@ it("[R-10] dreht mit Vorschau und übernimmt erst beim Loslassen", () => {
   const onPreview = vi.fn();
   const onPlace = vi.fn();
   const bar = (z: Zone) => (
-    <BuildingBar building={z} onPreview={onPreview} onPlace={onPlace} />
+    <BuildingBar
+      building={z}
+      clash={false}
+      onPreview={onPreview}
+      onPlace={onPlace}
+    />
   );
   const { rerender } = render(bar(building));
   const slider = screen.getByRole("slider", { name: /Drehen/ });
@@ -36,6 +41,7 @@ it("[R-10] dreht nach beiden Seiten, die Datei behält 0 bis 359 Grad (#444)", (
   render(
     <BuildingBar
       building={{ ...building, place: { ...AT_PLAN, turn: 330 } }}
+      clash={false}
       onPreview={onPreview}
       onPlace={vi.fn()}
     />,

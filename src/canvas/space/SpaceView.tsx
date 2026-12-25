@@ -19,7 +19,14 @@ import {
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { BoundStep } from "../../engine/simulation";
-import { rotate, spaceGap, spaceOf, weightsOf } from "../../engine/space";
+import {
+  freePlace,
+  isFree,
+  rotate,
+  spaceGap,
+  spaceOf,
+  weightsOf,
+} from "../../engine/space";
 import { containedNodes, containedZones } from "../../engine/zones";
 import type { Place } from "../../schema";
 import {
@@ -33,7 +40,7 @@ import {
   useUi,
 } from "../../store";
 import { Button } from "../../ui/Button";
-import { NODE_SIZE } from "../deviceStyle";
+import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
 import { AT_PLAN, BuildingBar } from "./BuildingBar";
 import { buildSpace, SLAB } from "./build";
 import { buildCables, cableRoutes } from "./cables";
@@ -235,9 +242,20 @@ export default function SpaceView({
     [picked, topology],
   );
   const place = (to: Place) => {
-    if (building) useTopology.getState().setZone(building.id, { place: to });
     setDraft(undefined);
+    if (!building) return;
+    const free = freePlace(stored.zones, building.id, to, ACCESS_SIZE);
+    const { dx, dy, turn } =
+      stored.zones.find((z) => z.id === building.id)?.place ?? AT_PLAN;
+    // Zurück an den alten Platz gerückt ist kein Schritt
+    if (dx !== free.dx || dy !== free.dy || turn !== free.turn)
+      useTopology.getState().setZone(building.id, { place: free });
   };
+  /** Die Vorschau steht in einem anderen Gebäude (R-11). */
+  const clash = useMemo(
+    () => !!draft && !isFree(stored.zones, draft.id, draft.place, ACCESS_SIZE),
+    [stored, draft],
+  );
   const preview = (to: Place) => {
     if (building) setDraft({ id: building.id, place: to });
   };
@@ -623,7 +641,7 @@ export default function SpaceView({
                       else names.current.delete(id);
                     }}
                     type="button"
-                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault ? " is-fault" : ""}${now ? " is-sim" : ""}`}
+                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault || (clash && selected) ? " is-fault" : ""}${now ? " is-sim" : ""}`}
                     aria-label={text}
                     aria-pressed={selected}
                     title={text}
@@ -649,6 +667,7 @@ export default function SpaceView({
                     {Icon && <Icon size={14} aria-hidden="true" />}
                     <span>{name}</span>
                     {fault && <AlertTriangle size={14} aria-hidden="true" />}
+                    {clash && selected && <span>steht im Weg</span>}
                     {now && reduceMotion && <span>Aktueller Schritt</span>}
                   </button>
                 );
@@ -669,6 +688,7 @@ export default function SpaceView({
         {building && !failed && (
           <BuildingBar
             building={building}
+            clash={clash}
             onPreview={preview}
             onPlace={place}
           />

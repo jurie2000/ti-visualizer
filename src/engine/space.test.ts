@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Zone } from "../schema";
-import { spaceGap, spaceOf, weightsOf } from "./space";
+import { freePlace, spaceGap, spaceOf, weightsOf } from "./space";
 
 const zone = (
   id: string,
@@ -148,5 +148,49 @@ describe("[R-10] Platz eines Gebäudes im Raum", () => {
       expect(right.y).toBeCloseTo(690);
     }
     expect(at({ x: 2000, y: 0 })).toEqual({ x: 2000, y: 0, up: 0, turn: 0 });
+  });
+});
+
+describe("[R-11] Gebäude stehen nicht ineinander (#445)", () => {
+  const zones = [
+    zone("a", "gebaeude", 0, 0),
+    zone("a-eg", "stockwerk", 100, 100, 0),
+    zone("a-og", "stockwerk", 100, 600, 1),
+    zone("b", "gebaeude", 2000, 0),
+    zone("b-eg", "stockwerk", 2100, 100, 0),
+  ];
+  const at = (dx: number, dy = 0, turn = 0) =>
+    freePlace(zones, "a", { dx, dy, turn }, 120);
+
+  it("ein freier Platz bleibt, wie er ist", () => {
+    for (const [dx, dy] of [
+      [0, 0],
+      [900, 0],
+      [2000, 500],
+    ] as const)
+      expect(at(dx, dy)).toEqual({ dx, dy, turn: 0 });
+  });
+
+  it("rückt an die nächste freie Stelle, die Drehung bleibt", () => {
+    // Von links hinein: links davor, von oben: darüber
+    expect(at(1100)).toEqual({ dx: 960, dy: 0, turn: 0 });
+    const above = at(2000, -300);
+    expect(above).toEqual({ dx: 2000, dy: -440, turn: 0 });
+    const turned = at(1500, 0, 90);
+    expect(turned.turn).toBe(90);
+    expect(freePlace(zones, "a", turned, 120)).toBe(turned);
+  });
+
+  it("gedreht stört ein Gebäude, das ungedreht vorbeipasst", () => {
+    expect(at(2000, 480)).toMatchObject({ dy: 480 });
+    expect(at(2000, 480, 90)).not.toMatchObject({ dx: 2000, dy: 480 });
+  });
+
+  it("das Treppenhaus rechts am Stockwerk zählt mit", () => {
+    const stairs = zones.map((z) =>
+      z.id === "a-eg" ? { ...z, access: "treppenhaus" as const } : z,
+    );
+    const near = { dx: 960, dy: 0, turn: 0 };
+    expect(freePlace(stairs, "a", near, 120)).toEqual({ ...near, dx: 840 });
   });
 });

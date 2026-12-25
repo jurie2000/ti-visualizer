@@ -7,10 +7,13 @@ export const AT_PLAN: Place = { dx: 0, dy: 0, turn: 0 };
 /** Dreht das gewählte Gebäude und stellt es zurück an seinen Platz im Plan (R-10). */
 export function BuildingBar({
   building,
+  clash,
   onPreview,
   onPlace,
 }: {
   building: Zone;
+  /** Steht in der Vorschau in einem anderen Gebäude (R-11). */
+  clash: boolean;
   /** Vorschau während des Ziehens am Regler. */
   onPreview: (place: Place) => void;
   /** Übernimmt den Platz als einen Rückgängig-Schritt. */
@@ -31,7 +34,11 @@ export function BuildingBar({
       className="tiv-floors tiv-space__move"
     >
       <strong>{building.label ?? "Gebäude"}</strong>
-      <span>mit der Maus ziehen oder mit Pfeiltasten verschieben</span>
+      <span role="status">
+        {clash
+          ? "steht im Weg, beim Loslassen rückt es daneben"
+          : "mit der Maus ziehen oder mit Pfeiltasten verschieben"}
+      </span>
       <label className="tiv-floors__gap">
         Drehen
         <input

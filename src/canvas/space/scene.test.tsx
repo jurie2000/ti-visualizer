@@ -130,6 +130,39 @@ describe("[R-1] Blick der 3D-Ansicht", () => {
     }
   });
 
+  it("„Übersicht“ und „Von oben“ füllen die Fläche neben dem offenen Detailpanel (#443)", async () => {
+    await open();
+    const side = document.createElement("div");
+    side.className = "tiv-side--right";
+    side.dataset["open"] = "true";
+    const panel = side.appendChild(document.createElement("aside"));
+    vi.spyOn(panel, "offsetWidth", "get").mockReturnValue(344);
+    document.body.append(side);
+    for (const name of ["Übersicht", "Von oben"]) {
+      await press(name);
+      const all = new THREE.Box2();
+      shot.scene.traverse((o) => {
+        if (!(o instanceof THREE.Mesh) || o instanceof LineSegments2) return;
+        const at = (o as THREE.Mesh).geometry.getAttribute("position");
+        for (let i = 0; i < at.count; i++) {
+          const p = new THREE.Vector3().fromBufferAttribute(at, i);
+          p.applyMatrix4(o.matrixWorld).project(shot.camera);
+          all.expandByPoint(
+            new THREE.Vector2(((p.x + 1) / 2) * W, ((1 - p.y) / 2) * H),
+          );
+        }
+      });
+      const free = W - 344;
+      expect(all.min.x).toBeGreaterThan(0);
+      expect(all.max.x).toBeLessThan(free);
+      expect(all.min.y).toBeGreaterThan(0);
+      expect(all.max.y).toBeLessThan(H);
+      const size = all.getSize(new THREE.Vector2());
+      expect(Math.max(size.x / free, size.y / H)).toBeGreaterThanOrEqual(0.8);
+    }
+    side.remove();
+  });
+
   it("dreht, zoomt und schaut von oben", async () => {
     await open();
     const first = view();

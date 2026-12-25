@@ -2,7 +2,8 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Info } from "lucide-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useSettings } from "../store";
+import { IDLE } from "../engine/simulation";
+import { useSettings, useSim } from "../store";
 import { SidePanel } from "./SidePanel";
 
 const onClick = vi.fn();
@@ -61,6 +62,29 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     expect(wrap()).toHaveAttribute("data-open", "false");
   });
 
+  it("#442: gibt beim Ziehen nach draußen die Fläche frei, nach einem Abbruch ist es wieder da", () => {
+    render(view(undefined));
+    const item = screen.getByRole("button", { name: "Inhalt" });
+    const ends = (dropEffect: string) => {
+      fireEvent.focus(item);
+      fireEvent.dragStart(item);
+      fireEvent.dragOver(item);
+      expect(wrap()).toHaveAttribute("data-open", "true");
+      fireEvent.dragOver(document.body);
+      expect(wrap()).toHaveAttribute("data-open", "false");
+      fireEvent.dragEnd(item, { dataTransfer: { dropEffect } });
+      return wrap().dataset["open"];
+    };
+    expect(ends("none")).toBe("true");
+    expect(ends("copy")).toBe("false");
+    act(() => {
+      useSettings.setState({ pinnedPanels: ["detail"] });
+    });
+    fireEvent.dragStart(item);
+    fireEvent.dragOver(document.body);
+    expect(wrap()).toHaveAttribute("data-open", "true");
+  });
+
   it("öffnet nicht, solange die Maustaste gedrückt ist (Ziehen, Verbinden)", () => {
     render(view());
     fireEvent.pointerDown(document.body);
@@ -114,6 +138,28 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     fireEvent.click(screen.getByRole("button", { name: /anheften$/ }));
     expect(useSettings.getState().pinnedPanels).toEqual([]);
     expect(wrap()).toHaveAttribute("data-open", "false");
+  });
+
+  it("#446: der Start der Simulation schließt es, angeheftet bleibt es offen", () => {
+    const start = () => {
+      act(() => {
+        useSim.setState({ sim: IDLE });
+        useSim.setState({ sim: { ...IDLE, status: "running" } });
+      });
+    };
+    render(view({ id: "pc1" }));
+    wait(150);
+    expect(wrap()).toHaveAttribute("data-open", "true");
+    start();
+    expect(wrap()).toHaveAttribute("data-open", "false");
+    act(() => {
+      useSettings.setState({ pinnedPanels: ["detail"] });
+    });
+    start();
+    expect(wrap()).toHaveAttribute("data-open", "true");
+    act(() => {
+      useSim.setState({ sim: IDLE });
+    });
   });
 
   it("Anheften kommt aus den Einstellungen zurück", () => {

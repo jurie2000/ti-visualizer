@@ -7,7 +7,7 @@ import {
   categoryColor,
 } from "../canvas/deviceStyle";
 import { describeEdge } from "../canvas/edgeKind";
-import { KIND_NAME } from "../canvas/toFlow";
+import { KIND_NAME, zoneName } from "../canvas/toFlow";
 import { containedNodes } from "../engine/zones";
 import { runChecks } from "../engine/checks";
 import { matches } from "../engine/rules";
@@ -353,7 +353,7 @@ function Body({ sel }: { sel: Selection }) {
     const zone = topology.zones.find((z) => z.id === sel.id);
     if (zone) {
       found = true;
-      title = zone.label ?? zone.id;
+      title = zoneName(zone);
       head = {
         Icon: Layers,
         color: ZONE_COLOR[zone.tone],

@@ -11,6 +11,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { isFree } from "../../engine/space";
 import { spaceGap, spaceOf } from "../../engine/space";
 import { loadCatalog, type Topology } from "../../schema";
 import {
@@ -128,6 +129,39 @@ describe("[R-1] Blick der 3D-Ansicht", () => {
       expect(clientY).toBeGreaterThan(0);
       expect(clientY).toBeLessThan(H);
     }
+  });
+
+  it("„Übersicht“ und „Von oben“ füllen die Fläche neben dem offenen Detailpanel (#443)", async () => {
+    await open();
+    const side = document.createElement("div");
+    side.className = "tiv-side--right";
+    side.dataset["open"] = "true";
+    const panel = side.appendChild(document.createElement("aside"));
+    vi.spyOn(panel, "offsetWidth", "get").mockReturnValue(344);
+    document.body.append(side);
+    for (const name of ["Übersicht", "Von oben"]) {
+      await press(name);
+      const all = new THREE.Box2();
+      shot.scene.traverse((o) => {
+        if (!(o instanceof THREE.Mesh) || o instanceof LineSegments2) return;
+        const at = (o as THREE.Mesh).geometry.getAttribute("position");
+        for (let i = 0; i < at.count; i++) {
+          const p = new THREE.Vector3().fromBufferAttribute(at, i);
+          p.applyMatrix4(o.matrixWorld).project(shot.camera);
+          all.expandByPoint(
+            new THREE.Vector2(((p.x + 1) / 2) * W, ((1 - p.y) / 2) * H),
+          );
+        }
+      });
+      const free = W - 344;
+      expect(all.min.x).toBeGreaterThan(0);
+      expect(all.max.x).toBeLessThan(free);
+      expect(all.min.y).toBeGreaterThan(0);
+      expect(all.max.y).toBeLessThan(H);
+      const size = all.getSize(new THREE.Vector2());
+      expect(Math.max(size.x / free, size.y / H)).toBeGreaterThanOrEqual(0.8);
+    }
+    side.remove();
   });
 
   it("dreht, zoomt und schaut von oben", async () => {
@@ -344,5 +378,40 @@ describe("[R-10] Gebäude in der 3D-Ansicht bewegen", () => {
     act(() => {
       useSim.getState().close();
     });
+  });
+
+  it("[R-11] in ein anderes Gebäude gezogen rückt es daneben (#445)", async () => {
+    const second = house.zones.map((z) => ({
+      ...z,
+      id: `${z.id}2`,
+      ...(z.label && { label: "Haus B" }),
+      area: { ...z.area, x: z.area.x + 2000 },
+    }));
+    const canvas = await open({ ...house, zones: [...house.zones, ...second] });
+    await press("Gebäude: Haus A");
+    await press("Von oben");
+    const from = { ...onScreen(600, 350), pointerId: 1, buttons: 1 };
+    const to = { ...from, clientX: onScreen(2100, 350).clientX };
+    fireEvent.pointerDown(name(), from);
+    fireEvent.pointerMove(canvas, to);
+    await frames();
+    expect(screen.getAllByText(/steht im Weg/)).toHaveLength(2);
+    fireEvent.pointerUp(canvas, to);
+    await frames();
+    expect(screen.queryByText(/steht im Weg/)).toBeNull();
+    const free = () => {
+      const at = place();
+      return (
+        !!at && isFree(useTopology.getState().topology.zones, "h", at, 120)
+      );
+    };
+    expect(free()).toBe(true);
+    // Die Pfeiltaste schiebt es auch nicht hinein
+    fireEvent.keyDown(name(), { key: "ArrowRight", shiftKey: true });
+    expect(free()).toBe(true);
+    act(() => {
+      useTopology.getState().undo();
+    });
+    expect(free()).toBe(true);
   });
 });

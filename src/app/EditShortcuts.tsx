@@ -10,9 +10,9 @@ import {
   type Clip,
 } from "../store";
 import { useToast } from "../ui/Toast";
-import { OWN_KEYS } from "./keys";
+import { OWN_KEYS, OWN_UNDO } from "./keys";
 
-/** Kürzel für Kopieren, Einfügen und Löschen (FR-16, D10). */
+/** Kürzel für Kopieren, Einfügen, Löschen und Rückgängig (FR-16, D10, U-3). */
 export function EditShortcuts() {
   const toast = useToast();
   const clip = useRef<{ clip: Clip; pastes: number }>(undefined);
@@ -31,7 +31,7 @@ export function EditShortcuts() {
       clip: copyNodes(useTopology.getState().topology, [sel.id]),
       pastes: 0,
     };
-    toast.show("Gerät kopiert.");
+    toast.show("Gerät kopiert.", "done");
     return true;
   };
   const paste = () => {
@@ -78,12 +78,21 @@ export function EditShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target instanceof Element ? e.target : undefined;
-      if (e.defaultPrevented || target?.closest(OWN_KEYS)) return;
+      if (e.defaultPrevented) return;
       const k = e.key.toLowerCase();
       const handle = (action: () => void) => {
         e.preventDefault();
         action();
       };
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === "z" || k === "y")) {
+        if (target?.closest(OWN_UNDO)) return;
+        const { undo, redo } = useTopology.getState();
+        handle(() => {
+          run(k === "y" || e.shiftKey ? redo : undo);
+        });
+        return;
+      }
+      if (target?.closest(OWN_KEYS)) return;
       if ((e.ctrlKey || e.metaKey) && !e.altKey) {
         if (k === "v") handle(paste);
         // markierter Text auf der Seite behält sein Kopieren

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { öffneDetails } from "./leisten";
 
 const gerät = (page: Page, id: string) =>
   page.locator(`.react-flow__node[data-id="${id}"]`);
@@ -100,6 +101,33 @@ test.describe("edit Sortieren", { tag: "@edit" }, () => {
   }
 });
 
+test("Issue #437: Zone nach dem Aufziehen und per Doppelklick benennen", async ({
+  page,
+}) => {
+  await page.goto("#/start");
+  await page.getByRole("button", { name: /^Leer starten/ }).click();
+  await page.getByRole("button", { name: "Zone zeichnen" }).hover();
+  await page.getByRole("button", { name: "Rechteck als Zone" }).click();
+  await page.mouse.move(250, 250);
+  await page.mouse.down();
+  await page.mouse.move(550, 450, { steps: 4 });
+  await page.mouse.up();
+  const feld = page.getByLabel("Name", { exact: true });
+  await expect(feld).toBeFocused();
+  // Nicht schneller als das Aufklappen des Panels (150 ms)
+  await page.keyboard.type("Praxis", { delay: 50 });
+  await page.keyboard.press("Enter");
+  const name = page.locator(".tiv-zone__name");
+  await expect(name).toHaveText("Praxis");
+  await page.keyboard.press("Escape");
+  await expect(feld).toBeHidden();
+  await name.dblclick();
+  await expect(feld).toBeFocused();
+  await page.keyboard.type("Empfang");
+  await page.keyboard.press("Tab");
+  await expect(name).toHaveText("Empfang");
+});
+
 test("Issue #419: das erste Element auf leerer Fläche bleibt, wo es aufgezogen wurde", async ({
   page,
 }) => {
@@ -116,4 +144,43 @@ test("Issue #419: das erste Element auf leerer Fläche bleibt, wo es aufgezogen 
   await expect
     .poll(async () => Math.round((await zone.boundingBox())?.x ?? 0))
     .toBe(150);
+});
+
+test("Issue #434: „Zone zeichnen“ klappt nur auf und lässt die Gebäudeauswahl frei", async ({
+  page,
+}) => {
+  await page.goto("#/presets");
+  await page.getByRole("button", { name: /^MVZ Stadtmitte/ }).click();
+  const titel = page.getByRole("button", { name: "Zone zeichnen" });
+  const rechteck = page.getByRole("button", { name: "Rechteck als Zone" });
+  const frei = async () => {
+    const leiste = await page
+      .getByRole("group", { name: "Zone zeichnen" })
+      .boundingBox();
+    const auswahl = await page.locator(".tiv-floorbar").boundingBox();
+    if (!leiste || !auswahl) throw new Error("Leisten fehlen");
+    expect(leiste.x).toBeGreaterThanOrEqual(auswahl.x + auswahl.width);
+  };
+  const b = await titel.boundingBox();
+  if (!b) throw new Error("Zonenleiste fehlt");
+  // Echter Mausweg: erst zeigen, dann an derselben Stelle klicken
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(rechteck).toBeVisible();
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(titel).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page
+      .getByRole("group", { name: "Zone zeichnen" })
+      .getByRole("button", { pressed: true }),
+  ).toHaveCount(0);
+  await frei();
+  // Offenes Detailpanel schiebt die Leiste zur Mitte
+  await öffneDetails(page);
+  await expect(page.locator(".tiv-side--right")).toHaveAttribute(
+    "data-open",
+    "true",
+  );
+  await expect(rechteck).toBeVisible();
+  await frei();
 });

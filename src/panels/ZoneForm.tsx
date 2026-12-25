@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ACCESS_NAME, KIND_NAME, TONE_NAME } from "../canvas/toFlow";
 import { DEFAULT_DOOR } from "../engine/zones";
 import { LIMITS, Tone, type Zone } from "../schema";
@@ -7,6 +7,7 @@ import {
   useSettings,
   useSim,
   useTopology,
+  useUi,
   type ActionResult,
 } from "../store";
 
@@ -18,6 +19,8 @@ function Field({
   hint,
   multiline,
   onCommit,
+  onLeave,
+  onDelete,
 }: {
   id: string;
   label: string;
@@ -26,6 +29,9 @@ function Field({
   /** Mehrzeiliges Feld: Enter macht einen Umbruch, übernommen wird beim Verlassen. */
   multiline?: boolean;
   onCommit: (raw: string) => ActionResult;
+  onLeave?: () => void;
+  /** Entf, solange nichts getippt wurde. */
+  onDelete?: (() => void) | undefined;
 }) {
   const [draft, setDraft] = useState(stored);
   const [seen, setSeen] = useState(stored);
@@ -66,9 +72,13 @@ function Field({
           onChange={(e) => {
             setDraft(e.target.value);
           }}
-          onBlur={commit}
+          onBlur={() => {
+            commit();
+            onLeave?.();
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") commit();
+            if (e.key === "Delete" && draft === stored) onDelete?.();
           }}
         />
       )}
@@ -167,8 +177,20 @@ export function ZoneForm({ zone }: { zone: Zone }) {
   // Räume und Stockwerke nur in Erweitert (B-16)
   const advanced = useSettings((s) => s.mode) === "advanced";
   const door = zone.door ?? DEFAULT_DOOR;
+  const fold = useRef<HTMLDetailsElement>(null);
+  const naming = useUi((s) =>
+    s.naming?.id === zone.id ? s.naming : undefined,
+  );
+  const { stopNaming } = useUi.getState();
+  useEffect(() => {
+    if (!naming || !fold.current) return;
+    fold.current.open = true;
+    const name = fold.current.querySelector("input");
+    name?.focus();
+    name?.select();
+  }, [naming]);
   return (
-    <details className="tiv-fold">
+    <details ref={fold} className="tiv-fold">
       <summary>Zone bearbeiten</summary>
       <fieldset className="tiv-config" disabled={locked}>
         <legend>Zone bearbeiten</legend>
@@ -178,7 +200,20 @@ export function ZoneForm({ zone }: { zone: Zone }) {
           label="Name"
           stored={zone.label ?? ""}
           hint={`höchstens ${String(LIMITS.name)} Zeichen`}
-          onCommit={(raw) => setZone(zone.id, { label: raw })}
+          onCommit={(raw) => {
+            stopNaming();
+            return setZone(zone.id, { label: raw });
+          }}
+          onLeave={stopNaming}
+          // Entf löscht eine eben aufgezogene Zone wie ohne Fokus im Feld (#437)
+          onDelete={
+            naming?.fresh
+              ? () => {
+                  useTopology.getState().removeZone(zone.id);
+                  useUi.getState().select(undefined);
+                }
+              : undefined
+          }
         />
         <Field
           id={`zone-${zone.id}-description`}

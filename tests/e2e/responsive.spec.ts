@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { öffnePalette } from "./leisten";
+import { öffneKarteStecken, öffnePalette } from "./leisten";
 
 const preset = (page: Page) =>
   page.getByRole("button", { name: /^Arztpraxis Dr/ }).click();
@@ -70,6 +70,30 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     expect(oben).toBe(true);
   });
 
+  test("„Karte stecken“ dunkelt die ganze Seite gleichmäßig ab (#436)", async ({
+    page,
+  }) => {
+    await page.goto("./");
+    await preset(page);
+    await öffneKarteStecken(
+      page,
+      page.locator('.react-flow__node[data-id="kt1"]'),
+    );
+    const hintergrund = await page
+      .getByRole("dialog", { name: "Karte stecken" })
+      .evaluate((el) => {
+        const { backgroundColor, backgroundImage } = getComputedStyle(
+          el,
+          "::backdrop",
+        );
+        return { backgroundColor, backgroundImage };
+      });
+    expect(hintergrund).toEqual({
+      backgroundColor: "rgba(32, 30, 29, 0.38)",
+      backgroundImage: "none",
+    });
+  });
+
   test("Kopfleiste 1024 px: Knöpfe erreichbar, kein Seitenscroll", async ({
     page,
   }) => {
@@ -108,6 +132,38 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     });
     await expect(page.getByRole("dialog")).toBeVisible();
     expect(await keinSeitenScroll(page)).toBe(true);
+  });
+
+  test("Ablauf der Simulation endet neben dem Detailpanel (#446)", async ({
+    page,
+  }) => {
+    await page.goto("./");
+    await preset(page);
+    const pc = page.locator('.react-flow__node[data-id="pc1"]');
+    const seite = page.locator(".tiv-side--right");
+    const starte = async () => {
+      await pc.press("Enter");
+      await expect(seite).toHaveAttribute("data-open", "true");
+      await pc.press("Shift+F10");
+      await page
+        .getByRole("menuitem", { name: /^E-Rezept ausstellen/ })
+        .click();
+    };
+    await starte();
+    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+    await expect(seite).toHaveAttribute("data-open", "false");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Schließen", exact: true }).click();
+
+    await seite.getByRole("button", { name: "Details" }).hover();
+    await page.getByRole("button", { name: "Detailpanel anheften" }).click();
+    await starte();
+    const schritte = await page
+      .getByRole("list", { name: "Schritte" })
+      .boundingBox();
+    const panel = await page.locator(".tiv-detail").boundingBox();
+    if (!schritte || !panel) throw new Error("Ablauf oder Panel fehlt");
+    expect(schritte.x + schritte.width).toBeLessThanOrEqual(panel.x);
   });
 
   test("Breite 1280 px: feste Spalten, kein Hinweis", async ({ page }) => {

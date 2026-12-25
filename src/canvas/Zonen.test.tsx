@@ -297,6 +297,16 @@ describe("Räume und Stockwerke (B-1 bis B-6)", () => {
     });
   });
 
+  it("[B-2] unter dem untersten gezeichnet wird es zum Untergeschoss (#440)", () => {
+    for (const y of [420, 840, -500])
+      s().addZone({ x: 0, y, w: 900, h: 400 }, undefined, "stockwerk");
+    expect(
+      s()
+        .topology.zones.slice(-3)
+        .map((z) => z.label),
+    ).toEqual(["UG", "2. UG", "1. OG"]);
+  });
+
   it("[B-3] ein verschobenes Stockwerk nimmt Räume und Geräte in einem Schritt mit", () => {
     s().moveZone("zone-1", { x: 100, y: 50 });
     const { zones, nodes } = s().topology;

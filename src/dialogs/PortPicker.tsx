@@ -72,6 +72,7 @@ function Form({ pair, onClose }: { pair: PickPair; onClose: () => void }) {
       onClose();
       toast.show(
         `Verbunden: ${portsOf(pair.a, []).title} mit ${portsOf(pair.b, []).title}.`,
+        "done",
       );
     } else setError(r.reason);
   };

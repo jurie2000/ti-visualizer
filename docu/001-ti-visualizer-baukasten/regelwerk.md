@@ -259,7 +259,9 @@ Abschnitt 5.
   (Software ↔ Konnektor, Software ↔ KIM-Clientmodul, Software ↔ mobiles KT,
   RIS/LIS ↔ KIS). (Vereinfachung)
 - **A-3** Modus Einfach: Das System wählt das erste freie, verträgliche
-  Anschlusspaar. Modus Erweitert: Der Nutzer wählt. (Mockup)
+  Anschlusspaar. Modus Erweitert: Der Nutzer wählt. Passt auf beiden Seiten
+  nur ein freier Anschluss, entsteht die Verbindung ohne Nachfrage. (Mockup,
+  Issue #438)
 - **A-4** Läuft eine Verbindung über `wifi`, ist sie eine
   WLAN-Verbindung. (Mockup)
 - **A-5** Jede erlaubte Verbindung aus 4.2 und jede Kante der Presets
@@ -1416,10 +1418,11 @@ Neu 2026-11-15. Die Schritte-Historie (D25) hat ein eigenes Bedienfeld.
 
 | ID | Regel |
 |---|---|
-| U-1 | Oben links auf der Fläche liegt die Leiste „Rückgängig“ mit den Knöpfen „Einen Schritt zurück“ und „Einen Schritt vor“. Aufbau, Optik und Auf-/Zuklappen (Hover, Fokus, Klick auf den Titel) wie die Zonenleiste. |
+| U-1 | Oben links auf der Fläche liegt die Leiste „Rückgängig“ mit den Knöpfen „Einen Schritt zurück“ und „Einen Schritt vor“. Beide sind immer sichtbar, die Optik ist wie bei der Zonenleiste. |
 | U-2 | Gibt es keinen Schritt zurück bzw. vor, ist der jeweilige Knopf deaktiviert. Während die Simulation die Fläche sperrt, sind beide deaktiviert. |
+| U-3 | Strg+Z geht einen Schritt zurück, Strg+Y und Strg+Umschalt+Z einen vor (macOS: ⌘Z und ⌘⇧Z), auch in der 3D-Ansicht. In Textfeldern, Dialogen und Menüs gilt das Rückgängig des Browsers. |
 
-Auslegung (2026-11-15): Kein neues Tastenkürzel (siehe Auslegung zu L-10).
+Auslegung (2026-12-25, Issue #441): Die Kürzel gelten seit Issue #441 und ersetzen die Auslegung vom 2026-11-15. Sie sind Kombinationen mit Strg oder ⌘, WCAG 2.1.4 betrifft nur einzelne Zeichen.
 
 ## 16. Isometrische Ansicht (entfernt)
 
@@ -1432,7 +1435,7 @@ Neu 2026-12-24. Eine Zone kann ein Raum, ein Stockwerk oder ein Gebäude sein. A
 | ID | Regel |
 |---|---|
 | B-1 | Eine Zone hat optional die Art `raum` oder `stockwerk`. Die Leiste „Zone zeichnen“ bietet beide an, im Detailpanel lässt sich die Art ändern. Räume haben Wände und eine Tür, Stockwerke tragen ihren Namen links neben der Fläche. Beide sind rechteckig. |
-| B-2 | Ein Stockwerk hat eine Ebene von -9 bis 99, 0 ist das Erdgeschoss. Ein neues Stockwerk kommt über das höchste seines Gebäudes (B-17), das erste ist das Erdgeschoss. Ohne eigenen Namen heißt es nach seiner Ebene (EG, 1. OG, UG). |
+| B-2 | Ein Stockwerk hat eine Ebene von -9 bis 99, 0 ist das Erdgeschoss. Ein neues Stockwerk kommt über das höchste seines Gebäudes (B-17), unterhalb des untersten gezeichnet bekommt es die nächsttiefere Ebene. Das erste ist das Erdgeschoss. Ohne eigenen Namen heißt es nach seiner Ebene (EG, 1. OG, UG). |
 | B-3 | Ein Raum gehört zu dem Stockwerk, in dem seine Mitte liegt, ein Gerät ebenso (wie FR-15). Neue Räume und Stockwerke nehmen ihren Inhalt beim Verschieben mit. |
 | B-4 | Am unteren Rand eines Stockwerks liegt der Flur (zwischen zwei Raumreihen nach B-20), am rechten der Steigschacht. Verbindungen zwischen Räumen laufen durch den Flur, Verbindungen zwischen Stockwerken zusätzlich durch den Schacht. Eigene Gelenkpunkte (L-3) haben Vorrang, Funk läuft direkt, ebenso Verbindungen aus Stockwerken hinaus, die zu keinem gezeichneten Gebäude gehören (sonst B-19). |
 | B-5 | `kind` und `level` sind optionale Felder, `schemaVersion` bleibt 1. Ältere Dateien sehen unverändert aus. |
@@ -1460,7 +1463,7 @@ Neu 2026-12-25. Die 3D-Ansicht zeigt dieselbe Topologie als Szene, die sich dreh
 
 | ID | Regel |
 |---|---|
-| R-1 | „3D-Ansicht“ in der Zoomleiste oder im Detailpanel ohne Auswahl öffnet die Szene, „Zum Plan“ führt zurück. Dort sind Verschieben und Verbinden, Zonen zeichnen und ihre Größe, Gelenkpunkte, Ablegen, Einfügen und „Sortieren“ gesperrt, nur ganze Gebäude lassen sich bewegen (R-10). Detailpanel, Löschen, Rückgängig und die Simulation bleiben bedienbar. Die Minimap entfällt. Die Ansicht steht nicht in der Datei. Drehen und Zoomen gehen mit Maus, Finger und Knöpfen, „Übersicht“ und „Von oben“ stellen den Blick ein. Die 3D-Bibliothek lädt erst beim Öffnen. Ohne WebGL erscheint ein Hinweis. |
+| R-1 | „3D-Ansicht“ in der Zoomleiste oder im Detailpanel ohne Auswahl öffnet die Szene, „Zum Plan“ führt zurück. Dort sind Verschieben und Verbinden, Zonen zeichnen und ihre Größe, Gelenkpunkte, Ablegen, Einfügen und „Sortieren“ gesperrt, nur ganze Gebäude lassen sich bewegen (R-10). Detailpanel, Löschen, Rückgängig und die Simulation bleiben bedienbar. Die Minimap entfällt. Die Ansicht steht nicht in der Datei. Drehen und Zoomen gehen mit Maus, Finger und Knöpfen, „Übersicht“ und „Von oben“ stellen den Blick ein, der Inhalt füllt dann mindestens 80 Prozent der Breite oder Höhe neben Begleitkarte, Detailpanel und Leisten. Die 3D-Bibliothek lädt erst beim Öffnen. Ohne WebGL erscheint ein Hinweis. |
 | R-2 | Jedes Gebäude steht dort, wo sein Erdgeschoss im Plan liegt. Die übrigen Stockwerke liegen darüber und darunter, der Regler „Abstand“ an der Stockwerkleiste stellt den Abstand ein, er steht nicht in der Datei. Das Bodenraster liegt auf Höhe der Erdgeschosse. Alles außerhalb eines Gebäudes steht auf dem Boden. |
 | R-3 | Ein Raum hat eine Bodenfarbe nach seinem Farbton, Wände und eine offene Tür an der eingestellten Stelle (B-14). Ein Gerät ist ein Quader in der Farbe seiner Kategorie, eine einfache Zone eine flache Markierung am Boden. |
 | R-4 | Wände sind nur von innen sichtbar. Die Wand zwischen Kamera und Raum verdeckt deshalb aus keiner Richtung den Blick. |
@@ -1469,6 +1472,7 @@ Neu 2026-12-25. Die 3D-Ansicht zeigt dieselbe Topologie als Szene, die sich dreh
 | R-7 | Namen von Gebäuden, Stockwerken, Räumen, Zonen und Geräten stehen immer aufrecht und überdecken sich nicht. Fehlt der Platz, bleibt vom Gerät das Symbol, Unwichtigeres entfällt. Gewähltes und Fokussiertes geht vor. Blasse Elemente haben keinen Namen. |
 | R-8 | Ein Klick auf ein Element oder seinen Namen wählt es und öffnet die Details, ein Klick daneben hebt die Auswahl auf. Rechtsklick öffnet das Kontextmenü. Die Namen sind Schaltflächen und per Tastatur erreichbar. Gewähltes trägt einen Umriss, ein Kabel wird breiter. |
 | R-9 | Die Simulation (Abschnitt 7) läuft in der 3D-Ansicht wie im Plan: Das Paket folgt dem Kabel durch Flur, Schacht und Hausanschluss. Die Teilstrecke und die Geräte des Schritts sind hervorgehoben, die Namen dieser Geräte bleiben sichtbar. Ist ein Stockwerk gewählt, folgt die Ansicht dem Paket (B-11). Bei reduzierter Bewegung steht statt des Pakets „Aktueller Schritt“ am Gerät. |
-| R-10 | Ein gewähltes Gebäude lässt sich in der 3D-Ansicht ziehen, auch an seinem Namen, und mit dem Regler „Drehen“ um die Mitte seines Erdgeschosses drehen. Pfeiltasten auf dem Namen verschieben es, mit Umschalt in größeren Schritten. Versatz und Drehung stehen in der Datei, der Plan ändert sich nicht. Verschiebt man das Gebäude im Plan, zieht es im Raum mit. Jede Änderung ist ein Rückgängig-Schritt, „Wie im Plan“ setzt beides zurück. Während der Simulation ist es gesperrt. |
+| R-10 | Ein gewähltes Gebäude lässt sich in der 3D-Ansicht ziehen, auch an seinem Namen, und mit dem Regler „Drehen“ um die Mitte seines Erdgeschosses drehen, nach beiden Seiten bis 180 Grad. Pfeiltasten auf dem Namen verschieben es, mit Umschalt in größeren Schritten. Versatz und Drehung stehen in der Datei, der Plan ändert sich nicht. Verschiebt man das Gebäude im Plan, zieht es im Raum mit. Jede Änderung ist ein Rückgängig-Schritt, „Wie im Plan“ setzt beides zurück. Während der Simulation ist es gesperrt. |
+| R-11 | Gebäude stehen in der 3D-Ansicht nicht ineinander. Überschneidet sich ein gezogenes oder gedrehtes Gebäude mit einem anderen, steht das an seinem Namen und in der Leiste. Treppenhaus und Fahrstuhl zählen mit. Beim Loslassen rückt es an die nächste freie Stelle, mit einem schmalen Streifen Abstand, als ein Rückgängig-Schritt. Pfeiltasten, „Drehen“ und „Wie im Plan“ verhalten sich genauso. |
 
 Auslegung (2026-12-25, Issue #421): `quellen.md` enthält keine Vorgabe zur räumlichen Darstellung. Orientierung ist Issue #410.

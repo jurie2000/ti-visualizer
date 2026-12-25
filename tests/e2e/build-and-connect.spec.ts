@@ -42,6 +42,38 @@ test.describe("build-and-connect", { tag: "@build-and-connect" }, () => {
     await expect(page.locator(".react-flow__edge")).toHaveCount(vorher + 1);
   });
 
+  test("Gerät dorthin ziehen, wo die Palette lag (#442)", async ({ page }) => {
+    const seite = page.locator(".tiv-side--left");
+    const switchKnopf = page.getByRole("button", {
+      name: /Switch hinzufügen$/,
+    });
+    await öffnePalette(page);
+    await switchKnopf.scrollIntoViewIfNeeded();
+    const von = await switchKnopf.boundingBox();
+    if (!von) throw new Error("Palette fehlt");
+    const ziehe = async () => {
+      await page.mouse.move(von.x + 40, von.y + 15);
+      await page.mouse.down();
+      await page.mouse.move(von.x + 60, von.y + 20, { steps: 3 });
+      await expect(seite).toHaveAttribute("data-open", "true");
+      await page.mouse.move(600, 420, { steps: 5 });
+      await expect(seite).toHaveAttribute("data-open", "false");
+    };
+    await ziehe();
+    // Außerhalb der Fläche losgelassen: nichts passiert, die Palette ist wieder da
+    await page.mouse.move(600, 20, { steps: 3 });
+    await page.mouse.up();
+    await expect(seite).toHaveAttribute("data-open", "true");
+    await expect(gerät(page, "switch-1")).toHaveCount(0);
+
+    await ziehe();
+    await expect(page.locator(".tiv-palette")).toBeHidden();
+    await page.mouse.move(200, 420, { steps: 5 });
+    await page.mouse.up();
+    await expect(gerät(page, "switch-1")).toBeVisible();
+    await expect(seite).toHaveAttribute("data-open", "false");
+  });
+
   test("Gerät mit der Maus verschieben, ohne eine Verbindung zu starten", async ({
     page,
   }) => {

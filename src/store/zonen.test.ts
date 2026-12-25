@@ -157,15 +157,15 @@ describe("[B-17] Gebäude im Store", () => {
     const [a, b] = [add("gebaeude", 0), add("gebaeude", 2000)];
     expect([get(a)?.label, get(b)?.label]).toEqual(["Gebäude 1", "Gebäude 2"]);
     const aEg = add("stockwerk", 10);
-    const aOg = add("stockwerk", 10, 500);
+    const aUg = add("stockwerk", 10, 500);
     const bEg = add("stockwerk", 2010);
-    expect([aEg, aOg, bEg].map((id) => get(id)?.label)).toEqual([
+    expect([aEg, aUg, bEg].map((id) => get(id)?.label)).toEqual([
       "EG",
-      "1. OG",
+      "UG",
       "EG",
     ]);
     s().setZone(aEg, { access: "fahrstuhl" });
-    expect(get(aOg)?.access).toBe("fahrstuhl");
+    expect(get(aUg)?.access).toBe("fahrstuhl");
     expect(get(bEg)?.access).toBeUndefined();
     expect(get(add("stockwerk", 2010, 500))?.access).toBeUndefined();
   });

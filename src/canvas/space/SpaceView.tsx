@@ -19,11 +19,17 @@ import {
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { BoundStep } from "../../engine/simulation";
-import { rotate, spaceGap, spaceOf, weightsOf } from "../../engine/space";
+import {
+  freePlace,
+  isFree,
+  rotate,
+  spaceGap,
+  spaceOf,
+  weightsOf,
+} from "../../engine/space";
 import { containedNodes, containedZones } from "../../engine/zones";
 import type { Place } from "../../schema";
 import {
-  GUIDE_MIN_WIDTH,
   useCatalog,
   useSettings,
   simLocked,
@@ -33,10 +39,11 @@ import {
   useUi,
 } from "../../store";
 import { Button } from "../../ui/Button";
-import { NODE_SIZE } from "../deviceStyle";
+import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
 import { AT_PLAN, BuildingBar } from "./BuildingBar";
 import { buildSpace, SLAB } from "./build";
 import { buildCables, cableRoutes } from "./cables";
+import { fitBoxes, freeArea } from "./frame";
 import { isPicked, labelsOf, placeLabels } from "./labels";
 import { mark } from "./mark";
 import { SpacePacket } from "./SpacePacket";
@@ -56,13 +63,10 @@ interface Stage {
   drawn: () => void;
 }
 
-/** Rückt die Mitte neben die offene Begleitkarte (#363), sonst liegt sie auf der Szene. */
-const cardWidth = () =>
-  useUi.getState().guide?.view === "open" && window.innerWidth > GUIDE_MIN_WIDTH
-    ? 384
-    : 0;
-const frame = ({ camera }: Stage, w: number, h: number) => {
-  camera.setViewOffset(w, h, -cardWidth() / 2, 0, w, h);
+/** Rückt die Mitte des Bilds um `x` und `y` Pixel, etwa in die Mitte der freien Fläche. */
+const frame = ({ camera, gl }: Stage, { x, y }: { x: number; y: number }) => {
+  const { clientWidth: w, clientHeight: h } = gl.domElement;
+  camera.setViewOffset(w, h, -x, -y, w, h);
 };
 
 /** Bühne mit Kamera, Licht und Steuerung; zeichnet nur bei Änderungen. `undefined` ohne WebGL. */
@@ -235,9 +239,20 @@ export default function SpaceView({
     [picked, topology],
   );
   const place = (to: Place) => {
-    if (building) useTopology.getState().setZone(building.id, { place: to });
     setDraft(undefined);
+    if (!building) return;
+    const free = freePlace(stored.zones, building.id, to, ACCESS_SIZE);
+    const { dx, dy, turn } =
+      stored.zones.find((z) => z.id === building.id)?.place ?? AT_PLAN;
+    // Zurück an den alten Platz gerückt ist kein Schritt
+    if (dx !== free.dx || dy !== free.dy || turn !== free.turn)
+      useTopology.getState().setZone(building.id, { place: free });
   };
+  /** Die Vorschau steht in einem anderen Gebäude (R-11). */
+  const clash = useMemo(
+    () => !!draft && !isFree(stored.zones, draft.id, draft.place, ACCESS_SIZE),
+    [stored, draft],
+  );
   const preview = (to: Place) => {
     if (building) setDraft({ id: building.id, place: to });
   };
@@ -353,6 +368,8 @@ export default function SpaceView({
       down?: number;
       distance?: number;
       target?: THREE.Vector3;
+      /** Bildmitte neben der Mitte der Fläche, in Pixeln. */
+      middle?: { x: number; y: number };
     }) => {
       const s = stage.current;
       if (!s) return;
@@ -362,6 +379,7 @@ export default function SpaceView({
       );
       const start = controls.target.clone();
       const target = to.target ?? start;
+      const { offsetX = 0, offsetY = 0 } = camera.view ?? {};
       const turn = (to.around ?? from.theta) - from.theta;
       // Auf dem kürzeren Weg herum
       const around = Math.atan2(Math.sin(turn), Math.cos(turn));
@@ -382,6 +400,11 @@ export default function SpaceView({
             ),
           )
           .add(controls.target);
+        if (to.middle)
+          frame(s, {
+            x: THREE.MathUtils.lerp(-offsetX, to.middle.x, k),
+            y: THREE.MathUtils.lerp(-offsetY, to.middle.y, k),
+          });
         controls.update();
         s.draw();
         if (p < 1) flight.current = requestAnimationFrame(step);
@@ -396,24 +419,33 @@ export default function SpaceView({
     (view: { around?: number; down?: number } = {}) => {
       const s = stage.current;
       if (!s || !built.current) return;
-      const box = new THREE.Box3();
-      for (const o of built.current.children)
-        if (chosen(String(o.userData["id"])) === 1) box.expandByObject(o);
-      if (box.isEmpty()) return;
-      const ball = box.getBoundingSphere(new THREE.Sphere());
-      const half = THREE.MathUtils.degToRad(s.camera.fov / 2);
-      const { clientWidth: w, clientHeight: h } = s.gl.domElement;
-      const narrow = Math.min(1, (w - cardWidth()) / h || 1);
+      const boxes = built.current.children
+        .filter((o) => chosen(String(o.userData["id"])) === 1)
+        .map((o) => new THREE.Box3().setFromObject(o))
+        .filter((b) => !b.isEmpty());
+      const free = freeArea(s.gl.domElement);
+      if (boxes.length === 0 || free.w <= 0 || free.h <= 0) return;
       const { theta, phi } = new THREE.Spherical().setFromVector3(
         s.camera.position.clone().sub(s.controls.target),
       );
-      fly({
+      const to = {
         around: theta,
         // Aus flachem Winkel verdecken die Räume einander
         down: Math.min(phi, VIEW.down),
         ...view,
-        target: ball.center,
-        distance: Math.max(900, (ball.radius * 1.05) / Math.sin(half) / narrow),
+      };
+      const half = THREE.MathUtils.degToRad(s.camera.fov / 2);
+      const { target, distance } = fitBoxes(
+        boxes,
+        to,
+        Math.tan(half) / (s.gl.domElement.clientHeight / 2),
+        free,
+      );
+      fly({
+        ...to,
+        target,
+        distance: Math.max(900, distance),
+        middle: free,
       });
     },
     [fly, chosen],
@@ -439,7 +471,8 @@ export default function SpaceView({
       const { clientWidth: w, clientHeight: h } = el;
       if (!w || !h) return;
       s.gl.setSize(w, h, false);
-      frame(s, w, h);
+      const { view } = s.camera;
+      frame(s, view ? { x: -view.offsetX, y: -view.offsetY } : freeArea(el));
       s.draw();
     });
     size.observe(el);
@@ -492,7 +525,7 @@ export default function SpaceView({
   useEffect(() => {
     const s = stage.current;
     if (!s) return;
-    frame(s, s.gl.domElement.clientWidth, s.gl.domElement.clientHeight);
+    frame(s, freeArea(s.gl.domElement));
     s.draw();
   }, [card]);
 
@@ -623,7 +656,7 @@ export default function SpaceView({
                       else names.current.delete(id);
                     }}
                     type="button"
-                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault ? " is-fault" : ""}${now ? " is-sim" : ""}`}
+                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault || (clash && selected) ? " is-fault" : ""}${now ? " is-sim" : ""}`}
                     aria-label={text}
                     aria-pressed={selected}
                     title={text}
@@ -649,6 +682,7 @@ export default function SpaceView({
                     {Icon && <Icon size={14} aria-hidden="true" />}
                     <span>{name}</span>
                     {fault && <AlertTriangle size={14} aria-hidden="true" />}
+                    {clash && selected && <span>steht im Weg</span>}
                     {now && reduceMotion && <span>Aktueller Schritt</span>}
                   </button>
                 );
@@ -669,6 +703,7 @@ export default function SpaceView({
         {building && !failed && (
           <BuildingBar
             building={building}
+            clash={clash}
             onPreview={preview}
             onPlace={place}
           />

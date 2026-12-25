@@ -93,12 +93,12 @@ export function ZoneTools() {
       return;
     }
     useUi.getState().setZoneTool(undefined);
-    if (r.id) useUi.getState().select({ kind: "zone", id: r.id });
+    if (r.id) useUi.getState().nameZone(r.id, true);
   };
 
   return (
     <>
-      <Panel position="top-right" className="tiv-drawbar">
+      <Panel position="top-right" className="tiv-drawbar tiv-drawbar--zone">
         <div
           role="group"
           aria-label="Zone zeichnen"
@@ -114,25 +114,27 @@ export function ZoneTools() {
           >
             Zone zeichnen
           </button>
-          {tools.map(({ shape, label, Icon }) => (
-            <button
-              key={shape}
-              type="button"
-              className="tiv-drawbar__btn"
-              aria-pressed={tool === shape}
-              disabled={locked}
-              title={hint(shape, label)}
-              aria-label={hint(shape, label)}
-              onClick={() => {
-                useUi
-                  .getState()
-                  .setZoneTool(tool === shape ? undefined : shape);
-              }}
-            >
-              <Icon size={15} aria-hidden="true" />
-              {label}
-            </button>
-          ))}
+          <div className="tiv-drawbar__tools">
+            {tools.map(({ shape, label, Icon }) => (
+              <button
+                key={shape}
+                type="button"
+                className="tiv-drawbar__btn"
+                aria-pressed={tool === shape}
+                disabled={locked}
+                title={hint(shape, label)}
+                aria-label={hint(shape, label)}
+                onClick={() => {
+                  useUi
+                    .getState()
+                    .setZoneTool(tool === shape ? undefined : shape);
+                }}
+              >
+                <Icon size={15} aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
           {active && (
             <span className="tiv-drawbar__hint">
               {`${TOOLS.find((t) => t.shape === tool)?.label ?? ""} auf der Fläche aufziehen · Esc bricht ab`}

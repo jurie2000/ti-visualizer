@@ -13,11 +13,15 @@ import {
   useSim,
   useUi,
 } from "../store";
+import type { BoundStep } from "../engine/simulation";
+import { placeOf } from "../engine/zones";
+import type { Topology, Zone } from "../schema";
 import {
   ACCESS_SIZE,
   BUILDING_NAME_HEIGHT,
   FLOOR_NAME_WIDTH,
   LINKS_WIDTH,
+  NODE_SIZE,
 } from "./deviceStyle";
 
 /** Rand beim Einpassen wie vor React Flow 13 (dort `0.1`), Zahlen gelten jetzt als Pixel (#257). */
@@ -33,13 +37,40 @@ export const fitPadding = (): NonNullable<FitViewOptions["padding"]> =>
       }
     : FIT_PADDING;
 
+/**
+ * Geräte des Schritts außerhalb der Gebäude, die auf seinem Weg direkt an die gezeigte
+ * Fläche anschließen: der Grundriss zeigt sie beim Abspielen mit (B-11).
+ */
+export function outsideOf(
+  step: BoundStep | undefined,
+  shown: Zone,
+  t: Pick<Topology, "nodes" | "zones">,
+): string[] {
+  const found: string[] = [];
+  let run: string[] = [];
+  let near = false;
+  for (const id of step?.nodes ?? []) {
+    const place = placeOf(id, shown, t, NODE_SIZE);
+    if (!place) {
+      run.push(id);
+      continue;
+    }
+    const here = place.id === shown.id;
+    if (near || here) found.push(...run);
+    run = [];
+    near = here;
+  }
+  return near ? [...found, ...run] : found;
+}
+
 /** Passt die sichtbare Fläche ein, bei gewähltem Stockwerk oder Gebäude nur dieses (B-7, B-18). */
 export function useFit() {
-  const { fitView, setViewport } = useReactFlow();
+  const { fitView, setViewport, getNodesBounds } = useReactFlow();
   const { viewportStore } = useReactFlowStoreApi();
   return useCallback(() => {
     const { floor } = useUi.getState().view;
-    const { zones } = shownTopology();
+    const topology = shownTopology();
+    const { zones } = topology;
     const shown = zones.find((z) => z.id === floor);
     const padding = fitPadding();
     if (!shown) {
@@ -60,11 +91,24 @@ export function useFit() {
       width: left + area.w + (building ? 0 : access) + LINKS_WIDTH,
       height: top + area.h,
     };
+    const { sim, steps } = useSim.getState();
+    const outside = simLocked(sim)
+      ? outsideOf(steps[sim.step], shown, topology)
+      : [];
+    if (outside.length > 0) {
+      const box = getNodesBounds(outside);
+      const right = Math.max(bounds.x + bounds.width, box.x + box.width);
+      const bottom = Math.max(bounds.y + bounds.height, box.y + box.height);
+      bounds.x = Math.min(bounds.x, box.x);
+      bounds.y = Math.min(bounds.y, box.y);
+      bounds.width = right - bounds.x;
+      bounds.height = bottom - bounds.y;
+    }
     const { width, height } = viewportStore.getState();
     void setViewport(
       getViewportForBounds(bounds, width, height, 0.2, 2, padding),
     );
-  }, [fitView, setViewport, viewportStore]);
+  }, [fitView, setViewport, getNodesBounds, viewportStore]);
 }
 
 /** Lage ist gesperrt: während der Simulation und in der 3D-Ansicht (R-1). */

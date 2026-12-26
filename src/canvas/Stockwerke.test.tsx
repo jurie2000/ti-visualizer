@@ -298,6 +298,64 @@ describe("Simulation im Grundriss (B-11)", () => {
     expect(shownFloor()).toBe("z-ug");
   });
 
+  it("[B-11] springt beim Schrittwechsel nicht in ein Stockwerk, das das Paket nicht erreicht (#495)", () => {
+    useSettings.setState({ reduceMotion: false });
+    render(<Canvas />, { wrapper });
+    const floors: (string | undefined)[] = [];
+    act(() => {
+      useUi.getState().setView({ floor: "z-og2" });
+      useSim
+        .getState()
+        .begin("Test", "na_pc", [
+          step(nodes),
+          step(["gw1", "rt1", "core", "na_sw"]),
+        ]);
+    });
+    arrive();
+    arrive();
+    arrive();
+    expect(shownFloor()).toBe("z-ug");
+    const off = useUi.subscribe((s) => floors.push(s.view.floor));
+    // Die alte Teilstrecke 3 wäre im neuen Schritt der Switch im EG
+    act(() => {
+      useSim.getState().send("next");
+    });
+    off();
+    expect(floors.filter((f) => f !== "z-ug")).toEqual([]);
+  });
+
+  it("[B-11] zeigt die Geräte des Schritts außerhalb des Gebäudes mit ihrer Leitung (#495)", async () => {
+    begin("z-ug");
+    await waitFor(() => {
+      expect(shownDevices()).toContain("gw1");
+    });
+    act(() => {
+      useSim.getState().send("next");
+    });
+    await waitFor(() => {
+      expect(shownDevices()).not.toContain("gw1");
+    });
+  });
+
+  it("[B-11] zeigt das ganze Haus, solange das Paket zwischen zwei Stockwerken läuft (#495)", async () => {
+    useSettings.setState({ reduceMotion: false });
+    begin("z-eg");
+    await waitFor(() => {
+      expect(shownDevices()).not.toContain("core");
+    });
+    arrive();
+    await waitFor(() => {
+      expect(shownDevices()).toEqual(
+        expect.arrayContaining(["na_sw", "core", "gw1"]),
+      );
+    });
+    arrive();
+    expect(shownFloor()).toBe("z-ug");
+    await waitFor(() => {
+      expect(shownDevices()).not.toContain("na_sw");
+    });
+  });
+
   it("[B-11] zeigt bei reduzierter Bewegung und im Einzelschritt das Ziel", () => {
     begin("z-og2");
     // Erster Schritt endet außerhalb: das Stockwerk bleibt

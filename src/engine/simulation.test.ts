@@ -6,6 +6,7 @@ import {
   bindFlow,
   simStep,
   stepDelayMs,
+  travelTimes,
   type Sim,
   type SimEvent,
 } from "./simulation";
@@ -340,6 +341,13 @@ describe("Zustandsautomat (FR-9, FR-10)", () => {
   it("Tempo ändert die Verweildauer", () => {
     expect(run({ tempo: 2 }).tempo).toBe(2);
     expect(stepDelayMs(2)).toBeLessThan(stepDelayMs(0.5));
+  });
+
+  it("[#495] lange Strecken dauern länger, kurze Schritte füllen ihre Zeit", () => {
+    const [short = 0, long = 0] = travelTimes([100, 3000], 0.5);
+    expect(short).toBe(500);
+    expect(long).toBe(3400);
+    expect(travelTimes([100], 1)).toEqual([1500]);
   });
 
   it.each<[string, SimEvent[]]>([

@@ -49,6 +49,7 @@ import { SecurityBadge } from "./SecurityBadge";
 import { ZoomBar } from "./ZoomBar";
 import { SimPacket } from "./SimPacket";
 import { SimPlayer } from "./SimPlayer";
+import type { BoundStep } from "../engine/simulation";
 import { containedNodes, containedZones, placeOf } from "../engine/zones";
 import { DRAG_TYPE, NODE_SIZE, categoryColor } from "./deviceStyle";
 import {
@@ -57,7 +58,8 @@ import {
   type ConnectionFlowEdge,
   type ZoneFlowNode,
 } from "./toFlow";
-import { fitPadding } from "./fit";
+import { fitPadding, outsideOf } from "./fit";
+import { useFollow } from "./follow";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
@@ -166,7 +168,24 @@ export function Canvas() {
   const marquee = useRef(false);
 
   // Teilstrecke des Pakets im aktuellen Schritt, -1 ohne Paket
-  const [hop, setHop] = useState(-1);
+  // Sie gilt nur für den Schritt, der sie gemeldet hat: sonst zählte beim Wechsel kurz die alte (#495)
+  const [reached, setReached] = useState<{
+    step: BoundStep | undefined;
+    hop: number;
+  }>({
+    step: undefined,
+    hop: -1,
+  });
+  const setHop = useCallback((hop: number) => {
+    const { sim, steps } = useSim.getState();
+    setReached({ step: steps[sim.step], hop });
+  }, []);
+  const hop =
+    reached.step === simSteps[sim.step]
+      ? reached.hop
+      : sim.status === "running"
+        ? 0
+        : -1;
 
   const connecting = useConnecting();
   const menu = useContextMenu();
@@ -183,8 +202,23 @@ export function Canvas() {
     () => toFlow(topology, catalog, selection, drag),
     [topology, catalog, selection, drag],
   );
+  // Aktueller Schritt der Simulation: Kanten, Knoten und das Gerät eines E-Schritts
+  const lit =
+    sim.status === "idle" || sim.status === "cancelled"
+      ? undefined
+      : simSteps[sim.step];
   // Grundriss (B-7, B-18): nur das gewählte Stockwerk oder Gebäude mit seinem Inhalt
-  const floor = topology.zones.find((z) => z.id === view.floor);
+  const chosen = topology.zones.find((z) => z.id === view.floor);
+  const moving = sim.status === "running" && !reduceMotion;
+  // Zwischen zwei Stockwerken zeigt der Plan das ganze Haus, sonst liefe das Paket durchs Leere (B-11)
+  const crossing = useMemo(() => {
+    if (!moving || space || !chosen) return false;
+    const [a, b] = [lit?.nodes[hop], lit?.nodes[hop + 1]].map(
+      (id) => id && placeOf(id, chosen, topology, NODE_SIZE)?.id,
+    );
+    return a !== undefined && b !== undefined && a !== b;
+  }, [moving, space, chosen, lit, hop, topology]);
+  const floor = crossing ? undefined : chosen;
   const onFloor = useMemo(
     () =>
       floor &&
@@ -195,32 +229,35 @@ export function Canvas() {
       ]),
     [floor, topology],
   );
+  useFollow(lit, floor?.id);
+  const steered = useUi((s) => s.steered);
+  // Geräte des Schritts außerhalb des Gebäudes gehören beim Abspielen zum Grundriss (B-11)
+  const outside = useMemo(
+    () => (floor && !space ? outsideOf(lit, floor, topology) : []),
+    [floor, space, lit, topology],
+  );
   // Außerhalb des gewählten Stockwerks ausgeblendet
   const off = useCallback(
     (...ids: string[]) =>
-      onFloor !== undefined && !ids.every((id) => onFloor.has(id)),
-    [onFloor],
+      onFloor !== undefined &&
+      !ids.every((id) => onFloor.has(id) || outside.includes(id)),
+    [onFloor, outside],
   );
-  // Aktueller Schritt der Simulation: Kanten, Knoten und das Gerät eines E-Schritts
-  const lit =
-    sim.status === "idle" || sim.status === "cancelled"
-      ? undefined
-      : simSteps[sim.step];
   // Im Grundriss folgt die Ansicht dem Paket (B-11): unterwegs dem zuletzt erreichten
-  // Gerät, im Stand und ohne Paket (reduzierte Bewegung) dem Ziel des Schritts
-  const at =
-    sim.status === "running" && !reduceMotion
-      ? lit?.nodes[Math.max(hop, 0)]
-      : lit?.nodes.at(-1);
-  const simNode = at ?? lit?.anchor;
+  // Gerät, von außen kommend dem nächsten im Haus, im Stand und ohne Paket
+  // (reduzierte Bewegung) dem Ziel des Schritts
   useEffect(() => {
     const { view, setView } = useUi.getState();
-    if (!simNode || !view.floor) return;
+    if (!lit || !view.floor) return;
     const t = shownTopology();
     const shown = t.zones.find((z) => z.id === view.floor);
-    const next = placeOf(simNode, shown, t, NODE_SIZE);
+    const ahead = lit.nodes.slice(moving ? Math.max(hop, 0) : -1);
+    if (ahead.length === 0 && lit.anchor) ahead.push(lit.anchor);
+    const next = ahead
+      .map((id) => placeOf(id, shown, t, NODE_SIZE))
+      .find((z) => z !== undefined);
     if (next && next.id !== view.floor) setView({ floor: next.id });
-  }, [simNode]);
+  }, [lit, hop, moving]);
 
   // Auf leerer Fläche bliebe das Einpassen bis zum ersten Element offen, es spränge dann in die Mitte (#419)
   const [filled] = useState(
@@ -405,6 +442,7 @@ export function Canvas() {
             reduceMotion && "is-reduced-motion",
             !view.handles && "is-no-handles",
             space && "is-space",
+            lit && !steered && !reduceMotion && !space && "is-follow",
           ]
             .filter(Boolean)
             .join(" ") || undefined
@@ -445,6 +483,10 @@ export function Canvas() {
           e.dataTransfer.dropEffect = "copy";
         }}
         onDrop={onDrop}
+        onMove={(e) => {
+          // Ohne Ereignis bewegt die App selbst
+          if (e) useUi.getState().setSteered(true);
+        }}
         deleteKeyCode={null}
         fitView={filled}
         minZoom={0.2}
@@ -477,7 +519,11 @@ export function Canvas() {
         )}
         <FloorBar />
         {floor && !space && view.edges && (
-          <FloorLinks floor={floor} edges={flow.edges} />
+          <FloorLinks
+            floor={floor}
+            edges={flow.edges}
+            list={outside.length === 0}
+          />
         )}
         <SecurityBadge />
         <GuideCard />

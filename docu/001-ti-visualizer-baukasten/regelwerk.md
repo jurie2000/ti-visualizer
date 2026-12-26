@@ -1018,6 +1018,13 @@ läuft er dort weiter, ist er pausiert, bleibt er pausiert, aus „Abgeschlossen
 wird er wie bei „Zurück“ pausiert. Ein abgebrochener Ablauf springt nicht.
 Das Token entsteht weiter nur, wenn der Ablauf ohne Problem abgeschlossen ist.
 
+Auslegung (2026-12-26, Issue #495): Beim Abspielen rückt der Plan nach, wenn
+Geräte oder Leitungen des Schritts nicht frei zu sehen sind, und kehrt am Ende
+zur Übersicht zurück. Wer selbst verschiebt oder zoomt, behält die Ansicht bis zur
+„Übersicht“ oder zum nächsten Start. Das Paket läuft im
+Plan auf kurzen und langen Leitungen etwa gleich schnell. Reicht die Zeit eines
+Schritts dafür nicht, wartet der Player, bis das Paket angekommen ist.
+
 **Kein fachlicher Zustand (Vereinfachung):** Das Modell merkt sich nicht,
 ob ein Rezept ausgestellt oder ein Medikationsplan geschrieben wurde.
 „eRezept einlösen“ funktioniert deshalb auch ohne vorheriges Ausstellen.
@@ -1444,7 +1451,7 @@ Neu 2026-12-24. Eine Zone kann ein Raum, ein Stockwerk oder ein Gebäude sein. A
 | B-8 | Im Grundriss enden Verbindungen zu anderen Stockwerken im Steigschacht. Daneben steht, zu welchem Gerät und Raum sie führen, ein Klick darauf öffnet dieses Stockwerk. Verbindungen aus dem Gebäude hinaus heißen „Außerhalb“, der Klick zeigt wieder alles. |
 | B-9 | Entfällt mit der isometrischen Ansicht (#414). In der 3D-Ansicht gilt R-2. |
 | B-10 | Entfällt mit der isometrischen Ansicht (#414). In der 3D-Ansicht gelten R-2 und R-5. |
-| B-11 | Läuft im Grundriss eine Simulation, zeigt die Ansicht das Stockwerk des Geräts, das das Paket zuletzt erreicht hat. Im Einzelschritt, am Ende und bei reduzierter Bewegung zählt das Ziel des Schritts. Außerhalb des Gebäudes bleibt das letzte Stockwerk stehen. Mit „Alle“ ändert sich nichts. In der 3D-Ansicht gilt dasselbe (R-9). |
+| B-11 | Läuft im Grundriss eine Simulation, zeigt die Ansicht das Stockwerk des Geräts, das das Paket zuletzt erreicht hat. Im Einzelschritt, am Ende und bei reduzierter Bewegung zählt das Ziel des Schritts. Außerhalb des Gebäudes bleibt das letzte Stockwerk stehen, kommt das Paket von außen, zählt das nächste Gerät im Haus. Geräte des Schritts außerhalb, die direkt an das Stockwerk anschließen, sind im Plan mit ihrer Leitung zu sehen und ersetzen die Verweise (B-8). Läuft das Paket zwischen zwei Stockwerken, zeigt der Plan so lange das ganze Haus. Mit „Alle“ wechselt kein Stockwerk. In der 3D-Ansicht gilt dasselbe (R-9). |
 | B-12 | Entf oder Rücktaste, das Detailpanel und das Kontextmenü entfernen eine gewählte Zone, einen Raum oder ein Stockwerk. Die Geräte bleiben stehen. Raum und Stockwerk lassen sich auch „Samt Inhalt“ entfernen: mit ihren Geräten, deren Verbindungen und beim Stockwerk mit seinen Räumen. Jede Aktion ist ein Rückgängig-Schritt, während der Simulation ist sie gesperrt. |
 | B-13 | Entfällt mit der isometrischen Ansicht (#414). In der 3D-Ansicht gilt R-7. |
 | B-14 | Die Tür eines Raums liegt auf einer der vier Wände, dort am Anfang, in der Mitte oder am Ende. Ohne Angabe liegt sie unten rechts. Ein Raum lässt sich waagerecht und senkrecht spiegeln, Tür, Geräte und Gelenkpunkte zwischen ihnen spiegeln mit. Ein Stockwerk lässt sich nur waagerecht spiegeln: Räume und Geräte tauschen die Seiten, Flur und Steigschacht bleiben. Spiegeln ist ein Rückgängig-Schritt und auch in der 3D-Ansicht möglich. `door` ist ein optionales Feld, `schemaVersion` bleibt 1 (B-5). |

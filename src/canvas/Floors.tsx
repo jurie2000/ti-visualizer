@@ -180,9 +180,12 @@ export function FloorBar() {
 export function FloorLinks({
   floor,
   edges,
+  list: listed,
 }: {
   floor: Zone;
   edges: ConnectionFlowEdge[];
+  /** Ohne Liste, solange der Schritt Geräte an ihrer Stelle zeigt (B-11). */
+  list: boolean;
 }) {
   const topology = useTopology((s) => s.topology);
   const catalog = useCatalog((s) => s.catalog);
@@ -277,30 +280,32 @@ export function FloorLinks({
           />
         ))}
       </svg>
-      <ul
-        className="tiv-floorlinks nodrag nopan"
-        aria-label="Weiter auf anderen Stockwerken"
-        style={{
-          transform: `translate(${String(left)}px, ${String(y)}px)`,
-        }}
-      >
-        {list.map(([id, { target, from }]) => (
-          <li key={id}>
-            <button
-              type="button"
-              onClick={() => {
-                showFloor(target?.id);
-              }}
-            >
-              <strong>
-                {goal(target)}: {nameOf(id)}
-                {roomOf(id)}
-              </strong>
-              <span>ab {[...new Set(from)].join(", ")}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {listed && (
+        <ul
+          className="tiv-floorlinks nodrag nopan"
+          aria-label="Weiter auf anderen Stockwerken"
+          style={{
+            transform: `translate(${String(left)}px, ${String(y)}px)`,
+          }}
+        >
+          {list.map(([id, { target, from }]) => (
+            <li key={id}>
+              <button
+                type="button"
+                onClick={() => {
+                  showFloor(target?.id);
+                }}
+              >
+                <strong>
+                  {goal(target)}: {nameOf(id)}
+                  {roomOf(id)}
+                </strong>
+                <span>ab {[...new Set(from)].join(", ")}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </ViewportPortal>
   );
 }

@@ -1,5 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
-import { schliessePalette, öffnePalette } from "./leisten";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  schliesseBegleitkarte,
+  schliessePalette,
+  öffnePalette,
+} from "./leisten";
 
 const gerät = (page: Page, id: string) =>
   page.locator(`.react-flow__node[data-id="${id}"]`);
@@ -38,6 +42,22 @@ async function bisZumEnde(page: Page) {
   }
   await page.getByRole("button", { name: "Schritt", exact: true }).click();
   await expect(spieler(page)).toContainText("Ablauf beendet.");
+}
+
+/** Wartet, bis das Element stillsteht. */
+async function ruht(element: Locator) {
+  let vorher = "";
+  await expect
+    .poll(
+      async () => {
+        const jetzt = JSON.stringify(await element.boundingBox());
+        const still = jetzt === vorher;
+        vorher = jetzt;
+        return still;
+      },
+      { intervals: [150] },
+    )
+    .toBe(true);
 }
 
 test.describe("actions-sim", { tag: "@actions-sim" }, () => {
@@ -213,6 +233,8 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
       if (!a || !b) throw new Error("Geräte nicht sichtbar");
       return { x: b.x - a.x, y: b.y - a.y };
     };
+    // Die Ansicht gleitet erst zum Schritt (#495)
+    await ruht(gerät(page, "pc1"));
     const vorher = await abstand();
     const von = await gerät(page, "pc1").boundingBox();
     if (!von) throw new Error("PVS nicht sichtbar");
@@ -262,5 +284,52 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
       "aria-live",
       /.*/,
     );
+  });
+});
+
+test.describe("Simulation im Gebäude", { tag: "@actions-sim" }, () => {
+  test("Klinikum: alle Geräte des Schritts sind frei zu sehen, eigener Zoom bleibt (#495)", async ({
+    page,
+  }) => {
+    await page.goto("#/presets");
+    await öffne(page, /^Klinikum St. Anna/);
+    await schliesseBegleitkarte(page);
+    await starte(page, "st_pc", "E-Rezept ausstellen");
+    const titel = spieler(page).locator(".tiv-sim__title");
+    const verdeckt = () =>
+      page.evaluate(() => {
+        const f = document
+          .querySelector(".react-flow")
+          ?.getBoundingClientRect();
+        return [...document.querySelectorAll(".react-flow__node.is-sim")]
+          .filter((n) => {
+            const r = n.getBoundingClientRect();
+            return (
+              !f ||
+              r.left < f.left ||
+              r.right > f.right ||
+              r.top < f.top ||
+              r.bottom > f.bottom
+            );
+          })
+          .map((n) => n.getAttribute("data-id"));
+      });
+    for (let i = 1; i <= 10; i++) {
+      await expect(titel).toContainText(`Schritt ${String(i)} von 10`);
+      await expect.poll(verdeckt).toEqual([]);
+      if (i < 10)
+        await page
+          .getByRole("button", { name: "Schritt", exact: true })
+          .click();
+    }
+    const zoom = page.locator(".tiv-zoom__level");
+    await page.getByRole("button", { name: "Vergrößern" }).click();
+    await page.getByRole("button", { name: "Vergrößern" }).click();
+    await page.waitForTimeout(500);
+    const eigener = await zoom.innerText();
+    await page.getByRole("button", { name: "Zurück", exact: true }).click();
+    await expect(titel).toContainText("Schritt 9 von 10");
+    await page.waitForTimeout(600);
+    await expect(zoom).toHaveText(eigener);
   });
 });

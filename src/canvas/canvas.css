@@ -474,6 +474,10 @@
     stroke-dashoffset: -18;
   }
 }
+/* Beim Abspielen gleitet der Plan zum nächsten Schritt (#495) */
+.react-flow.is-follow .react-flow__viewport {
+  transition: transform 0.4s ease-in-out;
+}
 .tiv-packet {
   position: absolute;
   top: 0;

@@ -49,6 +49,18 @@ export function polyline(
   ];
 }
 
+/** Ungefähre Länge eines Wegs von `routePath`; bei Kurven zählt der Zug durch die Stützpunkte. */
+export function pathLength(d: string): number {
+  const n = (d.match(/-?[\d.]+/g) ?? []).map(Number);
+  let sum = 0;
+  for (let i = 2; i < n.length; i += 2)
+    sum += Math.hypot(
+      (n[i] ?? 0) - (n[i - 2] ?? 0),
+      (n[i + 1] ?? 0) - (n[i - 1] ?? 0),
+    );
+  return sum;
+}
+
 /** Index des Abschnitts des Linienzugs, der `p` am nächsten liegt. */
 export function nearestSegment(line: readonly Point[], p: Point): number {
   let best = 0;

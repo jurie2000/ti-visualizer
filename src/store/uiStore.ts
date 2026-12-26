@@ -70,6 +70,9 @@ export const useUi = create<{
   pendingAction: PendingAction | undefined;
   aim: Aim | undefined;
   setAim: (aim: Aim | undefined) => void;
+  /** Der Plan wurde beim Abspielen von Hand verschoben oder gezoomt und folgt nicht mehr (B-11). */
+  steered: boolean;
+  setSteered: (steered: boolean) => void;
   /** Tutorial-Karte sichtbar (FR-20); der Fortschritt steht in den Einstellungen. */
   tutorial: boolean;
   /** Begleitkarte zum geöffneten Preset (#363), `undefined` ohne Begleitdaten. `done`: Index der abgehakten Aufgaben. */
@@ -114,6 +117,10 @@ export const useUi = create<{
   aim: undefined,
   setAim: (aim) => {
     set({ aim });
+  },
+  steered: false,
+  setSteered: (steered) => {
+    set({ steered });
   },
   tutorial: false,
   guide: undefined,

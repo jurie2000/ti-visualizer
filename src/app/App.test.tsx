@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useCatalog, useSettings, useTopology } from "../store";
+import { useCatalog, useSettings, useTopology, useUi } from "../store";
 import { App } from "./App";
 
 describe("App-Shell", () => {
@@ -21,6 +21,20 @@ describe("App-Shell", () => {
     expect(
       screen.getByRole("button", { name: "Impressum" }),
     ).toBeInTheDocument();
+  });
+
+  it("[R-1] blendet die Palette in der 3D-Ansicht aus (#484)", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: /Leer starten/ }));
+    act(() => {
+      useUi.getState().setView({ space: true });
+    });
+    expect(screen.queryByLabelText("Palette")).toBeNull();
+    act(() => {
+      useUi.getState().setView({ space: false });
+    });
+    expect(screen.getByLabelText("Palette")).toBeInTheDocument();
   });
 
   it("zeigt die Startansicht mit Leer, drei Presets und Bibliothek, öffnet eines und führt zurück", async () => {

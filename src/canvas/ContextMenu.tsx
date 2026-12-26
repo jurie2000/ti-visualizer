@@ -6,6 +6,8 @@ export interface MenuEntry {
   label: string;
   /** Gesetzt: Eintrag ist ausgegraut und nennt die Begründung (FR-7). */
   disabledReason?: string;
+  /** Adresse der Voraussetzungen im Lexikon, nur an gesperrten Aktionen (#503). */
+  help?: string;
   /** Untergruppe im Aktionsfenster; Einträge ohne Gruppe stehen in Kopf- oder Fußzeile (#217). */
   group?: string;
   /** Spalte des Aktionsfensters; ohne Angabe „online“. */
@@ -91,6 +93,7 @@ export function ContextMenu({ x, y, title, compact, entries, onClose }: Props) {
   const button = (entry: MenuEntry) => (
     <button
       key={entry.id}
+      id={`tiv-menu-${entry.id}`}
       type="button"
       role="menuitem"
       className="tiv-menu__item"
@@ -109,6 +112,17 @@ export function ContextMenu({ x, y, title, compact, entries, onClose }: Props) {
   const item = (entry: MenuEntry) => (
     <li key={entry.id} role="none">
       {button(entry)}
+      {entry.help && (
+        <a
+          role="menuitem"
+          className="tiv-menu__help"
+          href={entry.help}
+          aria-describedby={`tiv-menu-${entry.id}`}
+          onClick={onClose}
+        >
+          Was brauche ich dafür?
+        </a>
+      )}
     </li>
   );
 

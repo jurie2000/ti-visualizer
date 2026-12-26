@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { SidePanel } from "../app/SidePanel";
 import { NODE_SIZE } from "../canvas/deviceStyle";
 import { useStartAction } from "../canvas/useStartAction";
+import { ACTION_HASH } from "../app/lexiconHash";
 import { availableActions, type ActionState } from "../engine/actions";
 import { containedNodes } from "../engine/zones";
 import {
@@ -270,6 +271,12 @@ export default function ActionsPanel({
                 <li key={a.id}>
                   {a.name}
                   <small>{a.disabledReason || "Nicht ausführbar."}</small>
+                  <a
+                    href={`${ACTION_HASH}/${a.id}`}
+                    aria-label={`Was brauche ich für „${a.name}“?`}
+                  >
+                    Was brauche ich dafür?
+                  </a>
                 </li>
               ))}
             </ul>

@@ -451,6 +451,14 @@
   flex-basis: 100%;
   font-size: 0.75rem;
 }
+.tiv-menu__help {
+  display: inline-block;
+  margin: 0 8px 8px;
+  font-size: 0.8125rem;
+}
+.tiv-menu__help:focus-visible {
+  outline: var(--tiv-focus-width) solid var(--tiv-focus);
+}
 
 /* Simulation (T-405): Hervorhebung über Strichstärke und Fläche, nicht nur Farbe */
 .react-flow__node.is-sim .tiv-node {

@@ -110,6 +110,10 @@ describe("[R-20] Leiste „Aktionen“ (#493)", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
     expect(screen.getByText(/, \d\. OG$|, EG$|, UG$/)).toBeInTheDocument();
     expect(screen.getByText("6 gesperrt")).toBeInTheDocument();
+    // #503
+    const links = screen.getAllByText("Was brauche ich dafür?");
+    expect(links).toHaveLength(6);
+    expect(links[0]?.getAttribute("href")).toMatch(/^#\/lexikon\/aktion\//);
     expect(
       screen.getByText("ZETA Guard fehlt in der Topologie."),
     ).toBeInTheDocument();

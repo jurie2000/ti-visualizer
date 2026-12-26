@@ -11,14 +11,14 @@ const entry = (id: string, group?: string, disabledReason?: string) => ({
   onSelect: vi.fn(),
 });
 
-const open = (entries: MenuEntry[], x = 0, y = 0) =>
+const open = (entries: MenuEntry[], x = 0, y = 0, onClose = vi.fn()) =>
   render(
     <ContextMenu
       x={x}
       y={y}
       title="Gerät"
       entries={entries}
-      onClose={vi.fn()}
+      onClose={onClose}
     />,
   );
 
@@ -63,6 +63,26 @@ describe("ContextMenu: Gruppen (#217)", () => {
     open([entry("Details"), entry("Ausfall")]);
     expect(screen.queryByRole("group")).toBeNull();
     expect(screen.getByRole("menu")).not.toHaveClass("tiv-menu--wide");
+  });
+
+  it("[#503] gesperrter Eintrag verlinkt ins Lexikon, per Pfeiltaste erreichbar", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    open(
+      [{ ...entry("A1", "A", "Kein Zugang."), help: "#/lexikon/aktion/a1" }],
+      0,
+      0,
+      onClose,
+    );
+    const link = screen.getByRole("menuitem", {
+      name: "Was brauche ich dafür?",
+    });
+    expect(link).toHaveAttribute("href", "#/lexikon/aktion/a1");
+    screen.getByRole("menuitem", { name: /^A1/ }).focus();
+    await user.keyboard("{ArrowDown}");
+    expect(link).toHaveFocus();
+    await user.click(link);
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("gesperrter Eintrag in einer Gruppe: aria-disabled, ohne Wirkung", async () => {

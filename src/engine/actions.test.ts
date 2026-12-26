@@ -1130,10 +1130,15 @@ describe("Aktive Aktionen scheitern nicht im Ablauf (#496, #500)", () => {
       edges: [...t.edges, ...["rt", "net", "zn", "cardlink"].map(kante)],
     };
   };
+  // Nur die eine Aktion auswerten: Der Test läuft sonst in der CI über eine Minute.
+  const nur = (id: string) => ({
+    ...catalog,
+    actions: catalog.actions.filter((a) => a.id === id),
+  });
+  const aktiv = (n: Node, t: Topology, id: string) =>
+    availableActions(n, t, nur(id)).some((a) => a.enabled);
   const ausloeser = (t: Topology, id: string) =>
-    t.nodes.find((n) =>
-      availableActions(n, t, catalog).some((a) => a.id === id && a.enabled),
-    )?.id;
+    t.nodes.find((n) => aktiv(n, t, id))?.id;
   const mitTokens = (start: Topology): Topology =>
     [
       "zeta-anmelden",
@@ -1151,63 +1156,58 @@ describe("Aktive Aktionen scheitern nicht im Ablauf (#496, #500)", () => {
     ["am Konnektor", mitTokens(full())],
     ["am TI-Gateway", mitTokens(amGateway())],
   ];
-  const starts = (t: Topology) =>
-    catalog.actions.flatMap((a) => {
-      const start = ausloeser(t, a.id);
-      return start ? [{ id: a.id, flow: a.flow, start }] : [];
-    });
-
-  it("jede Aktion ist in einer der Szenen möglich", () => {
-    const moeglich = szenen.flatMap(([, t]) => starts(t).map((s) => s.id));
-    expect(new Set(moeglich)).toEqual(
-      new Set(catalog.actions.map((a) => a.id)),
+  const ablauf = (id: string, start: string, t: Topology) => {
+    const flow = catalog.flows.find(
+      (f) => f.id === catalog.actions.find((a) => a.id === id)?.flow,
     );
-  });
+    const node = t.nodes.find((n) => n.id === start);
+    if (!flow || !node) throw new Error(`Ablauf zu ${id} fehlt`);
+    return bindFlow(flow, node, t, catalog);
+  };
+  /** Jedes Gerät und jede Verbindung auf dem Weg fehlt einmal und fällt einmal aus. */
+  const stoerungen = (id: string, start: string, t: Topology) => {
+    const weg = ablauf(id, start, t);
+    const knoten = new Set(weg.flatMap((s) => s.nodes));
+    const kanten = new Set(weg.flatMap((s) => s.edges));
+    knoten.delete(start);
+    return [
+      ...[...knoten].flatMap((n): [string, Topology][] => [
+        [n, without(t, n)],
+        [n, faulty(t, n)],
+      ]),
+      ...[...kanten].flatMap((k): [string, Topology][] => [
+        [k, { ...t, edges: t.edges.filter((e) => e.id !== k) }],
+        [
+          k,
+          {
+            ...t,
+            edges: t.edges.map((e) => (e.id === k ? { ...e, fault: true } : e)),
+          },
+        ],
+      ]),
+    ];
+  };
 
-  it.each(szenen)(
-    "%s: gesperrt, sobald ein nötiges Gerät oder eine Verbindung fehlt oder ausfällt",
-    (_, t) => {
-      const aktionen = starts(t);
-      const kanten = (edges: Topology["edges"]): Topology => ({ ...t, edges });
-      const stoerungen: [string, Topology][] = [
-        ...t.nodes.flatMap((n): [string, Topology][] => [
-          [n.id, without(t, n.id)],
-          [n.id, faulty(t, n.id)],
-        ]),
-        ...t.edges.flatMap((e): [string, Topology][] => [
-          [e.id, kanten(t.edges.filter((x) => x !== e))],
-          [
-            e.id,
-            kanten(t.edges.map((x) => (x === e ? { ...x, fault: true } : x))),
-          ],
-        ]),
-      ];
-      const gescheitert = stoerungen.flatMap(([ort, gestoert]) =>
-        gestoert.nodes
-          .filter((n) => n.id !== ort)
-          .flatMap((node) => {
-            const eigene = aktionen.filter((a) => a.start === node.id);
-            if (eigene.length === 0) return [];
-            const offen = availableActions(node, gestoert, catalog)
-              .filter((a) => a.enabled)
-              .map((a) => a.id);
-            return eigene
-              .filter((a) => offen.includes(a.id))
-              .flatMap(({ id, flow }) =>
-                bindFlow(
-                  catalog.flows.find((f) => f.id === flow) as never,
-                  node,
-                  gestoert,
-                  catalog,
-                )
-                  .filter((s) => s.problem)
-                  .map((s) => `${id}, ${ort}: ${s.label}`),
-              );
-          }),
+  it.each(catalog.actions.map((a) => a.id))(
+    "%s ist gesperrt, sobald ein nötiges Gerät oder eine Verbindung fehlt oder ausfällt",
+    (id) => {
+      const moeglich = szenen.flatMap(([szene, t]) => {
+        const start = ausloeser(t, id);
+        return start ? [{ szene, t, start }] : [];
+      });
+      expect(moeglich).not.toEqual([]);
+      const gescheitert = moeglich.flatMap(({ szene, t, start }) =>
+        stoerungen(id, start, t).flatMap(([ort, gestoert]) => {
+          const node = gestoert.nodes.find((n) => n.id === start) as Node;
+          return aktiv(node, gestoert, id)
+            ? ablauf(id, start, gestoert)
+                .filter((s) => s.problem)
+                .map((s) => `${szene}, ${ort}: ${s.label}`)
+            : [];
+        }),
       );
       expect(gescheitert).toEqual([]);
     },
-    60_000,
   );
 
   it.each([

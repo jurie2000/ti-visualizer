@@ -51,3 +51,14 @@ export function exampleTopology(x: Example, catalog: Catalog): Topology {
   }
   return topology;
 }
+
+/** Derselbe Beispielaufbau mit TI-Gateway: ohne Konnektor und VPN-Zugangsdienst (Regelwerk 6.0). */
+export const withGateway = (x: Example): Example => ({
+  ...x,
+  connections: x.connections
+    .filter(([a, b]) => !(a === "kon" && b === "vpn"))
+    .map(([a, b]) => {
+      const swap = (t: string) => (t === "kon" || t === "vpn" ? "gateway" : t);
+      return [swap(a), swap(b)];
+    }),
+});

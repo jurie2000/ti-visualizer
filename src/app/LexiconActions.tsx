@@ -1,10 +1,12 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { describeEdge } from "../canvas/edgeKind";
+import { compareAction, type Comparison } from "../engine/compare";
 import { exampleTopology, exampleTypes } from "../engine/examples";
 import type { Catalog } from "../schema";
+import { useSettings, useTopology } from "../store";
 import { ExampleDiagram } from "./ExampleDiagram";
 import { ACTION_HASH, LEXICON_HASH } from "./lexiconHash";
-import { requirementsOf, type Option } from "./requirements";
+import { requirementsOf, type Option, type Requirement } from "./requirements";
 
 const DEFAULT_ACTION = "erezept-ausstellen";
 
@@ -36,9 +38,19 @@ export function LexiconActions({
   const sel =
     catalog.actions.find((a) => a.id === entry) ??
     catalog.actions.find((a) => a.id === DEFAULT_ACTION);
-  const example = catalog.examples.find(
-    (x) => sel && x.actions.includes(sel.id),
+  const base = catalog.examples.find((x) => sel && x.actions.includes(sel.id));
+
+  const topology = useTopology((s) => s.topology);
+  const mode = useSettings((s) => s.mode);
+  // Ohne Geräte auf dem Canvas gibt es nichts zu vergleichen
+  const own = useMemo(
+    () =>
+      sel && base && topology.nodes.length > 0
+        ? compareAction(sel, base, topology, catalog, mode)
+        : undefined,
+    [sel, base, topology, catalog, mode],
   );
+  const example = own?.example ?? base;
 
   const navItem = (label: string, value: string | undefined) => (
     <button
@@ -110,15 +122,22 @@ export function LexiconActions({
                 <h3>{sel.name}</h3>
                 <p>Das brauchst du auf dem Canvas, damit die Aktion startet.</p>
               </div>
+              {own && <Verdict catalog={catalog} own={own} />}
               <div className="tiv-lex__example">
                 <h4>Beispielaufbau</h4>
                 <ExampleDiagram
                   example={example}
                   catalog={catalog}
                   dotOf={dotOf}
+                  {...(own && { own })}
                 />
               </div>
-              <Needs catalog={catalog} action={sel} example={example} />
+              <Needs
+                catalog={catalog}
+                action={sel}
+                example={example}
+                own={own}
+              />
               <div className="tiv-lex__sources">
                 <span className="tiv-lex__label">Quelle</span>
                 {sel.source.map((id) => {
@@ -144,15 +163,40 @@ export function LexiconActions({
   );
 }
 
+/** Ergebnis des Abgleichs mit dem eigenen Aufbau (#504). */
+function Verdict({ catalog, own }: { catalog: Catalog; own: Comparison }) {
+  const { state, trigger } = own;
+  const at = trigger && (trigger.label ?? shortName(catalog, trigger.type));
+  return (
+    <div
+      className="tiv-lex__verdict"
+      data-ok={state?.enabled ? "" : undefined}
+      role="status"
+    >
+      <strong>
+        {state?.enabled
+          ? "Dein Aufbau erfüllt alles."
+          : "In deinem Aufbau fehlt noch etwas."}
+      </strong>{" "}
+      {state?.enabled
+        ? `Die Aktion startet an: ${at ?? ""}.`
+        : (state?.disabledReason ??
+          "Es gibt kein Gerät, das diese Aktion anbietet.")}
+    </div>
+  );
+}
+
 /** Listen „Komponenten“ und „Verbindungen“ einer Aktion. */
 function Needs({
   catalog,
   action,
   example,
+  own,
 }: {
   catalog: Catalog;
   action: Catalog["actions"][number];
   example: Catalog["examples"][number];
+  own: Comparison | undefined;
 }) {
   const topology = exampleTopology(example, catalog);
   const rows = requirementsOf(action);
@@ -183,6 +227,25 @@ function Needs({
       </Fragment>
     ));
 
+  const mark = (ok: boolean, reason?: string) =>
+    own && (
+      <span className="tiv-lex__mark" data-ok={ok ? "" : undefined}>
+        {ok ? "✓ vorhanden" : "✗ fehlt"}
+        {reason && <small>{reason}</small>}
+      </span>
+    );
+  const rowMark = (r: Requirement) => {
+    if (!own) return undefined;
+    // Ohne auslösendes Gerät ist keine Bedingung prüfbar, nur was ganz fehlt
+    if (!own.trigger)
+      return !r.expr ||
+        r.options.some((o) => o.types?.some((t) => own.missingTypes.has(t)))
+        ? mark(false)
+        : undefined;
+    const reason = r.expr && own.reasonFor(r.expr);
+    return mark(!reason, reason);
+  };
+
   return (
     <div className="tiv-lex__needs">
       <section aria-label="Komponenten">
@@ -197,6 +260,7 @@ function Needs({
                   {o.note && <small>{o.note}</small>}
                 </div>
               ))}
+              {rowMark(r)}
             </li>
           ))}
           {between.length > 0 && (
@@ -212,7 +276,7 @@ function Needs({
       <section aria-label="Verbindungen">
         <h4>Verbindungen im Beispiel</h4>
         <ol>
-          {topology.edges.map((e) => {
+          {topology.edges.map((e, i) => {
             const { kind } = describeEdge(e, topology, catalog);
             const k = catalog.protocols.connectionKinds.find(
               (x) => x.id === kind,
@@ -224,6 +288,7 @@ function Needs({
                   <small>
                     {k?.name}: {k?.meaning}
                   </small>
+                  {mark(!own?.missingConnections.has(i))}
                 </div>
               </li>
             );

@@ -1,3 +1,4 @@
+import type { Comparison } from "../engine/compare";
 import { exampleTypes } from "../engine/examples";
 import type { Catalog, Example } from "../schema";
 
@@ -38,10 +39,13 @@ export function ExampleDiagram({
   example,
   catalog,
   dotOf,
+  own,
 }: {
   example: Example;
   catalog: Catalog;
   dotOf: (category: string) => string;
+  /** Abgleich mit dem eigenen Aufbau (#504): Fehlendes ist gestrichelt. */
+  own?: Comparison;
 }) {
   const nodes = exampleTypes(example).map((id) => {
     const t = catalog.deviceTypes.find((d) => d.id === id);
@@ -167,7 +171,11 @@ export function ExampleDiagram({
           `H${String(x2)}`,
         ].join("");
         return (
-          <g key={`${from}-${to}`} className="tiv-lex__wire">
+          <g
+            key={`${from}-${to}`}
+            className="tiv-lex__wire"
+            data-missing={own?.missingConnections.has(i) || undefined}
+          >
             <path d={d} />
             <circle cx={mx} cy={my} r={9.5} />
             <text x={mx} y={my + 4}>
@@ -177,7 +185,11 @@ export function ExampleDiagram({
         );
       })}
       {placed.map((n) => (
-        <g key={n.id} className="tiv-lex__device">
+        <g
+          key={n.id}
+          className="tiv-lex__device"
+          data-missing={own?.missingTypes.has(n.id) || undefined}
+        >
           <rect x={n.x} y={n.y} width={n.w} height={H} rx={11} />
           <rect
             className="tiv-lex__devicedot"

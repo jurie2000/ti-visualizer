@@ -695,3 +695,44 @@
   font-size: 12.5px;
   color: var(--lex-muted);
 }
+
+/* Abgleich mit dem eigenen Aufbau (#504) */
+.tiv-lex__verdict {
+  padding: 14px 18px;
+  border: 1px solid var(--lex-fault-bd);
+  border-radius: 18px;
+  background: var(--lex-fault-bg);
+  color: var(--lex-fault-text);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.tiv-lex__verdict[data-ok] {
+  border-color: var(--lex-chip-bd);
+  background: var(--lex-chip-bg);
+  color: var(--lex-text);
+}
+.tiv-lex__mark {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lex-fault-icon);
+}
+.tiv-lex__mark[data-ok] {
+  color: var(--lex-green);
+}
+.tiv-lex__mark small {
+  font-weight: 400;
+}
+.tiv-lex__wire[data-missing] path {
+  stroke: var(--lex-fault-icon);
+  stroke-dasharray: 4 4;
+}
+.tiv-lex__wire[data-missing] circle {
+  fill: var(--lex-fault-icon);
+}
+.tiv-lex__device[data-missing] rect:not(.tiv-lex__devicedot) {
+  stroke: var(--lex-fault-icon);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}

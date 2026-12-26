@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadCatalog, type Example, type Topology } from "../schema";
 import { availableActions } from "./actions";
-import { exampleTopology } from "./examples";
+import { exampleTopology, withGateway } from "./examples";
 import { validateConnection } from "./rules";
 import { bindFlow } from "./simulation";
 
@@ -58,6 +58,12 @@ describe("Beispielaufbauten im Lexikon (#507)", () => {
 
   it.each(cases)("%s läuft im Beispielaufbau", (id, x) => {
     expect(problem(id, exampleTopology(x, catalog))).toBeUndefined();
+  });
+
+  it.each(cases)("[#504] %s läuft auch mit TI-Gateway", (id, x) => {
+    expect(
+      problem(id, exampleTopology(withGateway(x), catalog)),
+    ).toBeUndefined();
   });
 
   it.each(cases)("%s: jede Verbindung ist erlaubt und nötig", (id, x) => {

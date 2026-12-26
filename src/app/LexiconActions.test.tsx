@@ -2,6 +2,8 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../schema";
+import { useTopology } from "../store";
+import { emptyTopology } from "../store/topologyStore";
 import { App } from "./App";
 import { requirementsOf } from "./requirements";
 
@@ -73,5 +75,73 @@ describe("Aktionen im Lexikon (#502)", () => {
             [],
           );
       }
+  });
+});
+
+describe("Abgleich mit dem eigenen Aufbau (#504)", () => {
+  const load = (id: string, drop?: string) => {
+    const t = catalog.presets.find((p) => p.id === id)?.topology;
+    if (!t) throw new Error(id);
+    const gone = t.nodes.filter((n) => n.type === drop).map((n) => n.id);
+    act(() => {
+      useTopology.getState().reset({
+        ...t,
+        nodes: t.nodes.filter((n) => !gone.includes(n.id)),
+        edges: t.edges.filter(
+          (e) => !e.ends.some((x) => gone.includes(x.node)),
+        ),
+      });
+    });
+  };
+  afterEach(() => {
+    act(() => {
+      useTopology.getState().reset(emptyTopology());
+    });
+  });
+
+  it("leerer Canvas: kein Abgleich", async () => {
+    await open("#/lexikon/aktion/kim-senden");
+    expect(screen.queryByText(/Dein Aufbau|In deinem Aufbau/)).toBeNull();
+    expect(screen.queryByText(/✓|✗/)).toBeNull();
+  });
+
+  it("nennt genau den fehlenden VZD und seine Verbindung, mit Grund", async () => {
+    load("praxis", "vzd");
+    await open("#/lexikon/aktion/kim-senden");
+    expect(
+      screen.getByText("In deinem Aufbau fehlt noch etwas."),
+    ).toBeVisible();
+    const rows = within(region("Komponenten"))
+      .getAllByRole("listitem")
+      .filter((r) => r.textContent.includes("✗"));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent(/Verzeichnisdienst.*fehlt in der/);
+    const wires = within(region("Verbindungen"))
+      .getAllByRole("listitem")
+      .filter((r) => r.textContent.includes("✗"));
+    expect(wires).toHaveLength(1);
+    expect(wires[0]).toHaveTextContent("Zentrales Netz – VZD");
+  });
+
+  it("ohne auslösendes Gerät: nennt, was ganz fehlt, und lässt den Rest offen", async () => {
+    load("praxis");
+    await open("#/lexikon/aktion/erezept-cardlink-einloesen");
+    const missing = within(region("Komponenten"))
+      .getAllByRole("listitem")
+      .filter((r) => r.textContent.includes("✗"));
+    expect(missing).toHaveLength(2);
+    expect(missing[0]).toHaveTextContent("Apothekenverwaltungssystem");
+    expect(missing[1]).toHaveTextContent("eHealth-CardLink");
+    expect(within(region("Komponenten")).queryByText(/✓/)).toBeNull();
+  });
+
+  it("vollständiger Aufbau: nennt das Gerät, an dem die Aktion startet", async () => {
+    load("krankenhaus");
+    await open("#/lexikon/aktion/kim-senden");
+    expect(screen.getByText("Dein Aufbau erfüllt alles.")).toBeVisible();
+    expect(screen.queryByText(/✗/)).toBeNull();
+    expect(screen.getByRole("img", { name: /Schaubild/ })).toHaveAccessibleName(
+      /TI-Gateway/,
+    );
   });
 });

@@ -467,9 +467,15 @@ a {
   border-right: 0;
   border-bottom: 0;
 }
+.tiv-header__actions > .tiv-btn--primary {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
 a.tiv-btn {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   color: inherit;
   text-decoration: none;
 }

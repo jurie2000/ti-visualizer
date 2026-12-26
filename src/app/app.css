@@ -78,6 +78,10 @@
   .tiv-main {
     overflow-x: clip;
   }
+  /* In der 3D-Ansicht fehlt die linke Spalte (R-1) */
+  .tiv-canvas {
+    grid-column: 2;
+  }
   .tiv-side {
     position: relative;
     flex: none;

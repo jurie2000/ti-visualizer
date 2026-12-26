@@ -1,6 +1,23 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
+/** Häuser starten geschlossen, ein Klick auf die Fassade öffnet das Klinikum (R-15). */
+async function öffneHaus(page: Page) {
+  await page.getByRole("button", { name: "Begleitkarte schließen" }).click();
+  const scene = page.getByRole("img", { name: /^3D-Ansicht/ });
+  const pc = page
+    .getByRole("group", { name: "Elemente der 3D-Ansicht" })
+    .getByRole("button", { name: /^PC: / });
+  await expect(pc).toHaveCount(0);
+  await expect(async () => {
+    const box = await scene.boundingBox();
+    await scene.click({
+      position: { x: (box?.width ?? 0) * 0.38, y: (box?.height ?? 0) * 0.55 },
+    });
+    await expect(pc.first()).toBeAttached({ timeout: 1000 });
+  }).toPass();
+}
+
 async function laufeBisEnde(page: Page) {
   const player = page.getByRole("group", { name: /^Simulation/ });
   // Angehalten sind die Knöpfe stabil, sonst wartet der Klick auf den laufenden Takt
@@ -62,6 +79,7 @@ test.describe("space", { tag: "@space" }, () => {
     await page.getByRole("button", { name: "3D-Ansicht" }).click();
     const names = page.getByRole("group", { name: "Elemente der 3D-Ansicht" });
     const device = names.getByRole("button", { name: /^PC: / }).first();
+    await öffneHaus(page);
     await device.press("Shift+F10");
     await page.getByRole("menuitem", { name: "Ausfall simulieren" }).click();
     await expect(
@@ -80,6 +98,7 @@ test.describe("space", { tag: "@space" }, () => {
     await page.getByRole("button", { name: "3D-Ansicht" }).click();
     const names = page.getByRole("group", { name: "Elemente der 3D-Ansicht" });
     const pc = names.getByRole("button", { name: /^PC: / }).first();
+    await öffneHaus(page);
     await pc.focus();
     await pc.press("Shift+F10");
     await page.getByRole("menuitem", { name: /^E-Rezept ausstellen/ }).click();
@@ -95,7 +114,7 @@ test.describe("space", { tag: "@space" }, () => {
     await laufeBisEnde(page);
   });
 
-  test("[R-15, R-18] Häuser schließen, Kulisse beim Abspielen (#472, #476)", async ({
+  test("[R-15, R-18] Haus öffnen per Klick, Aktion mit Kulisse abspielen (#472, #476)", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -105,10 +124,7 @@ test.describe("space", { tag: "@space" }, () => {
     await page.getByRole("button", { name: "3D-Ansicht" }).click();
     const names = page.getByRole("group", { name: "Elemente der 3D-Ansicht" });
     const pc = names.getByRole("button", { name: /^PC: / });
-    await expect(pc.first()).toBeAttached();
-    await page.getByRole("button", { name: "Häuser schließen" }).click();
-    await expect(pc).toHaveCount(0);
-    await page.getByRole("button", { name: "Häuser öffnen" }).click();
+    await öffneHaus(page);
     await pc.first().press("Shift+F10");
     await page.getByRole("menuitem", { name: /^E-Rezept ausstellen/ }).click();
     await laufeBisEnde(page);

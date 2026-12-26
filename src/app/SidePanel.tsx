@@ -38,7 +38,7 @@ interface Props {
 }
 
 const OPEN_MS = 150;
-const CLOSE_MS = 3000;
+const CLOSE_MS = 280;
 
 /** Maustaste gedrückt (Ziehen, Verbinden, Aufziehen): dann öffnet nichts. */
 function usePressed() {
@@ -83,6 +83,7 @@ export function SidePanel({
   const [away, setAway] = useState(false);
   const timer = useRef<number>(undefined);
   const hovering = useRef(false);
+  const wasSelected = useRef(false);
   const skipFocus = useRef(false);
   const lastRail = useRef<HTMLElement>(null);
   const asideRef = useRef<HTMLElement>(null);
@@ -112,10 +113,21 @@ export function SidePanel({
 
   // Neue Auswahl: Panel öffnet und bleibt, bis die Auswahl endet (#181)
   useEffect(() => {
-    if (autoOpen == null) return;
-    const t = window.setTimeout(() => {
-      if (!pressed.current) setShown(true);
-    }, OPEN_MS);
+    const t = window.setTimeout(
+      () => {
+        if (autoOpen != null) {
+          if (!pressed.current) setShown(true);
+        } else if (
+          // Die Auswahl endet auch ohne Klick auf die Fläche des Plans, etwa in 3D
+          wasSelected.current &&
+          !hovering.current &&
+          !asideRef.current?.contains(document.activeElement)
+        )
+          setShown(false);
+        wasSelected.current = autoOpen != null;
+      },
+      autoOpen != null ? OPEN_MS : CLOSE_MS,
+    );
     return () => {
       window.clearTimeout(t);
     };

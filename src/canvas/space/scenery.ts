@@ -88,7 +88,7 @@ export const freeSpot =
 const CELL = 150;
 const REACH = 3300;
 
-/** Bäume, Büsche und blasse Nachbarhäuser, nur während der Simulation (R-18). */
+/** Bäume, Büsche und blasse Nachbarhäuser (R-18). */
 export function buildScenery(model: SceneryModel): THREE.Group {
   const group = new THREE.Group();
   group.position.y = GROUND;

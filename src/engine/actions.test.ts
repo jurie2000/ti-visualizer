@@ -41,6 +41,8 @@ const TYPES: Record<string, string> = {
   vsdm2: "vsdm2",
   erpapp: "erpapp",
   epaapp: "epaapp",
+  vzd: "vzd",
+  kk: "kk",
 };
 const egk = (pinActive = true): AnyCard => ({
   kind: "egk",
@@ -87,13 +89,14 @@ const links: [string, string, true?][] = [
   ["timc", "net"],
   ["erpapp", "net"],
   ["epaapp", "net"],
-  ...["vsdm", "erp", "idp", "idpsek", "kim", "epa", "popp"].map(
+  ...["vsdm", "erp", "idp", "idpsek", "kim", "epa", "popp", "vzd"].map(
     (s): [string, string] => ["zn", s],
   ),
   ...["erp", "idp", "idpsek", "epa", "tim", "popp", "zeta"].map(
     (s): [string, string] => ["net", s],
   ),
   ["zeta", "vsdm2"],
+  ["kim", "kk"],
 ];
 const full = (): Topology => ({
   name: "t",
@@ -1098,4 +1101,82 @@ describe("TI-Gateway ohne VPN-Zugangsdienst (#241)", () => {
     const k = edit(t, "kon", (n) => ({ ...n, type: "kon" }));
     expect(state(k, "pvs", "vsdm-pruefen")?.enabled).toBe(false);
   });
+});
+
+describe("Aktive Aktionen scheitern nicht im Ablauf (#496)", () => {
+  // Zweite Praxis am TI-Gateway mit HSM-B, für die Aktionen ohne Terminal
+  const amGateway = (): Topology => {
+    const t = without(ohneZugang(full()), "vpn");
+    const kante = (node: string) => ({
+      id: `gw-${node}`,
+      fault: false,
+      ends: [
+        { node: "gw", port: "p" },
+        { node, port: "p" },
+      ] as Topology["edges"][number]["ends"],
+    });
+    return {
+      ...t,
+      nodes: [
+        ...t.nodes,
+        {
+          id: "gw",
+          type: "gateway",
+          position: { x: 0, y: 0 },
+          fault: false,
+          cards: [{ kind: "hsmb", expires: "2027-01-01", software: "pvs" }],
+        },
+      ],
+      edges: [...t.edges, ...["rt", "net", "zn", "cardlink"].map(kante)],
+    };
+  };
+  const ausloeser = (t: Topology, id: string) =>
+    t.nodes.find((n) =>
+      availableActions(n, t, catalog).some((a) => a.id === id && a.enabled),
+    )?.id;
+  const mitTokens = (start: Topology): Topology =>
+    [
+      "zeta-anmelden",
+      "zeta-anmelden-hsmb",
+      "popp-token-beantragen",
+    ].reduce<Topology>(
+      (t, id) => {
+        const node = t.nodes.find((n) => n.id === ausloeser(t, id));
+        const issues = catalog.actions.find((a) => a.id === id)?.issues;
+        return node && issues ? issueToken(issues, node, t, catalog) : t;
+      },
+      { ...start, tokens: { kim: ["kis"] } },
+    );
+  const szenen = [full(), amGateway()].map(mitTokens);
+
+  it.each(catalog.actions.map((a) => a.id))(
+    "%s ist gesperrt, sobald ein nötiges Gerät fehlt oder ausgefallen ist",
+    (id) => {
+      const flow = catalog.flows.find(
+        (f) => f.id === catalog.actions.find((a) => a.id === id)?.flow,
+      );
+      const moeglich = szenen.filter((t) => ausloeser(t, id));
+      expect(moeglich).not.toEqual([]);
+      const gescheitert = moeglich.flatMap((t) => {
+        const start = ausloeser(t, id) as string;
+        return t.nodes
+          .filter((n) => n.id !== start)
+          .flatMap((n) =>
+            [without(t, n.id), faulty(t, n.id)].flatMap((gestoert) =>
+              state(gestoert, start, id)?.enabled
+                ? bindFlow(
+                    flow as never,
+                    gestoert.nodes.find((x) => x.id === start) as Node,
+                    gestoert,
+                    catalog,
+                  )
+                    .filter((s) => s.problem)
+                    .map((s) => `${n.id}: ${s.label}`)
+                : [],
+            ),
+          );
+      });
+      expect(gescheitert).toEqual([]);
+    },
+  );
 });

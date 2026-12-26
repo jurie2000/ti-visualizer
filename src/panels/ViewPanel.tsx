@@ -11,7 +11,7 @@ const TOGGLES: [Switch, string][] = [
 /** Nur in Erweitert (R-1). */
 const ADVANCED_TOGGLES: typeof TOGGLES = [
   ["space", "3D-Ansicht"],
-  ["scenery", "Kulisse beim Abspielen (3D)"],
+  ["scenery", "Kulisse (3D)"],
 ];
 
 const ROUTES: [ViewSettings["route"], string][] = [

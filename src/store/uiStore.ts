@@ -26,7 +26,7 @@ export interface ViewSettings {
   minimap: boolean;
   /** 3D-Ansicht (R-1): nur Darstellung, sperrt die Lagebearbeitung. */
   space: boolean;
-  /** Kulisse der 3D-Ansicht beim Abspielen (R-18). */
+  /** Kulisse der 3D-Ansicht (R-18). */
   scenery: boolean;
   /** Grundriss (B-7, B-18): ID des einzeln gezeigten Stockwerks oder Gebäudes, `undefined` zeigt alle. */
   floor: string | undefined;

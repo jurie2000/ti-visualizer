@@ -47,7 +47,7 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     expect(wrap()).toHaveAttribute("data-open", "true");
   });
 
-  it("öffnet bei Hover nach 150 ms und schließt nach 3000 ms", () => {
+  it("öffnet bei Hover nach 150 ms und schließt nach 280 ms", () => {
     render(view());
     expect(wrap()).toHaveAttribute("data-open", "false");
     fireEvent.mouseEnter(wrap());
@@ -56,9 +56,28 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     wait(1);
     expect(wrap()).toHaveAttribute("data-open", "true");
     fireEvent.mouseLeave(wrap());
-    wait(2999);
+    wait(279);
     expect(wrap()).toHaveAttribute("data-open", "true");
     wait(1);
+    expect(wrap()).toHaveAttribute("data-open", "false");
+  });
+
+  it("fährt ein, wenn die Auswahl endet und die Maus nicht darin ist (3D-Ansicht)", () => {
+    const { rerender } = render(view({ id: "pc1" }));
+    wait(150);
+    expect(wrap()).toHaveAttribute("data-open", "true");
+    fireEvent.mouseEnter(wrap());
+    rerender(view(undefined));
+    wait(500);
+    expect(wrap()).toHaveAttribute("data-open", "true");
+    fireEvent.mouseLeave(wrap());
+    wait(280);
+    expect(wrap()).toHaveAttribute("data-open", "false");
+    rerender(view({ id: "pc2" }));
+    wait(150);
+    expect(wrap()).toHaveAttribute("data-open", "true");
+    rerender(view(undefined));
+    wait(280);
     expect(wrap()).toHaveAttribute("data-open", "false");
   });
 

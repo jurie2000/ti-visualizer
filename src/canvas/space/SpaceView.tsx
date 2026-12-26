@@ -250,11 +250,11 @@ export default function SpaceView({
   const onWay = run?.phase === "weg";
   const goal = run?.chapters[run.at]?.node;
   const story = run?.phase !== "ende" ? run?.chapters : undefined;
-  // Von Hand geöffnete und geschlossene Häuser, anfangs ist das erste offen (R-15)
+  // Von Hand geöffnete Häuser, anfangs sind alle geschlossen (R-15)
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const closedIds = site.houses
-    .filter(({ id }, i) => {
-      if (floor || (toggled[id] ?? i === 0)) return false;
+    .filter(({ id }) => {
+      if (floor || toggled[id]) return false;
       const inside = (el: string | undefined) =>
         el !== undefined && site.homes.get(el) === id;
       // Gewähltes und alle Geräte der Simulation bleiben sichtbar
@@ -762,13 +762,11 @@ export default function SpaceView({
     reduceMotion,
   ]);
 
-  // Kulisse nur beim Abspielen: beim Planen soll nichts im Weg stehen (R-18)
-  const { scenery } = useUi((s) => s.view);
-  const playing = (locked || !!story) && scenery;
+  const scenery = useUi((s) => s.view.scenery);
   const grown = useRef(false);
   useEffect(() => {
     const s = stage.current;
-    if (!s || !playing) {
+    if (!s || !scenery) {
       grown.current = false;
       return;
     }
@@ -799,7 +797,7 @@ export default function SpaceView({
     const begun = performance.now();
     let growing = 0;
     const grow = () => {
-      // Ein Umbau während des Ablaufs lässt sie nicht neu wachsen
+      // Ein Umbau lässt sie nicht neu wachsen
       const p =
         reduceMotion || grown.current
           ? 1
@@ -818,7 +816,7 @@ export default function SpaceView({
       s.gl.shadowMap.needsUpdate = true;
       s.draw();
     };
-  }, [playing, stored, catalog, site, street, reduceMotion, theme]);
+  }, [scenery, stored, catalog, site, street, reduceMotion, theme]);
 
   const card = useUi((u) => u.guide?.view);
   useEffect(() => {
@@ -1194,21 +1192,6 @@ export default function SpaceView({
           >
             Von oben
           </Button>
-          {site.houses.length > 0 && !floor && (
-            <Button
-              className="tiv-zoom__fit"
-              disabled={failed}
-              onClick={() => {
-                const open = closed.size > 0;
-                if (!open) useUi.getState().select(undefined);
-                setToggled(
-                  Object.fromEntries(site.houses.map((h) => [h.id, open])),
-                );
-              }}
-            >
-              {closed.size > 0 ? "Häuser öffnen" : "Häuser schließen"}
-            </Button>
-          )}
           <Round
             name="Als Bild speichern"
             Icon={ImageDown}

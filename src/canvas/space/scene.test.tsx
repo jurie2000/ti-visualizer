@@ -102,6 +102,20 @@ const open = async (topology?: Topology) => {
   await frames();
   return canvas;
 };
+/** Klick auf die Szene über einer Stelle im Plan. */
+const tap = (canvas: HTMLElement, x: number, y: number) => {
+  const at = { ...onScreen(x, y), pointerId: 1 };
+  fireEvent.pointerDown(canvas, at);
+  fireEvent.pointerUp(canvas, at);
+  fireEvent.click(canvas, at);
+};
+/** Öffnet das geschlossene Haus der Vorlage (R-15). */
+const enter = (canvas: HTMLElement) => {
+  const { zones } = useTopology.getState().topology;
+  const area = zones.find((z) => z.level === 0)?.area;
+  if (!area) throw new Error("Erdgeschoss fehlt");
+  tap(canvas, area.x + area.w / 2, area.y + area.h / 2);
+};
 const press = async (name: string) => {
   fireEvent.click(screen.getByRole("button", { name }));
   await frames();
@@ -261,7 +275,8 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
   });
 
   it("ein gewähltes Kabel wird breiter", async () => {
-    await open();
+    enter(await open());
+    await frames();
     const id = useTopology.getState().topology.edges[0]?.id;
     const width = () => {
       let w = 0;
@@ -317,7 +332,8 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
 });
 
 it("[R-13] speichert die Ansicht samt Namen als Bild (#463)", async () => {
-  await open();
+  enter(await open());
+  await frames();
   const texts: string[] = [];
   const own: Record<string, unknown> = {
     fillText: (text: string) => texts.push(text),
@@ -577,13 +593,18 @@ describe("[R-15] Häuser öffnen und schließen", () => {
     };
   };
 
-  it("anfangs ist das erste Haus offen, ein Klick auf Wand oder Dach öffnet und schließt", async () => {
-    const canvas = await open(one());
+  it("anfangs sind alle Häuser geschlossen, ein Klick auf Wand oder Dach öffnet und schließt", async () => {
+    const both = one();
+    both.nodes.push({
+      id: "nas",
+      type: "switch",
+      position: { x: 500, y: 300 },
+      fault: false,
+    });
+    const canvas = await open(both);
     expect(device()).toBeNull();
-    const at = { ...onScreen(3600, 350), pointerId: 1 };
-    fireEvent.pointerDown(canvas, at);
-    fireEvent.pointerUp(canvas, at);
-    fireEvent.click(canvas, at);
+    expect(screen.queryByRole("button", { name: /^Switch: / })).toBeNull();
+    tap(canvas, 3600, 350);
     await frames();
     expect(device()).toBeInTheDocument();
     expect(useUi.getState().selection).toEqual({ kind: "zone", id: "b" });
@@ -593,11 +614,8 @@ describe("[R-15] Häuser öffnen und schließen", () => {
     expect(device()).toBeInTheDocument();
   });
 
-  it("alle auf einmal per Knopf; Gewähltes und Geräte der Simulation öffnen ihr Haus", async () => {
+  it("Gewähltes und Geräte der Simulation öffnen ihr Haus", async () => {
     await open(one());
-    await press("Häuser öffnen");
-    expect(device()).toBeInTheDocument();
-    await press("Häuser schließen");
     expect(device()).toBeNull();
     act(() => {
       useUi.getState().select({ kind: "node", id: "pc" });
@@ -625,7 +643,7 @@ describe("[R-15] Häuser öffnen und schließen", () => {
 
   it("die Stockwerke gleiten an ihren Platz, bei reduzierter Bewegung nicht", async () => {
     useSettings.setState({ reduceMotion: false });
-    await open();
+    const canvas = await open();
     const top = () => {
       let y = 0;
       shot.scene.traverse((o) => {
@@ -633,20 +651,17 @@ describe("[R-15] Häuser öffnen und schließen", () => {
       });
       return y;
     };
-    const high = top();
-    fireEvent.click(screen.getByRole("button", { name: "Häuser schließen" }));
-    await act(() => new Promise((done) => setTimeout(done, 700)));
     const low = top();
-    expect(low).toBeLessThan(high);
-    fireEvent.click(screen.getByRole("button", { name: "Häuser öffnen" }));
+    enter(canvas);
     await act(() => new Promise((done) => setTimeout(done, 80)));
-    expect(top()).toBeLessThan(high);
+    const middle = top();
     await act(() => new Promise((done) => setTimeout(done, 700)));
-    expect(top()).toBeCloseTo(high);
+    expect(middle).toBeLessThan(top());
+    expect(top()).toBeGreaterThan(low);
   });
 });
 
-it("[R-18] die Kulisse steht nur beim Abspielen und lässt sich abschalten", async () => {
+it("[R-18] die Kulisse steht auch beim Planen und lässt sich abschalten", async () => {
   await open();
   const plants = () => {
     let n = 0;
@@ -655,22 +670,12 @@ it("[R-18] die Kulisse steht nur beim Abspielen und lässt sich abschalten", asy
     });
     return n;
   };
-  expect(plants()).toBe(0);
-  act(() => {
-    useSim
-      .getState()
-      .begin("Test", "x", [{ label: "", text: "", nodes: [], edges: [] }]);
-  });
-  await frames();
   expect(plants()).toBeGreaterThan(0);
   act(() => {
     useUi.getState().setView({ scenery: false });
   });
   await frames();
   expect(plants()).toBe(0);
-  act(() => {
-    useSim.getState().close();
-  });
 });
 
 describe("[R-19] Figuren im Szenario", () => {

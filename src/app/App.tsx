@@ -59,6 +59,8 @@ export function App() {
   const advanced = useSettings((x) => x.mode === "advanced");
   const guide = useUi((s) => s.guide !== undefined);
   const selection = useUi((s) => s.selection);
+  // In 3D lässt sich nichts ablegen, die Palette entfällt (R-1)
+  const space = useUi((s) => s.view.space);
   const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
   const naming = useUi((s) => s.naming !== undefined);
   const [reveal, setReveal] = useState<{ id: string; n: number }>();
@@ -199,33 +201,37 @@ export function App() {
               </main>
             ) : (
               <main ref={mainRef} tabIndex={-1} className="tiv-main">
-                <SidePanel
-                  side="left"
-                  id="palette"
-                  label="Palette"
-                  overlayOpen={overlay === "palette"}
-                  rail={paletteRail}
-                >
-                  <PalettePanel
-                    reveal={reveal}
-                    onAdded={() => {
-                      setOverlay(null);
-                    }}
-                  />
-                </SidePanel>
+                {!space && (
+                  <SidePanel
+                    side="left"
+                    id="palette"
+                    label="Palette"
+                    overlayOpen={overlay === "palette"}
+                    rail={paletteRail}
+                  >
+                    <PalettePanel
+                      reveal={reveal}
+                      onAdded={() => {
+                        setOverlay(null);
+                      }}
+                    />
+                  </SidePanel>
+                )}
                 <section className="tiv-canvas" aria-label="Canvas">
                   <div className="tiv-overlaybar">
-                    {(["palette", "detail"] as const).map((k) => (
-                      <Button
-                        key={k}
-                        aria-expanded={overlay === k}
-                        onClick={() => {
-                          setOverlay(overlay === k ? null : k);
-                        }}
-                      >
-                        {k === "palette" ? "Palette" : "Details"}
-                      </Button>
-                    ))}
+                    {(["palette", "detail"] as const)
+                      .filter((k) => !space || k === "detail")
+                      .map((k) => (
+                        <Button
+                          key={k}
+                          aria-expanded={overlay === k}
+                          onClick={() => {
+                            setOverlay(overlay === k ? null : k);
+                          }}
+                        >
+                          {k === "palette" ? "Palette" : "Details"}
+                        </Button>
+                      ))}
                   </div>
                   {tutorial && <TutorialCard />}
                   <Canvas />

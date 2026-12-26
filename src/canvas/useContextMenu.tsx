@@ -1,6 +1,5 @@
 import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
 import { useState, type KeyboardEvent, type MouseEvent } from "react";
-import { TerminalDialog } from "../dialogs/TerminalDialog";
 import { availableActions } from "../engine/actions";
 import {
   simLocked,
@@ -13,6 +12,7 @@ import {
 import { useToast } from "../ui/Toast";
 import { KIND_NAME } from "./toFlow";
 import { ContextMenu, type MenuEntry } from "./ContextMenu";
+import { useStartAction } from "./useStartAction";
 
 type Target = {
   kind: "node" | "edge" | "zone";
@@ -36,21 +36,7 @@ export function useContextMenu() {
   const mode = useSettings((s) => s.mode);
   const toast = useToast();
   const [target, setTarget] = useState<Target>();
-  const [choosing, setChoosing] = useState<{
-    nodeId: string;
-    actionId: string;
-    name: string;
-    terminals: string[];
-  }>();
-
-  const nameOf = (id: string) => {
-    const n = topology.nodes.find((x) => x.id === id);
-    return n
-      ? (n.label ??
-          catalog.deviceTypes.find((d) => d.id === n.type)?.name ??
-          n.type)
-      : id;
-  };
+  const { nameOf, start, dialog } = useStartAction();
 
   const entries = (t: Target): MenuEntry[] => {
     if (t.house) return [t.house];
@@ -108,21 +94,7 @@ export function useContextMenu() {
           disabledReason: a.disabledReason || "Nicht ausführbar.",
         }),
         onSelect: () => {
-          if (a.chooseTerminal) {
-            setChoosing({
-              nodeId: node.id,
-              actionId: a.id,
-              name: a.name,
-              terminals: a.chooseTerminal,
-            });
-            return;
-          }
-          useUi.getState().startAction({
-            nodeId: node.id,
-            actionId: a.id,
-            ...(a.terminal && { terminal: a.terminal }),
-          });
-          toast.show(`„${a.name}“ gewählt.`);
+          start(node.id, a);
         },
       }),
     );
@@ -133,13 +105,18 @@ export function useContextMenu() {
           .map(({ id, label, onSelect }) => ({ id, label, onSelect }))
       : actions;
     return [
-      {
-        id: "details",
-        label: "Details",
-        onSelect: () => {
-          useUi.getState().select({ kind: "node", id: node.id });
-        },
-      },
+      // In 3D wählt schon der Klick und öffnet die passende Leiste (R-8)
+      ...(t.compact
+        ? []
+        : [
+            {
+              id: "details",
+              label: "Details",
+              onSelect: () => {
+                useUi.getState().select({ kind: "node", id: node.id });
+              },
+            },
+          ]),
       ...shown,
       ...(t.compact && locks > 0
         ? [
@@ -223,25 +200,7 @@ export function useContextMenu() {
           onClose={close}
         />
       )}
-      <TerminalDialog
-        options={(choosing?.terminals ?? []).map((id) => ({
-          id,
-          name: nameOf(id),
-        }))}
-        onClose={() => {
-          setChoosing(undefined);
-        }}
-        onChoose={(terminal) => {
-          if (choosing)
-            useUi.getState().startAction({
-              nodeId: choosing.nodeId,
-              actionId: choosing.actionId,
-              terminal,
-            });
-          setChoosing(undefined);
-          if (choosing) toast.show(`„${choosing.name}“ gewählt.`);
-        }}
-      />
+      {dialog}
     </>
   );
 

@@ -167,6 +167,10 @@ export function placeLabels(
   )) {
     const spot = spotOf(label, camera, width, height);
     if (!spot) continue;
+    // Geräte ohne Aktion nennen ihren Namen erst unter der Maus (R-8)
+    const silent =
+      el.classList.contains("is-quiet") &&
+      !el.matches(":focus, .is-selected, .is-over");
     const { x, y, behind } = spot;
     let shown = false;
     for (const brief of label.Icon ? [false, true] : [false]) {
@@ -176,6 +180,7 @@ export function placeLabels(
       const box = { l, t: y - h, r: l + w, b: y };
       shown =
         !behind &&
+        !silent &&
         !taken.some(
           (o) => box.l < o.r && o.l < box.r && box.t < o.b && o.t < box.b,
         );

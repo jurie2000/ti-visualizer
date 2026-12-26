@@ -8,10 +8,12 @@ export function freeArea(canvas: HTMLElement) {
   const find = (selector: string) =>
     document.querySelector<HTMLElement>(selector);
   const card = cardOpen() && window.innerWidth > GUIDE_MIN_WIDTH;
-  const left = card ? 384 : 0;
-  const right =
-    find('.tiv-side--right[data-open="true"]:not([data-pinned="true"]) > aside')
-      ?.offsetWidth ?? 0;
+  const panel = (side: string) =>
+    find(
+      `.tiv-side--${side}[data-open="true"]:not([data-pinned="true"]) > aside`,
+    )?.offsetWidth ?? 0;
+  const left = (card ? 384 : 0) + panel("left");
+  const right = panel("right");
   const over = find(".tiv-floorbar")?.getBoundingClientRect();
   const under = find(".tiv-space__bars")?.getBoundingClientRect();
   const top = over?.height ? over.bottom - at.top : 0;

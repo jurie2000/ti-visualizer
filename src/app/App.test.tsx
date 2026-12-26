@@ -23,7 +23,7 @@ describe("App-Shell", () => {
     ).toBeInTheDocument();
   });
 
-  it("[R-1] blendet die Palette in der 3D-Ansicht aus (#484)", async () => {
+  it("[R-1, R-20] in der 3D-Ansicht stehen Aktionen statt der Palette (#484, #493)", async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole("button", { name: /Leer starten/ }));
@@ -31,10 +31,41 @@ describe("App-Shell", () => {
       useUi.getState().setView({ space: true });
     });
     expect(screen.queryByLabelText("Palette")).toBeNull();
+    expect(await screen.findByLabelText("Aktionen")).toBeInTheDocument();
     act(() => {
       useUi.getState().setView({ space: false });
     });
     expect(screen.getByLabelText("Palette")).toBeInTheDocument();
+  });
+
+  it("[R-8] in 3D öffnet nur ein Gerät ohne Aktionen das Detailpanel (#493)", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: /^Arztpraxis Dr/ }));
+    act(() => {
+      useUi.getState().setView({ space: true });
+    });
+    await screen.findByLabelText("Aktionen");
+    const right = document.querySelector(".tiv-side--right");
+    const pick = async (type: string) => {
+      const { nodes } = useTopology.getState().topology;
+      const id = nodes.find((n) => n.type === type)?.id ?? "";
+      act(() => {
+        useUi.getState().select({ kind: "node", id });
+      });
+      await act(() => new Promise((done) => setTimeout(done, 350)));
+    };
+    await pick("router");
+    expect(right).toHaveAttribute("data-open", "true");
+    await pick("pc");
+    expect(right).toHaveAttribute("data-open", "false");
+    expect(document.querySelector(".tiv-side--left")).toHaveAttribute(
+      "data-open",
+      "true",
+    );
+    act(() => {
+      useUi.getState().setView({ space: false });
+    });
   });
 
   it("zeigt die Startansicht mit Leer, drei Presets und Bibliothek, öffnet eines und führt zurück", async () => {

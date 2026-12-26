@@ -1,5 +1,6 @@
 import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
 import { useState, type KeyboardEvent, type MouseEvent } from "react";
+import { ACTION_HASH } from "../app/lexiconHash";
 import { availableActions } from "../engine/actions";
 import {
   simLocked,
@@ -92,6 +93,7 @@ export function useContextMenu() {
         section: a.section,
         ...(!a.enabled && {
           disabledReason: a.disabledReason || "Nicht ausführbar.",
+          help: `${ACTION_HASH}/${a.id}`,
         }),
         onSelect: () => {
           start(node.id, a);

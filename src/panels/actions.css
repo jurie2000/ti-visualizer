@@ -35,6 +35,9 @@
 .tiv-actions small {
   display: block;
 }
+.tiv-actions li > a {
+  font-size: 0.8125rem;
+}
 .tiv-actions ul {
   display: grid;
   gap: 4px;

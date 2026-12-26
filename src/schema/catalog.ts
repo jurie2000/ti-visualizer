@@ -404,6 +404,18 @@ export const lexicon = z.array(
   }),
 );
 
+/** Kleinster Aufbau, in dem die Aktionen laufen (#507). Jeder Gerätetyp kommt darin höchstens einmal vor. */
+export const examples = z.array(
+  z.strictObject({
+    actions: z.array(Id).min(1),
+    /** Verbundene Gerätetypen. Quelle und Status trägt die Verbindungsregel des Paars. */
+    connections: z.array(z.tuple([Id, Id])).min(1),
+    /** Gesteckte Karten je Gerätetyp. */
+    cards: z.record(Id, z.array(z.enum(["egk", "hba", "smcb", "hsmb"])).min(1)),
+  }),
+);
+export type Example = z.infer<typeof examples>[number];
+
 export const sources = z.array(
   z.strictObject({ id: Id, title: Text, url: z.url({ protocol: /^https$/ }) }),
 );
@@ -429,6 +441,7 @@ export const catalogSchema = z.strictObject({
   tutorial,
   glossary,
   lexicon,
+  examples,
   sources,
 });
 export type Catalog = z.infer<typeof catalogSchema>;
@@ -550,6 +563,15 @@ export function checkReferences(c: Catalog): string[] {
     ref(`Lexikon ${e.id}`, e.id, types, "Gerätetyp");
     e.related.forEach((r) => {
       ref(`Lexikon ${e.id}`, r, types, "Gerätetyp");
+    });
+  }
+  for (const x of c.examples) {
+    const w = `Beispielaufbau ${x.actions.join(", ")}`;
+    x.actions.forEach((a) => {
+      ref(w, a, actionIds, "Aktion");
+    });
+    [...x.connections.flat(), ...Object.keys(x.cards)].forEach((t) => {
+      ref(w, t, types, "Gerätetyp");
     });
   }
   for (const p of c.portKinds.compatible) {

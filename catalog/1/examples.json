@@ -1,0 +1,372 @@
+[
+  {
+    "actions": ["erezept-ausstellen"],
+    "connections": [
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "idp"],
+      ["vpn", "erp"]
+    ],
+    "cards": {
+      "kt": ["hba", "smcb"]
+    }
+  },
+  {
+    "actions": ["eau-senden"],
+    "connections": [
+      ["kimcm", "pvs"],
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "kim"],
+      ["vpn", "zentral"],
+      ["zentral", "vzd"],
+      ["kim", "kk"]
+    ],
+    "cards": {
+      "kt": ["hba", "smcb"]
+    }
+  },
+  {
+    "actions": ["earztbrief-kim"],
+    "connections": [
+      ["kimcm", "pvs"],
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "kim"],
+      ["vpn", "zentral"],
+      ["zentral", "vzd"]
+    ],
+    "cards": {
+      "kt": ["hba", "smcb"]
+    }
+  },
+  {
+    "actions": ["kim-senden"],
+    "connections": [
+      ["kimcm", "pvs"],
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "kim"],
+      ["vpn", "zentral"],
+      ["zentral", "vzd"]
+    ],
+    "cards": {
+      "kt": ["smcb"]
+    }
+  },
+  {
+    "actions": ["kim-abholen"],
+    "connections": [
+      ["kimcm", "pvs"],
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "kim"]
+    ],
+    "cards": {
+      "kt": ["smcb"]
+    }
+  },
+  {
+    "actions": [
+      "eau-epa-hochladen",
+      "befund-epa-hochladen",
+      "epa-medikationsliste-einsehen"
+    ],
+    "connections": [
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "vsdm"],
+      ["vpn", "idp"],
+      ["vpn", "epa"]
+    ],
+    "cards": {
+      "kt": ["egk", "smcb"]
+    }
+  },
+  {
+    "actions": ["epa-dokument-pflege"],
+    "connections": [
+      ["pflege", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "vsdm"],
+      ["vpn", "idp"],
+      ["vpn", "epa"]
+    ],
+    "cards": {
+      "kt": ["egk", "smcb"]
+    }
+  },
+  {
+    "actions": ["notfalldaten-schreiben"],
+    "connections": [
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"]
+    ],
+    "cards": {
+      "kt": ["egk", "hba"]
+    }
+  },
+  {
+    "actions": [
+      "erklaerungen-schreiben",
+      "notfalldaten-lesen",
+      "medikationsplan-schreiben",
+      "medikationsplan-lesen"
+    ],
+    "connections": [
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"]
+    ],
+    "cards": {
+      "kt": ["egk", "smcb"]
+    }
+  },
+  {
+    "actions": ["medikationsplan-schreiben-avs", "medikationsplan-lesen-avs"],
+    "connections": [
+      ["avs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"]
+    ],
+    "cards": {
+      "kt": ["egk", "smcb"]
+    }
+  },
+  {
+    "actions": ["vsdm-pruefen"],
+    "connections": [
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "vsdm"]
+    ],
+    "cards": {
+      "kt": ["egk", "smcb"]
+    }
+  },
+  {
+    "actions": ["erezept-einloesen-egk"],
+    "connections": [
+      ["avs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "vsdm"],
+      ["vpn", "idp"],
+      ["vpn", "erp"]
+    ],
+    "cards": {
+      "kt": ["egk", "smcb"]
+    }
+  },
+  {
+    "actions": [
+      "erezept-einloesen-code",
+      "erezept-quittung-abrufen",
+      "erezept-zurueckgeben"
+    ],
+    "connections": [
+      ["avs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "idp"],
+      ["vpn", "erp"]
+    ],
+    "cards": {
+      "kt": ["smcb"]
+    }
+  },
+  {
+    "actions": ["erezept-popp-einloesen"],
+    "connections": [
+      ["avs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "idp"],
+      ["vpn", "erp"]
+    ],
+    "cards": {
+      "kt": ["egk", "smcb"]
+    }
+  },
+  {
+    "actions": ["erezept-cardlink-einloesen"],
+    "connections": [
+      ["avs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["cardlink", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "vsdm"],
+      ["vpn", "idp"],
+      ["vpn", "erp"]
+    ],
+    "cards": {
+      "kt": ["egk", "smcb"]
+    }
+  },
+  {
+    "actions": ["cardlink-vsdm-pruefen"],
+    "connections": [
+      ["cardlink", "kon"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "vsdm"]
+    ],
+    "cards": {
+      "kt": ["smcb"],
+      "cardlink": ["egk"]
+    }
+  },
+  {
+    "actions": ["mkt-egk-offline-einlesen", "mkt-daten-uebergeben"],
+    "connections": [["mkt", "pvs"]],
+    "cards": {
+      "mkt": ["egk", "hba"]
+    }
+  },
+  {
+    "actions": ["tim-senden"],
+    "connections": [["timc", "tim"]],
+    "cards": {}
+  },
+  {
+    "actions": ["erezept-app-abrufen"],
+    "connections": [
+      ["erpapp", "internet"],
+      ["internet", "idp"],
+      ["internet", "erp"],
+      ["erpapp", "idpsek"]
+    ],
+    "cards": {}
+  },
+  {
+    "actions": ["erezept-app-abrufen-egk"],
+    "connections": [
+      ["erpapp", "internet"],
+      ["internet", "idp"],
+      ["internet", "erp"]
+    ],
+    "cards": {
+      "erpapp": ["egk"]
+    }
+  },
+  {
+    "actions": ["epa-app-ansehen"],
+    "connections": [
+      ["epaapp", "epa"],
+      ["epaapp", "idpsek"]
+    ],
+    "cards": {}
+  },
+  {
+    "actions": ["zeta-anmelden"],
+    "connections": [
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["switch", "router"],
+      ["router", "internet"],
+      ["internet", "zeta"]
+    ],
+    "cards": {
+      "kt": ["smcb"]
+    }
+  },
+  {
+    "actions": ["popp-token-beantragen"],
+    "connections": [
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["switch", "router"],
+      ["router", "internet"],
+      ["internet", "popp"]
+    ],
+    "cards": {
+      "kt": ["egk", "smcb"]
+    }
+  },
+  {
+    "actions": ["vsdm2-pruefen"],
+    "connections": [
+      ["pvs", "pc"],
+      ["leser", "pc"],
+      ["pc", "switch"],
+      ["switch", "router"],
+      ["router", "internet"],
+      ["internet", "zeta"],
+      ["zeta", "vsdm2"]
+    ],
+    "cards": {
+      "leser": ["egk"]
+    }
+  },
+  {
+    "actions": ["zeta-anmelden-hsmb"],
+    "connections": [
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["switch", "router"],
+      ["router", "gateway"],
+      ["router", "internet"],
+      ["internet", "zeta"]
+    ],
+    "cards": {
+      "gateway": ["hsmb"]
+    }
+  },
+  {
+    "actions": ["epa-gateway"],
+    "connections": [
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["switch", "router"],
+      ["router", "gateway"],
+      ["kt", "switch"],
+      ["gateway", "idp"],
+      ["gateway", "epa"]
+    ],
+    "cards": {
+      "gateway": ["hsmb"],
+      "kt": ["egk"]
+    }
+  }
+]

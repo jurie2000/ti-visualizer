@@ -27,7 +27,7 @@ import {
   useUi,
   type Selection,
 } from "../store";
-import { LEXICON_HASH } from "../app/LexiconPage";
+import { LEXICON_HASH } from "../app/lexiconHash";
 import { Actions, ZoneActions } from "./Actions";
 import { CardSlots } from "./CardSlots";
 import { ConfigForm } from "./ConfigForm";

@@ -174,6 +174,7 @@ const valid = {
   institutions: { types: [], limits: [] },
   tutorial: { personas: [], steps: [] },
   glossary: [{ term: "TI", text: "Telematikinfrastruktur", ...base }],
+  examples: [],
   lexicon: [
     {
       id: "pvs",

@@ -134,7 +134,12 @@ function needCard(
 ): string | undefined {
   const kind = e.card as CardKind;
   const readers = e.reader ? readersOf(ctx) : [];
-  const holders = [ctx.trigger, ...ctx.terminals, ...readers].map((node) => ({
+  const nodes = !e.at
+    ? [ctx.trigger, ...ctx.terminals, ...readers]
+    : ctx.trigger.type === e.at
+      ? [ctx.trigger]
+      : ctx.topology.nodes.filter((n) => n.type === e.at);
+  const holders = nodes.map((node) => ({
     node,
     state: cardState(ctx.topology, node.id, kind),
   }));
@@ -142,6 +147,7 @@ function needCard(
   if (plugged.length === 0) {
     const msg = holders.find((h) => h.state.message)?.state.message;
     if (msg) return msg;
+    if (e.at) return `Keine ${CARD_NAMES[kind]} am CardLink.`;
     const hidden = ctx.unpaired.find(
       (k) => cardState(ctx.topology, k.id, kind).plugged,
     );
@@ -162,7 +168,8 @@ function needCard(
   );
   const [first] = fits;
   if (!first) return plugged[0]?.state.message ?? plugged[0]?.state.empMessage;
-  if (!fits.some((h) => h.node === ctx.trigger)) {
+  // Am CardLink steckt nichts im Terminal T, das bestimmt allein die SMC-B
+  if (!e.at && !fits.some((h) => h.node === ctx.trigger)) {
     const ids = fits.map((h) => h.node.id);
     ctx.fits.push(ids);
     if (e.reader) ctx.egk = ids;

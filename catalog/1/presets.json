@@ -538,6 +538,14 @@
             "x": 572,
             "y": 400
           },
+          "cards": [
+            {
+              "kind": "egk",
+              "id": "cl1-egk",
+              "expires": "2029-12-31",
+              "pinActive": false
+            }
+          ],
           "fault": false
         },
         {

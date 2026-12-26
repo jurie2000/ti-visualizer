@@ -58,6 +58,7 @@ function optionsOf(e: Expr): Option[] {
       e.unlocked && "freigeschaltet",
       e.pin && "mit aktiver PIN",
       e.reader && "auch im Standardkartenleser",
+      e.at && "per NFC am CardLink",
     ].filter(Boolean);
     return [
       { types: [e.card], ...(note.length > 0 && { note: note.join(", ") }) },

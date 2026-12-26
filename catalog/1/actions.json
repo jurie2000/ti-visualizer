@@ -514,9 +514,9 @@
         { "need": "zugang" },
         { "need": "ti" },
         { "present": "cardlink" },
-        { "card": "egk" },
+        { "card": "egk", "at": "cardlink" },
         { "card": "smcb", "unlocked": true },
-        { "need": "pruefungsnachweis" },
+        { "service": "vsdm" },
         {
           "service": "idp"
         },
@@ -708,7 +708,7 @@
       "all": [
         { "need": "zugang" },
         { "need": "ti" },
-        { "card": "egk" },
+        { "card": "egk", "at": "cardlink" },
         { "present": "cardlink" },
         { "card": "smcb", "unlocked": true },
         { "service": "vsdm" }

@@ -236,7 +236,8 @@
       ["vpn", "erp"]
     ],
     "cards": {
-      "kt": ["egk", "smcb"]
+      "kt": ["smcb"],
+      "cardlink": ["egk"]
     }
   },
   {

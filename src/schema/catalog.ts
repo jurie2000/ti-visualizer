@@ -44,6 +44,7 @@ export type Expr =
       unlocked?: boolean | undefined;
       pin?: boolean | undefined;
       reader?: boolean | undefined;
+      at?: "cardlink" | undefined;
     }
   | {
       need:
@@ -76,6 +77,8 @@ export const Expr: z.ZodType<Expr> = z.lazy(() =>
       pin: z.boolean().optional(),
       // K-13: die eGK darf auch im Standardkartenleser am Rechner stecken
       reader: z.boolean().optional(),
+      // K-6: die versicherte Person liest ihre eGK am CardLink ein, ein Kartenterminal zählt nicht (#508)
+      at: z.literal("cardlink").optional(),
     }),
     z.strictObject({
       need: z.enum([

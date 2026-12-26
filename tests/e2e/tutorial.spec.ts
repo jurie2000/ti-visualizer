@@ -22,17 +22,22 @@ const hinzufügen = async (page: Page, name: RegExp) => {
   await schliessePalette(page);
 };
 
-/** Verbinden per Tastatur (V an der Quelle, V am Ziel), Anschlüsse im Dialog bestätigen. */
+/** Verbinden per Tastatur (V an der Quelle, V am Ziel); nur bei mehreren passenden Anschlüssen fragt ein Dialog. */
 async function verbinde(page: Page, quelle: string, ziel: string) {
+  const vorher = await page
+    .locator('.react-flow__edge[aria-label^="Verbindung"]')
+    .count();
   await gerät(page, quelle).focus();
   await page.keyboard.press("v");
   await gerät(page, ziel).focus();
   await page.keyboard.press("v");
-  await page
+  const wahl = page
     .getByRole("dialog", { name: "Anschlüsse wählen" })
-    .getByRole("button", { name: "Verbinden" })
-    .click();
-  await expect(page.getByRole("dialog")).toBeHidden();
+    .getByRole("button", { name: "Verbinden" });
+  const verbunden = page.locator(`.react-flow__edge[aria-label^="Verbindung"]`);
+  await expect(wahl.or(verbunden.nth(vorher))).toBeVisible();
+  if (await wahl.isVisible()) await wahl.click();
+  await expect(verbunden).toHaveCount(vorher + 1);
 }
 
 async function stecke(page: Page, gerätId: string, arten: string[]) {

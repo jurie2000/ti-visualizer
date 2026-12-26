@@ -5,7 +5,6 @@ import {
   type SourceRef,
   type Topology,
 } from "../schema";
-import { hsmbGateways, offers } from "./actions";
 import { cardState } from "./cards";
 import {
   isCloudHosted,
@@ -13,6 +12,8 @@ import {
   softwareOn,
   terminalFor,
   zugangOf,
+  hsmbGateways,
+  offers,
 } from "./paths";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;
@@ -35,7 +36,7 @@ export interface BoundStep {
 
 export type Problem =
   | { kind: "fehlt" } // Gerät der Rolle nicht in der Topologie
-  | { kind: "kein-weg" } // beide Enden da, Regelwerk 6.0 kennt keinen Weg
+  | { kind: "kein-weg"; zwischen?: [string, string] } // beide Enden da, Regelwerk 6.0 kennt keinen Weg
   | { kind: "ausgefallen"; at: string; reached: Path } // Störung auf dem Weg; `reached` bis dorthin
   | { kind: "terminal-waehlen" }; // mehrere Terminals passen, T und K sind offen
 
@@ -47,7 +48,7 @@ export function problemText(step: BoundStep, nameOf: (id: string) => string) {
     case "ausgefallen":
       return `${nameOf(step.problem.at)} ist ausgefallen.`;
     case "kein-weg":
-      return "Zwischen den Geräten dieses Schritts gibt es keinen Weg.";
+      return `Zwischen ${step.problem.zwischen?.map(nameOf).join(" und ") ?? "den Geräten dieses Schritts"} gibt es keinen Weg.`;
     case "fehlt":
       return "Ein Gerät dieses Schritts fehlt in der Topologie.";
     case undefined:
@@ -94,7 +95,7 @@ function between(
   origin: string,
 ): Path | Problem {
   if (a === b) return { nodes: [a], edges: [] };
-  let problem: Problem = { kind: "kein-weg" };
+  let problem: Problem = { kind: "kein-weg", zwischen: [a, b] };
   for (const kind of ["ti", "local"] as const) {
     for (const [x, y] of [
       [a, b],

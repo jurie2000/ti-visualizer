@@ -42,3 +42,19 @@ export function mark(scene: THREE.Group, extra: (id: string) => number) {
     for (const u of undo) u();
   };
 }
+
+/** Hellt ein Haus auf und gibt die Rücknahme zurück. */
+export function glow(shell: THREE.Group, id: string) {
+  const before = new Map<THREE.MeshLambertMaterial, THREE.Color>();
+  shell.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || o.userData["id"] !== id) return;
+    for (const m of [(o as THREE.Mesh).material].flat())
+      if (m instanceof THREE.MeshLambertMaterial)
+        before.set(m, m.emissive.clone());
+  });
+  const light = colorOf("var(--tiv-focus)").multiplyScalar(0.25);
+  for (const m of before.keys()) m.emissive.add(light);
+  return () => {
+    for (const [m, color] of before) m.emissive.copy(color);
+  };
+}

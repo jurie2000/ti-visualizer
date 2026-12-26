@@ -101,7 +101,9 @@ function Card() {
           onClick={() => {
             setOpen(false);
             document
-              .querySelector<HTMLElement>('.tiv-rail [aria-label="Szenario"]')
+              .querySelector<HTMLElement>(
+                '.tiv-rail [aria-label="Szenario"], .tiv-space__scenario',
+              )
               ?.focus();
           }}
         >

@@ -265,7 +265,7 @@ export function App() {
                         useUi.getState().openDialog("security");
                       },
                     },
-                    ...(advanced
+                    ...(advanced && !space
                       ? [
                           {
                             label: "Szenario",

@@ -1,7 +1,6 @@
 import { Panel, useReactFlow, ViewportPortal } from "@xyflow/react";
 import { useEffect, useRef } from "react";
 import { buildingOf, containedNodes, floorsOf, placeOf } from "../engine/zones";
-import { spaceGap } from "../engine/space";
 import type { Point, Zone } from "../schema";
 import {
   shownTopology,
@@ -53,9 +52,6 @@ export function FloorBar() {
   const topology = useShownTopology();
   const selection = useUi((s) => s.selection);
   const floor = useUi((s) => s.view.floor);
-  const space = useUi((s) => s.view.space);
-  const auto = spaceGap(topology.zones);
-  const floorGap = useUi((s) => s.view.floorGap) ?? auto;
   const fit = useFit();
   const floors = floorsOf(topology.zones);
   const shown = topology.zones.find(
@@ -163,11 +159,9 @@ export function FloorBar() {
           ))}
         </div>
       )}
-      {(!multi || listed.length > 0 || space) && (
+      {(!multi || listed.length > 0) && (
         <div role="group" aria-label="Stockwerke" className="tiv-floors">
-          {(!multi || listed.length > 0) && (
-            <FloorButton id={building?.id} shown={floor} name="Alle" />
-          )}
+          <FloorButton id={building?.id} shown={floor} name="Alle" />
           {listed.map((f) => (
             <FloorButton
               key={f.id}
@@ -176,23 +170,6 @@ export function FloorBar() {
               name={f.label ?? "Stockwerk"}
             />
           ))}
-          {space && (
-            <label className="tiv-floors__gap">
-              Abstand
-              <input
-                type="range"
-                min={150}
-                max={Math.max(800, auto)}
-                step={10}
-                value={floorGap}
-                onChange={(e) => {
-                  useUi
-                    .getState()
-                    .setView({ floorGap: Number(e.target.value) });
-                }}
-              />
-            </label>
-          )}
         </div>
       )}
     </Panel>

@@ -35,6 +35,7 @@ interface Drag {
 export function ZoneTools() {
   const tool = useUi((s) => s.zoneTool);
   const locked = useEditLocked();
+  const space = useUi((s) => s.view.space);
   const active = tool !== undefined && !locked;
   // Räume und Stockwerke nur in Erweitert (B-16)
   const mode = useSettings((s) => s.mode);
@@ -96,6 +97,8 @@ export function ZoneTools() {
     if (r.id) useUi.getState().nameZone(r.id, true);
   };
 
+  // In 3D lässt sich nichts zeichnen (R-1)
+  if (space) return null;
   return (
     <>
       <Panel position="top-right" className="tiv-drawbar tiv-drawbar--zone">

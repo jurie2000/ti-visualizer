@@ -9,13 +9,17 @@ async function öffneHaus(page: Page) {
     .getByRole("group", { name: "Elemente der 3D-Ansicht" })
     .getByRole("button", { name: /^PC: / });
   await expect(pc).toHaveCount(0);
-  await expect(async () => {
+  const aufFassade = async () => {
     const box = await scene.boundingBox();
-    await scene.click({
-      position: { x: (box?.width ?? 0) * 0.38, y: (box?.height ?? 0) * 0.55 },
-    });
-    await expect(pc.first()).toBeAttached({ timeout: 1000 });
+    return { x: (box?.width ?? 0) * 0.42, y: (box?.height ?? 0) * 0.42 };
+  };
+  // Der Hinweis zeigt, dass die Maus das Haus trifft. Ein zweiter Klick schlösse es wieder.
+  await expect(async () => {
+    await scene.hover({ position: await aufFassade() });
+    await expect(page.getByText("Haus öffnen")).toBeVisible({ timeout: 1000 });
   }).toPass();
+  await scene.click({ position: await aufFassade() });
+  await expect(pc.first()).toBeAttached({ timeout: 15_000 });
 }
 
 async function laufeBisEnde(page: Page) {
@@ -41,6 +45,7 @@ test.describe("space", { tag: "@space" }, () => {
     const scene = page.getByRole("img", { name: /^3D-Ansicht/ });
     await expect(scene).toBeVisible();
     const bar = page.getByRole("group", { name: "3D-Ansicht" });
+    await bar.getByRole("button", { name: "Drehen und zoomen" }).click();
     await bar.getByRole("button", { name: "Nach rechts drehen" }).click();
     await page
       .getByRole("group", { name: "Stockwerke" })

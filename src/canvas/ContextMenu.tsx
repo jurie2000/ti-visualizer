@@ -23,6 +23,8 @@ interface Props {
   x: number;
   y: number;
   title: string;
+  /** Dichter gesetzt, für die 3D-Ansicht. */
+  compact?: boolean;
   entries: MenuEntry[];
   onClose: () => void;
 }
@@ -33,7 +35,7 @@ interface Props {
  * bleiben fokussierbar, damit die Begründung vorgelesen wird, und tragen
  * Schloss-Icon und Text (nicht nur Farbe).
  */
-export function ContextMenu({ x, y, title, entries, onClose }: Props) {
+export function ContextMenu({ x, y, title, compact, entries, onClose }: Props) {
   const ref = useRef<HTMLUListElement>(null);
   const opener = useRef<Element | null>(document.activeElement);
 
@@ -135,7 +137,7 @@ export function ContextMenu({ x, y, title, entries, onClose }: Props) {
         ref={ref}
         role="menu"
         aria-label={title}
-        className={`tiv-menu nodrag nopan${wide ? " tiv-menu--wide" : ""}`}
+        className={`tiv-menu nodrag nopan${wide ? " tiv-menu--wide" : ""}${compact ? " tiv-menu--compact" : ""}`}
         // Mit Aktionen öffnet das Menü als Fenster mittig, sonst am Zeiger
         style={wide ? undefined : { left: x, top: y }}
         onKeyDown={onKeyDown}

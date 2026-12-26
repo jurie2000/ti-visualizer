@@ -220,8 +220,12 @@ export function SidePanel({
         hovering.current = false;
         schedule(false, CLOSE_MS);
       }}
-      onFocus={() => {
-        if (!skipFocus.current) {
+      onFocus={(e) => {
+        // Nach einem Mausklick gibt eine geschlossene Karte den Fokus an die Schiene zurück
+        const byMouse =
+          railRef.current?.contains(e.target) &&
+          !e.target.matches(":focus-visible");
+        if (!skipFocus.current && !byMouse) {
           window.clearTimeout(timer.current);
           setShown(true);
         }

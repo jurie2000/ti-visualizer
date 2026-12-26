@@ -305,6 +305,8 @@
   position: fixed;
   z-index: 22;
   width: 18rem;
+  max-height: 100vh;
+  overflow-y: auto;
   margin: 0;
   padding: 4px;
   list-style: none;
@@ -320,6 +322,13 @@
   inset: 0;
   z-index: 21;
   background: rgb(0 0 0 / 0.35);
+}
+.tiv-menu--compact {
+  width: 16rem;
+}
+.tiv-menu--compact .tiv-menu__item {
+  padding: 4px 8px;
+  font-size: 0.8125rem;
 }
 .tiv-menu--wide {
   top: 50%;

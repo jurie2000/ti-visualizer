@@ -1,7 +1,7 @@
 import { Panel } from "@xyflow/react";
 import { Redo2, Undo2 } from "lucide-react";
 import { label, REDO } from "../app/keys";
-import { simLocked, useSim, useTopology } from "../store";
+import { simLocked, useSim, useTopology, useUi } from "../store";
 
 /** Bedienfeld oben links (#173, U-1): ein Schritt zurück oder vor, Optik wie die Zonenleiste. */
 export function UndoTools() {
@@ -9,6 +9,19 @@ export function UndoTools() {
   const canRedo = useTopology((s) => s.future.length > 0);
   const locked = simLocked(useSim((s) => s.sim));
 
+  // In 3D nur, solange sich ein Gebäude bewegen lässt (R-1); die Tastenkürzel gehen immer
+  const zones = useTopology((s) => s.topology.zones);
+  const hidden = useUi(
+    ({ view, selection }) =>
+      view.space &&
+      !zones.some(
+        (z) =>
+          z.kind === "gebaeude" &&
+          selection?.kind === "zone" &&
+          z.id === selection.id,
+      ),
+  );
+  if (hidden) return null;
   return (
     <Panel position="top-left" className="tiv-undobar">
       <div

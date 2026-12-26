@@ -18,6 +18,14 @@ export interface PendingAction {
   terminal?: string;
 }
 
+/** Aktion der linken Leiste in 3D und die Geräte, an denen sie möglich ist (R-20). */
+export interface Aim {
+  action: string;
+  nodes: string[];
+  /** Angeklickt: der nächste Klick auf eines der Geräte spielt sie ab. */
+  waiting: boolean;
+}
+
 /** Ansicht-Schalter (T-713a): flüchtig, nicht in der Datei. */
 export interface ViewSettings {
   edges: boolean;
@@ -60,6 +68,8 @@ export const useUi = create<{
   /** Name des offenen Dialogs oder Panels, `undefined` wenn keiner offen ist. */
   dialog: string | undefined;
   pendingAction: PendingAction | undefined;
+  aim: Aim | undefined;
+  setAim: (aim: Aim | undefined) => void;
   /** Tutorial-Karte sichtbar (FR-20); der Fortschritt steht in den Einstellungen. */
   tutorial: boolean;
   /** Begleitkarte zum geöffneten Preset (#363), `undefined` ohne Begleitdaten. `done`: Index der abgehakten Aufgaben. */
@@ -101,6 +111,10 @@ export const useUi = create<{
   selection: undefined,
   dialog: undefined,
   pendingAction: undefined,
+  aim: undefined,
+  setAim: (aim) => {
+    set({ aim });
+  },
   tutorial: false,
   guide: undefined,
   played: [],

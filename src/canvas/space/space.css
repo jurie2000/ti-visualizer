@@ -75,11 +75,42 @@
 .tiv-space__name.is-brief span {
   display: none;
 }
-/* Ohne mögliche Aktion treten Namen zurück, unter der Maus steht der volle (R-8) */
-.tiv-space__name.is-quiet {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
-  font-size: 0.6875rem;
+/* Marke am Gerät mit möglichen Aktionen, der Name erscheint unter der Maus oder bei Auswahl (R-8) */
+.tiv-space__name.is-pin:not(.is-over, .is-selected, :focus-visible) {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+}
+.tiv-space__name.is-pin:not(.is-over, .is-selected, :focus-visible)
+  > :not(.tiv-space__play) {
+  display: none;
+}
+.tiv-space__name.is-pin:not(.is-over, .is-selected, :focus-visible)
+  > .tiv-space__play {
+  color: #fff;
+}
+/* Der Stiel verbindet die Marke mit ihrem Gerät */
+.tiv-space__name.is-pin::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 10px;
+  background: var(--color-accent);
+}
+.tiv-space__name.is-aimed {
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--color-accent) 40%, transparent),
+    0 0 16px var(--color-accent) !important;
+}
+.tiv-space__name.is-faint:not(.is-off) {
+  opacity: 0.4;
 }
 .tiv-space__play {
   color: var(--color-accent);

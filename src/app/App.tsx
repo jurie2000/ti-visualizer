@@ -7,7 +7,15 @@ import {
   Network,
   ShieldCheck,
 } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Canvas } from "../canvas/Canvas";
 import { AutosaveDialog } from "../dialogs/AutosaveDialog";
 import { ImportFindingsDialog } from "../dialogs/ImportFindingsDialog";
@@ -18,16 +26,19 @@ import { SecurityDialog } from "../dialogs/SecurityDialog";
 import { ShortcutsDialog } from "../dialogs/ShortcutsDialog";
 import { PlugCardDialog } from "../dialogs/PlugCardDialog";
 import { ImpressumDialog } from "../dialogs/ImpressumDialog";
+import { availableActions } from "../engine/actions";
 import { DetailPanel } from "../panels/DetailPanel";
 import { PalettePanel, usePaletteRail } from "../panels/PalettePanel";
 import { TutorialCard } from "../panels/TutorialCard";
 import {
   initAutosave,
   simLocked,
+  useCatalog,
   useOpen,
   useScenario,
   useSettings,
   useSim,
+  useTopology,
   useUi,
 } from "../store";
 import { Button } from "../ui/Button";
@@ -41,6 +52,9 @@ import { SaveControls } from "./SaveControls";
 import { StartScreen } from "./StartScreen";
 import { ThemeToggle } from "./ThemeToggle";
 import "./app.css";
+
+/** Lädt wie die 3D-Bibliothek erst beim Öffnen der Ansicht (R-1). */
+const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));
 
 const onHash = (cb: () => void) => {
   window.addEventListener("hashchange", cb);
@@ -59,8 +73,22 @@ export function App() {
   const advanced = useSettings((x) => x.mode === "advanced");
   const guide = useUi((s) => s.guide !== undefined);
   const selection = useUi((s) => s.selection);
-  // In 3D lässt sich nichts ablegen, die Palette entfällt (R-1)
+  // In 3D lässt sich nichts ablegen, statt der Palette stehen dort die Aktionen (R-1, R-20)
   const space = useUi((s) => s.view.space);
+  const catalog = useCatalog((s) => s.catalog);
+  const idle = useTopology(({ topology }) => {
+    const node =
+      space &&
+      selection?.kind === "node" &&
+      topology.nodes.find((n) => n.id === selection.id);
+    return (
+      !!node &&
+      availableActions(node, topology, catalog, "advanced").length === 0
+    );
+  });
+  /** Öffnet das Detailpanel von selbst, in 3D nur Geräte und Kabel ohne Aktionen (R-8). */
+  const detail =
+    !space || idle || selection?.kind === "edge" ? selection : undefined;
   const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
   const naming = useUi((s) => s.naming !== undefined);
   const [reveal, setReveal] = useState<{ id: string; n: number }>();
@@ -69,6 +97,9 @@ export function App() {
   });
   // Unter 1100 px sind Palette und Detailpanel Überlagerungen (T-703)
   const [overlay, setOverlay] = useState<"palette" | "detail" | null>(null);
+  const closeOverlay = useCallback(() => {
+    setOverlay(null);
+  }, []);
   useEffect(() => {
     if (overlay)
       document.querySelector<HTMLElement>(`.tiv-${overlay}`)?.focus();
@@ -201,7 +232,14 @@ export function App() {
               </main>
             ) : (
               <main ref={mainRef} tabIndex={-1} className="tiv-main">
-                {!space && (
+                {space ? (
+                  <Suspense fallback={null}>
+                    <ActionsPanel
+                      overlayOpen={overlay === "palette"}
+                      onStarted={closeOverlay}
+                    />
+                  </Suspense>
+                ) : (
                   <SidePanel
                     side="left"
                     id="palette"
@@ -219,19 +257,21 @@ export function App() {
                 )}
                 <section className="tiv-canvas" aria-label="Canvas">
                   <div className="tiv-overlaybar">
-                    {(["palette", "detail"] as const)
-                      .filter((k) => !space || k === "detail")
-                      .map((k) => (
-                        <Button
-                          key={k}
-                          aria-expanded={overlay === k}
-                          onClick={() => {
-                            setOverlay(overlay === k ? null : k);
-                          }}
-                        >
-                          {k === "palette" ? "Palette" : "Details"}
-                        </Button>
-                      ))}
+                    {(["palette", "detail"] as const).map((k) => (
+                      <Button
+                        key={k}
+                        aria-expanded={overlay === k}
+                        onClick={() => {
+                          setOverlay(overlay === k ? null : k);
+                        }}
+                      >
+                        {k === "detail"
+                          ? "Details"
+                          : space
+                            ? "Aktionen"
+                            : "Palette"}
+                      </Button>
+                    ))}
                   </div>
                   {tutorial && <TutorialCard />}
                   <Canvas />
@@ -241,7 +281,7 @@ export function App() {
                   id="detail"
                   label="Detailpanel"
                   overlayOpen={overlay === "detail"}
-                  autoOpen={selection}
+                  autoOpen={detail}
                   hold={plugging || naming}
                   rail={[
                     {

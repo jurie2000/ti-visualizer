@@ -255,6 +255,7 @@ export default function SpaceView({
   );
   const steps = useSim((s) => s.steps);
   const run = useScenario((s) => s.run);
+  const aim = useUi((s) => s.aim);
   const onWay = run?.phase === "weg";
   const goal = run?.chapters[run.at]?.node;
   const story = run?.phase !== "ende" ? run?.chapters : undefined;
@@ -271,6 +272,7 @@ export default function SpaceView({
           (el) => isPicked(selection, el.id) && inside(el.id),
         ) &&
         !steps.some((s) => s.nodes.some(inside) || inside(s.anchor)) &&
+        !(aim?.waiting && aim.nodes.some(inside)) &&
         !story?.some((c) => inside(c.node))
       );
     })
@@ -928,6 +930,7 @@ export default function SpaceView({
         own.has(id) ||
         inStep(id) ||
         id === over ||
+        aim?.nodes.includes(id) ||
         lit?.edges.includes(id)
         ? 3
         : 0;
@@ -952,6 +955,7 @@ export default function SpaceView({
     showEdges,
     theme,
     over,
+    aim,
     closed,
     wallOf,
   ]);
@@ -972,7 +976,7 @@ export default function SpaceView({
       placePacket();
     };
     s.draw();
-  }, [labels, selection, lit, over, ready, placePacket]);
+  }, [labels, selection, lit, over, aim, ready, placePacket]);
 
   // Beim Öffnen und beim Wechsel von Gebäude oder Stockwerk einpassen, die Blickrichtung bleibt
   useEffect(() => {
@@ -1210,7 +1214,9 @@ export default function SpaceView({
                 const now = inStep(id);
                 const text = now ? `${title}, aktueller Schritt` : title;
                 const can = ready.has(id);
-                const quiet = kind === "node" && !can && !locked;
+                const quiet =
+                  kind === "node" && !can && !fault && !now && id !== goal;
+                const aimed = aim?.nodes.includes(id);
                 return (
                   <button
                     key={id}
@@ -1219,7 +1225,7 @@ export default function SpaceView({
                       else names.current.delete(id);
                     }}
                     type="button"
-                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault || (clash && selected) ? " is-fault" : ""}${now ? " is-sim" : ""}${quiet ? " is-quiet" : ""}${over === id ? " is-over" : ""}`}
+                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault || (clash && selected) ? " is-fault" : ""}${now ? " is-sim" : ""}${quiet ? " is-quiet" : ""}${can && !fault ? " is-pin" : ""}${aimed ? " is-aimed" : ""}${aim && !aimed && can ? " is-faint" : ""}${over === id ? " is-over" : ""}`}
                     aria-label={text}
                     aria-pressed={selected}
                     title={text}
@@ -1231,11 +1237,8 @@ export default function SpaceView({
                     }}
                     onFocus={() => stage.current?.draw()}
                     onBlur={() => stage.current?.draw()}
-                    onClick={(e) => {
-                      // Das Abspiel-Symbol führt gleich zu den Aktionen
-                      if ((e.target as Element).closest(".tiv-space__play"))
-                        menuFor(id, e.clientX, e.clientY);
-                      else pick(id);
+                    onClick={() => {
+                      pick(id);
                     }}
                     // Ziehen am Namen dreht die Szene oder verschiebt das Gebäude
                     onPointerDown={(e) => {

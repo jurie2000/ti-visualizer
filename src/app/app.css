@@ -78,7 +78,7 @@
   .tiv-main {
     overflow-x: clip;
   }
-  /* In der 3D-Ansicht fehlt die linke Spalte (R-1) */
+  /* Die Leiste „Aktionen“ der 3D-Ansicht lädt nach (R-20) */
   .tiv-canvas {
     grid-column: 2;
   }
@@ -158,10 +158,23 @@
     .tiv-floorbar {
     margin-left: calc((344px + 15px) / -2);
   }
+  /* Ebenso neben der offenen Leiste „Aktionen“ (#493) */
+  .tiv-main:has(.tiv-side--left[data-open="true"]:not([data-pinned="true"]))
+    .tiv-canvas:has(.tiv-space)
+    .tiv-floorbar {
+    margin-left: 134px;
+  }
+  .tiv-main:has(
+      .tiv-side--left[data-open="true"]:not([data-pinned="true"])
+    ):has(.tiv-side--right[data-open="true"]:not([data-pinned="true"]))
+    .tiv-canvas:has(.tiv-space)
+    .tiv-floorbar {
+    margin-left: -38px;
+  }
   /* Das aufgeklappte, nicht angeheftete linke Panel überdeckt die Fläche: Rückgängig-Leiste rückt daneben (#173) */
   .tiv-side--left[data-open="true"]:not([data-pinned="true"])
     ~ .tiv-canvas
-    .tiv-undobar {
+    :is(.tiv-undobar, .tiv-space__bars) {
     margin-left: 282px;
   }
   .tiv-side--right > aside {

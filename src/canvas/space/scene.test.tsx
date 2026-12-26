@@ -322,13 +322,35 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
     await frames();
     const pc = screen.getAllByRole("button", { name: /^PC: / })[0];
     if (!pc) throw new Error("PC fehlt");
-    fireEvent.click(pc.querySelector(".tiv-space__play") as Element);
+    fireEvent.contextMenu(pc);
     const menu = screen.getByRole("menu");
     expect(menu).toHaveClass("tiv-menu--compact");
     expect(menu.querySelector("[aria-disabled]")).toBeNull();
     fireEvent.click(screen.getByRole("menuitem", { name: /^Alle Aktionen/ }));
     expect(screen.getByRole("menu")).toHaveClass("tiv-menu--wide");
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+  });
+
+  it("nur Geräte mit Aktionen tragen eine Marke, gewartet wird im offenen Haus (#493)", async () => {
+    await open();
+    const pcs = () => screen.queryAllByRole("button", { name: /^PC: / });
+    expect(pcs()).toHaveLength(0);
+    const { nodes } = useTopology.getState().topology;
+    const pc = nodes.find((n) => n.type === "pc");
+    if (!pc) throw new Error("PC fehlt");
+    act(() => {
+      useUi.getState().setAim({ action: "x", nodes: [pc.id], waiting: true });
+    });
+    await frames();
+    expect(pcs().filter((b) => b.matches(".is-pin.is-aimed"))).toHaveLength(1);
+    const quiet = document.querySelector(".tiv-space__name.is-quiet");
+    expect(quiet).toHaveClass("is-off");
+    fireEvent.pointerEnter(quiet as Element);
+    await frames();
+    expect(quiet).not.toHaveClass("is-off");
+    act(() => {
+      useUi.getState().setAim(undefined);
+    });
   });
 
   it("am Haus öffnet und schließt das Menü nur, erst beim Loslassen und nicht nach dem Ziehen (#487)", async () => {

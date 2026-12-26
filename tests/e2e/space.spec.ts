@@ -92,9 +92,38 @@ test.describe("space", { tag: "@space" }, () => {
     ).toBeVisible();
     await device.press("Enter");
     await expect(device).toHaveAttribute("aria-pressed", "true");
+    // Mit Aktionen öffnet links die Leiste, die Details stehen rechts unter der Maus bereit
+    await expect(
+      page.getByRole("button", { name: "Alle Aktionen zeigen" }),
+    ).toBeVisible();
+    await page
+      .getByRole("group", { name: "Detailpanel, Schiene" })
+      .getByRole("button", { name: "Details" })
+      .hover();
     await expect(
       page.getByRole("button", { name: "Wieder in Betrieb nehmen" }),
     ).toBeVisible();
+  });
+
+  test("[R-20] Aktion links wählen, passendes Gerät anklicken, abspielen (#493)", async ({
+    page,
+  }) => {
+    await page.goto("#/presets");
+    await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
+    await page.getByRole("button", { name: "Begleitkarte schließen" }).click();
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
+    const panel = page.getByRole("complementary", { name: "Aktionen" });
+    await panel.getByRole("button", { name: "E-Rezept ausstellen" }).click();
+    await expect(panel).toContainText("Klicke eines in der Szene an.");
+    // Die Häuser mit passenden Geräten öffnen sich von selbst
+    await page
+      .getByRole("group", { name: "Elemente der 3D-Ansicht" })
+      .getByRole("button", { name: /^PC: .*AP-4/ })
+      .click();
+    await expect(
+      page.getByRole("group", { name: /^Simulation/ }),
+    ).toContainText("E-Rezept ausstellen");
+    await expect(panel).toBeHidden();
   });
 
   test("[R-9] Simulation läuft in 3D bis zum Ende", async ({ page }) => {

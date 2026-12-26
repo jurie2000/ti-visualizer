@@ -25,13 +25,15 @@ export interface RailItem {
 interface Props {
   side: "left" | "right";
   /** Schlüssel in `pinnedPanels`. */
-  id: "palette" | "detail";
+  id: "palette" | "actions" | "detail";
   label: string;
   /** Schaltet die Überlagerung unter 1100 px (T-703). */
   overlayOpen: boolean;
   rail: RailItem[];
   /** Ändert sich der Wert (z. B. neue Auswahl), öffnet das Panel kurz von selbst. */
   autoOpen?: unknown;
+  /** Anfangs offen, bis der Zeiger das Panel verlässt. */
+  startOpen?: boolean;
   /** Bleibt offen, solange etwas daraus Geöffnetes läuft (Dialog „Karte stecken“); Fokus im Dialog schließt es nicht. */
   hold?: boolean | undefined;
   children: ReactNode;
@@ -74,11 +76,12 @@ export function SidePanel({
   overlayOpen,
   rail,
   autoOpen,
+  startOpen = false,
   hold,
   children,
 }: Props) {
   const pinned = useSettings((s) => s.pinnedPanels.includes(id));
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(startOpen);
   // Ein daraus gezogenes Gerät hat das Panel verlassen: die Fläche darunter ist frei (#442)
   const [away, setAway] = useState(false);
   const timer = useRef<number>(undefined);
@@ -270,7 +273,7 @@ export function SidePanel({
       </div>
       <aside
         ref={asideRef}
-        className={`tiv-${id}`}
+        className={side === "left" ? "tiv-palette" : "tiv-detail"}
         aria-label={label}
         tabIndex={-1}
         data-open={overlayOpen}

@@ -116,7 +116,10 @@ const enter = (canvas: HTMLElement) => {
   if (!area) throw new Error("Erdgeschoss fehlt");
   tap(canvas, area.x + area.w / 2, area.y + area.h / 2);
 };
+const TOOLS = /^(Nach (links|rechts) drehen|Verkleinern|Vergrößern)$/;
 const press = async (name: string) => {
+  if (TOOLS.test(name) && !screen.queryByRole("button", { name }))
+    fireEvent.click(screen.getByRole("button", { name: "Drehen und zoomen" }));
   fireEvent.click(screen.getByRole("button", { name }));
   await frames();
 };
@@ -211,6 +214,7 @@ describe("[R-1] Blick der 3D-Ansicht", () => {
     await open();
     await act(() => new Promise((done) => setTimeout(done, 500)));
     const from = view().around;
+    fireEvent.click(screen.getByRole("button", { name: "Drehen und zoomen" }));
     fireEvent.click(screen.getByRole("button", { name: "Nach rechts drehen" }));
     await act(() => new Promise((done) => setTimeout(done, 150)));
     const mid = view().around - from;
@@ -311,6 +315,103 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
     fireEvent.blur(name);
     fireEvent.contextMenu(name);
     expect(await screen.findByRole("menu")).toBeInTheDocument();
+  });
+
+  it("das Menü am Gerät ist klein und zeigt nur Mögliches, auf Wunsch alles (#487)", async () => {
+    enter(await open());
+    await frames();
+    const pc = screen.getAllByRole("button", { name: /^PC: / })[0];
+    if (!pc) throw new Error("PC fehlt");
+    fireEvent.click(pc.querySelector(".tiv-space__play") as Element);
+    const menu = screen.getByRole("menu");
+    expect(menu).toHaveClass("tiv-menu--compact");
+    expect(menu.querySelector("[aria-disabled]")).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: /^Alle Aktionen/ }));
+    expect(screen.getByRole("menu")).toHaveClass("tiv-menu--wide");
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+  });
+
+  it("am Haus öffnet und schließt das Menü nur, erst beim Loslassen und nicht nach dem Ziehen (#487)", async () => {
+    const canvas = await open();
+    const area = useTopology
+      .getState()
+      .topology.zones.find((z) => z.level === 0)?.area;
+    if (!area) throw new Error("Erdgeschoss fehlt");
+    const at = {
+      ...onScreen(area.x + area.w / 2, area.y + area.h / 2),
+      pointerId: 1,
+      button: 2,
+      buttons: 2,
+    };
+    const right = (to: number) => {
+      fireEvent.pointerDown(canvas, at);
+      fireEvent.contextMenu(canvas, at);
+      expect(screen.queryByRole("menu")).toBeNull();
+      fireEvent.pointerUp(canvas, { ...at, clientX: at.clientX + to });
+    };
+    right(40);
+    expect(screen.queryByRole("menu")).toBeNull();
+    right(0);
+    const items = screen.getAllByRole("menuitem");
+    expect(items.map((i) => i.textContent)).toEqual(["Haus öffnen"]);
+    fireEvent.click(screen.getByRole("menuitem"));
+    await frames();
+    fireEvent.contextMenu(
+      screen.getAllByRole("button", { name: /^Raum: / })[0] as Element,
+    );
+    expect(screen.getByRole("menuitem")).toHaveTextContent("Haus schließen");
+  });
+
+  it("unter der Maus leuchtet das Haus oder Gerät auf, auch knapp daneben (#486)", async () => {
+    const canvas = await open();
+    const area = useTopology
+      .getState()
+      .topology.zones.find((z) => z.level === 0)?.area;
+    if (!area) throw new Error("Erdgeschoss fehlt");
+    const house = onScreen(area.x + area.w / 2, area.y + area.h / 2);
+    fireEvent.pointerMove(canvas, house);
+    expect(screen.getByText("Haus öffnen")).toBeVisible();
+    fireEvent.pointerLeave(canvas);
+    expect(screen.getByText("Haus öffnen")).not.toBeVisible();
+    await press("Von oben");
+    const name = screen.getByRole("button", { name: /^VSDM.*: / });
+    const { clientX, clientY } = click(canvas, "vsdm1");
+    fireEvent.pointerMove(canvas, { clientX: clientX + 9, clientY });
+    expect(name).toHaveClass("is-over");
+    fireEvent.pointerLeave(canvas);
+    expect(name).not.toHaveClass("is-over");
+    fireEvent.pointerEnter(name);
+    expect(name).toHaveClass("is-over");
+  });
+
+  it("Planungswerkzeuge fehlen, der Abstand hebt offene Häuser samt Wänden (#485, #489)", async () => {
+    const canvas = await open();
+    for (const name of ["Zone zeichnen", "Rückgängig"])
+      expect(screen.queryByRole("group", { name })).toBeNull();
+    expect(screen.queryByRole("slider")).toBeNull();
+    enter(canvas);
+    await frames();
+    const tallest = () => {
+      let h = 0;
+      shot.scene.traverse((o) => {
+        if (
+          o instanceof THREE.Mesh &&
+          o.geometry instanceof THREE.PlaneGeometry
+        )
+          h = Math.max(h, o.geometry.parameters.height);
+      });
+      return h;
+    };
+    const before = tallest();
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "800" } });
+    await frames();
+    expect(tallest()).toBeGreaterThan(before * 2);
+    fireEvent.click(screen.getByRole("button", { name: "Szenario" }));
+    expect(useScenario.getState().open).toBe(true);
+    act(() => {
+      useScenario.getState().setOpen(false);
+      useUi.getState().setView({ floorGap: undefined });
+    });
   });
 
   it("die offene Begleitkarte verdeckt die Szene nicht", async () => {

@@ -14,7 +14,9 @@ export function SecurityBadge() {
     () => runChecks(topology, mode, catalog).length,
     [topology, mode, catalog],
   );
-  if (count === 0) return null;
+  const space = useUi((s) => s.view.space);
+  // In 3D bleibt die Prüfung in der rechten Leiste (R-1)
+  if (count === 0 || space) return null;
   return (
     <Panel position="top-right" className="tiv-security">
       <Button

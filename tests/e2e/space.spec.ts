@@ -41,6 +41,7 @@ test.describe("space", { tag: "@space" }, () => {
     const scene = page.getByRole("img", { name: /^3D-Ansicht/ });
     await expect(scene).toBeVisible();
     const bar = page.getByRole("group", { name: "3D-Ansicht" });
+    await bar.getByRole("button", { name: "Drehen und zoomen" }).click();
     await bar.getByRole("button", { name: "Nach rechts drehen" }).click();
     await page
       .getByRole("group", { name: "Stockwerke" })

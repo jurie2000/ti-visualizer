@@ -19,6 +19,10 @@ type Target = {
   id: string;
   x: number;
   y: number;
+  /** Klein am Zeiger, nur mit dem, was gerade geht (3D-Ansicht). */
+  compact?: boolean;
+  /** Einziger Eintrag am Haus der 3D-Ansicht. */
+  house?: MenuEntry;
 };
 
 /** Kontextmenü an Gerät, Verbindung und Zone (FR-6, FR-7, FR-18, B-12): Rechtsklick, Menütaste, Umschalt+F10. */
@@ -49,6 +53,7 @@ export function useContextMenu() {
   };
 
   const entries = (t: Target): MenuEntry[] => {
+    if (t.house) return [t.house];
     const fault = (label: string): MenuEntry => ({
       id: "fault",
       label,
@@ -121,6 +126,12 @@ export function useContextMenu() {
         },
       }),
     );
+    const locks = actions.filter((a) => a.disabledReason).length;
+    const shown = t.compact
+      ? actions
+          .filter((a) => !a.disabledReason)
+          .map(({ id, label, onSelect }) => ({ id, label, onSelect }))
+      : actions;
     return [
       {
         id: "details",
@@ -129,12 +140,29 @@ export function useContextMenu() {
           useUi.getState().select({ kind: "node", id: node.id });
         },
       },
-      ...actions,
+      ...shown,
+      ...(t.compact && locks > 0
+        ? [
+            {
+              id: "all",
+              label: `Alle Aktionen, auch ${String(locks)} gesperrte`,
+              onSelect: () => {
+                setTarget({ ...t, compact: false });
+              },
+            },
+          ]
+        : []),
       fault(node.fault ? "Wieder in Betrieb nehmen" : "Ausfall simulieren"),
     ];
   };
 
-  const open = (item: "node" | "edge", id: string, x: number, y: number) => {
+  const open = (
+    item: "node" | "edge",
+    id: string,
+    x: number,
+    y: number,
+    extra?: Pick<Target, "compact" | "house">,
+  ) => {
     const has = (list: { id: string }[]) => list.some((e) => e.id === id);
     // Für React Flow ist auch eine Zone ein Knoten
     const kind =
@@ -143,7 +171,7 @@ export function useContextMenu() {
       kind === "zone" ||
       has(item === "node" ? topology.nodes : topology.edges)
     )
-      setTarget({ kind, id, x, y });
+      setTarget({ kind, id, x, y, ...extra });
   };
 
   // Tastatur-Menü (und `contextmenu` ohne Maus) öffnet am Rand des Elements.
@@ -181,6 +209,7 @@ export function useContextMenu() {
     <>
       {target && (
         <ContextMenu
+          key={target.compact ? "klein" : "gross"}
           x={target.x}
           y={target.y}
           title={
@@ -189,6 +218,7 @@ export function useContextMenu() {
               : (topology.zones.find((z) => z.id === target.id)?.label ??
                 nameOf(target.id))
           }
+          compact={target.compact ?? false}
           entries={entries(target)}
           onClose={close}
         />
@@ -221,9 +251,12 @@ export function useContextMenu() {
     onEdgeContextMenu: onMouse("edge"),
     onKeyDown,
     /** Menü eines beliebigen Elements, für die 3D-Ansicht. */
-    openFor: (id: string, x: number, y: number) => {
+    openFor: (id: string, x: number, y: number, house?: MenuEntry) => {
       const edge = topology.edges.some((e) => e.id === id);
-      open(edge ? "edge" : "node", id, x, y);
+      open(edge ? "edge" : "node", id, x, y, {
+        compact: true,
+        ...(house && { house }),
+      });
     },
   };
 }

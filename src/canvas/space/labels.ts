@@ -38,6 +38,7 @@ export function labelsOf(
   zones: boolean,
   facility: (id: string) => Facility | undefined,
   services: ReadonlyMap<string, Service>,
+  wallOf: (id: string) => number = () => WALL,
 ): SpaceLabel[] {
   const rank = { gebaeude: 0, stockwerk: 1, node: 2, raum: 3, zone: 4 };
   const labels: SpaceLabel[] = [];
@@ -51,8 +52,8 @@ export function labelsOf(
     const top = open ?? floors[0] ?? z;
     const { x, y, w, h } = top.area;
     const lift = {
-      gebaeude: open ? WALL * 2 : STOREY + 100,
-      raum: WALL,
+      gebaeude: open ? wallOf(z.id) + WALL : STOREY + 100,
+      raum: wallOf(z.id),
       stockwerk: 0,
       zone: 0,
     }[kind];
@@ -152,7 +153,13 @@ export function placeLabels(
   const items = labels.flatMap((label) => {
     const el = elements.get(label.id);
     return el
-      ? [{ label, el, first: el.matches(":focus, .is-selected, .is-sim") }]
+      ? [
+          {
+            label,
+            el,
+            first: el.matches(":focus, .is-selected, .is-sim, .is-over"),
+          },
+        ]
       : [];
   });
   for (const { label, el } of items.sort(

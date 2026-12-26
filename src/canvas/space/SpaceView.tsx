@@ -2,7 +2,10 @@ import { Panel } from "@xyflow/react";
 import {
   AlertTriangle,
   ImageDown,
+  Clapperboard,
   Minus,
+  Move3d,
+  Play,
   Plus,
   RotateCcw,
   RotateCw,
@@ -19,6 +22,7 @@ import {
 } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { availableActions } from "../../engine/actions";
 import type { BoundStep } from "../../engine/simulation";
 import {
   freePlace,
@@ -49,13 +53,15 @@ import {
 import { Button } from "../../ui/Button";
 import { useToast } from "../../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
+import type { MenuEntry } from "../ContextMenu";
 import { AT_PLAN, BuildingBar } from "./BuildingBar";
-import { buildSpace } from "./build";
+import { buildSpace, WALL } from "./build";
 import { buildCables, cableRoutes } from "./cables";
 import { fitBoxes, freeArea } from "./frame";
 import { buildGround } from "./ground";
+import { DEVICE } from "./devices";
 import { isPicked, labelsOf, placeLabels } from "./labels";
-import { mark } from "./mark";
+import { glow, mark } from "./mark";
 import { pictureOf } from "./picture";
 import { buildScenery } from "./scenery";
 import { buildShell } from "./shell";
@@ -203,7 +209,8 @@ export default function SpaceView({
   lit: BoundStep | undefined;
   hop: number;
   onHop: (hop: number) => void;
-  onMenu: (id: string, x: number, y: number) => void;
+  /** Kontextmenü eines Geräts oder Kabels, mit `house` das eines Hauses. */
+  onMenu: (id: string, x: number, y: number, house?: MenuEntry) => void;
 }) {
   const stored = useShownTopology();
   // Platz eines Gebäudes während des Ziehens, erst das Loslassen schreibt (R-10)
@@ -233,7 +240,8 @@ export default function SpaceView({
     edges: showEdges,
   } = useUi((s) => s.view);
   const selection = useUi((s) => s.selection);
-  const gap = floorGap ?? spaceGap(topology.zones);
+  const usual = spaceGap(topology.zones);
+  const gap = floorGap ?? usual;
   // Ohne Zonen gibt es auch keine Häuser
   const plan = useMemo(
     () => (showZones ? topology : { ...topology, zones: [] }),
@@ -276,6 +284,18 @@ export default function SpaceView({
     () => spaceOf(topology.zones, gap, closed),
     [topology.zones, gap, closed],
   );
+  // Mit dem Abstand der Stockwerke wachsen die Wände, sonst gingen die Räume darin unter (R-2)
+  const wallOf = useCallback(
+    (id: string) => {
+      const house = site.houses.find(
+        (h) => h.id === (site.homes.get(id) ?? id),
+      );
+      return house && house.floors.length > 1
+        ? WALL + Math.max(gap - usual, 0) * 0.75
+        : WALL;
+    },
+    [site, gap, usual],
+  );
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage>(undefined);
   const built = useRef<THREE.Group>(undefined);
@@ -316,16 +336,37 @@ export default function SpaceView({
         showZones,
         (id) => site.facilities.get(id),
         site.services,
+        wallOf,
       ).filter(
         // Unterwegs zählt die Figur, die Namen der Geräte verdecken sie (R-19)
         ({ id, kind }) => !onWay || kind !== "node" || id === goal,
       ),
-    [topology, catalog, at, seen, showZones, site, onWay, goal],
+    [topology, catalog, at, seen, showZones, site, wallOf, onWay, goal],
   );
   const routes = useMemo(
     () => cableRoutes(topology, catalog, at),
     [topology, catalog, at],
   );
+  const mode = useSettings((s) => s.mode);
+  /** Geräte, an denen sich jetzt etwas abspielen lässt (R-8). */
+  const ready = useMemo(
+    () =>
+      new Set(
+        locked
+          ? []
+          : stored.nodes
+              .filter((n) =>
+                availableActions(n, stored, catalog, mode).some(
+                  (a) => a.enabled,
+                ),
+              )
+              .map((n) => n.id),
+      ),
+    [stored, catalog, mode, locked],
+  );
+  /** Gerät, Kabel oder geschlossenes Haus unter dem Mauszeiger (R-8). */
+  const [over, setOver] = useState<string>();
+  const [tools, setTools] = useState(false);
   const packet = useRef<{ el: HTMLElement; at: THREE.Vector3 }>(undefined);
   const placePacket = useCallback(() => {
     const s = stage.current;
@@ -421,6 +462,28 @@ export default function SpaceView({
     );
     return ray;
   };
+  /** Sichtbares Gerät bis 18 Pixel neben dem Zeiger, kleine Geräte träfe man sonst schwer. */
+  const nearby = (e: MouseEvent, camera: THREE.Camera, reach: number) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    let best = 18;
+    let id: string | undefined;
+    for (const { id: own, kind, anchors } of labels) {
+      const [anchor] = anchors;
+      if (kind !== "node" || !anchor) continue;
+      const at = anchor.clone().setY(anchor.y - 14 - DEVICE.h / 2);
+      // Was hinter Wand oder Boden steht, zählt nicht
+      if (camera.position.distanceTo(at) > reach + 150) continue;
+      const p = at.project(camera);
+      const away = Math.hypot(
+        box.left + ((p.x + 1) / 2) * box.width - e.clientX,
+        box.top + ((1 - p.y) / 2) * box.height - e.clientY,
+      );
+      if (away >= best) continue;
+      best = away;
+      id = own;
+    }
+    return id;
+  };
   /** Element unter dem Mauszeiger und die getroffene Stelle. */
   const hitOf = (e: MouseEvent) => {
     const s = stage.current;
@@ -430,9 +493,14 @@ export default function SpaceView({
       built.current,
       ...walls,
     ])[0];
+    const id = found && String(found.object.userData["id"]);
+    const near = topology.nodes.some((n) => n.id === id)
+      ? undefined
+      : nearby(e, s.camera, found?.distance ?? Infinity);
+    if (near) return { id: near, point: found?.point, wall: false };
     return (
       found && {
-        id: String(found.object.userData["id"]),
+        id: String(id),
         point: found.point,
         wall: walls.includes(found.object),
       }
@@ -444,7 +512,28 @@ export default function SpaceView({
     setToggled((t) => ({ ...t, [id]: open }));
     pick(topology.zones.find((z) => z.id === id && z.kind === "gebaeude")?.id);
   };
-  const hit = (e: MouseEvent) => hitOf(e)?.id;
+  /** Menü an der Stelle: Räume und Stockwerke gehören zum Haus, entfernt wird nur im Plan. */
+  const menuFor = (id: string, x: number, y: number) => {
+    if (
+      topology.nodes.some((n) => n.id === id) ||
+      topology.edges.some((e) => e.id === id)
+    ) {
+      onMenu(id, x, y);
+      return;
+    }
+    const house = site.houses.find((h) => h.id === (site.homes.get(id) ?? id));
+    if (!house || floor || locked) return;
+    onMenu(house.id, x, y, {
+      id: "house",
+      label: closed.has(house.id) ? "Haus öffnen" : "Haus schließen",
+      onSelect: () => {
+        toggle(house.id);
+      },
+    });
+  };
+  // Auf dem Mac meldet schon das Drücken das Menü, dort beginnt auch das Verschieben der Szene
+  const asked = useRef(false);
+  const hint = useRef<HTMLDivElement>(null);
   /** Name, dessen Druck an die Szene weitergeht. */
   const passed = useRef<string>(undefined);
   const grabbed = useRef<{ at: THREE.Vector3; from: Place }>(undefined);
@@ -671,6 +760,7 @@ export default function SpaceView({
       look: (type) => catalog.deviceTypes.find((d) => d.id === type),
       weight: seen,
       services: site.services,
+      wallOf,
     });
     const cables = showEdges
       ? buildCables(
@@ -698,6 +788,7 @@ export default function SpaceView({
       ),
       closed,
       at,
+      wallOf,
     });
     shell.current = walls;
     const { center, radius } = new THREE.Box3()
@@ -750,6 +841,7 @@ export default function SpaceView({
     plan,
     site,
     street,
+    wallOf,
     closed,
     chosen,
     catalog,
@@ -835,12 +927,17 @@ export default function SpaceView({
       return isPicked(selection, id) ||
         own.has(id) ||
         inStep(id) ||
+        id === over ||
         lit?.edges.includes(id)
         ? 3
         : 0;
     });
+    const dim = shell.current && over && glow(shell.current.group, over);
     s.draw();
-    return undo;
+    return () => {
+      undo();
+      if (dim) dim();
+    };
   }, [
     selection,
     lit,
@@ -854,6 +951,9 @@ export default function SpaceView({
     showZones,
     showEdges,
     theme,
+    over,
+    closed,
+    wallOf,
   ]);
 
   // Namen folgen jedem Bild (R-7)
@@ -872,7 +972,7 @@ export default function SpaceView({
       placePacket();
     };
     s.draw();
-  }, [labels, selection, lit, placePacket]);
+  }, [labels, selection, lit, over, ready, placePacket]);
 
   // Beim Öffnen und beim Wechsel von Gebäude oder Stockwerk einpassen, die Blickrichtung bleibt
   useEffect(() => {
@@ -1040,15 +1140,35 @@ export default function SpaceView({
               onPointerMove={(e) => {
                 drag(e);
                 if (e.buttons !== 0) return;
-                const id = hit(e);
+                const found = hitOf(e);
+                const id = found?.id;
                 const { classList } = e.currentTarget;
-                classList.toggle("is-hit", !!id);
+                const wall = found?.wall && !floor;
+                const thing =
+                  topology.nodes.some((n) => n.id === id) ||
+                  topology.edges.some((c) => c.id === id);
+                classList.toggle("is-hit", thing || !!wall);
+                setOver(
+                  thing || (wall && closed.has(id ?? "")) ? id : undefined,
+                );
+                if (hint.current) {
+                  const { left, top } = e.currentTarget.getBoundingClientRect();
+                  hint.current.style.transform = `translate(${String(e.clientX - left + 14)}px, ${String(e.clientY - top + 18)}px)`;
+                }
                 classList.toggle(
                   "is-movable",
                   !!building && !!id && own.has(id),
                 );
               }}
-              onPointerUp={release}
+              onPointerLeave={() => {
+                setOver(undefined);
+              }}
+              onPointerUp={(e) => {
+                release();
+                const id = asked.current && still(e) && hitOf(e)?.id;
+                asked.current = false;
+                if (id) menuFor(id, e.clientX, e.clientY);
+              }}
               onPointerCancel={release}
               onClick={(e) => {
                 if (!still(e)) return;
@@ -1059,10 +1179,22 @@ export default function SpaceView({
               }}
               onContextMenu={(e) => {
                 e.preventDefault();
-                const id = still(e) && hit(e);
-                if (id) onMenu(id, e.clientX, e.clientY);
+                if (e.buttons & 2) {
+                  asked.current = true;
+                  return;
+                }
+                const id = still(e) && hitOf(e)?.id;
+                if (id) menuFor(id, e.clientX, e.clientY);
               }}
             />
+            <div
+              ref={hint}
+              className="tiv-space__hint"
+              aria-hidden="true"
+              hidden={!over || !closed.has(over)}
+            >
+              Haus öffnen
+            </div>
             <div
               role="group"
               aria-label="Elemente der 3D-Ansicht"
@@ -1077,6 +1209,8 @@ export default function SpaceView({
                 const selected = isPicked(selection, id);
                 const now = inStep(id);
                 const text = now ? `${title}, aktueller Schritt` : title;
+                const can = ready.has(id);
+                const quiet = kind === "node" && !can && !locked;
                 return (
                   <button
                     key={id}
@@ -1085,14 +1219,23 @@ export default function SpaceView({
                       else names.current.delete(id);
                     }}
                     type="button"
-                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault || (clash && selected) ? " is-fault" : ""}${now ? " is-sim" : ""}`}
+                    className={`tiv-space__name is-${kind}${selected ? " is-selected" : ""}${fault || (clash && selected) ? " is-fault" : ""}${now ? " is-sim" : ""}${quiet ? " is-quiet" : ""}${over === id ? " is-over" : ""}`}
                     aria-label={text}
                     aria-pressed={selected}
                     title={text}
+                    onPointerEnter={() => {
+                      if (kind === "node") setOver(id);
+                    }}
+                    onPointerLeave={() => {
+                      setOver(undefined);
+                    }}
                     onFocus={() => stage.current?.draw()}
                     onBlur={() => stage.current?.draw()}
-                    onClick={() => {
-                      pick(id);
+                    onClick={(e) => {
+                      // Das Abspiel-Symbol führt gleich zu den Aktionen
+                      if ((e.target as Element).closest(".tiv-space__play"))
+                        menuFor(id, e.clientX, e.clientY);
+                      else pick(id);
                     }}
                     // Ziehen am Namen dreht die Szene oder verschiebt das Gebäude
                     onPointerDown={(e) => {
@@ -1105,9 +1248,16 @@ export default function SpaceView({
                     onKeyDown={id === building?.id ? nudge : undefined}
                     onContextMenu={(e) => {
                       e.preventDefault();
-                      onMenu(id, e.clientX, e.clientY);
+                      menuFor(id, e.clientX, e.clientY);
                     }}
                   >
+                    {can && (
+                      <Play
+                        size={12}
+                        aria-hidden="true"
+                        className="tiv-space__play"
+                      />
+                    )}
                     {Icon && <Icon size={14} aria-hidden="true" />}
                     <span>{name}</span>
                     {fault && <AlertTriangle size={14} aria-hidden="true" />}
@@ -1142,38 +1292,54 @@ export default function SpaceView({
           />
         )}
         <div role="group" aria-label="3D-Ansicht" className="tiv-zoom__bar">
-          <Round
-            name="Nach links drehen"
-            Icon={RotateCcw}
+          <Button
+            className="tiv-zoom__round"
+            aria-label="Drehen und zoomen"
+            title="Drehen und zoomen"
+            aria-expanded={tools}
             disabled={failed}
             onClick={() => {
-              turnBy(-Math.PI / 4);
+              setTools(!tools);
             }}
-          />
-          <Round
-            name="Nach rechts drehen"
-            Icon={RotateCw}
-            disabled={failed}
-            onClick={() => {
-              turnBy(Math.PI / 4);
-            }}
-          />
-          <Round
-            name="Verkleinern"
-            Icon={Minus}
-            disabled={failed}
-            onClick={() => {
-              nearer(1.25);
-            }}
-          />
-          <Round
-            name="Vergrößern"
-            Icon={Plus}
-            disabled={failed}
-            onClick={() => {
-              nearer(0.8);
-            }}
-          />
+          >
+            <Move3d size={16} aria-hidden="true" />
+          </Button>
+          {tools && (
+            <>
+              <Round
+                name="Nach links drehen"
+                Icon={RotateCcw}
+                disabled={failed}
+                onClick={() => {
+                  turnBy(-Math.PI / 4);
+                }}
+              />
+              <Round
+                name="Nach rechts drehen"
+                Icon={RotateCw}
+                disabled={failed}
+                onClick={() => {
+                  turnBy(Math.PI / 4);
+                }}
+              />
+              <Round
+                name="Verkleinern"
+                Icon={Minus}
+                disabled={failed}
+                onClick={() => {
+                  nearer(1.25);
+                }}
+              />
+              <Round
+                name="Vergrößern"
+                Icon={Plus}
+                disabled={failed}
+                onClick={() => {
+                  nearer(0.8);
+                }}
+              />
+            </>
+          )}
           <Button
             className="tiv-zoom__fit"
             disabled={failed}
@@ -1192,12 +1358,41 @@ export default function SpaceView({
           >
             Von oben
           </Button>
+          {!floor &&
+            site.houses.some(
+              (h) => !closed.has(h.id) && h.floors.length > 1,
+            ) && (
+              <label className="tiv-floors__gap">
+                Abstand
+                <input
+                  type="range"
+                  min={150}
+                  max={Math.max(800, usual)}
+                  step={10}
+                  value={gap}
+                  onChange={(e) => {
+                    useUi
+                      .getState()
+                      .setView({ floorGap: Number(e.target.value) });
+                  }}
+                />
+              </label>
+            )}
           <Round
             name="Als Bild speichern"
             Icon={ImageDown}
             disabled={failed}
             onClick={() => void savePicture()}
           />
+          <Button
+            className="tiv-zoom__fit tiv-space__scenario"
+            onClick={() => {
+              useScenario.getState().setOpen(true);
+            }}
+          >
+            <Clapperboard size={16} aria-hidden="true" />
+            Szenario
+          </Button>
           <Button
             className="tiv-zoom__fit"
             onClick={() => {

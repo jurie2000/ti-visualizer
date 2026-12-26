@@ -134,6 +134,16 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     expect(symbol).toHaveFocus();
   });
 
+  it("Fokus nach einem Mausklick, etwa beim Schließen einer Karte, öffnet nicht", () => {
+    render(view());
+    const symbol = screen.getByRole("button", { name: "Details" });
+    vi.spyOn(symbol, "matches").mockReturnValue(false);
+    act(() => {
+      symbol.focus();
+    });
+    expect(wrap()).toHaveAttribute("data-open", "false");
+  });
+
   it("Klick auf ein Schienen-Symbol öffnet das Panel und ruft die Aktion", () => {
     render(view());
     fireEvent.click(screen.getByRole("button", { name: "Details" }));

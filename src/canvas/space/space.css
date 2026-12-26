@@ -75,6 +75,39 @@
 .tiv-space__name.is-brief span {
   display: none;
 }
+/* Ohne mögliche Aktion treten Namen zurück, unter der Maus steht der volle (R-8) */
+.tiv-space__name.is-quiet {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  font-size: 0.6875rem;
+}
+.tiv-space__play {
+  color: var(--color-accent);
+  fill: currentColor;
+}
+.tiv-space__name.is-over {
+  z-index: 1;
+  max-width: none;
+  border-color: var(--tiv-focus);
+  background: var(--color-surface);
+}
+.tiv-space__hint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+.tiv-space__scenario {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
 .tiv-space__name.is-fault {
   border-color: var(--tiv-error-bd);
   color: var(--tiv-error-fg);

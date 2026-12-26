@@ -35,6 +35,8 @@ export interface SpaceModel {
   weight: (id: string) => number;
   /** Betriebsgebäude statt eines Geräts, je ID (R-17). */
   services?: ReadonlyMap<string, Service>;
+  /** Höhe der Wände im Haus eines Elements. */
+  wallOf?: (id: string) => number;
 }
 
 /** Baut Gebäude, Räume und Geräte als Szene (R-2 bis R-4). Jedes Netz trägt die ID seines Elements in `userData`. */
@@ -44,6 +46,7 @@ export function buildSpace({
   look,
   weight,
   services,
+  wallOf = () => WALL,
 }: SpaceModel): THREE.Group {
   const root = new THREE.Group();
   const colors = new Map<string, THREE.Color>();
@@ -169,6 +172,7 @@ export function buildSpace({
         y,
       ).rotation.y += turn;
     const door = z.door ?? DEFAULT_DOOR;
+    const wall = wallOf(z.id);
     for (const [side, length, turn, dx, dy] of [
       ["top", w, 0, 0, -h / 2],
       ["bottom", w, Math.PI, 0, h / 2],
@@ -190,13 +194,13 @@ export function buildSpace({
         ).rotation.y += turn;
       };
       if (side !== door.side || length < DOOR * 2) {
-        piece(0, length, WALL);
+        piece(0, length, wall);
         continue;
       }
       const from = doorAt(length, door.at);
-      piece(0, from, WALL);
-      piece(from + DOOR, length, WALL);
-      piece(from, from + DOOR, WALL * 0.2, WALL * 0.8);
+      piece(0, from, wall);
+      piece(from + DOOR, length, wall);
+      piece(from, from + DOOR, wall - WALL * 0.8, WALL * 0.8);
       // Offenes Türblatt, von beiden Seiten sichtbar: zeigt den Eingang auch, wenn die Wand ausgeblendet ist
       const flat = side === "top" || side === "bottom";
       const inward = side === "top" || side === "left" ? 1 : -1;

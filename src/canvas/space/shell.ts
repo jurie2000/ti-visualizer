@@ -195,6 +195,8 @@ export interface ShellModel {
   houses: readonly { house: House; facility: Facility; door: number }[];
   closed: ReadonlySet<string>;
   at: (p: Point) => Spot;
+  /** Höhe der Wände eines offenen Hauses. */
+  wallOf?: (id: string) => number;
 }
 
 /**
@@ -202,12 +204,18 @@ export interface ShellModel {
  * Stockwerk. Offen verbinden schlichte Wände und Eckpfosten die Stockwerke, das
  * Dach fehlt. Jedes Netz trägt die ID des Hauses in `userData`.
  */
-export function buildShell({ houses, closed, at }: ShellModel) {
+export function buildShell({
+  houses,
+  closed,
+  at,
+  wallOf = () => WALL,
+}: ShellModel) {
   const group = new THREE.Group();
   const dark = isDark();
   const walls: { mesh: THREE.Mesh; out: THREE.Vector3; low: number }[] = [];
   for (const { house, facility, door } of houses) {
     const shut = closed.has(house.id);
+    const high = wallOf(house.id) + SLAB;
     const [skin, frame] = SKIN[facility][dark ? 1 : 0] ?? [0, 0];
     const paint = [
       lambert(skin),
@@ -239,8 +247,8 @@ export function buildShell({ houses, closed, at }: ShellModel) {
       const level = floor.level ?? 0;
       if (shut && level < (house.ground.level ?? 0)) continue;
       const above = house.floors.findLast((f) => (f.level ?? 0) > level);
-      const rise = above ? middle(above).up - middle(floor).up : RISE;
-      const height = shut ? STOREY : Math.min(RISE, rise);
+      const rise = above ? middle(above).up - middle(floor).up : high;
+      const height = shut ? STOREY : Math.min(high, rise);
       SIDES.forEach(({ nx, ny }, side) => {
         const length = (nx ? h : w) + 14;
         const out = { x: nx * (w / 2 + 5), y: ny * (h / 2 + 5) };

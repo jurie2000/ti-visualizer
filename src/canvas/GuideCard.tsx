@@ -6,6 +6,7 @@ import {
   openTopology,
   useCatalog,
   useMarkPlayed,
+  useScenario,
   useSettings,
   useTopology,
   useUi,
@@ -30,6 +31,8 @@ export function GuideCard() {
   const topology = useTopology((s) => s.topology);
   const mode = useSettings((s) => s.mode);
   const played = useUi((s) => s.played);
+  // Beide Karten stehen an derselben Stelle
+  const covered = useScenario((s) => s.open);
   useMarkPlayed();
 
   const guide = catalog.guides.find((g) => g.preset === state?.preset);
@@ -55,7 +58,7 @@ export function GuideCard() {
     shown.current = view;
   }, [view]);
 
-  if (!state || !guide || !preset || view === "closed") return null;
+  if (!state || !guide || !preset || view === "closed" || covered) return null;
   const { setGuideView, select } = useUi.getState();
   const total = guide.tasks.length + guide.faults.length;
   const progress = `${String(state.done.length)} von ${String(total)} erledigt`;

@@ -2731,6 +2731,71 @@
           "kind": "raum",
           "withContents": true
         }
+      ],
+      "scenarios": [
+        {
+          "id": "notaufnahme",
+          "name": "Notaufnahme",
+          "chapters": [
+            {
+              "id": "ankunft",
+              "kind": "rettungswagen",
+              "text": "Der Rettungswagen bringt einen Patienten mit Brustschmerzen. Seine Gesundheitskarte hat er dabei."
+            },
+            {
+              "id": "notfalldaten",
+              "kind": "aktion",
+              "text": "Welche Diagnosen und Allergien sind bekannt? Im Notfall geht das ohne PIN des Patienten.",
+              "node": "na_pc",
+              "action": "notfalldaten-lesen",
+              "along": true
+            },
+            {
+              "id": "versicherung",
+              "kind": "aktion",
+              "text": "Eine Pflegekraft bringt die Karte zur Aufnahme. Der Patient bleibt in der Notaufnahme.",
+              "node": "pa_pc",
+              "action": "vsdm-pruefen"
+            },
+            {
+              "id": "medikamente",
+              "kind": "aktion",
+              "text": "Vor der Behandlung schaut die Ärztin nach, was der Patient schon einnimmt.",
+              "node": "na_pc",
+              "action": "epa-medikationsliste-einsehen",
+              "along": true
+            },
+            {
+              "id": "befund",
+              "kind": "aktion",
+              "text": "Der Patient wird in die Radiologie gebracht. Der Befund kommt in seine elektronische Patientenakte.",
+              "node": "rad_pc",
+              "action": "befund-epa-hochladen",
+              "along": true
+            },
+            {
+              "id": "rezept",
+              "kind": "aktion",
+              "text": "Auf der Station wird die Entlassung vorbereitet. Dazu gehört ein Rezept.",
+              "node": "st_pc",
+              "action": "erezept-ausstellen",
+              "along": true
+            },
+            {
+              "id": "brief",
+              "kind": "aktion",
+              "text": "Der Arztbrief geht verschlüsselt an die Hausarztpraxis.",
+              "node": "st_pc",
+              "action": "earztbrief-kim",
+              "along": true
+            },
+            {
+              "id": "heimweg",
+              "kind": "heimweg",
+              "text": "Es geht ihm besser, er darf nach Hause."
+            }
+          ]
+        }
       ]
     },
     "source": ["editor"],

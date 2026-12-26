@@ -17,6 +17,7 @@ import { loadCatalog, type Topology } from "../../schema";
 import {
   DEFAULT_VIEW,
   emptyTopology,
+  useScenario,
   useSettings,
   useSim,
   useTopology,
@@ -669,5 +670,58 @@ it("[R-18] die Kulisse steht nur beim Abspielen und lässt sich abschalten", asy
   expect(plants()).toBe(0);
   act(() => {
     useSim.getState().close();
+  });
+});
+
+describe("[R-19] Figuren im Szenario", () => {
+  const klinikum = loadCatalog().presets.find((p) => p.id === "klinikum");
+  const chapters = klinikum?.topology.scenarios?.[0]?.chapters ?? [];
+  /** Köpfe: Nur Figuren haben Haare. */
+  const figures = () => {
+    let count = 0;
+    shot.scene.traverse((o) => {
+      if (
+        o instanceof THREE.Mesh &&
+        o.material instanceof THREE.MeshLambertMaterial &&
+        o.material.color.getHex() === 0x4b3626
+      )
+        count++;
+    });
+    return count;
+  };
+  afterEach(() => {
+    act(() => {
+      useScenario.getState().stop();
+    });
+  });
+
+  it("stehen bei reduzierter Bewegung sofort da und verschwinden am Ende", async () => {
+    await open(klinikum?.topology);
+    expect(figures()).toBe(0);
+    act(() => {
+      useScenario.getState().start(chapters, 2);
+    });
+    await frames();
+    expect(figures()).toBeGreaterThan(0);
+    act(() => {
+      useScenario.getState().stop();
+    });
+    await frames();
+    expect(figures()).toBe(0);
+  });
+
+  it("die Kamera folgt dem Weg, bis jemand selbst dreht", async () => {
+    useSettings.setState({ reduceMotion: false });
+    await open(klinikum?.topology);
+    const before = view().at;
+    act(() => {
+      useScenario.getState().start(chapters, 0);
+    });
+    await act(async () => {
+      await new Promise((done) => setTimeout(done, 700));
+    });
+    expect(view().at.distanceTo(before)).toBeGreaterThan(100);
+    // Namen anderer Geräte verdecken die Figuren nicht
+    expect(screen.queryByRole("button", { name: /Switch/ })).toBeNull();
   });
 });

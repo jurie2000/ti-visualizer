@@ -1481,9 +1481,28 @@ Neu 2026-12-25. Die 3D-Ansicht zeigt dieselbe Topologie als Szene, die sich dreh
 | R-15 | Ein Haus ist geschlossen oder offen. Geschlossen zeigt es Außenwände mit Fenstern, eine Haustür und ein Dach, seine Stockwerke liegen dicht übereinander, Untergeschoss, Räume und Geräte sind nicht zu sehen. Offen fehlt das Dach, die Wände zur Kamera sinken, die übrigen verbinden die Stockwerke. Ein Klick auf Wand oder Dach wechselt, ebenso „Öffnen“ und „Schließen“ am gewählten Gebäude und „Häuser öffnen“ und „Häuser schließen“ für alle. Beim Start ist das erste Haus offen. Das Haus eines gewählten Geräts und die Häuser der laufenden Simulation sind immer offen. Der Zustand steht nicht in der Datei. |
 | R-16 | Die Häuser stehen auf einer Wiese mit eigenem Grundstück. Eine Straße entsteht von selbst: gerade, neben allen Häusern und Geräten, mit möglichst kurzen Wegen zu den Haustüren. Die Haustür liegt in der Wand, die zur Straße zeigt, nie am Treppenhaus. Nach dem Loslassen eines verschobenen oder gedrehten Hauses folgen Straße und Weg. Ohne Haus gibt es keine Straße. Im dunklen Farbschema ist Abend, die Fenster leuchten. |
 | R-17 | Zentrales Netz, Zugang zur TI, Fachdienste und Krankenkasse sind außerhalb der Häuser kleine Betriebsgebäude in der Farbe ihrer Kategorie: runder Bau für das zentrale Netz, Tor für TI-Gateway und VPN-Zugangsdienst, Bürobau für die übrigen. Dienste der TI, die nah beieinander stehen, teilen sich ein umrandetes Gelände. Internet und Krankenkasse stehen für sich. Jeder Dienst behält ein eigenes Gebäude, weil die Dienste verschiedene Betreiber haben. |
-| R-18 | Beim Abspielen einer Aktion wachsen Bäume, Büsche und blasse Nachbarhäuser um die Szene, danach verschwinden sie. Sie stehen nie auf Häusern, Geräten, Kabeln, Straße oder Wegen, vorn im Bild nur Büsche. „Kulisse beim Abspielen“ im Detailpanel ohne Auswahl schaltet sie aus. Bei reduzierter Bewegung stehen sie sofort da. Sie sind nicht wählbar und nicht in der Datei. |
+| R-18 | Beim Abspielen einer Aktion oder eines Szenarios wachsen Bäume, Büsche und blasse Nachbarhäuser um die Szene, danach verschwinden sie. Sie stehen nie auf Häusern, Geräten, Kabeln, Straße oder Wegen, vorn im Bild nur Büsche. „Kulisse beim Abspielen“ im Detailpanel ohne Auswahl schaltet sie aus. Bei reduzierter Bewegung stehen sie sofort da. Sie sind nicht wählbar und nicht in der Datei. |
+| R-19 | Beim Abspielen eines Szenarios (Abschnitt 19) zeigen Figuren, wer unterwegs ist: Rettungswagen, Patient im Bett oder zu Fuß, Personal an jedem Arbeitsplatz des Szenarios. Sie gehen über Straße, Weg, Haustür, Flur und Zimmertür, zwischen Stockwerken über den Steigschacht. Bleibt der Patient zurück und braucht die Aktion seine eGK, bringt eine Pflegekraft die Karte. Häuser mit Arbeitsplätzen des Szenarios sind geöffnet. Unterwegs folgt die Kamera der Strecke, bis jemand selbst dreht, und Namen anderer Geräte sind ausgeblendet. Bei reduzierter Bewegung stehen die Figuren sofort am Ziel. Sie sind nicht wählbar. |
 
 Auslegung (2026-12-25, Issues #472 bis #476): Fassaden, Gelände, Straße und Kulisse dienen der
 Orientierung. Sie sind keine Aussage über echte Gebäude oder Standorte der Dienste.
 
 Auslegung (2026-12-25, Issue #421): `quellen.md` enthält keine Vorgabe zur räumlichen Darstellung. Orientierung ist Issue #410.
+
+## 19. Szenarien (Issues #477 bis #479)
+
+Neu 2026-12-25. Ein Szenario verbindet Aktionen zu einer Geschichte.
+
+| ID | Regel |
+|---|---|
+| S-1 | Ein Szenario hat einen Namen und Kapitel. Ein Kapitel ist eine Ankunft (Rettungswagen oder zu Fuß), eine Aktion an einem Arbeitsplatz oder der Weg nach Hause, jeweils mit kurzem Text. Szenarien stehen in der Datei der Topologie, Änderungen lassen sich rückgängig machen. Höchstens 20 Szenarien mit je 30 Kapiteln. |
+| S-2 | Beim Abspielen folgt je Kapitel auf den Weg die Aktion im Player (Abschnitt 7). Danach beginnt das nächste Kapitel. Anhalten, zum nächsten Kapitel gehen, ein Kapitel direkt wählen und beenden ist jederzeit möglich. Alles läuft auch im Plan. |
+| S-3 | Vor jeder Aktion gelten die Voraussetzungen aus Abschnitt 6. Ist die Aktion nicht möglich, fehlt das Gerät oder kommt ein Schritt nicht weiter, hält das Szenario an und nennt den Grund. Passen mehrere Kartenterminals, gilt das erste. |
+| S-4 | Im Editor schlägt ein auf der Fläche oder in der Liste gewählter Arbeitsplatz seine Aktionen vor. Auch eine zurzeit nicht mögliche Aktion lässt sich aufnehmen, so lassen sich Störungen zeigen. Während einer Simulation ist der Editor gesperrt. |
+| S-5 | Szenarien gibt es nur im Modus Erweitert. In Einfach bleiben sie in der Datei. |
+
+Personen und Wege sind Erzählung und haben keinen Einfluss auf die Regeln. Die Karte weist darauf hin.
+
+Auslegung (2026-12-25, Issue #477): `quellen.md` enthält keinen Ablauf einer Notaufnahme. Das
+Szenario „Notaufnahme“ im Klinikum ist ein Beispiel. Belegt sind seine Aktionen, jede läuft mit
+ihren eigenen Regeln und Quellen.

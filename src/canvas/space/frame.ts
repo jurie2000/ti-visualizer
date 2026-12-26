@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GUIDE_MIN_WIDTH, useUi } from "../../store";
+import { cardOpen, GUIDE_MIN_WIDTH } from "../../store";
 
 /** Freie Fläche neben Begleitkarte (#363), nicht angeheftetem Detailpanel und den Leisten, `x` und `y` ihre Mitte neben der Bildmitte. */
 export function freeArea(canvas: HTMLElement) {
@@ -7,9 +7,7 @@ export function freeArea(canvas: HTMLElement) {
   const at = canvas.getBoundingClientRect();
   const find = (selector: string) =>
     document.querySelector<HTMLElement>(selector);
-  const card =
-    useUi.getState().guide?.view === "open" &&
-    window.innerWidth > GUIDE_MIN_WIDTH;
+  const card = cardOpen() && window.innerWidth > GUIDE_MIN_WIDTH;
   const left = card ? 384 : 0;
   const right =
     find('.tiv-side--right[data-open="true"]:not([data-pinned="true"]) > aside')

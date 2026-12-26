@@ -31,7 +31,7 @@ import {
 } from "../../engine/space";
 import { centreOf } from "../../engine/houses";
 import { printOf, wayOf } from "../../engine/street";
-import { containedNodes, containedZones } from "../../engine/zones";
+import { containedNodes, containedZones, holds } from "../../engine/zones";
 import type { Place, Point } from "../../schema";
 import {
   download,
@@ -41,8 +41,10 @@ import {
   simLocked,
   useShownTopology,
   useSim,
+  useScenario,
   useTopology,
   useUi,
+  wayShare,
 } from "../../store";
 import { Button } from "../../ui/Button";
 import { useToast } from "../../ui/Toast";
@@ -59,12 +61,16 @@ import { buildScenery } from "./scenery";
 import { buildShell } from "./shell";
 import { roadOf, siteOf } from "./site";
 import { SpacePacket } from "./SpacePacket";
+import { figureOf, staffOf } from "./figures";
+import { pathsOf, poseOf, walksOf } from "./story";
 import "./space.css";
 
 /** Blick beim Öffnen und bei „Übersicht“: schräg von vorn oben. */
 const VIEW = { around: 0.45, down: 0.95 };
 const FLY_MS = 450;
 const GROW_MS = 700;
+/** Räume, in denen Verwaltung statt Pflege sitzt. */
+const OFFICE = /verwaltung|anmeldung|empfang|patientenaufnahme/i;
 
 interface Stage {
   gl: THREE.WebGLRenderer;
@@ -240,6 +246,10 @@ export default function SpaceView({
     [stored, catalog, showZones],
   );
   const steps = useSim((s) => s.steps);
+  const run = useScenario((s) => s.run);
+  const onWay = run?.phase === "weg";
+  const goal = run?.chapters[run.at]?.node;
+  const story = run?.phase !== "ende" ? run?.chapters : undefined;
   // Von Hand geöffnete und geschlossene Häuser, anfangs ist das erste offen (R-15)
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const closedIds = site.houses
@@ -251,7 +261,9 @@ export default function SpaceView({
       return (
         ![...topology.zones, ...topology.nodes].some(
           (el) => isPicked(selection, el.id) && inside(el.id),
-        ) && !steps.some((s) => s.nodes.some(inside) || inside(s.anchor))
+        ) &&
+        !steps.some((s) => s.nodes.some(inside) || inside(s.anchor)) &&
+        !story?.some((c) => inside(c.node))
       );
     })
     .map((h) => h.id)
@@ -304,8 +316,11 @@ export default function SpaceView({
         showZones,
         (id) => site.facilities.get(id),
         site.services,
+      ).filter(
+        // Unterwegs zählt die Figur, die Namen der Geräte verdecken sie (R-19)
+        ({ id, kind }) => !onWay || kind !== "node" || id === goal,
       ),
-    [topology, catalog, at, seen, showZones, site],
+    [topology, catalog, at, seen, showZones, site, onWay, goal],
   );
   const routes = useMemo(
     () => cableRoutes(topology, catalog, at),
@@ -534,22 +549,15 @@ export default function SpaceView({
     [reduceMotion],
   );
 
-  /** Passt die Elemente ein, die `shown` nennt. */
-  const fit = useCallback(
+  /** Passt Kästen in die freie Fläche ein. */
+  const show = useCallback(
     (
-      shown: (id: string) => boolean,
+      boxes: THREE.Box3[],
       closest: number,
       view: { around?: number; down?: number } = {},
     ) => {
       const s = stage.current;
-      if (!s || !built.current) return;
-      const boxes = [
-        ...built.current.children,
-        ...(shell.current?.group.children ?? []),
-      ]
-        .filter((o) => shown(String(o.userData["id"])))
-        .map((o) => new THREE.Box3().setFromObject(o))
-        .filter((b) => !b.isEmpty());
+      if (!s) return;
       const free = freeArea(s.gl.domElement);
       if (boxes.length === 0 || free.w <= 0 || free.h <= 0) return;
       const { theta, phi } = new THREE.Spherical().setFromVector3(
@@ -576,6 +584,27 @@ export default function SpaceView({
       });
     },
     [fly],
+  );
+  /** Passt die Elemente ein, die `shown` nennt. */
+  const fit = useCallback(
+    (
+      shown: (id: string) => boolean,
+      closest: number,
+      view?: { around?: number; down?: number },
+    ) => {
+      show(
+        [
+          ...(built.current?.children ?? []),
+          ...(shell.current?.group.children ?? []),
+        ]
+          .filter((o) => shown(String(o.userData["id"])))
+          .map((o) => new THREE.Box3().setFromObject(o))
+          .filter((b) => !b.isEmpty()),
+        closest,
+        view,
+      );
+    },
+    [show],
   );
   /** Wer selbst dreht oder zoomt, behält die Kamera bis zur „Übersicht“ oder zum Ende der Simulation (R-9). */
   const steered = useRef(false);
@@ -735,7 +764,7 @@ export default function SpaceView({
 
   // Kulisse nur beim Abspielen: beim Planen soll nichts im Weg stehen (R-18)
   const { scenery } = useUi((s) => s.view);
-  const playing = locked && scenery;
+  const playing = (locked || !!story) && scenery;
   const grown = useRef(false);
   useEffect(() => {
     const s = stage.current;
@@ -871,6 +900,85 @@ export default function SpaceView({
     }
     // Nach dem Einpassen des Stockwerks, sonst gewänne dessen Flug
   }, [lit, hop, floor, ended, reduceMotion, fit, overview]);
+
+  // Figuren gehen den Weg des Kapitels, während der Aktion stehen sie am Ziel (R-19)
+  const chapterAt = run?.at;
+  const walks = useMemo(() => {
+    if (!story || chapterAt === undefined) return [];
+    const flat = spaceOf(topology.zones, 0);
+    const paths = pathsOf({
+      topology,
+      houses: site.houses,
+      at,
+      street,
+      wayOf: (house) => street && wayOf(house, flat, street),
+    });
+    const needsCard = (id: string) =>
+      JSON.stringify(
+        catalog.actions.find((a) => a.id === id)?.requires ?? "",
+      ).includes('"egk"');
+    return walksOf(story, chapterAt, paths, needsCard);
+  }, [story, chapterAt, topology, site, at, street, catalog]);
+  const going = run?.since !== undefined;
+  useEffect(() => {
+    const s = stage.current;
+    if (!s || !story) return;
+    const group = new THREE.Group();
+    const actors = walks.map((way) => ({ way, figure: figureOf(way.who) }));
+    group.add(...actors.map((a) => a.figure.group));
+    const places = [...new Set(story.flatMap((c) => c.node ?? []))];
+    places.forEach((node, i) => {
+      const pc = centreOf(node, topology, NODE_SIZE);
+      if (!pc) return;
+      const { x, y, up } = at({ x: pc.x + 6, y: pc.y + 72 });
+      const room = topology.zones.find(
+        (z) => z.kind === "raum" && holds(z.area, pc),
+      );
+      const staff = staffOf(OFFICE.test(room?.label ?? ""), i).group;
+      staff.position.set(x, up, y);
+      staff.rotation.y = 1.2;
+      group.add(staff);
+    });
+    s.scene.add(group);
+    // Die Kamera zeigt immer die Strecke, auf der gerade jemand geht
+    const main = walks.find((w) => w.to > w.from && w.who !== "wagen");
+    let shown: number | undefined;
+    const follow = (leg: number) => {
+      if (leg === shown || reduceMotion || steered.current) return;
+      shown = leg;
+      followed.current = true;
+      const points = (main?.legs[leg] ?? []).map(
+        (p) => new THREE.Vector3(p.x, p.up, p.y),
+      );
+      show([new THREE.Box3().setFromPoints(points).expandByScalar(90)], 1300);
+    };
+    let moving = 0;
+    const move = () => {
+      const { run } = useScenario.getState();
+      const share = run && !reduceMotion ? wayShare(run) : 1;
+      // Vor der Trage kommt der Wagen, die Kamera wartet schon an der Straße
+      if (main && onWay) follow(poseOf(main, share)?.leg ?? 0);
+      for (const { way, figure } of actors) {
+        const pose = poseOf(way, share);
+        figure.group.visible = !!pose;
+        if (!pose) continue;
+        figure.group.position.set(pose.x, pose.up, pose.y);
+        figure.group.rotation.y = pose.turn;
+        figure.group.scale.setScalar(Math.max(pose.size, 0.001));
+        figure.walk(pose.moving ? performance.now() : undefined);
+      }
+      s.draw();
+      if (share < 1 && run?.since !== undefined)
+        moving = requestAnimationFrame(move);
+    };
+    move();
+    return () => {
+      cancelAnimationFrame(moving);
+      s.scene.remove(group);
+      dispose(group);
+      s.draw();
+    };
+  }, [story, walks, topology, at, onWay, going, reduceMotion, show]);
 
   const turnBy = (angleBy: number) => {
     steered.current = true;

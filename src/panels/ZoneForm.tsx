@@ -12,7 +12,7 @@ import {
 } from "../store";
 
 /** Eingabe, die erst bei Verlassen oder Enter übernommen wird (ein Rückgängig-Schritt je Änderung). */
-function Field({
+export function Field({
   id,
   label,
   stored,

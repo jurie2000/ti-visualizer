@@ -162,4 +162,26 @@ test.describe("space", { tag: "@space" }, () => {
       .poll(async () => Math.abs((await spot()).x - from.x))
       .toBeLessThan(2);
   });
+
+  test("[R-19, S-2] spielt das Szenario „Notaufnahme“ bis zur ersten Aktion (#477, #478)", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("#/presets");
+    await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
+    await page.getByRole("button", { name: "Szenario", exact: true }).click();
+    const card = page.getByRole("region", { name: "Szenario" });
+    await card.getByRole("button", { name: "Abspielen" }).click();
+    await expect(card).toContainText("Kapitel 1 von 8");
+    await card.getByRole("button", { name: "Nächstes" }).click();
+    const player = page.getByRole("group", { name: /^Simulation/ });
+    await expect(player).toContainText("Notfalldaten lesen", {
+      timeout: 15_000,
+    });
+    await card.getByRole("button", { name: "Beenden" }).click();
+    await expect(player).toBeHidden();
+    expect(errors).toEqual([]);
+  });
 });

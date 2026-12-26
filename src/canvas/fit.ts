@@ -6,6 +6,7 @@ import {
 } from "@xyflow/react";
 import { useCallback } from "react";
 import {
+  cardOpen,
   GUIDE_MIN_WIDTH,
   shownTopology,
   simLocked,
@@ -24,7 +25,7 @@ const FIT_PADDING = "4.5454%";
 
 /** Rand beim Einpassen; die offene Begleitkarte bleibt links frei, sonst liegt sie auf den Geräten ihrer Aufgaben (#363). */
 export const fitPadding = (): NonNullable<FitViewOptions["padding"]> =>
-  useUi.getState().guide?.view === "open" && window.innerWidth > GUIDE_MIN_WIDTH
+  cardOpen() && window.innerWidth > GUIDE_MIN_WIDTH
     ? {
         x: FIT_PADDING,
         y: FIT_PADDING,

@@ -1,5 +1,12 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { Compass, Eye, Info, Network, ShieldCheck } from "lucide-react";
+import {
+  Clapperboard,
+  Compass,
+  Eye,
+  Info,
+  Network,
+  ShieldCheck,
+} from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas } from "../canvas/Canvas";
 import { AutosaveDialog } from "../dialogs/AutosaveDialog";
@@ -18,6 +25,7 @@ import {
   initAutosave,
   simLocked,
   useOpen,
+  useScenario,
   useSettings,
   useSim,
   useUi,
@@ -48,6 +56,7 @@ export function App() {
   const library = hash === PRESETS_HASH;
   const [started, setStarted] = useState(false);
   const tutorial = useUi((s) => s.tutorial);
+  const advanced = useSettings((x) => x.mode === "advanced");
   const guide = useUi((s) => s.guide !== undefined);
   const selection = useUi((s) => s.selection);
   const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
@@ -250,6 +259,18 @@ export function App() {
                         useUi.getState().openDialog("security");
                       },
                     },
+                    ...(advanced
+                      ? [
+                          {
+                            label: "Szenario",
+                            icon: Clapperboard,
+                            keepClosed: true,
+                            onClick: () => {
+                              useScenario.getState().setOpen(true);
+                            },
+                          },
+                        ]
+                      : []),
                     ...(guide
                       ? [
                           {

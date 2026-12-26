@@ -789,6 +789,45 @@ describe("Eingabeprüfung an der Vertrauensgrenze", () => {
     expect(r.findings.map((f) => f.code)).toEqual(["ungueltig"]);
   });
 
+  it("[S-1] Szenarien: ungültige und doppelte fallen weg, Texte sind bereinigt", () => {
+    const chapter = { id: "k", kind: "zufuss", text: "Sie\u202E kommt" };
+    const s = { id: "s", name: "Sprech\u200Bstunde", chapters: [chapter] };
+    const r = ok(
+      file({
+        ...base(),
+        scenarios: [
+          s,
+          s,
+          { id: "a", name: "A", chapters: [chapter, chapter] },
+          { id: "b", name: "B", chapters: [{ id: "x", kind: "aktion" }] },
+        ],
+      }),
+    );
+    expect(r.topology.scenarios).toEqual([
+      {
+        id: "s",
+        name: "Sprechstunde",
+        chapters: [{ ...chapter, text: "Sie kommt" }],
+      },
+    ]);
+    expect(r.findings.map((f) => f.code)).toEqual([
+      "doppelteId",
+      "ungueltig",
+      "ungueltig",
+      "zeichen",
+    ]);
+    const many = Array.from({ length: 21 }, (_, i) => ({
+      ...s,
+      id: String(i),
+    }));
+    expect(
+      parse(JSON.stringify(file({ ...base(), scenarios: many })), catalog),
+    ).toMatchObject({
+      ok: false,
+      reason: "Die Datei hat mehr als 20 Szenarien.",
+    });
+  });
+
   it("zufälliger Text wirft nie (Fuzz)", async () => {
     await fc.assert(
       fc.property(fc.oneof(fc.string(), fc.json()), (text) => {

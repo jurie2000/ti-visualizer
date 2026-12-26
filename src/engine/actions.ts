@@ -188,10 +188,13 @@ function unmet(ctx: Ctx, e: Expr): string | undefined {
       : [...new Set(branches.map((b) => b.reason))].join(" Oder: ");
   }
   if ("card" in e) return needCard(ctx, e);
-  if ("present" in e)
-    return ofType(ctx, e.present).length > 0 // Vereinfachung, Regelwerk 6.1 „Gerät vorhanden“
-      ? undefined
-      : `${typeName(ctx.catalog, e.present)} fehlt in der Topologie.`;
+  if ("present" in e) {
+    // Vereinfachung, Regelwerk 6.1 „Gerät vorhanden“
+    const ids = ofType(ctx, e.present);
+    if (ctx.topology.nodes.some((n) => ids.includes(n.id) && !n.fault))
+      return undefined;
+    return `${typeName(ctx.catalog, e.present)} ${ids.length > 0 ? "ist ausgefallen" : "fehlt in der Topologie"}.`;
+  }
   if ("service" in e) {
     const name = typeName(ctx.catalog, e.service);
     const targets = ofType(ctx, e.service);

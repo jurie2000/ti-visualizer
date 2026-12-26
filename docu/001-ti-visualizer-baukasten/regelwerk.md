@@ -719,7 +719,7 @@ Status: Vereinfachung.
 | **HSM-B** | Ein gültiges HSM-B (K-3) steckt in einem TI-Gateway, ist einer Software des Auslösers zugeordnet (K-10), und das Gateway ist als Zugang erreichbar (6.0, nicht ausgefallen) | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
 | **Prüfungsnachweis** | VSDM-Prüfung mit eGK und SMC-B über die TI ist möglich, der VSDM-Fachdienst ist erreichbar | gemSysL_VSDM, FP eHealth-CardLink |
 | **KIM-Nachricht** | Auf dem KIM-Fachdienst liegt eine Nachricht, deren Absender keine Software des Auslösers ist. Stand in der Topologie: `tokens.kim` (Absender-IDs, je Absender höchstens eine Nachricht) | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE (plausibel) |
-| **Gerät vorhanden** | Ein Gerät des Typs existiert in der Topologie, ohne Prüfung auf Verbindung oder Zugang (Vereinfachung; betrifft Aktionen mit KIM-Clientmodul, CardLink und Primärsystem am mobilen KT) | Arch |
+| **Gerät vorhanden** | Ein Gerät des Typs existiert in der Topologie und ist nicht ausgefallen, ohne Prüfung auf Verbindung oder Zugang (Vereinfachung; betrifft Aktionen mit KIM-Clientmodul, CardLink, Krankenkasse und Primärsystem am mobilen KT) | Arch |
 | **ZETA-Token** | Ein Access Token wurde am `simDate` ausgestellt. Er gilt bis Tagesende von `simDate` und ist nach dem Tageswechsel nicht mehr erfüllt. Stand in der Topologie: `tokens.zeta` (Ausstellungstag) | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (Vereinfachung: gemSpec_VSDM_2 A_26746 nennt für VSDM 2.0 standardmäßig 5 Minuten, gemSpec_ZETA A_28527 keine feste Dauer) |
 | **PoPP-Token** | Für eine eGK im Terminal des Zugangs oder im Auslöser wurde ein PoPP-Token ausgestellt (Vereinfachung: irgendeine dieser eGK genügt). Er gilt für den Behandlungsfall dieser eGK und hängt an ihrer `id`. Stand in der Topologie: `tokens.popp` (eGK-IDs), eine eGK ohne `id` trägt erst nach der Ausstellung einen Token (Auslegung TI-2.0-Aktionen, 6.2) | gemSpec_PoPP_Service, gemSpec_VSDM_2 (plausibel) |
 | **Befugnis (ePA)** | Prüfungsnachweis oder PoPP-Token. Dauer: 90 Tage in Praxis und Krankenhaus, 3 Tage in der Apotheke | gemSpec_Aktensystem_ePAfueralle, gematik ePA für alle Praxen, gematik ePA für alle Apotheken (bestätigt, A_23941-01) |
@@ -770,6 +770,11 @@ Alternativen, damit klar ist, was fehlt. Bekannte Grenze bei mehreren
 Zugängen: der Weg zum Dienst ist nicht an den Zugang der Karte gebunden
 (Issue #60).
 
+**Auslegung (2026-12-26, #496):** Eine Aktion ist gesperrt, solange ein
+Gerät fehlt oder ausgefallen ist, das ihr Ablauf braucht. „Gerät vorhanden“
+verlangt deshalb ein Gerät ohne Störung. Die Verbindung bleibt nach (a)
+ungeprüft.
+
 \* Im Modus Einfach gilt das KIM-Clientmodul als Teil des Primärsystems,
 der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 
@@ -778,10 +783,10 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 | Aktion | Voraussetzungen | Ablauf | Quelle |
 |---|---|---|---|
 | eRezept ausstellen | Zugang, TI, HBA (QES), SMC-B, IDP, E-Rezept | `erezept` | gemILF_PS_eRp, gemSpec_FD_eRp, KH (HBA für QES) |
-| eAU ausstellen und per KIM senden | Zugang, TI, HBA (QES), SMC-B, KIM-Clientmodul\*, KIM | `eau` | PM eAU, gemSpec_CM_KOMLE |
-| eArztbrief per KIM senden | Zugang, TI, HBA (QES), SMC-B, KIM-Clientmodul\*, KIM | `kim` | gemSpec_CM_KOMLE, KIM-DK |
-| KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM. Legt die Nachricht ab (6.1 „KIM-Nachricht“) | `kim` | gemSpec_CM_KOMLE, gemF_TI-Gateway |
-| KIM-Nachricht abholen | wie Senden, dazu KIM-Nachricht eines anderen Absenders. Löscht sie auf dem Fachdienst | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
+| eAU ausstellen und per KIM senden | Zugang, TI, HBA (QES), SMC-B, KIM-Clientmodul\*, KIM, VZD, Krankenkasse | `eau` | PM eAU, gemSpec_CM_KOMLE |
+| eArztbrief per KIM senden | Zugang, TI, HBA (QES), SMC-B, KIM-Clientmodul\*, KIM, VZD | `kim` | gemSpec_CM_KOMLE, KIM-DK |
+| KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM, VZD. Legt die Nachricht ab (6.1 „KIM-Nachricht“) | `kim` | gemSpec_CM_KOMLE, gemF_TI-Gateway |
+| KIM-Nachricht abholen | wie Senden, aber ohne VZD, dazu KIM-Nachricht eines anderen Absenders. Löscht sie auf dem Fachdienst | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 | eAU-Kopie in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemILF_PS_ePA (Kap. 6.1.6), KBV (nur auf Wunsch) |
 | Befund in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemILF_PS_ePA |
 | ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA |
@@ -872,8 +877,8 @@ Wirklichkeit ein abgerufenes Rezept voraus, das Modell merkt sich das nicht
 | Aktion | Voraussetzungen | Ablauf | Quelle |
 |---|---|---|---|
 | Dokument in die ePA hochladen / einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gematik Pflege-FAQ, gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA |
-| KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM | `kim` | gematik Pflege-FAQ, gemSpec_CM_KOMLE |
-| KIM-Nachricht abholen | wie Senden, dazu KIM-Nachricht eines anderen Absenders | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
+| KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM, VZD | `kim` | gematik Pflege-FAQ, gemSpec_CM_KOMLE |
+| KIM-Nachricht abholen | wie Senden, aber ohne VZD, dazu KIM-Nachricht eines anderen Absenders | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 | ZETA-Anmeldung (HSM-B) | wie in 6.2 | `zetaHsmb` | gemSpec_ZETA (Kap. 5.12.2.5), gemSpec_PoPP_Service (AF_10402) |
 | PoPP-Token beantragen (eGK) | wie in 6.2 | `popp` | gemSpec_PoPP_Service (plausibel) |
 | ePA-Zugriff über TI-Gateway (PoPP) | wie in 6.2 | `epaGateway` | gemSpec_Aktensystem_ePAfueralle (A_23941-01), gemILF_PS_ePA (plausibel) |

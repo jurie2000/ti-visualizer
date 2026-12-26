@@ -40,7 +40,9 @@
         { "card": "hba", "unlocked": true },
         { "card": "smcb", "unlocked": true },
         { "present": "kimcm" },
-        { "service": "kim" }
+        { "service": "kim" },
+        { "service": "vzd" },
+        { "present": "kk" }
       ]
     },
     "flow": "eau",
@@ -66,7 +68,8 @@
         { "card": "hba", "unlocked": true },
         { "card": "smcb", "unlocked": true },
         { "present": "kimcm" },
-        { "service": "kim" }
+        { "service": "kim" },
+        { "service": "vzd" }
       ]
     },
     "flow": "kim",
@@ -91,7 +94,8 @@
         { "need": "ti" },
         { "any": [{ "card": "smcb", "unlocked": true }, { "need": "hsmb" }] },
         { "present": "kimcm" },
-        { "service": "kim" }
+        { "service": "kim" },
+        { "service": "vzd" }
       ]
     },
     "flow": "kim",

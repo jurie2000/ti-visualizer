@@ -193,3 +193,28 @@ describe("KIM-Nachricht senden und abholen (#256)", () => {
     expect(suche?.nodes).toContain("gateway-1");
   });
 });
+
+describe("KIM-Aktionen sind bis zur letzten Voraussetzung gesperrt (#496)", () => {
+  const praxis = catalog.presets.find((p) => p.id === "praxis")
+    ?.topology as Topology;
+  const ohneTyp = (type: string) =>
+    without(
+      praxis,
+      ...praxis.nodes.filter((n) => n.type === type).map((n) => n.id),
+    );
+
+  it.each([
+    ["kim-senden", "vzd", /^Verzeichnisdienst .* fehlt in der Topologie/],
+    ["earztbrief-kim", "vzd", /^Verzeichnisdienst .* fehlt in der Topologie/],
+    ["eau-senden", "vzd", /^Verzeichnisdienst .* fehlt in der Topologie/],
+    ["eau-senden", "kk", /^Krankenkasse .* fehlt in der Topologie/],
+    ["kim-senden", "zentral", /^Verzeichnisdienst .* nicht erreichbar/],
+    ["earztbrief-kim", "zentral", /^Verzeichnisdienst .* nicht erreichbar/],
+    ["eau-senden", "zentral", /^Verzeichnisdienst .* nicht erreichbar/],
+  ])("%s ohne %s", (id, type, grund) => {
+    expect(run(praxis, "pc1", id).enabled).toBe(true);
+    const gesperrt = run(ohneTyp(type), "pc1", id);
+    expect(gesperrt.enabled).toBe(false);
+    expect(gesperrt.disabledReason).toMatch(grund);
+  });
+});

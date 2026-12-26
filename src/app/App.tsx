@@ -1,5 +1,7 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import {
+  ArrowLeft,
+  BookOpen,
   Clapperboard,
   Compass,
   Eye,
@@ -195,12 +197,17 @@ export function App() {
               <SaveControls />
             </span>
             {started && <ModeSwitch />}
-            <a
-              className="tiv-btn tiv-btn--ghost"
-              href={lexicon ? "#/" : LEXICON_HASH}
-            >
-              {lexicon ? "Baukasten" : "Lexikon"}
-            </a>
+            {lexicon ? (
+              <a className="tiv-btn tiv-btn--primary" href="#/">
+                <ArrowLeft size={16} aria-hidden="true" />
+                {started ? "Zurück zum Canvas" : "Zurück zur Startansicht"}
+              </a>
+            ) : (
+              <a className="tiv-btn tiv-btn--ghost" href={LEXICON_HASH}>
+                <BookOpen size={16} aria-hidden="true" />
+                Lexikon
+              </a>
+            )}
             <ThemeToggle />
           </div>
         </header>

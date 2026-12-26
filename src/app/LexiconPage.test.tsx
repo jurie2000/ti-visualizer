@@ -35,10 +35,9 @@ describe("Lexikon-Seite (#188)", () => {
     const page = heading.closest("main");
     expect(page).toHaveFocus();
     expect(screen.queryByRole("link", { name: "Lexikon" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Baukasten" })).toHaveAttribute(
-      "href",
-      "#/",
-    );
+    expect(
+      screen.getByRole("link", { name: "Zurück zur Startansicht" }),
+    ).toHaveAttribute("href", "#/");
     expect(
       screen.getByRole("heading", { level: 3, name: "Konnektor" }),
     ).toBeVisible();
@@ -105,7 +104,7 @@ describe("Lexikon-Seite (#188)", () => {
     );
   });
 
-  it("der Link „Baukasten“ blendet die Seite wieder aus und heißt wieder „Lexikon“", async () => {
+  it("der Link „Zurück“ blendet die Seite wieder aus und heißt wieder „Lexikon“", async () => {
     await open();
     go("");
     await screen.findByRole("heading", { name: /Womit/ });

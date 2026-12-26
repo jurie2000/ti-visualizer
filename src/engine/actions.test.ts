@@ -1236,3 +1236,18 @@ describe("Aktive Aktionen scheitern nicht im Ablauf (#496, #500)", () => {
     });
   });
 });
+
+describe("[#508] eGK am CardLink", () => {
+  it.each([
+    ["erezept-cardlink-einloesen", "avs"],
+    ["cardlink-vsdm-pruefen", "cardlink"],
+  ])("%s: nur die eGK am CardLink zählt", (id, trigger) => {
+    const nurCardlink = drop(full(), "kt", "egk");
+    expect(state(nurCardlink, trigger, id)).toMatchObject({ enabled: true });
+    const nurTerminal = drop(full(), "cardlink", "egk");
+    expect(state(nurTerminal, trigger, id)).toMatchObject({
+      enabled: false,
+      disabledReason: "Keine eGK am CardLink.",
+    });
+  });
+});

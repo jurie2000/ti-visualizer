@@ -714,7 +714,7 @@ Status: Vereinfachung.
 |---|---|---|
 | **Zugang** | Ein Zugang ist vom Auslöser aus nach 6.0 erreichbar und nicht ausgefallen | Arch |
 | **TI** | Der Zugang hat einen Weg zum VPN-Zugangsdienst (direkt oder über Router und Internet). Beim TI-Gateway entfällt die Bedingung (Issue #241) | Arch |
-| **Karte X** | Karte steckt in einem Terminal dieses Zugangs, ist zum `simDate` gültig (K-3) und, bei HBA/SMC-B, freigeschaltet (K-4). Eine per NFC gelesene eGK steckt im Auslöser selbst und braucht keinen Zugang. Für den PoPP-Token zählt auch die eGK im Standardkartenleser am Auslöser (K-13) | gemSpec_KT, gemILF_PS |
+| **Karte X** | Karte steckt in einem Terminal dieses Zugangs, ist zum `simDate` gültig (K-3) und, bei HBA/SMC-B, freigeschaltet (K-4). Eine per NFC gelesene eGK steckt im Auslöser selbst und braucht keinen Zugang. Bei den beiden CardLink-Aktionen (6.3, 6.5) zählt nur die eGK am CardLink (Auslegung #508). Für den PoPP-Token zählt auch die eGK im Standardkartenleser am Auslöser (K-13) | gemSpec_KT, gemILF_PS |
 | **Dienst X** | Dienst X ist über einen TI-Pfad erreichbar | Arch |
 | **HSM-B** | Ein gültiges HSM-B (K-3) steckt in einem TI-Gateway, ist einer Software des Auslösers zugeordnet (K-10), und das Gateway ist als Zugang erreichbar (6.0, nicht ausgefallen) | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
 | **Prüfungsnachweis** | VSDM-Prüfung mit eGK und SMC-B über die TI ist möglich, der VSDM-Fachdienst ist erreichbar | gemSysL_VSDM, FP eHealth-CardLink |
@@ -769,6 +769,11 @@ Zugängen gilt die Aktion, wenn sie an einem von ihnen erfüllt ist.
 Alternativen, damit klar ist, was fehlt. Bekannte Grenze bei mehreren
 Zugängen: der Weg zum Dienst ist nicht an den Zugang der Karte gebunden
 (Issue #60).
+
+**Auslegung (2026-12-26, #508):** Bei CardLink liest die versicherte Person
+ihre eGK am eigenen Smartphone ein (gemSpec_eHealth-CardLink Kap. 2.1). Eine
+eGK in einem Kartenterminal der Apotheke erfüllt „eGK per NFC“ deshalb nicht.
+Ohne eGK am CardLink lautet der Grund „Keine eGK am CardLink.“
 
 **Auslegung (2026-12-26, #496):** Eine Aktion ist gesperrt, solange ein
 Gerät fehlt oder ausgefallen ist, das ihr Ablauf braucht. „Gerät vorhanden“
@@ -1341,7 +1346,7 @@ Grundlage ist das Mockup, Abweichungen sind markiert.
 | Preset | Name im Mockup | Geräte | Karten | Abweichung vom Mockup |
 |---|---|---|---|---|
 | Arztpraxis | Arztpraxis Dr. Behrens | 1 PC mit 1 PVS (AP-1), 2 eHealth-KT (beide AP-1), 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 TI-Messenger-Client, 1 KIM-Clientmodul. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse | KT 1: SMC-B, **HBA**. KT 2: eGK. Beide am Arbeitsplatz des PC | HBA ergänzt (sonst kein eRezept). Router ergänzt (Weg ins Internet, P-33). TI-Messenger-Client ergänzt und direkt am TI-Messenger-FD statt am VPN. KIM-Clientmodul, Zentrales Netz mit VZD und Krankenkasse ergänzt, damit KIM und eAU laufen (#359) |
-| Apotheke | Apotheke am Markt | 1 PC mit 1 AVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 CardLink. Dienste: **VSDM**, E-Rezept, **ePA**, IDP | KT: SMC-B, eGK | VSDM ergänzt (Prüfungsnachweis), ePA ergänzt (Medikationsliste), Router und CardLink ergänzt |
+| Apotheke | Apotheke am Markt | 1 PC mit 1 AVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 Konnektor, 1 VPN-Zugangsdienst, 1 CardLink. Dienste: **VSDM**, E-Rezept, **ePA**, IDP | KT: SMC-B, eGK. CardLink: eGK | VSDM ergänzt (Prüfungsnachweis), ePA ergänzt (Medikationsliste), Router und CardLink ergänzt |
 | Krankenhaus | Kreiskrankenhaus Nord mit TI-Gateway | 1 Server mit 1 KIS, 2 Arbeitsplatz-PCs (AP-1, AP-2), 2 eHealth-KT (je ein Arbeitsplatz), 2 Switches, **1 Router**, 1 TI-Gateway, 1 TI-Messenger-Client, 1 KIM-Clientmodul. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Drei Stockwerke: UG (Serverraum, Netzwerkraum), EG (Notaufnahme, Etagenverteiler), 1. OG (Dienstzimmer, Verwaltung) | KT 1: eGK, SMC-B, HBA. KT 2: HBA, eGK, SMC-B | ein Router statt zwei (V-20). TI-Gateway am Router (LAN) ohne VPN-Zugangsdienst, direkt an den Diensten (#241). TI-Messenger-Client ergänzt. Zeigt das TI-Gateway statt Konnektor (X-1). Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213). KIM-Clientmodul, Zentrales Netz mit VZD und Krankenkasse ergänzt, damit KIM und eAU laufen (#359). Aufteilung in Stockwerke und Räume angenommen (#389) |
 | Klinikum | Klinikum St. Anna | 3 Server (je einer für KIS, RIS und LIS), 6 Arbeitsplatz-PCs, 1 Visite-Tablet (AP-1 bis AP-7), 7 eHealth-KT (eines je Arbeitsplatz), 6 Switches, 1 Access Point, 1 Router, 1 TI-Gateway, 1 TI-Messenger-Client, 1 KIM-Clientmodul. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Vier Stockwerke: UG (Serverraum, Netzwerkraum), EG (Notaufnahme, Patientenaufnahme, Verwaltung), 1. OG (Radiologie, Labor), 2. OG (Station Innere mit Dienstzimmer, Patientenzimmer, Etagenverteiler) | je KT eGK, HBA, SMC-B | Das TI-Gateway hängt per LAN am Router und direkt an den Diensten, ohne VPN-Zugangsdienst (#241). TI-Messenger-Client ergänzt. Je Arbeitsplatz ein KT ergänzt (4 neue) und Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213). KIM-Clientmodul, Zentrales Netz mit VZD und Krankenkasse ergänzt, damit KIM und eAU laufen (#359) |
 | Pflege mobil | Ambulante Pflege, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 Pflege-Software, 1 KIM-Clientmodul, Internet, 1 TI-Gateway (nur WAN, HSM-B für die Pflege-Software), KIM, ePA und IDP (am TI-Gateway), Zentrales Netz mit VZD, ZETA Guard, PoPP-Service. Vier Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#362). Ohne Token, `simDate` 2026-11-01 |

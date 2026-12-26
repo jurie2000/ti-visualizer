@@ -598,6 +598,56 @@
 .tiv-lex__detail--action {
   flex: 2.6 1 440px;
 }
+.tiv-lex__example {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tiv-lex__diagram {
+  width: 100%;
+  font-family: var(--lex-body);
+}
+.tiv-lex__diagram text {
+  fill: var(--lex-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.tiv-lex__diagram [data-group] rect {
+  fill: var(--lex-bg);
+}
+.tiv-lex__diagram [data-group="ti"] rect {
+  fill: var(--lex-chip-bg);
+}
+.tiv-lex__diagram [data-group] text {
+  fill: var(--lex-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.tiv-lex__wire path {
+  fill: none;
+  stroke: var(--lex-green);
+  stroke-width: 2;
+}
+.tiv-lex__wire circle {
+  fill: var(--lex-green);
+}
+.tiv-lex__diagram .tiv-lex__wire text {
+  fill: var(--lex-card);
+  font-size: 11px;
+  text-anchor: middle;
+}
+.tiv-lex__device rect {
+  fill: var(--lex-card);
+  stroke: var(--lex-line);
+}
+.tiv-lex__device .tiv-lex__devicedot {
+  stroke: none;
+}
+.tiv-lex__diagram .tiv-lex__devicesub {
+  fill: var(--lex-text2);
+  font-size: 11px;
+  font-weight: 400;
+}
 .tiv-lex__needs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

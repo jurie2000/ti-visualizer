@@ -2,6 +2,7 @@ import { Fragment, useState, type ReactNode } from "react";
 import { describeEdge } from "../canvas/edgeKind";
 import { exampleTopology, exampleTypes } from "../engine/examples";
 import type { Catalog } from "../schema";
+import { ExampleDiagram } from "./ExampleDiagram";
 import { ACTION_HASH, LEXICON_HASH } from "./lexiconHash";
 import { requirementsOf, type Option } from "./requirements";
 
@@ -18,11 +19,13 @@ export function LexiconActions({
   entry,
   query,
   tabs,
+  dotOf,
 }: {
   catalog: Catalog;
   entry: string;
   query: string;
   tabs: ReactNode;
+  dotOf: (category: string) => string;
 }) {
   const [cat, setCat] = useState<string>();
   const needle = query.trim().toLowerCase();
@@ -106,6 +109,14 @@ export function LexiconActions({
                 </span>
                 <h3>{sel.name}</h3>
                 <p>Das brauchst du auf dem Canvas, damit die Aktion startet.</p>
+              </div>
+              <div className="tiv-lex__example">
+                <h4>Beispielaufbau</h4>
+                <ExampleDiagram
+                  example={example}
+                  catalog={catalog}
+                  dotOf={dotOf}
+                />
               </div>
               <Needs catalog={catalog} action={sel} example={example} />
               <div className="tiv-lex__sources">

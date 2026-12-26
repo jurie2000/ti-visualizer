@@ -56,6 +56,7 @@ export function LexiconPage({ entry }: { entry?: string }) {
   const sel = byId(entry ?? "") ?? byId(DEFAULT_ENTRY) ?? entries[0];
   const [section, action = ""] = (entry ?? "").split("/");
   const showActions = section === "aktion";
+  const dotOf = (id: string) => DOT[id] ?? "var(--lex-muted)";
   const tabs = (
     <div className="tiv-lex__tabs">
       <a href={LEXICON_HASH} aria-current={showActions ? undefined : "page"}>
@@ -135,6 +136,7 @@ export function LexiconPage({ entry }: { entry?: string }) {
           entry={action}
           query={q}
           tabs={tabs}
+          dotOf={dotOf}
         />
       ) : (
         <div className="tiv-lex__layout">

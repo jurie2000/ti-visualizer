@@ -567,3 +567,81 @@
   --lex-fault-title: #f3b895;
   --lex-fault-text: #f0d2c0;
 }
+
+/* Aktionen (#502) */
+.tiv-lex__tabs {
+  display: flex;
+  margin-bottom: 18px;
+  padding: 4px;
+  border: 1px solid var(--lex-line);
+  border-radius: 16px;
+  background: var(--lex-card);
+}
+.tiv-lex .tiv-lex__tabs a {
+  flex: 1;
+  padding: 9px 4px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  color: var(--lex-text2);
+}
+.tiv-lex .tiv-lex__tabs a[aria-current] {
+  background: var(--lex-nav-on);
+  color: var(--lex-card);
+  font-weight: 600;
+}
+.tiv-lex__list--actions {
+  flex: 1 1 260px;
+}
+.tiv-lex__detail--action {
+  flex: 2.6 1 440px;
+}
+.tiv-lex__needs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px 28px;
+}
+.tiv-lex__needs ul,
+.tiv-lex__needs ol {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: wire;
+}
+.tiv-lex__needs li {
+  padding: 9px 0;
+  border-top: 1px solid var(--lex-line2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.tiv-lex__needs li:first-child {
+  border-top: 0;
+}
+.tiv-lex__needs ol li {
+  display: flex;
+  gap: 10px;
+  counter-increment: wire;
+}
+.tiv-lex__needs ol li::before {
+  content: counter(wire);
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--lex-green);
+  color: var(--lex-card);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+.tiv-lex__needs a {
+  font-weight: 600;
+}
+.tiv-lex__needs small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--lex-muted);
+}

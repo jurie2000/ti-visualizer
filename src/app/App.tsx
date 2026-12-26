@@ -46,7 +46,8 @@ import {
 import { Button } from "../ui/Button";
 import { ToastProvider } from "../ui/Toast";
 import { EditShortcuts } from "./EditShortcuts";
-import { LEXICON_HASH, LexiconPage } from "./LexiconPage";
+import { LexiconPage } from "./LexiconPage";
+import { LEXICON_HASH } from "./lexiconHash";
 import { PRESETS_HASH, PresetLibrary } from "./PresetLibrary";
 import { ModeSwitch } from "./ModeSwitch";
 import { SidePanel } from "./SidePanel";

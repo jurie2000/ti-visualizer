@@ -1103,7 +1103,7 @@ describe("TI-Gateway ohne VPN-Zugangsdienst (#241)", () => {
   });
 });
 
-describe("Aktive Aktionen scheitern nicht im Ablauf (#496)", () => {
+describe("Aktive Aktionen scheitern nicht im Ablauf (#496, #500)", () => {
   // Zweite Praxis am TI-Gateway mit HSM-B, für die Aktionen ohne Terminal
   const amGateway = (): Topology => {
     const t = without(ohneZugang(full()), "vpn");
@@ -1130,10 +1130,15 @@ describe("Aktive Aktionen scheitern nicht im Ablauf (#496)", () => {
       edges: [...t.edges, ...["rt", "net", "zn", "cardlink"].map(kante)],
     };
   };
+  // Nur die eine Aktion auswerten: Der Test läuft sonst in der CI über eine Minute.
+  const nur = (id: string) => ({
+    ...catalog,
+    actions: catalog.actions.filter((a) => a.id === id),
+  });
+  const aktiv = (n: Node, t: Topology, id: string) =>
+    availableActions(n, t, nur(id)).some((a) => a.enabled);
   const ausloeser = (t: Topology, id: string) =>
-    t.nodes.find((n) =>
-      availableActions(n, t, catalog).some((a) => a.id === id && a.enabled),
-    )?.id;
+    t.nodes.find((n) => aktiv(n, t, id))?.id;
   const mitTokens = (start: Topology): Topology =>
     [
       "zeta-anmelden",
@@ -1147,36 +1152,87 @@ describe("Aktive Aktionen scheitern nicht im Ablauf (#496)", () => {
       },
       { ...start, tokens: { kim: ["kis"] } },
     );
-  const szenen = [full(), amGateway()].map(mitTokens);
+  const szenen: [string, Topology][] = [
+    ["am Konnektor", mitTokens(full())],
+    ["am TI-Gateway", mitTokens(amGateway())],
+  ];
+  const ablauf = (id: string, start: string, t: Topology) => {
+    const flow = catalog.flows.find(
+      (f) => f.id === catalog.actions.find((a) => a.id === id)?.flow,
+    );
+    const node = t.nodes.find((n) => n.id === start);
+    if (!flow || !node) throw new Error(`Ablauf zu ${id} fehlt`);
+    return bindFlow(flow, node, t, catalog);
+  };
+  /** Jedes Gerät und jede Verbindung auf dem Weg fehlt einmal und fällt einmal aus. */
+  const stoerungen = (id: string, start: string, t: Topology) => {
+    const weg = ablauf(id, start, t);
+    const knoten = new Set(weg.flatMap((s) => s.nodes));
+    const kanten = new Set(weg.flatMap((s) => s.edges));
+    knoten.delete(start);
+    return [
+      ...[...knoten].flatMap((n): [string, Topology][] => [
+        [n, without(t, n)],
+        [n, faulty(t, n)],
+      ]),
+      ...[...kanten].flatMap((k): [string, Topology][] => [
+        [k, { ...t, edges: t.edges.filter((e) => e.id !== k) }],
+        [
+          k,
+          {
+            ...t,
+            edges: t.edges.map((e) => (e.id === k ? { ...e, fault: true } : e)),
+          },
+        ],
+      ]),
+    ];
+  };
 
   it.each(catalog.actions.map((a) => a.id))(
-    "%s ist gesperrt, sobald ein nötiges Gerät fehlt oder ausgefallen ist",
+    "%s ist gesperrt, sobald ein nötiges Gerät oder eine Verbindung fehlt oder ausfällt",
     (id) => {
-      const flow = catalog.flows.find(
-        (f) => f.id === catalog.actions.find((a) => a.id === id)?.flow,
-      );
-      const moeglich = szenen.filter((t) => ausloeser(t, id));
-      expect(moeglich).not.toEqual([]);
-      const gescheitert = moeglich.flatMap((t) => {
-        const start = ausloeser(t, id) as string;
-        return t.nodes
-          .filter((n) => n.id !== start)
-          .flatMap((n) =>
-            [without(t, n.id), faulty(t, n.id)].flatMap((gestoert) =>
-              state(gestoert, start, id)?.enabled
-                ? bindFlow(
-                    flow as never,
-                    gestoert.nodes.find((x) => x.id === start) as Node,
-                    gestoert,
-                    catalog,
-                  )
-                    .filter((s) => s.problem)
-                    .map((s) => `${n.id}: ${s.label}`)
-                : [],
-            ),
-          );
+      const moeglich = szenen.flatMap(([szene, t]) => {
+        const start = ausloeser(t, id);
+        return start ? [{ szene, t, start }] : [];
       });
+      expect(moeglich).not.toEqual([]);
+      const gescheitert = moeglich.flatMap(({ szene, t, start }) =>
+        stoerungen(id, start, t).flatMap(([ort, gestoert]) => {
+          const node = gestoert.nodes.find((n) => n.id === start) as Node;
+          return aktiv(node, gestoert, id)
+            ? ablauf(id, start, gestoert)
+                .filter((s) => s.problem)
+                .map((s) => `${szene}, ${ort}: ${s.label}`)
+            : [];
+        }),
+      );
       expect(gescheitert).toEqual([]);
     },
   );
+
+  it.each([
+    [
+      "eau-senden",
+      "kim-kk",
+      /^Zwischen KIM.* und Krankenkasse.* gibt es keinen Weg\.$/,
+    ],
+    [
+      "kim-senden",
+      "sw-kimcm",
+      /^Zwischen .*KIM-Clientmodul.* gibt es keinen Weg\.$/,
+    ],
+    [
+      "erezept-cardlink-einloesen",
+      "cardlink-kon",
+      /^Zwischen .*CardLink.* gibt es keinen Weg\.$/,
+    ],
+  ])("%s ohne Verbindung %s nennt die Geräte", (id, kante, grund) => {
+    const t = full();
+    const ohne = { ...t, edges: t.edges.filter((e) => e.id !== kante) };
+    const start = ausloeser(t, id) as string;
+    expect(state(ohne, start, id)).toMatchObject({
+      enabled: false,
+      disabledReason: expect.stringMatching(grund) as string,
+    });
+  });
 });

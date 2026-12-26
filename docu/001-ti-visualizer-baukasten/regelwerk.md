@@ -719,7 +719,7 @@ Status: Vereinfachung.
 | **HSM-B** | Ein gültiges HSM-B (K-3) steckt in einem TI-Gateway, ist einer Software des Auslösers zugeordnet (K-10), und das Gateway ist als Zugang erreichbar (6.0, nicht ausgefallen) | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
 | **Prüfungsnachweis** | VSDM-Prüfung mit eGK und SMC-B über die TI ist möglich, der VSDM-Fachdienst ist erreichbar | gemSysL_VSDM, FP eHealth-CardLink |
 | **KIM-Nachricht** | Auf dem KIM-Fachdienst liegt eine Nachricht, deren Absender keine Software des Auslösers ist. Stand in der Topologie: `tokens.kim` (Absender-IDs, je Absender höchstens eine Nachricht) | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE (plausibel) |
-| **Gerät vorhanden** | Ein Gerät des Typs existiert in der Topologie und ist nicht ausgefallen, ohne Prüfung auf Verbindung oder Zugang (Vereinfachung; betrifft Aktionen mit KIM-Clientmodul, CardLink, Krankenkasse und Primärsystem am mobilen KT) | Arch |
+| **Gerät vorhanden** | Ein Gerät des Typs existiert in der Topologie und ist nicht ausgefallen. Braucht der Ablauf eine Verbindung zu ihm, muss auch sie bestehen (Auslegung #500; betrifft Aktionen mit KIM-Clientmodul, CardLink, Krankenkasse und Primärsystem am mobilen KT) | Arch |
 | **ZETA-Token** | Ein Access Token wurde am `simDate` ausgestellt. Er gilt bis Tagesende von `simDate` und ist nach dem Tageswechsel nicht mehr erfüllt. Stand in der Topologie: `tokens.zeta` (Ausstellungstag) | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (Vereinfachung: gemSpec_VSDM_2 A_26746 nennt für VSDM 2.0 standardmäßig 5 Minuten, gemSpec_ZETA A_28527 keine feste Dauer) |
 | **PoPP-Token** | Für eine eGK im Terminal des Zugangs oder im Auslöser wurde ein PoPP-Token ausgestellt (Vereinfachung: irgendeine dieser eGK genügt). Er gilt für den Behandlungsfall dieser eGK und hängt an ihrer `id`. Stand in der Topologie: `tokens.popp` (eGK-IDs), eine eGK ohne `id` trägt erst nach der Ausstellung einen Token (Auslegung TI-2.0-Aktionen, 6.2) | gemSpec_PoPP_Service, gemSpec_VSDM_2 (plausibel) |
 | **Befugnis (ePA)** | Prüfungsnachweis oder PoPP-Token. Dauer: 90 Tage in Praxis und Krankenhaus, 3 Tage in der Apotheke | gemSpec_Aktensystem_ePAfueralle, gematik ePA für alle Praxen, gematik ePA für alle Apotheken (bestätigt, A_23941-01) |
@@ -772,8 +772,14 @@ Zugängen: der Weg zum Dienst ist nicht an den Zugang der Karte gebunden
 
 **Auslegung (2026-12-26, #496):** Eine Aktion ist gesperrt, solange ein
 Gerät fehlt oder ausgefallen ist, das ihr Ablauf braucht. „Gerät vorhanden“
-verlangt deshalb ein Gerät ohne Störung. Die Verbindung bleibt nach (a)
-ungeprüft.
+verlangt deshalb ein Gerät ohne Störung.
+
+**Auslegung (2026-12-26, #500, ersetzt (a)):** Eine Aktion ist auch gesperrt,
+solange ein Schritt ihres Ablaufs keinen Weg hat. Bei „Gerät vorhanden“
+entscheidet das der Ablauf (Abschnitt 7), weil die Quellen keine feste
+Verkabelung nennen. Der Sperrgrund nennt die beiden Geräte ohne Weg.
+Das mobile Kartenterminal ist ausgenommen: „Daten ans Primärsystem
+übergeben“ verlangt nur ein vorhandenes Primärsystem.
 
 \* Im Modus Einfach gilt das KIM-Clientmodul als Teil des Primärsystems,
 der sektorale IDP als Teil der Versicherten-App (Vereinfachung).

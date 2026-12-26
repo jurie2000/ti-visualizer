@@ -139,6 +139,17 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
       .getByRole("button", { name: /KIM-Clientmodul.* hinzufügen$/ })
       .click();
     await schliessePalette(page);
+    // Vorhanden, aber ohne Verbindung: weiter gesperrt (#500)
+    await menüAn(page, "pc1");
+    await expect(kim).toHaveAttribute("aria-disabled", "true");
+    await expect(kim).toContainText("gibt es keinen Weg.");
+    await page.keyboard.press("Escape");
+
+    for (const id of ["kimcm-1", "pvs1"]) {
+      await gerät(page, id).focus();
+      await page.keyboard.press("v");
+    }
+    await expect(page.locator(".tiv-toasts")).toContainText("Verbunden: ");
     await menüAn(page, "pc1");
     await expect(kim).not.toHaveAttribute("aria-disabled", "true");
     // KIM-Mail senden

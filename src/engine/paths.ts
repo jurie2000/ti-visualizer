@@ -1,4 +1,5 @@
-import type { Catalog, Node, Topology } from "../schema";
+import type { Catalog, Node, Selector, Topology } from "../schema";
+import { cardState } from "./cards";
 
 // Pfadregel nach Regelwerk 6.0:
 // Auslöser → LAN → Zugang → Router/Internet → VPN → Zentrales Netz → Dienst.
@@ -528,3 +529,39 @@ export function softwareOn(
     }
   return found;
 }
+
+/** Auslöser und die Software darauf: so erkennt der Fachdienst „eigene“ Einträge. */
+export const ownIds = (
+  topology: Topology,
+  trigger: Node,
+  catalog: Catalogue,
+) => [
+  trigger.id,
+  ...softwareOn(topology, trigger.id, catalog).map((s) => s.node.id),
+];
+
+/** TI-Gateways mit gültigem HSM-B, das einer Software des Auslösers zugeordnet ist (K-10). */
+export function hsmbGateways(
+  topology: Topology,
+  trigger: Node,
+  catalog: Catalogue,
+): Node[] {
+  const software = ownIds(topology, trigger, catalog);
+  return topology.nodes.filter((n) => {
+    const { plugged, card } = cardState(topology, n.id, "hsmb");
+    return (
+      plugged &&
+      offers({ capability: "hsmSlot" }, catalog, n.type) &&
+      card?.kind === "hsmb" &&
+      card.software !== undefined &&
+      software.includes(card.software)
+    );
+  });
+}
+
+export const offers = (s: Selector, c: Catalogue, type: string) =>
+  "types" in s
+    ? s.types.includes(type)
+    : (c.deviceTypes.find((d) => d.id === type)?.capabilities ?? []).includes(
+        s.capability,
+      );

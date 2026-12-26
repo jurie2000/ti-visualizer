@@ -1,17 +1,21 @@
-import type { Catalog, Expr, Node, Selector, Topology } from "../schema";
+import type { Catalog, Expr, Node, Topology } from "../schema";
 import { CARD_NAMES, cardState, type CardKind } from "./cards";
 import { gatewayGrund, routeGrund, tunnelGrund } from "./checksBetrieb";
 import {
+  hsmbGateways,
   isHostEdge,
+  offers,
+  ownIds,
   resolvePath,
   softwareOn,
   terminalFor,
   zugangOf,
   type PathResult,
 } from "./paths";
+import { bindFlow, problemText } from "./simulation";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;
-type ActionCat = Cat & Pick<Catalog, "institutions">;
+type ActionCat = Cat & Pick<Catalog, "institutions" | "flows">;
 
 export interface ActionState {
   id: string;
@@ -43,6 +47,8 @@ interface Ctx {
   advanced: boolean;
   /** Nicht gepairte Terminals des Zugangs: ihre Karten sind unsichtbar (P-30). */
   unpaired: Node[];
+  /** „Gerät vorhanden“ hat gegriffen: seine Verbindung zeigt erst der Ablauf (#500). */
+  present?: boolean;
 }
 
 // Arbeitsplätze (PC, Tablet) bieten die Aktionen dieser Software an (Regelwerk 6.2, 6.7).
@@ -53,10 +59,10 @@ const caps = (c: Cat, n: Node) =>
 const typeName = (c: Cat, id: string) =>
   c.deviceTypes.find((d) => d.id === id)?.name ?? id;
 
-function nameOf(ctx: Ctx, id: string): string {
-  const n = ctx.topology.nodes.find((x) => x.id === id);
-  if (n) return n.label ?? typeName(ctx.catalog, n.type);
-  return ctx.topology.edges.find((e) => e.id === id)?.label ?? "Verbindung";
+function nameOf(topology: Topology, catalog: Cat, id: string): string {
+  const n = topology.nodes.find((x) => x.id === id);
+  if (n) return n.label ?? typeName(catalog, n.type);
+  return topology.edges.find((e) => e.id === id)?.label ?? "Verbindung";
 }
 
 /** `undefined`, wenn ein Weg zu einem der Ziele besteht, sonst die Begründung. */
@@ -72,7 +78,7 @@ function reach(
   if (results.some((r) => r.ok)) return undefined;
   for (const r of results)
     if (!r.ok && r.reason === "ausgefallen")
-      return `${nameOf(ctx, r.at)} ist ausgefallen.`;
+      return `${nameOf(ctx.topology, ctx.catalog, r.at)} ist ausgefallen.`;
   return fallback;
 }
 
@@ -140,7 +146,7 @@ function needCard(
       (k) => cardState(ctx.topology, k.id, kind).plugged,
     );
     if (hidden)
-      return `${nameOf(ctx, hidden.id)} hat kein Pairing, die ${CARD_NAMES[kind]} ist deshalb unsichtbar (P-30).`;
+      return `${nameOf(ctx.topology, ctx.catalog, hidden.id)} hat kein Pairing, die ${CARD_NAMES[kind]} ist deshalb unsichtbar (P-30).`;
     if (readers.length > 0) return `Keine ${CARD_NAMES[kind]} gesteckt.`;
     return (
       keinHalter(ctx) ??
@@ -191,8 +197,10 @@ function unmet(ctx: Ctx, e: Expr): string | undefined {
   if ("present" in e) {
     // Vereinfachung, Regelwerk 6.1 „Gerät vorhanden“
     const ids = ofType(ctx, e.present);
-    if (ctx.topology.nodes.some((n) => ids.includes(n.id) && !n.fault))
+    if (ctx.topology.nodes.some((n) => ids.includes(n.id) && !n.fault)) {
+      ctx.present = true;
       return undefined;
+    }
     return `${typeName(ctx.catalog, e.present)} ${ids.length > 0 ? "ist ausgefallen" : "fehlt in der Topologie"}.`;
   }
   if ("service" in e) {
@@ -295,12 +303,6 @@ function unmet(ctx: Ctx, e: Expr): string | undefined {
   return "Diese Bedingung ist nicht prüfbar.";
 }
 
-/** Auslöser und die Software darauf: so erkennt der Fachdienst „eigene“ Einträge. */
-const ownIds = (topology: Topology, trigger: Node, catalog: Cat) => [
-  trigger.id,
-  ...softwareOn(topology, trigger.id, catalog).map((s) => s.node.id),
-];
-
 /** Erste KIM-Nachricht eines Absenders, den es im Plan gibt und der nicht der Auslöser ist (verwaiste IDs zählen nicht). */
 const fremdeKim = (topology: Topology, trigger: Node, catalog: Cat) => {
   const own = ownIds(topology, trigger, catalog);
@@ -308,25 +310,6 @@ const fremdeKim = (topology: Topology, trigger: Node, catalog: Cat) => {
     (s) => !own.includes(s) && topology.nodes.some((n) => n.id === s),
   );
 };
-
-/** TI-Gateways mit gültigem HSM-B, das einer Software des Auslösers zugeordnet ist (K-10). */
-export function hsmbGateways(
-  topology: Topology,
-  trigger: Node,
-  catalog: Cat,
-): Node[] {
-  const software = ownIds(topology, trigger, catalog);
-  return topology.nodes.filter((n) => {
-    const { plugged, card } = cardState(topology, n.id, "hsmb");
-    return (
-      plugged &&
-      caps(catalog, n).includes("hsmSlot") &&
-      card?.kind === "hsmb" &&
-      card.software !== undefined &&
-      software.includes(card.software)
-    );
-  });
-}
 
 /** Meldung, wenn alle SMC-B und HSM-B des Auslösers eine nicht zugelassene Einrichtungsart tragen (K-14). */
 function notAdmitted(ctx: Ctx, action: string): string | undefined {
@@ -353,13 +336,6 @@ function notAdmitted(ctx: Ctx, action: string): string | undefined {
   const at = limit.refs?.map((r) => r.at).join(", ");
   return `${CARD_NAMES[first.kind]} „${art ?? ""}“ ist für ${limit.subject} nicht zugelassen (${at ?? ""}).`;
 }
-
-export const offers = (s: Selector, c: Cat, type: string) =>
-  "types" in s
-    ? s.types.includes(type)
-    : (c.deviceTypes.find((d) => d.id === type)?.capabilities ?? []).includes(
-        s.capability,
-      );
 
 /**
  * Aktionen des Geräts mit `enabled` und Begründung (FR-6, FR-7). Der Katalog
@@ -445,7 +421,11 @@ export function availableActions(
         };
         // Die Einrichtungsart zuerst: Diesen Grund behebt kein anderer Schritt.
         const reason = notAdmitted(ctx, a.id) ?? unmet(ctx, a.requires);
-        return { reason, fits: ctx.egk ? [ctx.egk] : ctx.fits };
+        return {
+          reason,
+          fits: ctx.egk ? [ctx.egk] : ctx.fits,
+          present: ctx.present,
+        };
       });
       const ok = results.find((r) => !r.reason);
       if (!ok)
@@ -457,6 +437,21 @@ export function availableActions(
       const choose = [...new Set(ok.fits.filter((f) => f.length > 1).flat())];
       const all = new Set(ok.fits.flat());
       const [terminal] = all.size === 1 ? all : [];
+      // Nur dann binden: Für alle Aktionen wäre die Prüfung mehrfach langsamer.
+      const flow = ok.present && catalog.flows.find((f) => f.id === a.flow);
+      const gescheitert =
+        flow &&
+        bindFlow(flow, node, topology, catalog, terminal).find(
+          (s) => s.problem && s.problem.kind !== "terminal-waehlen",
+        );
+      if (gescheitert)
+        return {
+          ...base,
+          enabled: false,
+          disabledReason: problemText(gescheitert, (id) =>
+            nameOf(topology, catalog, id),
+          ),
+        };
       return {
         ...base,
         enabled: true,

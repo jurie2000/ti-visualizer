@@ -1,5 +1,11 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { act } from "react";
@@ -162,6 +168,53 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     expect(path()).toMatch(/L 777 555 L 300 555 L/);
   });
 
+  it("gibt langen Teilstrecken mehr Zeit als kurzen (#495)", () => {
+    const ms = () =>
+      Number.parseFloat(
+        document
+          .querySelector<HTMLElement>(".tiv-packet")
+          ?.style.getPropertyValue("--tiv-packet-ms") ?? "",
+      );
+    render(<Canvas />, { wrapper });
+    start();
+    const before = ms();
+    act(() => {
+      useSim.getState().close();
+      useTopology.getState().setWaypoints("sw-pvs", [{ x: 300, y: 4000 }]);
+    });
+    start();
+    expect(ms()).toBeGreaterThan(before);
+  });
+
+  it("das Paket läuft auch gebündelt und auf dem Rückweg auf der gezeichneten Leitung (#495)", async () => {
+    const points = (d: string | null | undefined) => {
+      const n = d?.match(/-?[\d.]+/g) ?? [];
+      return n.flatMap((x, i) => (i % 2 ? [] : [`${x},${n[i + 1] ?? ""}`]));
+    };
+    act(() => {
+      useUi.getState().setView({ route: "ortho" });
+    });
+    render(<Canvas />, { wrapper });
+    start();
+    for (let i = 0; i < 9; i++) {
+      const line = await waitFor(() => {
+        const p = document.querySelector(".is-hop path.tiv-edge");
+        if (!p) throw new Error("Leitung fehlt");
+        return points(p.getAttribute("d"));
+      });
+      const packet = points(
+        document.querySelector<HTMLElement>(".tiv-packet")?.style.offsetPath,
+      );
+      expect([line, [...line].reverse()]).toContainEqual(packet);
+      act(() => {
+        useSim.getState().send("next");
+      });
+    }
+    act(() => {
+      useUi.getState().setView({ route: "curve" });
+    });
+  });
+
   it("bedient sich per Tastatur: Pfeiltasten, Leertaste, Esc", async () => {
     const user = userEvent.setup();
     render(<Canvas />, { wrapper });
@@ -261,12 +314,12 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
       useSim.getState().send({ tempo: 2 });
     });
     act(() => {
-      vi.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(2000);
     });
     expect(useSim.getState().sim.step).toBe(2);
     for (let i = 0; i < 9; i++)
       act(() => {
-        vi.advanceTimersByTime(1000);
+        vi.advanceTimersByTime(2000);
       });
     expect(useSim.getState().sim.status).toBe("done");
     expect(live()).toHaveTextContent("Ablauf beendet");

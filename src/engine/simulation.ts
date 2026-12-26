@@ -370,6 +370,17 @@ export type SimEvent =
 
 export const IDLE: Sim = { status: "idle", step: 0, tempo: TEMPO_MAX };
 
+/**
+ * Laufzeit des Pakets je Teilstrecke im Plan: gleiches Tempo auf kurzen und langen
+ * Leitungen (#495), im ganzen Schritt mindestens drei Viertel der Verweildauer.
+ */
+export function travelTimes(lengths: readonly number[], tempo: Tempo) {
+  const raw = lengths.map((l) => 200 + l * 0.5);
+  const sum = raw.reduce((a, b) => a + b, 0);
+  const scale = Math.max(1, 1500 / sum) / tempo;
+  return raw.map((ms) => ms * scale);
+}
+
 /** Verweildauer je Schritt beim Abspielen. */
 export const stepDelayMs = (tempo: Tempo) => 2000 / tempo;
 

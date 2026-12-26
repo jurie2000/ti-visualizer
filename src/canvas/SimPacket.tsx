@@ -1,10 +1,10 @@
 import { ViewportPortal, useReactFlow } from "@xyflow/react";
 import { Package, PackageX } from "lucide-react";
 import { useEffect, type CSSProperties } from "react";
-import { stepDelayMs } from "../engine/simulation";
+import { travelTimes } from "../engine/simulation";
 import { useSim, useTopology, useUi } from "../store";
 import { boxOf } from "./ConnectionEdge";
-import { routePath } from "./route";
+import { pathLength, routePath } from "./route";
 import type { ConnectionFlowEdge, DeviceFlowNode } from "./toFlow";
 
 /**
@@ -26,7 +26,7 @@ export function SimPacket({
     DeviceFlowNode,
     ConnectionFlowEdge
   >();
-  const { sim, steps } = useSim();
+  const { sim, steps, setTravel } = useSim();
   const route = useUi((s) => s.view.route);
   const edges = useTopology((s) => s.topology.edges);
   const step = steps[sim.step];
@@ -47,28 +47,42 @@ export function SimPacket({
     };
   }, [sim.step, running, hops, onHop]);
 
-  const a = boxes[hop];
-  const b = boxes[hop + 1];
-  if (sim.status === "cancelled" || !step || !a || !b) return null;
-
   // Das Paket folgt dem Weg der Kante (Mockup: Schritt auf `edgePath`)
   // Mit Gelenkpunkten (L-12) läuft es durch diese, in Laufrichtung des Pakets
-  const from = ids[hop];
-  const e = edges.find(
-    (x) =>
-      step.edges.includes(x.id) &&
-      x.ends.some((end) => end.node === from) &&
-      x.ends.some((end) => end.node === ids[hop + 1]),
-  );
-  const way = e && getEdge(e.id)?.data;
-  const wp = (way?.waypoints.length ? way.waypoints : way?.via) ?? [];
-  const { d } = routePath(
-    a,
-    b,
-    route,
-    "a",
-    e?.ends[0].node === from ? wp : [...wp].reverse(),
-  );
+  const paths = boxes.slice(1).map((to, i) => {
+    const from = boxes[i] ?? to;
+    const e = edges.find(
+      (x) =>
+        step?.edges.includes(x.id) &&
+        x.ends.some((end) => end.node === ids[i]) &&
+        x.ends.some((end) => end.node === ids[i + 1]),
+    );
+    const way = e && getEdge(e.id)?.data;
+    const wp = (way?.waypoints.length ? way.waypoints : way?.via) ?? [];
+    const forward = e?.ends[0].node === ids[i];
+    return routePath(
+      from,
+      to,
+      route,
+      // Die Schiene liegt am selben Gerät wie bei der gezeichneten Kante
+      (way?.hub ?? "a") === (forward ? "a" : "b") ? "a" : "b",
+      forward ? wp : [...wp].reverse(),
+    ).d;
+  });
+  const times = travelTimes(paths.map(pathLength), sim.tempo);
+  const travel =
+    sim.status === "running"
+      ? Math.round(times.reduce((sum, t) => sum + t, 0))
+      : 0;
+  useEffect(() => {
+    setTravel(travel);
+    return () => {
+      setTravel(0);
+    };
+  }, [travel, setTravel]);
+
+  const d = paths[hop];
+  if (sim.status === "cancelled" || !step || !d) return null;
   const failed = step.problem?.kind === "ausgefallen";
   const Icon = failed ? PackageX : Package;
 
@@ -84,7 +98,7 @@ export function SimPacket({
         style={
           {
             offsetPath: `path("${d}")`,
-            "--tiv-packet-ms": `${String((stepDelayMs(sim.tempo) * 0.75) / hops)}ms`,
+            "--tiv-packet-ms": `${String(times[hop])}ms`,
           } as CSSProperties
         }
       >

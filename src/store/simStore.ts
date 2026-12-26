@@ -21,6 +21,9 @@ export const useSim = create<{
   name: string;
   /** Gerät, das die Aktion ausgelöst hat; dorthin kehrt der Fokus zurück. */
   nodeId: string;
+  /** Laufzeit des Pakets im aktuellen Schritt des Plans in ms, 0 ohne Paket. */
+  travel: number;
+  setTravel: (travel: number) => void;
   begin: (name: string, nodeId: string, steps: BoundStep[]) => void;
   send: (ev: SimEvent) => void;
   close: () => void;
@@ -29,6 +32,10 @@ export const useSim = create<{
   steps: [],
   name: "",
   nodeId: "",
+  travel: 0,
+  setTravel: (travel) => {
+    set({ travel });
+  },
   begin: (name, nodeId, steps) => {
     set({
       name,

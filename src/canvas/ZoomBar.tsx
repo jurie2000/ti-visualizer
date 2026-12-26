@@ -13,6 +13,7 @@ export function ZoomBar() {
   const zoom = useViewportStore((s) => s.transform[2]);
   const locked = useEditLocked();
   const fit = useFit();
+  const setSteered = useUi((s) => s.setSteered);
   // „Sortieren“ kennt keine Räume und würde das Gebäude auflösen (B-6)
   const built = useTopology((s) => s.topology.zones.some((z) => z.kind));
   const advanced = useSettings((s) => s.mode) === "advanced";
@@ -22,7 +23,10 @@ export function ZoomBar() {
         <Button
           className="tiv-zoom__round"
           aria-label="Verkleinern"
-          onClick={() => void zoomOut()}
+          onClick={() => {
+            setSteered(true);
+            void zoomOut();
+          }}
         >
           <Minus size={16} aria-hidden="true" />
         </Button>
@@ -32,13 +36,17 @@ export function ZoomBar() {
         <Button
           className="tiv-zoom__round"
           aria-label="Vergrößern"
-          onClick={() => void zoomIn()}
+          onClick={() => {
+            setSteered(true);
+            void zoomIn();
+          }}
         >
           <Plus size={16} aria-hidden="true" />
         </Button>
         <Button
           className="tiv-zoom__fit"
           onClick={() => {
+            setSteered(false);
             fit();
           }}
         >

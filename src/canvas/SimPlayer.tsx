@@ -29,7 +29,7 @@ type Issues = NonNullable<Catalog["actions"][number]["issues"]>;
  * und Sperre setzt die Canvas anhand von `useSim`.
  */
 export function SimPlayer() {
-  const { sim, steps, name, nodeId, begin, send, close } = useSim();
+  const { sim, steps, name, nodeId, travel, begin, send, close } = useSim();
   const pending = useUi((s) => s.pendingAction);
   const topology = useTopology((s) => s.topology);
   const catalog = useCatalog((s) => s.catalog);
@@ -68,13 +68,18 @@ export function SimPlayer() {
 
   useEffect(() => {
     if (sim.status !== "running") return;
-    const t = setTimeout(() => {
-      send("next");
-    }, stepDelayMs(sim.tempo));
+    // Am Ziel bleibt das Paket noch ein Viertel der üblichen Zeit stehen (#495)
+    const rest = stepDelayMs(sim.tempo) / 4;
+    const t = setTimeout(
+      () => {
+        send("next");
+      },
+      Math.max(stepDelayMs(sim.tempo), travel + rest),
+    );
     return () => {
       clearTimeout(t);
     };
-  }, [sim, send]);
+  }, [sim, travel, send]);
 
   // Öffnen, Störung, Moduswechsel und jede andere Änderung der Topologie brechen ab (Regelwerk 7).
   // Auch nach `done`: „Zurück“ setzt sonst eine Simulation mit veralteten Schritten fort.

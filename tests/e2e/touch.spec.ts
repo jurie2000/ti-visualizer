@@ -126,6 +126,7 @@ test.describe("touch", { tag: "@touch" }, () => {
   ] as const)
     test(`[M-12] ${name}: drei Geräte wählen, verschieben, kopieren und einfügen (#532)`, async ({
       page,
+      browserName,
     }) => {
       await page.setViewportSize({ width, height });
       await praxis(page);
@@ -142,37 +143,41 @@ test.describe("touch", { tag: "@touch" }, () => {
         page.getByRole("complementary", { name: "Detailpanel" }),
       ).toBeHidden();
 
-      // Mit dem Finger ziehen: alle drei wandern gleich weit
-      const lage = () =>
-        Promise.all(
-          ["pc1", "kt1", "kt2"].map(async (id) => {
-            const b = await page
-              .locator(`.react-flow__node[data-id="${id}"]`)
-              .boundingBox();
-            return { x: b?.x ?? 0, y: b?.y ?? 0 };
-          }),
-        );
-      const alt = await lage();
-      const b = await pc(page).boundingBox();
-      if (!b) throw new Error("PC fehlt");
-      const x = b.x + b.width / 3;
-      const y = b.y + b.height / 2;
-      const cdp = await page.context().newCDPSession(page);
-      const touch = (type: string, dy?: number) =>
-        cdp.send("Input.dispatchTouchEvent", {
-          type: type as "touchStart",
-          touchPoints: dy === undefined ? [] : [{ x, y: y + dy }],
-        });
-      await touch("touchStart", 0);
-      for (let dy = 5; dy <= 60; dy += 5) await touch("touchMove", dy);
-      await touch("touchEnd");
-      await expect
-        .poll(async () =>
-          (await lage()).map((p, i) => Math.round(p.y - (alt[i]?.y ?? 0)) > 25),
-        )
-        .toEqual([true, true, true]);
-      await expect(leiste).toContainText("3 ausgewählt");
-
+      // Ziehen mit dem Finger lässt sich nur in Chromium auslösen
+      if (browserName === "chromium") {
+        // Mit dem Finger ziehen: alle drei wandern gleich weit
+        const lage = () =>
+          Promise.all(
+            ["pc1", "kt1", "kt2"].map(async (id) => {
+              const b = await page
+                .locator(`.react-flow__node[data-id="${id}"]`)
+                .boundingBox();
+              return { x: b?.x ?? 0, y: b?.y ?? 0 };
+            }),
+          );
+        const alt = await lage();
+        const b = await pc(page).boundingBox();
+        if (!b) throw new Error("PC fehlt");
+        const x = b.x + b.width / 3;
+        const y = b.y + b.height / 2;
+        const cdp = await page.context().newCDPSession(page);
+        const touch = (type: string, dy?: number) =>
+          cdp.send("Input.dispatchTouchEvent", {
+            type: type as "touchStart",
+            touchPoints: dy === undefined ? [] : [{ x, y: y + dy }],
+          });
+        await touch("touchStart", 0);
+        for (let dy = 5; dy <= 60; dy += 5) await touch("touchMove", dy);
+        await touch("touchEnd");
+        await expect
+          .poll(async () =>
+            (await lage()).map(
+              (p, i) => Math.round(p.y - (alt[i]?.y ?? 0)) > 25,
+            ),
+          )
+          .toEqual([true, true, true]);
+        await expect(leiste).toContainText("3 ausgewählt");
+      }
       await leiste.getByRole("button", { name: "Kopieren" }).tap();
       await leiste.getByRole("button", { name: "Einfügen" }).tap();
       await expect(geräte).toHaveCount(vorher + 3);

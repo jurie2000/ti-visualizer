@@ -1007,6 +1007,11 @@ Rollenbindung: Knoten werden über den Pfad nach 6.0 bestimmt, nicht
 Geräte eines Typs (z. B. KIM-Clientmodule), geht das mit direkter Kante zum
 Primärsystem vor, sonst gilt der Pfad (Issue #256).
 
+Auslegung (2026-12-27, Issue #518): Läuft eine Software auf mehreren Rechnern,
+führt der Weg über den Rechner, der die Aktion auslöst. Hat er keinen eigenen
+Netzweg, gibt es keinen Weg. Der Aufruf kommt vom Arbeitsplatz (gemILF_PS,
+Aufrufkontext). Status: plausibel.
+
 Auslegung (2026-12-24, Issue #370): Stecken die Karten eines Ablaufs in
 verschiedenen Terminals, läuft jeder Schritt zu dem Terminal mit seiner Karte
 (Feld `card` im Katalog). „Notfalldatensatz unterschreiben“ läuft also zum HBA,

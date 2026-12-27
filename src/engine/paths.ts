@@ -300,6 +300,25 @@ function search(
         isCloudHosted(topology, s.node.id, catalog),
       ));
 
+  // Läuft Software auf mehreren Rechnern, zählt nur der auslösende (#518).
+  const hostEdges = topology.edges.filter((e) =>
+    isHostEdge(e, topology, catalog),
+  );
+  const ownSoftware = new Set(
+    hostEdges.flatMap((e) => {
+      const [a, b] = e.ends;
+      return a.node === origin ? [b.node] : b.node === origin ? [a.node] : [];
+    }),
+  );
+  const otherHosts = new Set(
+    hostEdges.filter(
+      ({ ends: [a, b] }) =>
+        a.node !== origin &&
+        b.node !== origin &&
+        (ownSoftware.has(a.node) || ownSoftware.has(b.node)),
+    ),
+  );
+
   const key = (id: string, phase: number) => `${id}\0${String(phase)}`;
   const prev = new Map<string, { from: string; edge: string } | null>([
     [key(trigger, startPhase), null],
@@ -322,7 +341,7 @@ function search(
       return { nodes, edges };
     }
     for (const e of topology.edges) {
-      if (e.fault && !ignoreFaults) continue;
+      if (otherHosts.has(e) || (e.fault && !ignoreFaults)) continue;
       const [a, b] = e.ends;
       const other = a.node === id ? b.node : b.node === id ? a.node : undefined;
       const n = other === undefined ? undefined : byId.get(other);

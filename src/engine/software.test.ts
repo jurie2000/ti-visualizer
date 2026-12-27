@@ -76,6 +76,57 @@ describe("T-724a/b Software läuft auf einem Rechner", () => {
     if (r.ok) expect(r.nodes.slice(0, 3)).toEqual(["pvs1", "pc1", "sw1"]);
   });
 
+  describe("#518: Ein PVS auf mehreren PCs", () => {
+    /** Zweiter PC mit demselben PVS, `lan` mit Netzkabel am Switch. */
+    const zweiPcs = (lan: boolean) => {
+      const t = mitPc();
+      t.nodes.push({
+        id: "pc2",
+        type: "pc",
+        position: { x: 0, y: 0 },
+        fault: false,
+      });
+      t.edges.push({
+        id: "e-pvs1-pc2",
+        fault: false,
+        ends: [
+          { node: "pvs1", port: "host" },
+          { node: "pc2", port: "soft" },
+        ],
+      });
+      if (lan)
+        t.edges.push({
+          id: "e-pc2-sw1",
+          fault: false,
+          ends: [
+            { node: "pc2", port: "eth0" },
+            { node: "sw1", port: "p5" },
+          ],
+        });
+      return t;
+    };
+
+    it.each([
+      ["pc1", "pc2"],
+      ["pc2", "pc1"],
+    ])("Der Ablauf läuft über den auslösenden PC %s", (id, anderer) => {
+      const t = zweiPcs(true);
+      const pc = t.nodes.find((n) => n.id === id);
+      const flow = catalog.flows.find((f) => f.id === "epa");
+      if (!pc || !flow) throw new Error("PC oder Ablauf fehlt");
+      for (const step of bindFlow(flow, pc, t, catalog)) {
+        expect(step.nodes).toContain(id);
+        expect(step.nodes).not.toContain(anderer);
+      }
+    });
+
+    it("Ein PC ohne Netzkabel nutzt nicht den Anschluss des anderen PCs", () => {
+      const t = zweiPcs(false);
+      expect(resolvePath(t, "pc1", "erp1", catalog).ok).toBe(true);
+      expect(resolvePath(t, "pc2", "erp1", catalog).ok).toBe(false);
+    });
+  });
+
   it("T-724a: Der PC erbt die Aktionen der Software, die auf ihm läuft", () => {
     const t = mitPc();
     const pc = t.nodes.find((n) => n.id === "pc1");

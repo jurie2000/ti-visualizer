@@ -213,7 +213,7 @@ export const useTopology = create<TopologyState>((set, get) => {
         );
       const id = freeId(type, t);
       const config = defaultConfig(type, t, catalog());
-      const label = workplaceLabel(type, catalog(), config?.workplace);
+      const label = workplaceLabel(type, catalog(), config);
       commit({
         ...t,
         nodes: [
@@ -633,11 +633,7 @@ export const useTopology = create<TopologyState>((set, get) => {
         );
       // Der Name folgt dem Arbeitsplatz und überschreibt einen eigenen Namen (Regelwerk 8).
       const follow = "workplace" in patch;
-      const name = workplaceLabel(
-        node.type,
-        c,
-        config["workplace"] as string | undefined,
-      );
+      const name = workplaceLabel(node.type, c, parsed.data);
       commit({
         ...t,
         nodes: t.nodes.map((n) => {

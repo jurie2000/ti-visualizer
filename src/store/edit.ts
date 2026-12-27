@@ -76,7 +76,7 @@ export function pasteClip(
           },
           fault: false,
           ...(own
-            ? { label: workplaceLabel(n.type, catalog, config?.workplace) }
+            ? { label: workplaceLabel(n.type, catalog, config) }
             : n.label !== undefined && { label: n.label }),
           ...(config && { config }),
         },

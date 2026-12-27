@@ -1,4 +1,5 @@
 import type { Catalog, Node, Topology } from "../schema";
+import { workplacesOf } from "./config";
 
 // Prüfregeln des Regelwerks 9, Teil Betrieb (nur Erweitert). Die Prädikate
 // stehen hier einmal und gelten für `runChecks` wie für `availableActions`
@@ -260,14 +261,14 @@ export const BETRIEB: Record<string, Rule> = {
 
   // Nur wenn es überhaupt ein Kartenterminal gibt, sonst fehlt nur das Gerät.
   "P-29": ({ t, c, terminals }) => {
-    const plaetze = new Set(terminals.map((k) => k.config?.workplace));
+    const plaetze = new Set(terminals.flatMap(workplacesOf));
     return terminals.length === 0
       ? []
       : t.nodes
           .filter(
             (n) =>
               has(c, n, "workplace") &&
-              !(n.config?.workplace && plaetze.has(n.config.workplace)),
+              !workplacesOf(n).some((w) => plaetze.has(w)),
           )
           .map((n) => ({ subject: n.id, nodes: [n.id] }));
   },
@@ -280,13 +281,11 @@ export const BETRIEB: Record<string, Rule> = {
   // Gegenstück zu P-29; nur wenn es überhaupt einen Arbeitsplatz-Rechner gibt.
   "P-34": ({ t, c, terminals }) => {
     const rechner = t.nodes.filter((n) => has(c, n, "workplace"));
-    const plaetze = new Set(rechner.map((n) => n.config?.workplace));
+    const plaetze = new Set(rechner.flatMap(workplacesOf));
     return rechner.length === 0
       ? []
       : terminals
-          .filter(
-            (k) => !(k.config?.workplace && plaetze.has(k.config.workplace)),
-          )
+          .filter((k) => !workplacesOf(k).some((w) => plaetze.has(w)))
           .map((k) => ({ subject: k.id, nodes: [k.id] }));
   },
 

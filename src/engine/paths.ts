@@ -1,5 +1,6 @@
 import type { Catalog, Node, Selector, Topology } from "../schema";
 import { cardState } from "./cards";
+import { workplacesOf } from "./config";
 
 // Pfadregel nach Regelwerk 6.0:
 // Auslöser → LAN → Zugang → Router/Internet → VPN → Zentrales Netz → Dienst.
@@ -390,7 +391,7 @@ export type TerminalChoice =
   | { status: "choose"; candidates: string[] };
 
 /**
- * Terminal des Auslösers (Regelwerk 6.0): das mit gleichem `workplace`. Ohne
+ * Terminal des Auslösers (Regelwerk 6.0): das mit dem Arbeitsplatz unter seinen `workplace`. Ohne
  * Zuordnung entscheiden die Nutzer unter allen erreichbaren Terminals.
  * Karten bleiben unberücksichtigt: den Filter auf passende Karten (K-3, K-4)
  * setzt `availableActions` (T-402) darauf. `zugang` im Pfad ist bei mehreren
@@ -423,10 +424,10 @@ export function terminalFor(
   );
   const wps = topology.nodes
     .filter((n) => n.id === trigger || hostIds.has(n.id))
-    .flatMap((n) => (n.config?.workplace ? [n.config.workplace] : []));
+    .flatMap(workplacesOf);
   // Ist dem Arbeitsplatz ein Terminal zugeordnet, zählt nur dieses (auch wenn es nicht erreichbar ist).
-  const assigned = terminals.filter(
-    (n) => n.config?.workplace && wps.includes(n.config.workplace),
+  const assigned = terminals.filter((n) =>
+    workplacesOf(n).some((w) => wps.includes(w)),
   );
   const pick = (assigned.length > 0 ? assigned : terminals).filter(
     (n) => resolvePath(topology, trigger, n.id, catalog, "local").ok,

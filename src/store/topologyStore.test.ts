@@ -278,6 +278,14 @@ describe("Arbeitsplatz des Kartenterminals (Regelwerk 8, #213)", () => {
     expect(node(kt)?.label).toBe("eHealth-Kartenterminal AP-1");
   });
 
+  it("Der Name nennt mehrere Arbeitsplätze, ab vier nur die Zahl der weiteren (#519)", () => {
+    const kt = add("kt");
+    s().setConfig(kt, { workplace: ["AP-1", "AP-2", "AP-3"] });
+    expect(node(kt)?.label).toBe("eHealth-Kartenterminal AP-1, AP-2, AP-3");
+    s().setConfig(kt, { workplace: ["AP-1", "AP-2", "AP-3", "AP-4"] });
+    expect(node(kt)?.label).toBe("eHealth-Kartenterminal AP-1 und 3 weitere");
+  });
+
   it("andere Einstellungen lassen den Namen unberührt", () => {
     add("pc");
     const kt = add("kt");

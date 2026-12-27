@@ -61,7 +61,7 @@ test.describe("fuzz", { tag: "@security" }, () => {
             t.description.replaceAll("\n", ""),
             ...t.nodes.flatMap((n) => [
               n.label ?? "",
-              n.config?.workplace ?? "",
+              ...[n.config?.workplace ?? ""].flat(),
             ]),
             ...t.zones.map((z) => z.label ?? ""),
           ];

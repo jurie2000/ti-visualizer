@@ -254,7 +254,11 @@ export function parseData(data: unknown, catalog: Catalog): ParseResult {
             config: Object.fromEntries(
               Object.entries(l.config).map(([k, v]) => [
                 k,
-                typeof v === "string" ? clean(v) : v,
+                typeof v === "string"
+                  ? clean(v)
+                  : Array.isArray(v)
+                    ? v.map((x) => clean(x))
+                    : v,
               ]),
             ),
           };

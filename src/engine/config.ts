@@ -37,6 +37,10 @@ export const isTerminal = (type: string, catalog: Catalog) =>
   hasCapability(type, catalog, "cardSlots") &&
   hasCapability(type, catalog, "netConfig:terminal");
 
+/** Arbeitsplätze eines Geräts: eigener beim Rechner, zugeordnete beim Kartenterminal (#519). */
+export const workplacesOf = (node: Pick<Node, "config">) =>
+  [node.config?.workplace ?? []].flat().filter((w) => w !== "");
+
 export const apNumber = (id: string | undefined) => {
   const m = /^AP-(\d+)$/.exec(id ?? "");
   return m ? Number(m[1]) : 0;
@@ -46,7 +50,7 @@ export const apNumber = (id: string | undefined) => {
 export function nextWorkplace(topology: Topology) {
   const max = Math.max(
     0,
-    ...topology.nodes.map((n) => apNumber(n.config?.workplace)),
+    ...topology.nodes.flatMap(workplacesOf).map(apNumber),
   );
   return `AP-${String(max + 1)}`;
 }
@@ -56,15 +60,12 @@ function freeWorkplace(topology: Topology, catalog: Catalog) {
   const taken = new Set(
     topology.nodes
       .filter((n) => isTerminal(n.type, catalog))
-      .map((n) => n.config?.workplace),
+      .flatMap(workplacesOf),
   );
   return topology.nodes
     .filter((n) => hasCapability(n.type, catalog, "workplace"))
-    .flatMap((n) =>
-      n.config?.workplace && !taken.has(n.config.workplace)
-        ? [n.config.workplace]
-        : [],
-    )
+    .flatMap(workplacesOf)
+    .filter((w) => !taken.has(w))
     .sort((a, b) => apNumber(a) - apNumber(b))[0];
 }
 
@@ -117,16 +118,21 @@ export function defaultConfig(
   return config;
 }
 
-/** Name von PC, Tablet und Kartenterminal trägt den Arbeitsplatz; sonst `undefined` (Standardname). */
+/** Name von PC, Tablet und Kartenterminal trägt den Arbeitsplatz, ab vier nur den ersten und die Zahl der weiteren; sonst `undefined` (Standardname). */
 export function workplaceLabel(
   type: string,
   catalog: Catalog,
-  workplace: string | undefined,
+  config: Node["config"],
 ) {
+  const all = workplacesOf({ config });
+  const places =
+    all.length > 3
+      ? `${all[0] ?? ""} und ${String(all.length - 1)} weitere`
+      : all.join(", ");
   const name = catalog.deviceTypes.find((d) => d.id === type)?.name;
-  return workplace &&
+  return places &&
     name &&
     (isTerminal(type, catalog) || hasCapability(type, catalog, "workplace"))
-    ? `${name} ${workplace}`
+    ? `${name} ${places}`
     : undefined;
 }

@@ -68,6 +68,101 @@ test.describe("touch", { tag: "@touch" }, () => {
     expect(klein).toEqual([]);
   });
 
+  test("[M-13] Tablet: alle Knöpfe der Kopfzeile sind gleich hoch und mittig (#536, #537)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await praxis(page);
+    const kopf = await page.locator(".tiv-header").boundingBox();
+    expect(kopf?.y).toBe(0);
+    expect(kopf?.height).toBeLessThanOrEqual(53);
+    const lagen = await page
+      .locator(".tiv-header button:visible, .tiv-header a:visible")
+      .evaluateAll((all) =>
+        all.map((b) => {
+          const r = b.getBoundingClientRect();
+          return [Math.round(r.y), Math.round(r.height)].join("/");
+        }),
+      );
+    expect(new Set(lagen).size).toBe(1);
+    await page.getByRole("button", { name: "Hilfe" }).tap();
+    await page.getByRole("button", { name: "Impressum" }).tap();
+    await expect(page.getByRole("dialog", { name: /Impressum/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Hilfe" })).toBeFocused();
+  });
+
+  for (const [name, width, height] of [
+    ["Tablet seitlich", 1180, 820],
+    ["Handy nach Halten", 390, 844],
+  ] as const)
+    test(`[M-14] ${name}: Gerät aus der Palette ziehen (#538)`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(
+        browserName !== "chromium",
+        "Ziehen mit dem Finger lässt sich nur in Chromium auslösen",
+      );
+      await page.setViewportSize({ width, height });
+      await praxis(page);
+      const geräte = page.locator(".react-flow__node-device");
+      const vorher = await geräte.count();
+      const palette = page.getByRole("complementary", { name: "Palette" });
+      const handy = width < 700;
+      await page
+        .getByRole("button", { name: handy ? "Palette" : "Alle", exact: true })
+        .tap();
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type: string, at?: { x: number; y: number }) =>
+        cdp.send("Input.dispatchTouchEvent", {
+          type: type as "touchStart",
+          touchPoints: at ? [at] : [],
+        });
+      const ziehe = async (
+        von: { x: number; y: number },
+        nach: { x: number; y: number },
+        halten = 0,
+      ) => {
+        await touch("touchStart", von);
+        await page.waitForTimeout(halten);
+        for (let i = 1; i <= 10; i++)
+          await touch("touchMove", {
+            x: von.x + ((nach.x - von.x) * i) / 10,
+            y: von.y + ((nach.y - von.y) * i) / 10,
+          });
+      };
+      const gerät = palette.getByRole("button", { name: /hinzufügen$/ }).nth(1);
+      // Erst nach dem Einblenden stimmt die Lage
+      await palette.evaluate((el) =>
+        Promise.allSettled(el.getAnimations().map((a) => a.finished)),
+      );
+      const b = await gerät.boundingBox();
+      if (!b) throw new Error("Palette fehlt");
+      const von = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+
+      // Senkrechtes Wischen scrollt und fügt nichts hinzu
+      await ziehe(von, { x: von.x, y: von.y - 150 });
+      await touch("touchEnd");
+      await expect
+        .poll(() => palette.evaluate((el) => el.scrollTop))
+        .toBeGreaterThan(50);
+      await palette.evaluate((el) => {
+        el.scrollTop = 0;
+      });
+
+      const ziel = { x: width * 0.6, y: height * 0.35 };
+      await ziehe(von, ziel, handy ? 400 : 0);
+      await expect(page.locator(".tiv-palette__ghost")).toBeVisible();
+      await expect(palette).toBeHidden();
+      await touch("touchEnd");
+      await expect(geräte).toHaveCount(vorher + 1);
+      await expect(palette).toBeHidden();
+      const neu = await geräte.last().boundingBox();
+      expect((neu?.x ?? 0) + (neu?.width ?? 0) / 2).toBeCloseTo(ziel.x, -1);
+      expect((neu?.y ?? 0) + (neu?.height ?? 0) / 2).toBeCloseTo(ziel.y, -1.5);
+    });
+
   test("[M-11] Handy: nichts verdeckt sich, eine Aktion läuft bis zum Ende (#531)", async ({
     page,
   }) => {

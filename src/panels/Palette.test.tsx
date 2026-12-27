@@ -226,3 +226,70 @@ describe("Palette", () => {
     expect(items().length).toBeGreaterThan(software);
   });
 });
+
+describe("Ziehen mit dem Finger (M-14, #538)", () => {
+  const los = () => {
+    const onAdd = vi.fn();
+    const flaeche = document.createElement("div");
+    flaeche.className = "react-flow";
+    // jsdom kennt keine Lage: Es zählt, was unter dem Finger liegt
+    document.elementFromPoint = () => flaeche;
+    render(<Palette menu={ALL} onAdd={onAdd} />, {
+      container: document.body.appendChild(document.createElement("aside")),
+    });
+    const el = screen.getByRole("button", { name: /^PVS .* hinzufügen$/ });
+    Object.defineProperty(el.closest("aside"), "scrollHeight", { value: 999 });
+    const touches = (x: number, y: number) => ({
+      touches: [{ clientX: x, clientY: y }],
+    });
+    return { onAdd, el, touches };
+  };
+  const geist = () => document.querySelector(".tiv-palette__ghost");
+
+  it("seitlich zieht sofort und legt an der Stelle des Fingers ab", () => {
+    const { onAdd, el, touches } = los();
+    fireEvent.touchStart(el, touches(10, 10));
+    fireEvent.touchMove(el, touches(60, 20));
+    expect(geist()).toBeInTheDocument();
+    expect(el.closest("aside")).toHaveAttribute("data-away");
+    fireEvent.touchEnd(el, { touches: [] });
+    expect(onAdd).toHaveBeenCalledExactlyOnceWith("pvs", { x: 60, y: 20 });
+    expect(geist()).toBeNull();
+    expect(el.closest("aside")).not.toHaveAttribute("data-away");
+  });
+
+  it("senkrecht scrollt, nach kurzem Halten zieht es", () => {
+    vi.useFakeTimers();
+    const { onAdd, el, touches } = los();
+    fireEvent.touchStart(el, touches(10, 10));
+    fireEvent.touchMove(el, touches(12, 60));
+    fireEvent.touchEnd(el, { touches: [] });
+    expect(onAdd).not.toHaveBeenCalled();
+    fireEvent.touchStart(el, touches(10, 10));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(geist()).toBeInTheDocument();
+    fireEvent.touchMove(el, touches(12, 12));
+    fireEvent.touchMove(el, touches(12, 60));
+    fireEvent.touchEnd(el, { touches: [] });
+    expect(onAdd).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
+
+  it("außerhalb der Fläche, mit zwei Fingern und nach Abbruch kommt nichts hinzu", () => {
+    const { onAdd, el, touches } = los();
+    document.elementFromPoint = () => document.body;
+    fireEvent.touchStart(el, touches(10, 10));
+    expect(fireEvent.contextMenu(el)).toBe(false);
+    fireEvent.touchMove(el, touches(60, 10));
+    fireEvent.touchEnd(el, { touches: [] });
+    fireEvent.touchStart(el, touches(10, 10));
+    fireEvent.touchStart(el, {
+      touches: [...touches(10, 10).touches, ...touches(90, 90).touches],
+    });
+    fireEvent.touchMove(el, touches(60, 10));
+    expect(geist()).toBeNull();
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+});

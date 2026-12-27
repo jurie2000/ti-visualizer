@@ -1,11 +1,10 @@
 .tiv-shell {
   display: grid;
-  grid-template-rows: minmax(62px, auto) auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
   height: 100dvh;
   box-sizing: border-box;
-  /* Installierte App: Kamera und Bedienstreifen des Geräts */
-  padding: env(safe-area-inset-top) env(safe-area-inset-right)
-    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  /* Installierte App: Oben füllt die Kopfzeile den Rand, unten reicht die Fläche hindurch (M-13) */
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 .tiv-more {
   display: none;
@@ -20,23 +19,18 @@
 .tiv-main {
   grid-row: 3;
 }
-.tiv-footer {
-  grid-row: 4;
-}
-.tiv-header,
-.tiv-footer {
+.tiv-header {
+  /* iPadOS legt sonst einen Verlauf darüber: deckend und haftend bis hinter die Statuszeile (#536) */
+  position: sticky;
+  top: 0;
+  z-index: 25;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  min-height: calc(52px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 14px 0;
   background: var(--color-neutral-100);
-}
-.tiv-header {
   border-bottom: 1px solid var(--color-divider);
-}
-.tiv-footer {
-  border-top: 1px solid var(--color-divider);
-  min-height: 40px;
 }
 .tiv-header h1 {
   margin: 0;
@@ -53,6 +47,15 @@
   min-height: 0;
   overflow-y: auto;
   background: var(--color-neutral-100);
+}
+.tiv-palette,
+.tiv-detail,
+.tiv-main--start {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+/* Leisten unten: gleicher Abstand wie zur Seite, nur über dem Bedienstreifen mehr */
+.tiv-canvas .react-flow__panel.bottom {
+  margin-bottom: max(15px, calc(env(safe-area-inset-bottom) - 5px));
 }
 .tiv-canvas {
   position: relative;
@@ -118,7 +121,7 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    padding: 8px 6px;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     overflow: hidden auto;
     scrollbar-width: none;
     background: var(--color-neutral-100);
@@ -313,8 +316,8 @@
   }
   .tiv-header {
     flex-wrap: wrap;
-    gap: 8px 16px;
-    padding: 8px 16px;
+    gap: 4px 12px;
+    padding: calc(4px + env(safe-area-inset-top)) 14px 4px;
   }
   .tiv-header__actions {
     flex-wrap: wrap;
@@ -333,8 +336,8 @@
 .tiv-btn {
   font: inherit;
   color: inherit;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  border-radius: 999px;
   border: 1px solid var(--color-neutral-300);
   background: transparent;
   cursor: pointer;
@@ -373,6 +376,51 @@
   color: var(--color-text);
   box-shadow: var(--shadow-sm);
 }
+/* Mit dem Finger 44 px Trefferfläche (M-10), der Umschalter bleibt so hoch wie die Knöpfe daneben */
+@media (pointer: coarse) {
+  .tiv-header .tiv-theme {
+    padding: 0;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--tiv-btn-bd);
+  }
+  .tiv-header .tiv-theme .tiv-btn {
+    border: 4px solid transparent;
+    background-clip: padding-box;
+  }
+  .tiv-header .tiv-theme .tiv-btn[aria-pressed="true"] {
+    box-shadow: none;
+  }
+}
+.tiv-help {
+  display: grid;
+  place-items: center;
+}
+.tiv-header__actions > .tiv-help {
+  width: 38px;
+  padding: 0;
+}
+.tiv-help__menu .tiv-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+}
+.tiv-help__menu .tiv-btn:hover {
+  background: var(--color-neutral-200);
+}
+.tiv-help__menu[popover] {
+  inset: calc(56px + env(safe-area-inset-top)) 14px auto auto;
+  width: 220px;
+  margin: 0;
+  padding: 8px;
+  background: var(--color-neutral-100);
+  color: inherit;
+  border: 1px solid var(--color-divider);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg);
+}
 .tiv-home {
   display: flex;
   align-items: center;
@@ -394,6 +442,12 @@
 }
 .tiv-home:active {
   background: var(--color-accent-200);
+}
+/* Tablet hochkant: Nur so passt die Kopfzeile in eine Zeile */
+@media (min-width: 701px) and (max-width: 900px) {
+  .tiv-home__name {
+    display: none;
+  }
 }
 .tiv-home__logo {
   display: grid;
@@ -423,8 +477,8 @@
   z-index: 30;
   left: 50%;
   transform: translateX(-50%);
-  /* über der Fußzeile */
-  bottom: 56px;
+  /* über der Zoomleiste */
+  bottom: calc(76px + env(safe-area-inset-bottom));
   display: grid;
   gap: 8px;
 }
@@ -489,27 +543,6 @@ a {
   background: var(--tiv-btn-bg);
   white-space: nowrap;
 }
-/* Fußzeile (#231): Optik wie Kopfleiste, außen bündig mit dem Fensterrand */
-.tiv-footer {
-  padding: 0;
-}
-.tiv-footer > .tiv-btn {
-  height: 38px;
-  padding: 0 16px;
-  border-color: var(--tiv-btn-bd);
-  background: var(--tiv-btn-bg);
-  white-space: nowrap;
-}
-.tiv-footer > .tiv-btn:first-of-type {
-  border-radius: 0 999px 0 0;
-  border-left: 0;
-  border-bottom: 0;
-}
-.tiv-footer > .tiv-btn:last-of-type {
-  border-radius: 999px 0 0 0;
-  border-right: 0;
-  border-bottom: 0;
-}
 .tiv-header__actions > .tiv-btn--primary {
   border-color: transparent;
   background: var(--color-accent);
@@ -546,13 +579,13 @@ a.tiv-btn {
   flex: 1 1 320px;
   margin: 0;
 }
-/* Neue Version (#529): über der Fußzeile und den Meldungen */
+/* Neue Version (#529): über der Zoomleiste und den Meldungen */
 .tiv-update {
   position: fixed;
   z-index: 31;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 56px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
   width: min(560px, calc(100% - 32px));
 }
 .tiv-update .tiv-hint {
@@ -1465,7 +1498,8 @@ a.tiv-btn {
   font-size: 0.9375rem;
   font-weight: 700;
 }
-.tiv-view section {
+/* Die Klasse trägt auch die ganze Ansicht (App.tsx), die Fläche beginnt direkt unter der Kopfzeile (M-13) */
+.tiv-view section:not(.tiv-canvas) {
   margin-top: 16px;
 }
 .tiv-view section p {
@@ -1807,13 +1841,29 @@ a.tiv-btn {
 }
 @media (max-width: 700px), (max-width: 1100px) and (max-height: 500px) {
   /* Handy, auch quer (M-11): Kopfzeile in einer Zeile, Menüs unten, Überlagerungen von unten */
-  .tiv-shell:has(.tiv-view:not([hidden]) .tiv-overlaybar)
-    :is(.tiv-smallhint, .tiv-footer) {
+  .tiv-shell:has(.tiv-view:not([hidden]) .tiv-overlaybar) {
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-neutral-100);
+  }
+  .tiv-shell:has(.tiv-view:not([hidden]) .tiv-overlaybar) .tiv-smallhint {
     display: none;
   }
+  .tiv-canvas .react-flow__panel.bottom {
+    margin-bottom: 15px;
+  }
   .tiv-header {
-    position: relative;
     flex-wrap: nowrap;
+  }
+  .tiv-header__actions > .tiv-help {
+    display: none;
+  }
+  .tiv-help__menu[popover] {
+    display: grid;
+    position: static;
+    width: auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
   }
   .tiv-more {
     display: grid;

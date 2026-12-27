@@ -35,7 +35,7 @@ describe("App-Shell", () => {
     expect(screen.getByLabelText("Canvas")).toBeInTheDocument();
     expect(screen.getByLabelText("Detailpanel")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Impressum" }),
+      screen.getByRole("button", { name: "Impressum", hidden: true }),
     ).toBeInTheDocument();
   });
 
@@ -214,7 +214,10 @@ describe("App-Shell", () => {
   it("öffnet das Impressum, schließt es mit Esc und gibt den Fokus zurück", async () => {
     const user = userEvent.setup();
     render(<App />);
-    const link = screen.getByRole("button", { name: "Impressum" });
+    const link = screen.getByRole("button", {
+      name: "Impressum",
+      hidden: true,
+    });
     await user.click(link);
     expect(
       screen.getByRole("dialog", { name: /Impressum/ }),
@@ -222,7 +225,18 @@ describe("App-Shell", () => {
     expect(screen.getByText(/Katalogversion/)).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(link).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Hilfe" })).toHaveFocus();
+  });
+
+  it("[M-13] öffnet die Tastaturkürzel aus „Hilfe“", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(
+      screen.getByRole("button", { name: "Tastaturkürzel", hidden: true }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Tastaturkürzel" }),
+    ).toBeInTheDocument();
   });
 
   it("zeigt und wendet ein geladenes Theme an (Einstellungen aus Datei oder Autosave)", () => {

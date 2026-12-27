@@ -46,7 +46,7 @@ test.describe("space", { tag: "@space" }, () => {
     const scene = page.getByRole("img", { name: /^3D-Ansicht/ });
     await expect(scene).toBeVisible();
     const bar = page.getByRole("group", { name: "3D-Ansicht" });
-    await bar.getByRole("button", { name: "Drehen und zoomen" }).click();
+    await bar.getByRole("button", { name: "Drehen" }).click();
     await bar.getByRole("button", { name: "Nach rechts drehen" }).click();
     await page
       .getByRole("group", { name: "Stockwerke" })
@@ -68,7 +68,7 @@ test.describe("space", { tag: "@space" }, () => {
     const scene = page.getByRole("img", { name: /^3D-Ansicht/ });
     await expect(scene).toBeVisible();
     const saved = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Als Bild speichern" }).click();
+    await page.getByRole("button", { name: "Bild", exact: true }).click();
     const file = await saved;
     expect(file.suggestedFilename()).toMatch(/-3d\.png$/);
     const png = await readFile(await file.path());

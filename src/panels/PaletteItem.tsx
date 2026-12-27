@@ -1,5 +1,6 @@
 import { Pin, PinOff } from "lucide-react";
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import {
   DRAG_TYPE,
   FALLBACK_ICON,
@@ -7,13 +8,14 @@ import {
   categoryColor,
 } from "../canvas/deviceStyle";
 import type { Catalog } from "../schema";
+import { useTouchDrag } from "./useTouchDrag";
 
 export type DeviceType = Catalog["deviceTypes"][number];
 
 interface Props {
   device: DeviceType;
   pinned: boolean;
-  onAdd: (type: string) => void;
+  onAdd: (type: string, at?: { x: number; y: number }) => void;
   onTogglePin: (type: string) => void;
 }
 
@@ -21,12 +23,25 @@ interface Props {
 export function PaletteItem({ device, pinned, onAdd, onTogglePin }: Props) {
   const Icon = ICONS[device.icon] ?? FALLBACK_ICON;
   const PinIcon = pinned ? PinOff : Pin;
+  const ref = useRef<HTMLButtonElement>(null);
+  const at = useTouchDrag(ref, (p) => {
+    onAdd(device.id, p);
+  });
+  const content = (
+    <>
+      <Icon size={18} aria-hidden="true" />
+      <span className="tiv-palette__text">
+        <strong>{device.abbr}</strong> <span>{device.name}</span>
+      </span>
+    </>
+  );
   return (
     <li
       className="tiv-palette__item"
       style={{ "--cat": categoryColor(device.category) } as CSSProperties}
     >
       <button
+        ref={ref}
         type="button"
         className="tiv-palette__add"
         draggable
@@ -39,11 +54,25 @@ export function PaletteItem({ device, pinned, onAdd, onTogglePin }: Props) {
           e.dataTransfer.effectAllowed = "copy";
         }}
       >
-        <Icon size={18} aria-hidden="true" />
-        <span className="tiv-palette__text">
-          <strong>{device.abbr}</strong> <span>{device.name}</span>
-        </span>
+        {content}
       </button>
+      {at &&
+        createPortal(
+          <div
+            className="tiv-palette__ghost"
+            aria-hidden="true"
+            style={
+              {
+                "--cat": categoryColor(device.category),
+                left: at.x,
+                top: at.y,
+              } as CSSProperties
+            }
+          >
+            {content}
+          </div>,
+          document.body,
+        )}
       <button
         type="button"
         className="tiv-palette__pin"

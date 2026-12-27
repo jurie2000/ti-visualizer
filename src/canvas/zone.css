@@ -279,6 +279,11 @@
 .tiv-security {
   margin-top: 70px;
 }
+@media (pointer: coarse) {
+  .tiv-security {
+    margin-top: 80px;
+  }
+}
 .tiv-drawbar__btn {
   display: inline-flex;
   align-items: center;

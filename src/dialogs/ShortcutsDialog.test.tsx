@@ -1,20 +1,24 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 
-const ui = () =>
-  render(
+function Ui() {
+  const [open, setOpen] = useState(false);
+  return (
     <>
-      <ShortcutsDialog />
+      <ShortcutsDialog open={open} onChange={setOpen} />
       <input aria-label="Feld" />
-    </>,
+    </>
   );
+}
+const ui = () => render(<Ui />);
 
 describe("Tastaturkürzel (FR-22, D10, T-702)", () => {
-  it("FR-22 der Button öffnet die Übersicht mit den Kürzeln aus T-508, Esc schließt", async () => {
+  it("FR-22 ? zeigt die Kürzel aus T-508, Esc schließt", async () => {
     const user = userEvent.setup();
     ui();
-    await user.click(screen.getByRole("button", { name: "Tastaturkürzel" }));
+    await user.keyboard("?");
     const dialog = screen.getByRole("dialog", { name: "Tastaturkürzel" });
     for (const was of ["Gerät kopieren", "Kopie einfügen"])
       expect(dialog).toHaveTextContent(was);

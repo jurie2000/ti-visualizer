@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { label, OWN_KEYS, REDO } from "../app/keys";
-import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import "./shortcuts.css";
 
@@ -42,57 +41,51 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
   },
 ];
 
-/** Übersicht aller Tastaturkürzel (FR-22), per Button in der Fußzeile oder mit „?“. */
-export function ShortcutsDialog() {
-  const [open, setOpen] = useState(false);
-
+/** Übersicht aller Tastaturkürzel (FR-22), im Menü „Hilfe“ oder mit „?“. */
+export function ShortcutsDialog({
+  open,
+  onChange,
+}: {
+  open: boolean;
+  onChange: (open: boolean) => void;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target instanceof Element ? e.target : undefined;
       if (e.key !== "?" || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.defaultPrevented || target?.closest(OWN_KEYS)) return;
       e.preventDefault();
-      setOpen(true);
+      onChange(true);
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [onChange]);
 
   return (
-    <>
-      <Button
-        aria-keyshortcuts="?"
-        onClick={() => {
-          setOpen(true);
-        }}
-      >
-        Tastaturkürzel
-      </Button>
-      <Dialog
-        open={open}
-        title="Tastaturkürzel"
-        onClose={() => {
-          setOpen(false);
-        }}
-      >
-        {GROUPS.map((g) => (
-          <section key={g.title}>
-            <h3>{g.title}</h3>
-            <dl className="tiv-keys">
-              {g.rows.map(([keys, what]) => (
-                <div key={keys}>
-                  <dt>
-                    <kbd>{keys}</kbd>
-                  </dt>
-                  <dd>{what}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-      </Dialog>
-    </>
+    <Dialog
+      open={open}
+      title="Tastaturkürzel"
+      onClose={() => {
+        onChange(false);
+      }}
+    >
+      {GROUPS.map((g) => (
+        <section key={g.title}>
+          <h3>{g.title}</h3>
+          <dl className="tiv-keys">
+            {g.rows.map(([keys, what]) => (
+              <div key={keys}>
+                <dt>
+                  <kbd>{keys}</kbd>
+                </dt>
+                <dd>{what}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </Dialog>
   );
 }

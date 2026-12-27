@@ -6,8 +6,8 @@ import { PaletteItem } from "./PaletteItem";
 import "./palette.css";
 
 interface Props {
-  /** Fügt ein Gerät dieses Typs ein (Position bestimmt der Aufrufer). */
-  onAdd: (type: string) => void;
+  /** Fügt ein Gerät dieses Typs ein, ohne Punkt auf dem Bildschirm bestimmt der Aufrufer die Lage. */
+  onAdd: (type: string, at?: { x: number; y: number }) => void;
   /** Kategorie, die zu sehen ist (M-1), `ALL` zeigt alle. */
   menu: string;
 }

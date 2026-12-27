@@ -89,6 +89,10 @@ interface Stage {
   drawn: () => void;
   /** Läuft vor jedem Bild, wenn die Kamera schon steht. */
   before: () => void;
+  /** Die Kamera wird gerade gezogen. */
+  held?: boolean;
+  /** Die Wände haben sich bewegt, der Schatten ist noch alt. */
+  staleShadow?: boolean;
 }
 
 /** Rückt die Mitte des Bilds um `x` und `y` Pixel, etwa in die Mitte der freien Fläche. */
@@ -729,8 +733,11 @@ export default function SpaceView({
       stopFlight();
       before = { at: s.camera.position.clone(), steered: steered.current };
       steered.current = true;
+      s.held = true;
     };
     const letGo = () => {
+      s.held = false;
+      if (s.staleShadow) s.draw();
       if (before.at.equals(s.camera.position)) steered.current = before.steered;
     };
     s.controls.addEventListener("start", grab);
@@ -806,8 +813,14 @@ export default function SpaceView({
       radius,
     });
     s.scene.add(group, walls.group, ground);
+    // Beim Ziehen bleibt der alte Schatten stehen, sonst kostet jedes Bild einen
+    // Schattendurchlauf. Nach dem Loslassen wird einmal nachgezogen (#539).
     s.before = () => {
-      if (walls.sink(s.camera)) s.gl.shadowMap.needsUpdate = true;
+      if (walls.sink(s.camera)) s.staleShadow = true;
+      if (s.staleShadow && !s.held) {
+        s.staleShadow = false;
+        s.gl.shadowMap.needsUpdate = true;
+      }
     };
     if (radius > 0) shade(s, new THREE.Sphere(center, radius));
     s.draw();

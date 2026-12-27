@@ -29,13 +29,22 @@ import { NODE_SIZE } from "../deviceStyle";
 
 /** Letztes Bild: jsdom hat kein WebGL, der Ersatz merkt sich Szene und Kamera. */
 const shot = vi.hoisted(
-  () => ({}) as { scene: THREE.Scene; camera: THREE.Camera },
+  () =>
+    ({ shadows: 0 }) as {
+      scene: THREE.Scene;
+      camera: THREE.Camera;
+      shadows: number;
+    },
 );
 vi.mock("three", async (original) => ({
   ...(await original<typeof THREE>()),
   WebGLRenderer: class {
     domElement: HTMLCanvasElement;
-    shadowMap = {};
+    shadowMap = {
+      set needsUpdate(on: boolean) {
+        if (on) shot.shadows++;
+      },
+    };
     constructor({ canvas }: { canvas: HTMLCanvasElement }) {
       this.domElement = canvas;
     }
@@ -351,6 +360,39 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
     act(() => {
       useUi.getState().setAim(undefined);
     });
+  });
+
+  it("beim Drehen bleibt der Schatten stehen und wird nach dem Loslassen einmal erneuert (#539)", async () => {
+    const canvas = await open();
+    const area = useTopology
+      .getState()
+      .topology.zones.find((z) => z.level === 0)?.area;
+    if (!area) throw new Error("Erdgeschoss fehlt");
+    const at = {
+      ...onScreen(area.x + area.w / 2, area.y + area.h / 2),
+      pointerId: 1,
+      button: 2,
+      buttons: 2,
+    };
+    fireEvent.pointerDown(canvas, at);
+    fireEvent.contextMenu(canvas, at);
+    fireEvent.pointerUp(canvas, at);
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Haus öffnen" }),
+    );
+    await frames();
+    await frames();
+    const drag = { ...at, button: 0, buttons: 1 };
+    fireEvent.pointerDown(canvas, drag);
+    const before = shot.shadows;
+    for (const dx of [40, 80, 160, 320]) {
+      fireEvent.pointerMove(canvas, { ...drag, clientX: at.clientX + dx });
+      await frames();
+    }
+    expect(shot.shadows).toBe(before);
+    fireEvent.pointerUp(canvas, { ...drag, clientX: at.clientX + 320 });
+    await frames();
+    expect(shot.shadows).toBe(before + 1);
   });
 
   it("am Haus öffnet und schließt das Menü nur, erst beim Loslassen und nicht nach dem Ziehen (#487)", async () => {

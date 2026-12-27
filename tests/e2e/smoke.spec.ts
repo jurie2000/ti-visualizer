@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ serviceWorkers: "allow" });
+
 test.describe("smoke", { tag: "@smoke" }, () => {
   test("App lädt, Impressum erreichbar, keine CSP-Verletzung, keine fremden Anfragen", async ({
     page,
@@ -68,5 +70,26 @@ test.describe("smoke", { tag: "@smoke" }, () => {
     expect(csp, "CSP-Verletzungen").toEqual([]);
     expect(meldungen, "Konsole (Fehler/Warnungen)").toEqual([]);
     expect(fremd, "Anfragen an fremde Origins").toEqual([]);
+  });
+
+  test("Manifest, App-Symbole und Service Worker sind erreichbar (#529)", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("./");
+    const href = await page
+      .locator('link[rel="manifest"]')
+      .getAttribute("href");
+    const url = new URL(href ?? "", page.url()).href;
+    const manifest = (await (await request.get(url)).json()) as {
+      display: string;
+      icons: { src: string }[];
+    };
+    expect(manifest.display).toBe("standalone");
+    const files = [...manifest.icons.map((i) => i.src), "sw.js"];
+    for (const file of files)
+      expect((await request.get(new URL(file, url).href)).ok(), file).toBe(
+        true,
+      );
   });
 });

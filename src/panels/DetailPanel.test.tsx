@@ -13,7 +13,14 @@ import {
   useUi,
   DEFAULT_VIEW,
 } from "../store";
-import { DetailPanel } from "./DetailPanel";
+import { ToastProvider } from "../ui/Toast";
+import { DetailPanel as Panel } from "./DetailPanel";
+
+const DetailPanel = () => (
+  <ToastProvider>
+    <Panel />
+  </ToastProvider>
+);
 
 const topo: Topology = {
   name: "t",
@@ -279,6 +286,29 @@ describe("T-406 Detailpanel (FR-11)", () => {
     select("node", "kon1");
     await user.click(screen.getByRole("button", { name: /^WAN: / }));
     expect(useUi.getState().connectPort).toEqual({ node: "kon1", port: "wan" });
+  });
+
+  it("[M-9] „Verbinden“ startet am Gerät, nicht in 3D und nicht während der Simulation (#528)", async () => {
+    const user = userEvent.setup();
+    useUi.setState({ connectPort: undefined, view: DEFAULT_VIEW });
+    render(<DetailPanel />);
+    select("node", "kon1");
+    const knopf = () => screen.queryByRole("button", { name: "Verbinden" });
+    await user.click(screen.getByRole("button", { name: "Verbinden" }));
+    expect(useUi.getState().connectPort).toEqual({ node: "kon1" });
+
+    act(() => {
+      useSim.setState({ sim: { ...IDLE, status: "running" } });
+    });
+    expect(knopf()).toBeDisabled();
+    act(() => {
+      useSim.setState({ sim: IDLE });
+      useUi.setState({ view: { ...DEFAULT_VIEW, space: true } });
+    });
+    expect(knopf()).toBeNull();
+    act(() => {
+      useUi.setState({ view: DEFAULT_VIEW });
+    });
   });
 
   it("T-712c [K-2]: Karten stehen in beiden Modi im Panel, Stecken öffnet den Dialog, Ziehen entfernt die Karte", async () => {

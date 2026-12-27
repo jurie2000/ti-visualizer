@@ -8,6 +8,22 @@ describe("App-Shell", () => {
     location.hash = "";
   });
 
+  it("[M-11] „Weitere Einstellungen“ schließt mit Escape und Klick daneben, nicht beim Umschalten (#531)", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const more = screen.getByRole("button", { name: "Weitere Einstellungen" });
+    await user.click(more);
+    await user.click(screen.getByRole("button", { name: "Dunkel" }));
+    await user.click(screen.getByRole("button", { name: "Hell" }));
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Escape}");
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    expect(more).toHaveFocus();
+    await user.click(more);
+    await user.click(screen.getByRole("heading", { level: 2 }));
+    expect(more).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("zeigt Überschrift, Bereiche und Impressum-Link", async () => {
     const user = userEvent.setup();
     render(<App />);

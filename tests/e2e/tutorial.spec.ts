@@ -174,6 +174,8 @@ test.describe("tutorial", { tag: "@tutorial" }, () => {
       const ip = await page.getByLabel("IP-Adresse").inputValue();
       await gerät(page, "pc-2").focus();
       await page.keyboard.press("Enter");
+      // Der PC hat Aktionen, seine Einstellungen stehen im zweiten Bereich (M-8)
+      await page.getByRole("button", { name: "Details", exact: true }).click();
       await page.getByLabel(/^Gateway/).fill(ip);
       await page.keyboard.press("Tab");
     });

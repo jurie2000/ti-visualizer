@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
-import { simLocked, useScenario, useSettings, useSim } from "../store";
+import { simLocked, useScenario, useSettings, useSim, useUi } from "../store";
 
 export interface RailItem {
   /** Name unter dem Symbol, zugleich Schlüssel des Menüs. */
@@ -38,11 +38,11 @@ interface Props {
   children: (menu: string) => ReactNode;
 }
 
-const OPEN_MS = 150;
+export const OPEN_MS = 150;
 const CLOSE_MS = 280;
 
 /** Maustaste gedrückt (Ziehen, Verbinden, Aufziehen): dann öffnet nichts. */
-function usePressed() {
+export function usePressed() {
   const pressed = useRef(false);
   useEffect(() => {
     const down = () => {
@@ -132,9 +132,14 @@ export function SidePanel({
     const offScenario = useScenario.subscribe(({ run }, prev) => {
       if (run && !prev.run) close();
     });
+    // Beim Verbinden liegt das Zielgerät oft unter dem Panel (M-9)
+    const offConnect = useUi.subscribe((s, prev) => {
+      if (s.connectPort && !prev.connectPort) close();
+    });
     return () => {
       offSim();
       offScenario();
+      offConnect();
     };
   }, []);
 

@@ -4,10 +4,13 @@ import {
   BookOpen,
   Clapperboard,
   Compass,
+  Ellipsis,
   Eye,
   Info,
+  LayoutGrid,
   Map as MapIcon,
   Network,
+  Play,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -18,7 +21,9 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentProps,
 } from "react";
+import { flushSync } from "react-dom";
 import { Canvas } from "../canvas/Canvas";
 import { AutosaveDialog } from "../dialogs/AutosaveDialog";
 import { ImportFindingsDialog } from "../dialogs/ImportFindingsDialog";
@@ -36,8 +41,8 @@ import { ALL } from "../panels/Palette";
 import { TutorialCard } from "../panels/TutorialCard";
 import { LegendPanel, ViewPanel } from "../panels/ViewPanel";
 import {
-  initAutosave,
   simLocked,
+  startAutosave,
   useCatalog,
   useOpen,
   useScenario,
@@ -53,7 +58,8 @@ import { LexiconPage } from "./LexiconPage";
 import { LEXICON_HASH } from "./lexiconHash";
 import { PRESETS_HASH, PresetLibrary } from "./PresetLibrary";
 import { ModeSwitch } from "./ModeSwitch";
-import { SidePanel } from "./SidePanel";
+import { OPEN_MS, SidePanel, usePressed } from "./SidePanel";
+import { UpdateHint } from "./PwaHints";
 import { SaveControls } from "./SaveControls";
 import { StartScreen } from "./StartScreen";
 import { ThemeToggle } from "./ThemeToggle";
@@ -61,6 +67,9 @@ import "./app.css";
 
 /** Lädt wie die 3D-Bibliothek erst beim Öffnen der Ansicht (R-1). */
 const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));
+
+/** Wie in app.css: darunter gibt es keine Schienen (T-703). */
+const NARROW = "(max-width: 1100px)";
 
 /** Menüs der rechten Leiste (M-2). */
 const DETAIL_MENUS = ["Auswahl", "Ansicht", "Legende"] as const;
@@ -78,8 +87,31 @@ export function App() {
   const lexicon = hash === LEXICON_HASH || hash.startsWith(`${LEXICON_HASH}/`);
   const library = hash === PRESETS_HASH;
   const [started, setStarted] = useState(false);
+  // Auf dem Handy liegen die Knöpfe der Kopfzeile in einem Menü (M-11)
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    if (!more) return;
+    const onClick = (e: MouseEvent) => {
+      // Die Umschalter lassen sich nacheinander stellen
+      if (!(e.target as Element).closest(".tiv-more, .tiv-header .tiv-theme"))
+        setMore(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMore(false);
+      document.querySelector<HTMLElement>(".tiv-more")?.focus();
+    };
+    // Die Fläche hält `click` bei Gesten zurück
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [more]);
   const tutorial = useUi((s) => s.tutorial);
   const advanced = useSettings((x) => x.mode === "advanced");
+  const multi = useUi((s) => s.multi);
   const guide = useUi((s) => s.guide !== undefined);
   const selection = useUi((s) => s.selection);
   // In 3D lässt sich nichts ablegen, statt der Palette stehen dort die Aktionen (R-1, R-20)
@@ -97,7 +129,9 @@ export function App() {
   });
   /** Öffnet das Detailpanel von selbst, in 3D nur Geräte und Kabel ohne Aktionen (R-8). */
   const detail =
-    !space || idle || selection?.kind === "edge" ? selection : undefined;
+    !multi && (!space || idle || selection?.kind === "edge")
+      ? selection
+      : undefined;
   const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
   const naming = useUi((s) => s.naming !== undefined);
   const paletteRail = usePaletteRail();
@@ -109,22 +143,38 @@ export function App() {
   const closeOverlay = useCallback(() => {
     setOverlay(null);
   }, []);
+  // Eine neue Auswahl öffnet ihr Menü auch als Überlagerung (M-2, #527)
+  const pressed = usePressed();
+  const target = detail
+    ? "Auswahl"
+    : space && selection?.kind === "node"
+      ? "palette"
+      : undefined;
   useEffect(() => {
-    if (overlay)
-      document
-        .querySelector<HTMLElement>(
-          overlay === "palette" ? ".tiv-palette" : ".tiv-detail",
-        )
-        ?.focus();
-  }, [overlay]);
-  // Beim Start der Simulation gibt auch die Überlagerung den Ablauf frei (#446)
-  useEffect(
-    () =>
-      useSim.subscribe((s, prev) => {
-        if (simLocked(s.sim) && !simLocked(prev.sim)) setOverlay(null);
-      }),
-    [],
-  );
+    if (!selection || !target) return;
+    const t = window.setTimeout(() => {
+      if (pressed.current || !matchMedia(NARROW).matches) return;
+      if (target === "palette" && simLocked(useSim.getState().sim)) return;
+      setOverlay(target);
+    }, OPEN_MS);
+    return () => {
+      window.clearTimeout(t);
+      setOverlay((o) => (o === target ? null : o));
+    };
+  }, [selection, target, pressed]);
+  // Simulation (#446) und Verbinden (M-9) brauchen die Fläche unter der Überlagerung
+  useEffect(() => {
+    const offSim = useSim.subscribe((s, prev) => {
+      if (simLocked(s.sim) && !simLocked(prev.sim)) setOverlay(null);
+    });
+    const offConnect = useUi.subscribe((s, prev) => {
+      if (s.connectPort && !prev.connectPort) setOverlay(null);
+    });
+    return () => {
+      offSim();
+      offConnect();
+    };
+  }, []);
   useEffect(() => {
     if (!overlay) return;
     const onKey = (e: KeyboardEvent) => {
@@ -170,7 +220,9 @@ export function App() {
   useEffect(() => {
     let off: (() => void) | undefined;
     let gone = false;
-    void initAutosave().then((stop) => {
+    void startAutosave(() => {
+      setStarted(true);
+    }).then((stop) => {
       if (gone) stop();
       else off = stop;
     });
@@ -179,6 +231,41 @@ export function App() {
       off?.();
     };
   }, []);
+
+  const detailRail: ComponentProps<typeof SidePanel>["rail"] = [
+    { label: "Auswahl", icon: Info },
+    { label: "Ansicht", icon: Eye },
+    { label: "Legende", icon: MapIcon },
+    {
+      label: "Sicherheit prüfen",
+      icon: ShieldCheck,
+      onClick: () => {
+        useUi.getState().openDialog("security");
+      },
+    },
+    ...(advanced && !space
+      ? [
+          {
+            label: "Szenario",
+            icon: Clapperboard,
+            onClick: () => {
+              useScenario.getState().setOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(guide
+      ? [
+          {
+            label: "Begleitkarte",
+            icon: Compass,
+            onClick: () => {
+              useUi.getState().setGuideView("open");
+            },
+          },
+        ]
+      : []),
+  ];
 
   return (
     <ToastProvider>
@@ -201,7 +288,17 @@ export function App() {
               TI Visualizer
             </button>
           </h1>
-          <div className="tiv-header__actions">
+          <Button
+            className="tiv-more"
+            aria-label="Weitere Einstellungen"
+            aria-expanded={more}
+            onClick={() => {
+              setMore(!more);
+            }}
+          >
+            <Ellipsis size={20} aria-hidden="true" />
+          </Button>
+          <div className="tiv-header__actions" data-open={more}>
             {started && <EditShortcuts />}
             {/* Bleibt gemountet (Strg+S, Schutz vor Verlust beim Schließen), nur ausgeblendet (#157) */}
             <span hidden={!started}>
@@ -280,17 +377,43 @@ export function App() {
                 )}
                 <section className="tiv-canvas" aria-label="Canvas">
                   <div className="tiv-overlaybar">
-                    {(["palette", ...DETAIL_MENUS] as const).map((k) => (
-                      <Button
-                        key={k}
-                        aria-expanded={overlay === k}
-                        onClick={() => {
-                          setOverlay(overlay === k ? null : k);
-                        }}
-                      >
-                        {k !== "palette" ? k : space ? "Aktionen" : "Palette"}
-                      </Button>
-                    ))}
+                    {[
+                      {
+                        label: space ? "Aktionen" : "Palette",
+                        icon: space ? Play : LayoutGrid,
+                      },
+                      ...detailRail,
+                    ].map((r, i) => {
+                      const key =
+                        i === 0
+                          ? "palette"
+                          : DETAIL_MENUS.find((m) => m === r.label);
+                      return (
+                        <Button
+                          key={r.label}
+                          aria-expanded={key && overlay === key}
+                          onClick={() => {
+                            if (!key) {
+                              setOverlay(null);
+                              r.onClick?.();
+                              return;
+                            }
+                            // Erst sichtbar nimmt die Überlagerung den Fokus an
+                            flushSync(() => {
+                              setOverlay(overlay === key ? null : key);
+                            });
+                            document
+                              .querySelector<HTMLElement>(
+                                '.tiv-main aside[data-open="true"]',
+                              )
+                              ?.focus();
+                          }}
+                        >
+                          <r.icon size={20} aria-hidden="true" />
+                          <span>{r.label}</span>
+                        </Button>
+                      );
+                    })}
                   </div>
                   {tutorial && <TutorialCard />}
                   <Canvas />
@@ -302,40 +425,7 @@ export function App() {
                   overlay={overlayDetail ?? undefined}
                   autoOpen={detail}
                   hold={plugging || naming}
-                  rail={[
-                    { label: "Auswahl", icon: Info },
-                    { label: "Ansicht", icon: Eye },
-                    { label: "Legende", icon: MapIcon },
-                    {
-                      label: "Sicherheit prüfen",
-                      icon: ShieldCheck,
-                      onClick: () => {
-                        useUi.getState().openDialog("security");
-                      },
-                    },
-                    ...(advanced && !space
-                      ? [
-                          {
-                            label: "Szenario",
-                            icon: Clapperboard,
-                            onClick: () => {
-                              useScenario.getState().setOpen(true);
-                            },
-                          },
-                        ]
-                      : []),
-                    ...(guide
-                      ? [
-                          {
-                            label: "Begleitkarte",
-                            icon: Compass,
-                            onClick: () => {
-                              useUi.getState().setGuideView("open");
-                            },
-                          },
-                        ]
-                      : []),
-                  ]}
+                  rail={detailRail}
                 >
                   {(menu) =>
                     menu === "Ansicht" ? (
@@ -361,6 +451,7 @@ export function App() {
           </Button>
           <ShortcutsDialog />
         </footer>
+        <UpdateHint />
         <PlugCardDialog />
         <OpenDialog />
         <SaveDialog />

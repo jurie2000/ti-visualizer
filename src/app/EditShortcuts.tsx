@@ -1,69 +1,11 @@
-import { useEffect, useRef } from "react";
-import {
-  copyNodes,
-  pasteClip,
-  simLocked,
-  useCatalog,
-  useSim,
-  useTopology,
-  useUi,
-  type Clip,
-} from "../store";
-import { useToast } from "../ui/Toast";
+import { useEffect } from "react";
+import { useClipboard } from "../canvas/useClipboard";
+import { useTopology, useUi } from "../store";
 import { OWN_KEYS, OWN_UNDO } from "./keys";
 
 /** Kürzel für Kopieren, Einfügen, Löschen und Rückgängig (FR-16, D10, U-3). */
 export function EditShortcuts() {
-  const toast = useToast();
-  const clip = useRef<{ clip: Clip; pastes: number }>(undefined);
-
-  const run = (action: () => void) => {
-    if (simLocked(useSim.getState().sim)) {
-      toast.show("Während der Simulation ist die Topologie gesperrt.");
-      return;
-    }
-    action();
-  };
-  const copy = () => {
-    const sel = useUi.getState().selection;
-    if (sel?.kind !== "node") return false;
-    clip.current = {
-      clip: copyNodes(useTopology.getState().topology, [sel.id]),
-      pastes: 0,
-    };
-    toast.show("Gerät kopiert.", "done");
-    return true;
-  };
-  const paste = () => {
-    const c = clip.current;
-    if (!c) return;
-    if (useUi.getState().view.space) {
-      toast.show(
-        "In der 3D-Ansicht lässt sich nichts ablegen. Wechsle zum Plan.",
-      );
-      return;
-    }
-    run(() => {
-      const r = pasteClip(
-        useTopology.getState().topology,
-        c.clip,
-        useCatalog.getState().catalog,
-        c.pastes + 1,
-      );
-      if (!r.ok) {
-        toast.show(r.reason, "error");
-        return;
-      }
-      c.pastes++;
-      useTopology.getState().replace(r.topology);
-      const first = r.ids[0];
-      if (first) useUi.getState().select({ kind: "node", id: first });
-      if (r.skippedEdges > 0)
-        toast.show(
-          `${String(r.skippedEdges)} Verbindung(en) nicht übernommen: nicht gültig.`,
-        );
-    });
-  };
+  const { run, copy, paste } = useClipboard();
   const remove = () => {
     const sel = useUi.getState().selection;
     if (!sel || sel.kind === "multi") return;

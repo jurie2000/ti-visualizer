@@ -20,6 +20,8 @@ export default defineConfig({
     : "list",
   use: {
     baseURL: externeUrl ?? `${origin}${basePath}`,
+    // Der Service Worker meldet sich sonst in jedem Test; pwa.spec.ts schaltet ihn ein
+    serviceWorkers: "block",
     trace: "retain-on-failure",
     video: "retain-on-failure",
     screenshot: "only-on-failure",
@@ -61,6 +63,21 @@ export default defineConfig({
       name: "responsive",
       testMatch: "responsive.spec.ts",
       use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "pwa",
+      testMatch: "pwa.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "touch",
+      testMatch: "touch.spec.ts",
+      use: { ...devices["Desktop Chrome"], hasTouch: true, isMobile: true },
+    },
+    {
+      name: "touch-webkit",
+      testMatch: "touch.spec.ts",
+      use: { ...devices["iPad Pro 11 landscape"] },
     },
     {
       // Nur Chromium: Kartenart ist ein natives <select>, das in WebKit die CSP meldet.

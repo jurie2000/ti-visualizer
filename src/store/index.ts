@@ -5,6 +5,7 @@ export * from "./shownTopology";
 export * from "./uiStore";
 export * from "./fileStore";
 export * from "./autosave";
+export * from "./pwa";
 export * from "./openFile";
 export * from "./simStore";
 export * from "./edit";

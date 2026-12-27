@@ -345,3 +345,34 @@
 .react-flow__resize-control.line.tiv-zone__line {
   border-color: var(--color-accent);
 }
+
+/* Mehrfachauswahl per Finger (M-12); mit der Maus gibt es Umschalt+Ziehen */
+.tiv-undobar {
+  display: flex;
+  gap: 8px;
+}
+@media not (any-pointer: coarse) {
+  .tiv-multi-toggle {
+    display: none;
+  }
+}
+.tiv-multi .tiv-zoom__bar {
+  flex-wrap: wrap;
+  gap: 6px;
+  border-radius: 28px;
+}
+.tiv-multi .tiv-btn {
+  border-radius: 999px;
+}
+.tiv-multi__text {
+  padding: 0 10px;
+}
+@media (max-width: 700px) {
+  .tiv-multi-toggle span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

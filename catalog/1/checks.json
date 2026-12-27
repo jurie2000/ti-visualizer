@@ -4,7 +4,7 @@
     "name": "Gerät ist ausgefallen",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Ein ausgefallenes Gerät leitet nichts weiter, alle Wege über dieses Gerät sind unterbrochen. Klicke mit der rechten Maustaste auf das Gerät und wähle „Wieder in Betrieb nehmen“.",
+    "explanation": "Ein ausgefallenes Gerät leitet nichts weiter, alle Wege über dieses Gerät sind unterbrochen. Wähle das Gerät aus und dann „Wieder in Betrieb nehmen“.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },
@@ -13,7 +13,7 @@
     "name": "Verbindung ist unterbrochen",
     "severity": "Fehler",
     "onlyAdvanced": false,
-    "explanation": "Eine unterbrochene Verbindung trennt die beiden Geräte. Klicke mit der rechten Maustaste auf die Verbindung und wähle „Verbindung wiederherstellen“.",
+    "explanation": "Eine unterbrochene Verbindung trennt die beiden Geräte. Wähle die Verbindung aus und dann „Verbindung wiederherstellen“.",
     "source": ["editor"],
     "status": "Vereinfachung"
   },

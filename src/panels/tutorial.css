@@ -7,6 +7,13 @@
   z-index: 8;
   transition: left 0.18s ease;
 }
+/* Die Leiste darunter ist mit dem Finger höher (M-10) */
+@media (pointer: coarse) {
+  .tiv-tutorial,
+  .tiv-tutorial-mini {
+    bottom: 80px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .tiv-tutorial,
   .tiv-tutorial-mini {

@@ -111,7 +111,7 @@ export function useConnecting() {
     else reject(r.reason, r.ruleId);
   };
 
-  // Start aus dem Detailpanel (Klick auf einen Anschluss): wie ein Klick auf den Quellpunkt
+  // Start aus dem Detailpanel (Anschluss oder „Verbinden“): wie ein Klick auf den Quellpunkt
   useEffect(() => {
     if (!connectPort) return;
     clickFrom.current = connectPort.node;
@@ -123,6 +123,12 @@ export function useConnecting() {
         id: null,
       },
     });
+    // Das Panel schließt (M-9): der Fokus bleibt am Gerät, dort wirkt Esc
+    document
+      .querySelector<HTMLElement>(
+        `.react-flow__node[data-id="${CSS.escape(connectPort.node)}"]`,
+      )
+      ?.focus({ preventScroll: true });
     toast.show(
       `Quelle ${nameOf(connectPort.node)} gewählt. Jetzt das Zielgerät anklicken, Esc oder ein Klick auf die freie Fläche bricht ab.`,
       "done",

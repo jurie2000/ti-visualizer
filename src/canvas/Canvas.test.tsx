@@ -177,6 +177,7 @@ describe("Canvas (Preset Arztpraxis, Erweitert)", () => {
       useTopology.getState().reset(emptyTopology());
       render(<Canvas />, { wrapper: sized });
       await user.click(screen.getByRole("button", { name: "Übersicht" }));
+      expect(screen.getByLabelText("Ansicht")).toHaveTextContent(/\d+%/);
     });
 
     const zoom = () =>

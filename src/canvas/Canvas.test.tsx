@@ -76,9 +76,10 @@ describe("Canvas (Preset Arztpraxis, Erweitert)", () => {
     expect(
       within(view).getByRole("button", { name: "Vergrößern" }),
     ).toBeInTheDocument();
+    // Nur in Einfach (B-6, #523)
     expect(
-      within(view).getByRole("button", { name: "Sortieren" }),
-    ).toBeEnabled();
+      within(view).queryByRole("button", { name: "Sortieren" }),
+    ).toBeNull();
     expect(
       screen.getByRole("img", { name: "Übersichtskarte" }),
     ).toBeInTheDocument();
@@ -151,12 +152,11 @@ describe("Canvas (Preset Arztpraxis, Erweitert)", () => {
 
     it("T-720a Übersicht zeigt alle Geräte und Zonen, auch nach Sortieren", async () => {
       const user = userEvent.setup();
-      useTopology
-        .getState()
-        .reset(
-          loadCatalog().presets.find((p) => p.id === "klinikum")?.topology ??
-            praxis,
-        );
+      useSettings.setState({ mode: "simple" });
+      const klinikum = loadCatalog().presets.find((p) => p.id === "klinikum");
+      // Ohne Räume und Stockwerke, sonst ist „Sortieren“ gesperrt (B-6)
+      const flat = { ...(klinikum?.topology ?? praxis), zones: [] };
+      useTopology.getState().reset(flat);
       render(<Canvas />, { wrapper: sized });
       const view = screen.getByLabelText("Ansicht");
       await user.click(within(view).getByRole("button", { name: "Übersicht" }));
@@ -164,6 +164,7 @@ describe("Canvas (Preset Arztpraxis, Erweitert)", () => {
         expect(sichtbar()).toBe(true);
       });
       await user.click(within(view).getByRole("button", { name: "Sortieren" }));
+      expect(useTopology.getState().topology).not.toEqual(flat);
       // Mockup: fit() nach 30 ms, wenn die neuen Positionen gezeichnet sind
       await waitFor(() => {
         expect(sichtbar()).toBe(true);
@@ -176,7 +177,7 @@ describe("Canvas (Preset Arztpraxis, Erweitert)", () => {
       useTopology.getState().reset(emptyTopology());
       render(<Canvas />, { wrapper: sized });
       await user.click(screen.getByRole("button", { name: "Übersicht" }));
-      expect(screen.getByRole("button", { name: "Sortieren" })).toBeEnabled();
+      expect(screen.getByLabelText("Ansicht")).toHaveTextContent(/\d+%/);
     });
 
     const zoom = () =>

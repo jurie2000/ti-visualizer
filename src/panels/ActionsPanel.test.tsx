@@ -1,5 +1,5 @@
 import { ReactFlowProvider } from "@xyflow/react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCatalog } from "../schema";
 import { useSettings, useTopology, useUi } from "../store";
@@ -40,22 +40,23 @@ beforeEach(() => {
 });
 
 describe("[R-20] Leiste „Aktionen“ (#493)", () => {
-  it("steht anfangs offen, neben der Begleitkarte nicht", () => {
-    open("klinikum");
-    expect(side()).toHaveAttribute("data-open", "true");
-  });
-
-  it("bleibt neben der offenen Begleitkarte zu", () => {
-    useUi.setState({ guide: { preset: "klinikum", view: "open", done: [] } });
+  it("[M-1] öffnet erst auf Klick", () => {
     open("klinikum");
     expect(side()).toHaveAttribute("data-open", "false");
+    fireEvent.click(item("Alle"));
+    expect(side()).toHaveAttribute("data-open", "true");
   });
 
   it("die Suche filtert, unter der Maus leuchten die passenden Geräte auf", () => {
     open("klinikum");
+    fireEvent.click(item("Alle"));
     const search = screen.getByRole("searchbox", { name: "Aktionen suchen" });
     fireEvent.change(search, { target: { value: "rezept" } });
-    expect(screen.queryByRole("button", { name: /KIM/ })).toBeNull();
+    expect(
+      within(screen.getByLabelText("Aktionen")).queryByRole("button", {
+        name: /KIM/,
+      }),
+    ).toBeNull();
     fireEvent.pointerEnter(item("E-Rezept ausstellen"));
     expect(aim()?.nodes.length).toBeGreaterThan(1);
     expect(aim()?.waiting).toBe(false);
@@ -127,14 +128,16 @@ describe("[R-20] Leiste „Aktionen“ (#493)", () => {
     expect(screen.getByRole("searchbox")).toBeInTheDocument();
   });
 
-  it("ein Symbol der Schiene führt zum Thema", () => {
-    const scroll = vi.fn();
-    Element.prototype.scrollIntoView = scroll;
+  it("[M-1] ein Thema zeigt nur seine Aktionen, die Suche geht über alle", () => {
     open("klinikum");
-    fireEvent.click(screen.getByRole("button", { name: "Notfalldaten" }));
-    expect(scroll.mock.contexts[0]).toHaveAttribute(
-      "data-topic",
-      "Notfalldaten",
-    );
+    fireEvent.click(item("Notfalldaten"));
+    expect(item("Notfalldaten lesen")).toBeVisible();
+    const other = () =>
+      screen.queryByRole("button", { name: "E-Rezept ausstellen" });
+    expect(other()).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "rezept" },
+    });
+    expect(other()).toBeVisible();
   });
 });

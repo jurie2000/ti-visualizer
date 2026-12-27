@@ -31,9 +31,9 @@ describe("[R-1] 3D-Ansicht öffnen", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "3D-Ansicht" }));
     expect(await screen.findByText(/braucht WebGL/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Sortieren" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Vergrößern" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Zum Plan" }));
-    expect(screen.getByRole("button", { name: "Sortieren" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Vergrößern" })).toBeEnabled();
     expect(useTopology.getState().topology).toBe(before);
   });
 });

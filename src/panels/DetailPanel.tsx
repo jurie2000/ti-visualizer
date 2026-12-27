@@ -32,7 +32,6 @@ import { Actions, ZoneActions } from "./Actions";
 import { CardSlots } from "./CardSlots";
 import { ConfigForm } from "./ConfigForm";
 import { PortList } from "./PortList";
-import { ViewPanel } from "./ViewPanel";
 import { ZoneForm } from "./ZoneForm";
 
 /** Quellen mit Link (nur https laut Schema), Texte nie als HTML (D10). */
@@ -293,12 +292,18 @@ function Body({ sel }: { sel: Selection }) {
   const topology = useTopology((s) => s.topology);
   const catalog = useCatalog((s) => s.catalog);
   const mode = useSettings((s) => s.mode);
-  let title = "Details";
+  let title = "Auswahl";
   let head: Head | undefined;
   let violations: string[] = [];
   let actions: ReactNode;
   let found = false;
-  let content: ReactNode = <ViewPanel />;
+  let content: ReactNode = (
+    <p className="tiv-dbody">
+      Wähle ein Gerät, eine Verbindung oder eine Zone. Ein Rechtsklick auf ein
+      Gerät oder <kbd>Umschalt</kbd>+<kbd>F10</kbd> öffnet die möglichen
+      Aktionen.
+    </p>
+  );
   const violated = (
     pick: (f: { nodes: string[]; edges: string[] }) => boolean,
   ) =>

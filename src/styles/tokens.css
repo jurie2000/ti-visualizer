@@ -133,6 +133,9 @@
   --space-6: 26.4px;
   --space-8: 35.2px;
 
+  /* Breite der Schienen links und rechts (T-711) */
+  --tiv-rail-w: 84px;
+
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 28px;

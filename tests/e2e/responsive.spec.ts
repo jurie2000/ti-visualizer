@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { öffneKarteStecken, öffnePalette } from "./leisten";
+import { öffneDetails, öffneKarteStecken, öffnePalette } from "./leisten";
 
 const preset = (page: Page) =>
   page.getByRole("button", { name: /^Arztpraxis Dr/ }).click();
@@ -40,11 +40,11 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await expect(page.locator(".react-flow__node")).toHaveCount(vorher + 1);
     await expect(palette).toBeHidden();
 
-    await page.getByRole("button", { name: "Details" }).click();
+    await page.getByRole("button", { name: "Auswahl" }).click();
     await expect(detail).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(detail).toBeHidden();
-    await expect(page.getByRole("button", { name: "Details" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Auswahl" })).toBeFocused();
   });
 
   test("Aktionsfenster liegt über dem Detailpanel (#425)", async ({ page }) => {
@@ -155,7 +155,7 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Schließen", exact: true }).click();
 
-    await seite.getByRole("button", { name: "Details" }).hover();
+    await öffneDetails(page);
     await page.getByRole("button", { name: "Detailpanel anheften" }).click();
     await starte();
     const schritte = await page
@@ -170,10 +170,10 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("./");
     await preset(page);
-    // Schienen mit 56 px, Panels klappen erst bei Hover auf (T-711)
+    // Schienen mit 84 px, Panels öffnen erst auf Klick (T-711, M-1)
     for (const seite of ["left", "right"]) {
       const schiene = await page.locator(`.tiv-side--${seite}`).boundingBox();
-      expect(schiene?.width).toBe(56);
+      expect(schiene?.width).toBe(84);
     }
     await expect(
       page.getByRole("complementary", { name: "Palette" }),

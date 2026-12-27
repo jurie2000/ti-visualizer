@@ -363,7 +363,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     const user = userEvent.setup();
     render(
       <>
-        <PalettePanel />
+        <PalettePanel menu="Alle" />
         <Canvas />
       </>,
       { wrapper },

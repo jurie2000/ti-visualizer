@@ -173,15 +173,17 @@ export function corridorPaths(
     if (e.waypoints?.length || !a || !b) continue;
     const lane = paths.size % LANES;
     const y = (floor: Zone) => (corridors.get(floor.id) ?? 0) - lane * LANE;
-    const x = ({ area }: Zone) => area.x + area.w - 20 - lane * 7;
+    /** Im Schacht beider Stockwerke, sonst läuft die Leitung bei verschiedener Breite schräg (#522). */
+    const x = (...floors: Zone[]) =>
+      Math.min(...floors.map(({ area }) => area.x + area.w)) - 20 - lane * 7;
     /** Vom Gerät durch den Flur und den Schacht nach `floor`. */
     const via = (from: { x: number; floor: Zone }, floor: Zone): Point[] => [
       { x: from.x, y: y(from.floor) },
       ...(from.floor === floor
         ? []
         : [
-            { x: x(from.floor), y: y(from.floor) },
-            { x: x(floor), y: y(floor) },
+            { x: x(from.floor, floor), y: y(from.floor) },
+            { x: x(from.floor, floor), y: y(floor) },
           ]),
     ];
     /** Aus dem Gebäude hinaus, auf der Seite des Ziels (B-19). */

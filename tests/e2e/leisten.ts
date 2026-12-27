@@ -1,56 +1,55 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-const palette = (page: Page) =>
-  page.getByRole("complementary", { name: "Palette" });
+/** Menü einer Leiste öffnen (M-1). Eine neue Auswahl kann es gleichzeitig selbst öffnen, deshalb der zweite Versuch. */
+export async function öffneMenü(
+  page: Page,
+  seite: "left" | "right",
+  name: string,
+) {
+  const symbol = page
+    .locator(`.tiv-side--${seite} .tiv-rail`)
+    .getByRole("button", { name, exact: true });
+  await expect(async () => {
+    if ((await symbol.getAttribute("aria-expanded")) !== "true")
+      await symbol.click();
+    await expect(symbol).toHaveAttribute("aria-expanded", "true", {
+      timeout: 400,
+    });
+  }).toPass({ timeout: 10_000 });
+}
 
-/**
- * Die Palette ist eine Schiene und klappt erst bei Hover auf (T-711): vor dem
- * Bedienen aufklappen. Der Mauszeiger wird gesetzt statt angeklickt, denn das
- * offene Panel liegt über der Schiene.
- */
 export async function öffnePalette(page: Page) {
-  const schiene = await page.locator(".tiv-side--left .tiv-rail").boundingBox();
-  if (!schiene) throw new Error("Schiene fehlt");
-  await page.mouse.move(schiene.x + 28, schiene.y + schiene.height / 2);
-  await expect(palette(page)).toBeVisible();
+  await öffneMenü(page, "left", "Alle");
+  // Während des Einblendens stimmt die Lage der Geräte noch nicht
+  await page
+    .locator(".tiv-palette")
+    .evaluate((el) =>
+      Promise.allSettled(el.getAnimations().map((a) => a.finished)),
+    );
 }
 
-/** Mauszeiger auf die Fläche: das offene Panel liegt sonst über Geräten am linken Rand. */
+/** Das offene Panel liegt sonst über Geräten am linken Rand. */
 export async function schliessePalette(page: Page) {
-  const fläche = await page.locator(".tiv-canvas").boundingBox();
-  if (!fläche) throw new Error("Fläche fehlt");
-  await page.mouse.move(
-    fläche.x + fläche.width / 2,
-    fläche.y + fläche.height - 10,
-  );
-  await expect(palette(page)).toBeHidden({ timeout: 10_000 });
+  await page
+    .locator('.tiv-side--left .tiv-rail__btn[aria-expanded="true"]')
+    .click();
+  await expect(
+    page.getByRole("complementary", { name: "Palette" }),
+  ).toBeHidden();
 }
 
-/**
- * Vor einem Klick auf die Tutorial-Karte: Zeiger von den Panels weg und ein vom Fokus
- * offen gehaltenes Detailpanel mit Escape schließen (sonst liegt es über der Karte).
- */
+/** Vor einem Klick auf die Tutorial-Karte: ein Detailpanel mit Fokus läge darüber. */
 export async function räumePanelsAuf(page: Page) {
-  const fläche = await page.locator(".tiv-canvas").boundingBox();
-  if (!fläche) throw new Error("Fläche fehlt");
-  await page.mouse.move(
-    fläche.x + fläche.width / 2,
-    fläche.y + fläche.height - 10,
-  );
   if ((await page.locator(".tiv-detail:focus-within").count()) > 0)
     await page.keyboard.press("Escape");
 }
 
-/** Detailpanel per Mauszeiger auf der Schiene aufklappen (klappt beim Hinzufügen nicht von selbst auf, #234). */
+/** Menü „Auswahl“, es öffnet beim Hinzufügen nicht von selbst (#234). */
 export async function öffneDetails(page: Page) {
-  const schiene = await page
-    .locator(".tiv-side--right .tiv-rail")
-    .boundingBox();
-  if (!schiene) throw new Error("Schiene fehlt");
-  await page.mouse.move(schiene.x + 28, schiene.y + schiene.height / 2);
+  await öffneMenü(page, "right", "Auswahl");
 }
 
-/** Karte stecken über das Detailpanel (T-718): Gerät wählen, Schiene rechts aufklappen, Knopf drücken. */
+/** Karte stecken über das Detailpanel (T-718): Gerät wählen, Menü „Auswahl“ öffnen, Knopf drücken. */
 export async function öffneKarteStecken(page: Page, gerät: Locator) {
   await gerät.click();
   await öffneDetails(page);

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { öffneDetails, öffneMenü } from "./leisten";
 
 /** Häuser starten geschlossen, ein Klick auf die Fassade öffnet das Klinikum (R-15). */
 async function öffneHaus(page: Page) {
@@ -11,7 +12,7 @@ async function öffneHaus(page: Page) {
   await expect(pc).toHaveCount(0);
   const aufFassade = async () => {
     const box = await scene.boundingBox();
-    return { x: (box?.width ?? 0) * 0.42, y: (box?.height ?? 0) * 0.42 };
+    return { x: (box?.width ?? 0) * 0.5, y: (box?.height ?? 0) * 0.45 };
   };
   // Der Hinweis zeigt, dass die Maus das Haus trifft. Ein zweiter Klick schlösse es wieder.
   await expect(async () => {
@@ -92,14 +93,11 @@ test.describe("space", { tag: "@space" }, () => {
     ).toBeVisible();
     await device.press("Enter");
     await expect(device).toHaveAttribute("aria-pressed", "true");
-    // Mit Aktionen öffnet links die Leiste, die Details stehen rechts unter der Maus bereit
+    // Mit Aktionen öffnet links die Leiste, die Details stehen rechts unter „Auswahl“ bereit
     await expect(
       page.getByRole("button", { name: "Alle Aktionen zeigen" }),
     ).toBeVisible();
-    await page
-      .getByRole("group", { name: "Detailpanel, Schiene" })
-      .getByRole("button", { name: "Details" })
-      .hover();
+    await öffneDetails(page);
     await expect(
       page.getByRole("button", { name: "Wieder in Betrieb nehmen" }),
     ).toBeVisible();
@@ -112,6 +110,7 @@ test.describe("space", { tag: "@space" }, () => {
     await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
     await page.getByRole("button", { name: "Begleitkarte schließen" }).click();
     await page.getByRole("button", { name: "3D-Ansicht" }).click();
+    await öffneMenü(page, "left", "Alle");
     const panel = page.getByRole("complementary", { name: "Aktionen" });
     await panel.getByRole("button", { name: "E-Rezept ausstellen" }).click();
     await expect(panel).toContainText("Klicke eines in der Szene an.");
@@ -127,6 +126,8 @@ test.describe("space", { tag: "@space" }, () => {
   });
 
   test("[R-9] Simulation läuft in 3D bis zum Ende", async ({ page }) => {
+    // Ohne Grafikkarte braucht der ganze Ablauf in der CI fast die üblichen 30 s
+    test.slow();
     await page.goto("#/presets");
     await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
     await page.getByRole("button", { name: "3D-Ansicht" }).click();

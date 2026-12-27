@@ -14,7 +14,7 @@ import { ToastProvider } from "../ui/Toast";
 import { Canvas } from "../canvas/Canvas";
 import { DRAG_TYPE } from "../canvas/deviceStyle";
 import { useCatalog, useSettings, useSim, useTopology, useUi } from "../store";
-import { Palette } from "./Palette";
+import { ALL, Palette } from "./Palette";
 import { PalettePanel } from "./PalettePanel";
 
 const empty = { ...useTopology.getState().topology, nodes: [], edges: [] };
@@ -30,7 +30,7 @@ beforeEach(() => {
 describe("Palette", () => {
   it("gruppiert nach Kategorie, klappt ein und zeigt nur platzierbare Typen", async () => {
     const user = userEvent.setup();
-    render(<Palette onAdd={() => undefined} />);
+    render(<Palette menu={ALL} onAdd={() => undefined} />);
     const head = screen.getByRole("button", { name: /^Software/ });
     expect(head).toHaveAttribute("aria-expanded", "true");
     expect(
@@ -59,7 +59,7 @@ describe("Palette", () => {
     render(
       <ToastProvider>
         <ReactFlowProvider>
-          <PalettePanel />
+          <PalettePanel menu={ALL} />
           <Canvas />
         </ReactFlowProvider>
       </ToastProvider>,
@@ -77,7 +77,7 @@ describe("Palette", () => {
 
   it("sucht nach Name und Kürzel und meldet keine Treffer", async () => {
     const user = userEvent.setup();
-    render(<Palette onAdd={() => undefined} />);
+    render(<Palette menu={ALL} onAdd={() => undefined} />);
     const search = screen.getByRole("searchbox", { name: "Geräte suchen" });
     await user.type(search, "konnektor");
     const items = screen.getAllByRole("button", { name: / hinzufügen$/ });
@@ -90,7 +90,7 @@ describe("Palette", () => {
 
   it("pinnt ein Gerät in die Gruppe Angepinnt", async () => {
     const user = userEvent.setup();
-    render(<Palette onAdd={() => undefined} />);
+    render(<Palette menu={ALL} onAdd={() => undefined} />);
     await user.click(
       screen.getAllByRole("button", { name: /anpinnen$/ })[0] as HTMLElement,
     );
@@ -105,7 +105,7 @@ describe("Palette", () => {
     render(
       <ToastProvider>
         <ReactFlowProvider>
-          <PalettePanel />
+          <PalettePanel menu={ALL} />
         </ReactFlowProvider>
       </ToastProvider>,
     );
@@ -123,7 +123,7 @@ describe("Palette", () => {
     render(
       <ToastProvider>
         <ReactFlowProvider>
-          <PalettePanel onAdded={onAdded} />
+          <PalettePanel menu={ALL} onAdded={onAdded} />
         </ReactFlowProvider>
       </ToastProvider>,
     );
@@ -144,7 +144,7 @@ describe("Palette", () => {
     render(
       <ToastProvider>
         <ReactFlowProvider>
-          <PalettePanel />
+          <PalettePanel menu={ALL} />
         </ReactFlowProvider>
       </ToastProvider>,
     );
@@ -205,19 +205,24 @@ describe("Palette", () => {
     expect(count()).toBe(0);
   });
 
-  it("T-711 Schienen-Symbol klappt die gewählte Gruppe wieder auf", async () => {
-    Element.prototype.scrollIntoView = vi.fn(); // fehlt in jsdom
+  it("[M-1] ein Menü zeigt nur seine Kategorie, die Suche geht über alle", async () => {
     const user = userEvent.setup();
-    const { rerender } = render(<Palette onAdd={() => undefined} />);
-    const head = screen.getByRole("button", { name: /^Software/ });
-    await user.click(head);
-    expect(head).toHaveAttribute("aria-expanded", "false");
-    const id = useCatalog
-      .getState()
-      .catalog.categories.find((c) => c.name === "Software")?.id;
-    rerender(
-      <Palette onAdd={() => undefined} reveal={{ id: id ?? "", n: 1 }} />,
+    const { rerender } = render(
+      <Palette menu="Software" onAdd={() => undefined} />,
     );
-    expect(head).toHaveAttribute("aria-expanded", "true");
+    const items = () => screen.getAllByRole("button", { name: / hinzufügen$/ });
+    const software = items().length;
+    expect(
+      screen.getByRole("button", {
+        name: "PVS Praxisverwaltungssystem hinzufügen",
+      }),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Switch / })).toBeNull();
+    await user.type(screen.getByRole("searchbox"), "switch");
+    expect(screen.getAllByRole("button", { name: /^Switch / })).not.toEqual([]);
+    // Ein anderes Menü beginnt ohne Suche
+    rerender(<Palette menu={ALL} onAdd={() => undefined} />);
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(items().length).toBeGreaterThan(software);
   });
 });

@@ -1,4 +1,3 @@
-import { useConnection, useConnectionStore } from "@xyflow/react";
 import { Pin, PinOff, type LucideIcon } from "lucide-react";
 import {
   useEffect,
@@ -9,17 +8,17 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { simLocked, useScenario, useSettings, useSim } from "../store";
 
 export interface RailItem {
+  /** Name unter dem Symbol, zugleich Schlüssel des Menüs. */
   label: string;
   icon: LucideIcon;
-  /** Farbe des Symbols; der Name steht zusätzlich im Knopf, Farbe allein trägt nichts. */
+  /** Farbe des Symbols; der Name steht zusätzlich darunter, Farbe allein trägt nichts. */
   color?: string | undefined;
-  active?: boolean;
-  /** Der Klick öffnet das Panel nicht und holt den Fokus nicht hinein (Sicherheitsprüfung öffnet einen Dialog). */
-  keepClosed?: boolean;
-  onClick: () => void;
+  /** Öffnet statt eines Menüs ein eigenes Fenster (M-2). */
+  onClick?: () => void;
 }
 
 interface Props {
@@ -27,16 +26,16 @@ interface Props {
   /** Schlüssel in `pinnedPanels`. */
   id: "palette" | "actions" | "detail";
   label: string;
-  /** Schaltet die Überlagerung unter 1100 px (T-703). */
-  overlayOpen: boolean;
-  rail: RailItem[];
-  /** Ändert sich der Wert (z. B. neue Auswahl), öffnet das Panel kurz von selbst. */
+  /** Menü der Überlagerung unter 1100 px (T-703), dort gibt es keine Schiene. */
+  overlay: string | undefined;
+  /** Das erste Menü zeigt die Auswahl auf der Fläche. */
+  rail: [RailItem, ...RailItem[]];
+  /** Ändert sich der Wert (neue Auswahl), öffnet das erste Menü. */
   autoOpen?: unknown;
-  /** Anfangs offen, bis der Zeiger das Panel verlässt. */
-  startOpen?: boolean;
-  /** Bleibt offen, solange etwas daraus Geöffnetes läuft (Dialog „Karte stecken“); Fokus im Dialog schließt es nicht. */
+  /** Bleibt offen, solange etwas daraus Geöffnetes läuft (Dialog „Karte stecken“). */
   hold?: boolean | undefined;
-  children: ReactNode;
+  /** Inhalt des Menüs mit diesem Namen. */
+  children: (menu: string) => ReactNode;
 }
 
 const OPEN_MS = 150;
@@ -65,83 +64,58 @@ function usePressed() {
 }
 
 /**
- * Seitenleiste (T-711, FR-22): 56-px-Schiene mit Symbolen, das Panel öffnet als
- * Überlagerung bei Mauszeiger (150 ms) oder Fokus und schließt beim Verlassen
- * (280 ms) oder mit Escape. Angeheftet bleibt es offen (`pinnedPanels`).
+ * Seitenleiste (T-711, FR-22, M-1): Schiene mit Symbolen, jedes öffnet per Klick sein
+ * Menü als Überlagerung. Von selbst öffnet nur eine neue Auswahl. Angeheftet bleibt
+ * das Panel offen (`pinnedPanels`).
  */
 export function SidePanel({
   side,
   id,
   label,
-  overlayOpen,
+  overlay,
   rail,
   autoOpen,
-  startOpen = false,
   hold,
   children,
 }: Props) {
   const pinned = useSettings((s) => s.pinnedPanels.includes(id));
-  const [shown, setShown] = useState(startOpen);
+  const first = rail[0].label;
+  const [{ menu, shown }, setState] = useState({ menu: first, shown: false });
   // Ein daraus gezogenes Gerät hat das Panel verlassen: die Fläche darunter ist frei (#442)
   const [away, setAway] = useState(false);
-  const timer = useRef<number>(undefined);
-  const hovering = useRef(false);
-  const wasSelected = useRef(false);
-  const skipFocus = useRef(false);
-  const lastRail = useRef<HTMLElement>(null);
   const asideRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const pressed = usePressed();
-  const dragging = useConnection((c) => c.inProgress);
-  const clicking = useConnectionStore(
-    (s) => s.connectionClickStartHandle !== null,
-  );
-  const connecting = dragging || clicking;
+  const pending = useRef(0);
 
-  const schedule = (open: boolean, ms: number) => {
-    window.clearTimeout(timer.current);
-    if (open && (pressed.current || connecting)) return;
-    // Bleibt mit Auswahl offen; zu geht es per Klick auf die Fläche oder Escape (#181)
-    if (!open && autoOpen != null) return;
-    timer.current = window.setTimeout(() => {
-      setShown(open);
-    }, ms);
+  const close = () => {
+    setState((s) => ({ ...s, shown: false }));
   };
-  useEffect(
-    () => () => {
-      window.clearTimeout(timer.current);
-    },
-    [],
-  );
 
-  // Neue Auswahl: Panel öffnet und bleibt, bis die Auswahl endet (#181)
+  // Neue Auswahl: ihr Menü öffnet und bleibt, bis sie endet (#181)
   useEffect(() => {
-    const t = window.setTimeout(
+    const t = (pending.current = window.setTimeout(
       () => {
-        if (autoOpen != null) {
-          if (!pressed.current) setShown(true);
-        } else if (
-          // Die Auswahl endet auch ohne Klick auf die Fläche des Plans, etwa in 3D
-          wasSelected.current &&
-          !hovering.current &&
-          !asideRef.current?.contains(document.activeElement)
-        )
-          setShown(false);
-        wasSelected.current = autoOpen != null;
+        setState((s) =>
+          autoOpen != null
+            ? { menu: first, shown: s.shown || !pressed.current }
+            : s.menu === first
+              ? { ...s, shown: false }
+              : s,
+        );
       },
       autoOpen != null ? OPEN_MS : CLOSE_MS,
-    );
+    ));
     return () => {
       window.clearTimeout(t);
     };
-  }, [autoOpen, pressed]);
+  }, [autoOpen, first, pressed]);
 
-  // Klick auf die Fläche fährt das Panel sofort ein, auch wenn Fokus oder Zeiger noch darin lagen
+  // Klick auf die Fläche oder die 3D-Szene fährt das Panel ein
   useEffect(() => {
     const down = (e: PointerEvent) => {
-      if (!(e.target as Element).closest(".react-flow__pane")) return;
-      window.clearTimeout(timer.current);
-      setShown(false);
+      if ((e.target as Element).closest(".react-flow__pane, .tiv-space canvas"))
+        close();
     };
     document.addEventListener("pointerdown", down);
     return () => {
@@ -151,16 +125,12 @@ export function SidePanel({
 
   // Der Ablauf der Simulation liegt unter dem Panel, sein Ende wäre verdeckt (#446)
   useEffect(() => {
-    const hide = () => {
-      window.clearTimeout(timer.current);
-      setShown(false);
-    };
     const offSim = useSim.subscribe((s, prev) => {
-      if (simLocked(s.sim) && !simLocked(prev.sim)) hide();
+      if (simLocked(s.sim) && !simLocked(prev.sim)) close();
     });
     // Ein Szenario zeigt schon vor der ersten Aktion Wege auf der Fläche (S-2)
     const offScenario = useScenario.subscribe(({ run }, prev) => {
-      if (run && !prev.run) hide();
+      if (run && !prev.run) close();
     });
     return () => {
       offSim();
@@ -176,16 +146,15 @@ export function SidePanel({
         ? cur.filter((p) => p !== id)
         : [...cur, id],
     });
-    setShown(false);
+    close();
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Escape" || e.defaultPrevented || pinned || !shown) return;
-    window.clearTimeout(timer.current);
-    setShown(false);
-    skipFocus.current = true;
-    (lastRail.current ?? railRef.current?.querySelector("button"))?.focus();
-    skipFocus.current = false;
+    railRef.current
+      ?.querySelector<HTMLElement>('[aria-expanded="true"]')
+      ?.focus();
+    close();
   };
 
   const onDragStart = (e: ReactDragEvent) => {
@@ -199,44 +168,55 @@ export function SidePanel({
       "dragend",
       (end) => {
         window.removeEventListener("dragover", over);
+        // Abgelegt: das neue Gerät kann dort liegen, wo das Panel war
+        if (end.dataTransfer?.dropEffect === "copy") close();
         setAway(false);
-        if (end.dataTransfer?.dropEffect === "none") return;
-        window.clearTimeout(timer.current);
-        setShown(false);
       },
       { once: true },
     );
   };
 
   const open = pinned || (shown && !away) || !!hold;
+  const button = (r: RailItem) => {
+    const active = open && !r.onClick && menu === r.label;
+    return (
+      <button
+        key={r.label}
+        type="button"
+        className="tiv-rail__btn"
+        aria-label={r.label}
+        aria-expanded={r.onClick ? undefined : active}
+        style={r.color ? ({ "--cat": r.color } as CSSProperties) : undefined}
+        onClick={() => {
+          if (r.onClick) {
+            r.onClick();
+            return;
+          }
+          if (active && !pinned) {
+            close();
+            return;
+          }
+          // Der Klick gilt, auch wenn gerade eine Auswahl begonnen oder geendet hat
+          window.clearTimeout(pending.current);
+          // Erst sichtbar nimmt das Panel den Fokus an
+          flushSync(() => {
+            setState({ menu: r.label, shown: true });
+          });
+          asideRef.current?.focus();
+        }}
+      >
+        <r.icon size={20} aria-hidden="true" />
+        <span>{r.label}</span>
+      </button>
+    );
+  };
+  const windows = rail.filter((r) => r.onClick);
   return (
     <div
       role="presentation"
       className={`tiv-side tiv-side--${side}`}
       data-open={open}
       data-pinned={pinned}
-      onMouseEnter={() => {
-        hovering.current = true;
-        schedule(true, OPEN_MS);
-      }}
-      onMouseLeave={() => {
-        hovering.current = false;
-        schedule(false, CLOSE_MS);
-      }}
-      onFocus={(e) => {
-        // Nach einem Mausklick gibt eine geschlossene Karte den Fokus an die Schiene zurück
-        const byMouse =
-          railRef.current?.contains(e.target) &&
-          !e.target.matches(":focus-visible");
-        if (!skipFocus.current && !byMouse) {
-          window.clearTimeout(timer.current);
-          setShown(true);
-        }
-      }}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget) && !hovering.current)
-          schedule(false, CLOSE_MS);
-      }}
       onKeyDown={onKeyDown}
       onDragStart={onDragStart}
     >
@@ -246,44 +226,23 @@ export function SidePanel({
         role="group"
         aria-label={`${label}, Schiene`}
       >
-        {rail.map((r) => (
-          <button
-            key={r.label}
-            type="button"
-            className="tiv-rail__btn"
-            aria-label={r.label}
-            title={r.label}
-            data-active={r.active ?? false}
-            style={
-              r.color ? ({ "--cat": r.color } as CSSProperties) : undefined
-            }
-            onFocus={(e) => {
-              lastRail.current = e.currentTarget;
-            }}
-            onClick={() => {
-              r.onClick();
-              if (r.keepClosed) return;
-              setShown(true);
-              asideRef.current?.focus();
-            }}
-          >
-            <r.icon size={20} aria-hidden="true" />
-          </button>
-        ))}
+        {rail.filter((r) => !r.onClick).map(button)}
+        {windows.length > 0 && <hr />}
+        {windows.map(button)}
       </div>
       <aside
         ref={asideRef}
         className={side === "left" ? "tiv-palette" : "tiv-detail"}
         aria-label={label}
         tabIndex={-1}
-        data-open={overlayOpen}
+        data-open={overlay !== undefined}
       >
         <button
           type="button"
           className="tiv-side__pin"
           aria-pressed={pinned}
           aria-label={`${label} anheften`}
-          title={pinned ? "Lösen (klappt automatisch ein)" : "Anheften"}
+          title={pinned ? "Lösen" : "Anheften"}
           onClick={togglePin}
         >
           {pinned ? (
@@ -293,7 +252,7 @@ export function SidePanel({
           )}
           Anheften
         </button>
-        {children}
+        {children(overlay ?? menu)}
       </aside>
     </div>
   );

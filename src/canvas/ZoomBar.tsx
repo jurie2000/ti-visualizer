@@ -4,9 +4,9 @@ import { arrange } from "../engine/layout";
 import { useCatalog, useSettings, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { NODE_SIZE } from "./deviceStyle";
-import { useEditLocked, useFit } from "./fit";
+import { measuredSizes, useEditLocked, useFit } from "./fit";
 
-/** Zoomleiste wie im Mockup: Verkleinern, Prozent, Vergrößern, Übersicht, dazu Sortieren. */
+/** Zoomleiste wie im Mockup: Verkleinern, Prozent, Vergrößern, Übersicht, dazu Sortieren im Modus Einfach. */
 export function ZoomBar() {
   const { zoomIn, zoomOut, getNodes } = useReactFlow();
   const catalog = useCatalog((s) => s.catalog);
@@ -52,37 +52,33 @@ export function ZoomBar() {
         >
           Übersicht
         </Button>
-        <Button
-          className="tiv-zoom__fit"
-          disabled={locked || built}
-          title={
-            built
-              ? "Mit Räumen oder Stockwerken (Modus Erweitert) nicht möglich"
-              : undefined
-          }
-          onClick={() => {
-            const t = useTopology.getState();
-            // gemessene Kachelgrößen (Kartenmarken, Anschlüsse, Namenszeilen)
-            const measured = new Map(
-              getNodes().flatMap((n) =>
-                n.measured?.width && n.measured.height
-                  ? [
-                      [
-                        n.id,
-                        { width: n.measured.width, height: n.measured.height },
-                      ],
-                    ]
-                  : [],
-              ),
-            );
-            t.replace(arrange(t.topology, catalog, NODE_SIZE, measured));
-            // erst nach dem Neuzeichnen, sonst passt fitView auf die alten Positionen
-            setTimeout(fit, 30);
-          }}
-        >
-          <LayoutGrid size={15} aria-hidden="true" />
-          Sortieren
-        </Button>
+        {!advanced && (
+          <Button
+            className="tiv-zoom__fit"
+            disabled={locked || built}
+            title={
+              built
+                ? "Mit Räumen oder Stockwerken (Modus Erweitert) nicht möglich"
+                : undefined
+            }
+            onClick={() => {
+              const t = useTopology.getState();
+              t.replace(
+                arrange(
+                  t.topology,
+                  catalog,
+                  NODE_SIZE,
+                  measuredSizes(getNodes()),
+                ),
+              );
+              // erst nach dem Neuzeichnen, sonst passt fitView auf die alten Positionen
+              setTimeout(fit, 30);
+            }}
+          >
+            <LayoutGrid size={15} aria-hidden="true" />
+            Sortieren
+          </Button>
+        )}
         {advanced && (
           <Button
             className="tiv-zoom__fit"

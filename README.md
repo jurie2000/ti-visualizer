@@ -21,23 +21,13 @@ Der TI Visualizer ist ein Baukasten im Browser, mit dem du die deutsche **Telema
 
 ![Szenario „Notaufnahme“ in 3D: Der Rettungswagen bringt einen Patienten ins Klinikum, danach liest die Notaufnahme seine Notfalldaten](docu/bilder/szenario.gif)
 
-Ein Szenario besteht aus Kapiteln: einer Ankunft, Aktionen an Arbeitsplätzen und dem Weg nach Hause. Fehlt ein Gerät oder ist es ausgefallen, hält das Szenario an und nennt den Grund.
-
-So spielst du das Beispiel ab:
-
-1. Öffne das Preset „Klinikum St. Anna“.
-2. Wähle unten „3D-Ansicht“ und dann „Szenario“.
-3. Wähle „Abspielen“.
-
-Mit „Bearbeiten“ änderst du Texte und Reihenfolge, mit „Neu“ stellst du ein eigenes Szenario zusammen. Szenarien gibt es im Modus „Erweitert“, sie werden mit deinem Aufbau gespeichert.
-
-![Szenario „Notaufnahme“ im Bearbeiten-Modus mit der Liste seiner Kapitel](docu/bilder/szenario-bearbeiten.png)
+Szenarien verbinden mehrere Aktionen zu einer Geschichte mit Personen und Wegen. Im Klinikum St. Anna ist die „Notaufnahme“ schon dabei, eigene Szenarien stellst du selbst zusammen.
 
 ### 3D-Ansicht
 
 ![Klinikum St. Anna in 3D: geöffnetes Gebäude mit vier Stockwerken, Räumen, Geräten und Kabeln, daneben die Dienste der TI](docu/bilder/3d-ansicht.png)
 
-Ein Klick auf ein Haus öffnet und schließt es. Die 3D-Ansicht gibt es im Modus „Erweitert“.
+Gebäude, Stockwerke und Räume mit allen Geräten und Kabeln, frei drehbar und auch als Bild zu speichern.
 
 ### Simulation
 
@@ -55,7 +45,7 @@ Ein Klick auf ein Haus öffnet und schließt es. Die 3D-Ansicht gibt es im Modus
 
 ![Drei Ansichten auf dem Handy: Aktionen eines Arbeitsplatz-PCs, laufende Simulation „E-Rezept ausstellen“ und das Klinikum in 3D](docu/bilder/handy.png)
 
-Tippe ein Gerät an, um seine Aktionen zu sehen. Über „Verbinden“ und das Antippen des Ziels ziehst du eine Verbindung.
+Bauen, simulieren und Szenarien abspielen geht auch per Touch, mit einer eigenen Ansicht für das Handy.
 
 ## In drei Schritten starten
 

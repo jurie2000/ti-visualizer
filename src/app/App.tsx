@@ -251,7 +251,10 @@ export function App() {
             ) : (
               <main ref={mainRef} tabIndex={-1} className="tiv-main">
                 {space ? (
-                  <Suspense fallback={null}>
+                  // Hält der Leiste den Platz frei, sonst springt die Szene beim Nachladen
+                  <Suspense
+                    fallback={<div className="tiv-side tiv-side--left" />}
+                  >
                     <ActionsPanel
                       overlayOpen={overlay === "palette"}
                       onStarted={closeOverlay}

@@ -37,8 +37,8 @@ import { ALL } from "../panels/Palette";
 import { TutorialCard } from "../panels/TutorialCard";
 import { LegendPanel, ViewPanel } from "../panels/ViewPanel";
 import {
-  initAutosave,
   simLocked,
+  startAutosave,
   useCatalog,
   useOpen,
   useScenario,
@@ -55,6 +55,7 @@ import { LEXICON_HASH } from "./lexiconHash";
 import { PRESETS_HASH, PresetLibrary } from "./PresetLibrary";
 import { ModeSwitch } from "./ModeSwitch";
 import { OPEN_MS, SidePanel, usePressed } from "./SidePanel";
+import { UpdateHint } from "./PwaHints";
 import { SaveControls } from "./SaveControls";
 import { StartScreen } from "./StartScreen";
 import { ThemeToggle } from "./ThemeToggle";
@@ -190,7 +191,9 @@ export function App() {
   useEffect(() => {
     let off: (() => void) | undefined;
     let gone = false;
-    void initAutosave().then((stop) => {
+    void startAutosave(() => {
+      setStarted(true);
+    }).then((stop) => {
       if (gone) stop();
       else off = stop;
     });
@@ -389,6 +392,7 @@ export function App() {
           </Button>
           <ShortcutsDialog />
         </footer>
+        <UpdateHint />
         <PlugCardDialog />
         <OpenDialog />
         <SaveDialog />

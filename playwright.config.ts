@@ -20,6 +20,8 @@ export default defineConfig({
     : "list",
   use: {
     baseURL: externeUrl ?? `${origin}${basePath}`,
+    // Der Service Worker meldet sich sonst in jedem Test; pwa.spec.ts schaltet ihn ein
+    serviceWorkers: "block",
     trace: "retain-on-failure",
     video: "retain-on-failure",
     screenshot: "only-on-failure",
@@ -60,6 +62,11 @@ export default defineConfig({
       // Tablet und kleine Bildschirme: Breiten setzt die Suite selbst
       name: "responsive",
       testMatch: "responsive.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "pwa",
+      testMatch: "pwa.spec.ts",
       use: { ...devices["Desktop Chrome"] },
     },
     {

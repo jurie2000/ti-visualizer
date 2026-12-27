@@ -1,6 +1,6 @@
 import { Check, Circle, Save } from "lucide-react";
 import { useEffect } from "react";
-import { useHasUnsaved, useUi } from "../store";
+import { useHasUnsaved, usePwa, useUi } from "../store";
 import { Button } from "../ui/Button";
 
 /**
@@ -30,6 +30,7 @@ export function SaveControls() {
   useEffect(() => {
     if (!unsaved) return;
     const onUnload = (e: BeforeUnloadEvent) => {
+      if (usePwa.getState().reloading) return;
       e.preventDefault();
       // eslint-disable-next-line @typescript-eslint/no-deprecated -- ältere Chrome/Edge/WebKit verlangen es
       e.returnValue = "";

@@ -38,6 +38,17 @@ Wer lieber selbst baut, beginnt mit dem Tutorial auf der Startseite.
 
 ## Als App installieren
 
+### Aus dem Browser
+
+Die installierte Web-App startet ohne Internet und meldet neue Versionen.
+
+- **iPhone und iPad:** Öffne die [App](https://jurie2000.github.io/ti-visualizer/) in Safari, tippe auf Teilen und dann auf „Zum Home-Bildschirm“.
+- **Android, Mac und Windows:** Öffne die App in Chrome oder Edge und wähle auf der Startseite „Installieren“.
+
+Auf iPhone und iPad hat die installierte App einen eigenen Speicher. Einen Aufbau aus Safari übernimmst du als Datei.
+
+### Für Mac und Windows
+
 Lade unter [Releases](https://github.com/jurie2000/ti-visualizer/releases) die Datei für dein System herunter: `.dmg` für den Mac (Apple Silicon oder Intel) oder den Installer `.exe` für Windows. Die App läuft offline und speichert Dateien über die Dialoge des Systems.
 
 Die App ist nicht signiert und beim ersten Start blockiert dein System sie:

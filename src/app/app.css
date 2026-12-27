@@ -533,6 +533,20 @@ a.tiv-btn {
   flex: 1 1 320px;
   margin: 0;
 }
+/* Neue Version (#529): über der Fußzeile und den Meldungen */
+.tiv-update {
+  position: fixed;
+  z-index: 31;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 56px;
+  width: min(560px, calc(100% - 32px));
+}
+.tiv-update .tiv-hint {
+  margin: 0;
+  background: var(--color-neutral-100);
+  box-shadow: var(--shadow-lg);
+}
 .tiv-start__list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));

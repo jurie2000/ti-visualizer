@@ -8,6 +8,7 @@ import {
   useUi,
 } from "../store";
 import { AutosaveHint } from "./AutosaveHint";
+import { InstallHint } from "./PwaHints";
 import { PresetCard } from "./PresetCard";
 import { PRESETS_HASH } from "./PresetLibrary";
 
@@ -24,6 +25,7 @@ export function StartScreen({ onResume }: { onResume: () => void }) {
   return (
     <section className="tiv-start" aria-labelledby="tiv-start-h">
       <AutosaveHint />
+      <InstallHint />
       <p className="tiv-start__kicker">Telematikinfrastruktur verstehen</p>
       <h2 id="tiv-start-h">Womit möchtest du beginnen?</h2>
       <p className="tiv-start__lead">

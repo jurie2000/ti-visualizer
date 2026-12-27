@@ -111,22 +111,43 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
     useTopology.getState().setConfig("pc-1", { workplace: "AP-2" });
     render(<DetailPanel />);
     open("kt-1");
-    const select = screen.getByLabelText("Arbeitsplatz");
-    expect(select).toHaveTextContent("keiner");
-    await user.click(select);
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
-      "keiner",
-      "Arbeitsplatz-PC AP-2",
-    ]);
-    await user.click(
-      screen.getByRole("option", { name: "Arbeitsplatz-PC AP-2" }),
-    );
+    const platz = screen.getByRole("checkbox", {
+      name: "Arbeitsplatz-PC AP-2",
+    });
+    expect(platz).not.toBeChecked();
+    await user.click(platz);
     expect(nodeOf("kt-1")?.config?.workplace).toBe("AP-2");
     expect(nodeOf("kt-1")?.label).toBe("eHealth-Kartenterminal AP-2");
-    await user.click(select);
-    await user.click(screen.getByRole("option", { name: "keiner" }));
+    await user.click(platz);
     expect(nodeOf("kt-1")?.config).not.toHaveProperty("workplace");
     expect(nodeOf("kt-1")?.label).toBeUndefined();
+  });
+
+  it("[#519] Kartenterminal wählt mehrere Arbeitsplätze, auch per Tastatur", async () => {
+    const user = userEvent.setup();
+    useSettings.setState({ mode: "simple" });
+    const st = useTopology.getState();
+    st.setConfig("pc-1", { workplace: "AP-1" });
+    st.addNode("pc", { x: 0, y: 0 });
+    render(<DetailPanel />);
+    open("kt-1");
+    const gruppe = within(screen.getByRole("group", { name: "Arbeitsplatz" }));
+    await user.click(gruppe.getByRole("checkbox", { name: /AP-2/ }));
+    gruppe.getByRole("checkbox", { name: /AP-1/ }).focus();
+    await user.keyboard(" ");
+    expect(nodeOf("kt-1")?.config?.workplace).toEqual(["AP-1", "AP-2"]);
+    expect(nodeOf("kt-1")?.label).toBe("eHealth-Kartenterminal AP-1, AP-2");
+    await user.click(gruppe.getByRole("checkbox", { name: /AP-1/ }));
+    expect(nodeOf("kt-1")?.config?.workplace).toBe("AP-2");
+  });
+
+  it("[#519] Ohne Rechner nennt das Kartenterminal den Grund für die leere Auswahl", () => {
+    useTopology.getState().removeNode("pc-1");
+    render(<DetailPanel />);
+    open("kt-1");
+    expect(
+      screen.getByText("Noch kein PC oder Tablet vorhanden."),
+    ).toBeInTheDocument();
   });
 
   it("[#229] Einfach: Kartenterminal zeigt das Pairing mit einem Zugang, ohne weitere Felder", async () => {
@@ -139,22 +160,7 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
     expect(nodeOf("kt-1")?.config?.pairedWith).toBe("kon-1");
   });
 
-  it("[#213] Auswahlliste per Tastatur: Pfeil öffnet, Enter wählt, Esc schließt", async () => {
-    const user = userEvent.setup();
-    useSettings.setState({ mode: "simple" });
-    useTopology.getState().setConfig("pc-1", { workplace: "AP-2" });
-    render(<DetailPanel />);
-    open("kt-1");
-    screen.getByLabelText("Arbeitsplatz").focus();
-    await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
-    expect(nodeOf("kt-1")?.config?.workplace).toBe("AP-2");
-    await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
-    await user.keyboard("{Escape}");
-    expect(screen.queryByRole("listbox")).toBeNull();
-  });
-
-  it("[#213] Einfach: Tablet zeigt seine ID, das Dropdown sortiert nach Nummer und führt Altwerte mit", async () => {
+  it("[#213] Einfach: Tablet zeigt seine ID, die Auswahl sortiert nach Nummer und führt Altwerte mit", () => {
     useSettings.setState({ mode: "simple" });
     const st = useTopology.getState();
     st.setConfig("pc-1", { workplace: "AP-10" });
@@ -166,9 +172,12 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
     expect(screen.getByText("AP-2")).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).toBeNull();
     open("kt-1");
-    await userEvent.click(screen.getByLabelText("Arbeitsplatz"));
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
-      "keiner",
+    const gruppe = within(screen.getByRole("group", { name: "Arbeitsplatz" }));
+    expect(
+      gruppe
+        .getAllByRole("checkbox")
+        .map((c) => c.closest("label")?.textContent.trim()),
+    ).toEqual([
       "Empfang",
       "Visite-Tablet (KIS-Client per WLAN) AP-2",
       "Arbeitsplatz-PC AP-10",

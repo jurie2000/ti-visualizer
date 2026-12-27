@@ -1,12 +1,16 @@
 import { useState } from "react";
-import { Select } from "../ui/Select";
 import {
   configVariantOf,
   configVariants,
   type Catalog,
   type Node,
 } from "../schema";
-import { apNumber, hasCapability, isTerminal } from "../engine/config";
+import {
+  apNumber,
+  hasCapability,
+  isTerminal,
+  workplacesOf,
+} from "../engine/config";
 import {
   simLocked,
   useCatalog,
@@ -227,48 +231,55 @@ function WorkplaceField({
   const setConfig = useTopology((s) => s.setConfig);
   const catalog = useCatalog((s) => s.catalog);
   const topology = useTopology((s) => s.topology);
-  const current = valueOf(node, "workplace");
+  const current = workplacesOf(node);
   if (!terminal)
     return (
       <div className="tiv-config__field">
         <span>{entry.name}</span>
-        <p id={`${id}-value`}>{current ? String(current) : "nicht vergeben"}</p>
+        <p id={`${id}-value`}>{current[0] ?? "nicht vergeben"}</p>
         <p className="tiv-config__hint">{hintOf(entry)}</p>
       </div>
     );
   const places = topology.nodes
-    .flatMap((n) => {
-      const wp = n.config?.workplace;
-      return wp && hasCapability(n.type, catalog, "workplace")
-        ? [{ wp, name: n.label ?? n.id }]
-        : [];
-    })
+    .filter((n) => hasCapability(n.type, catalog, "workplace"))
+    .flatMap((n) =>
+      workplacesOf(n).map((wp) => ({ wp, name: n.label ?? n.id })),
+    )
     .sort((a, b) => apNumber(a.wp) - apNumber(b.wp));
+  // Zuordnungen ohne Rechner bleiben sichtbar, damit sie sich abwählen lassen.
+  const options = [
+    ...current
+      .filter((w) => !places.some((p) => p.wp === w))
+      .map((w) => ({ wp: w, name: w })),
+    ...places,
+  ];
   return (
-    <div className="tiv-config__field">
-      <label htmlFor={id}>{entry.name}</label>
-      <Select
-        id={id}
-        value={current === undefined ? "" : String(current)}
-        aria-describedby={`${id}-hint`}
-        onChange={(v) => {
-          setConfig(node.id, { workplace: v || undefined });
-        }}
-        options={[
-          { value: "", label: "keiner" },
-          ...(current && !places.some((p) => p.wp === current)
-            ? [{ value: String(current), label: String(current) }]
-            : []),
-          ...places.map((p) => ({
-            value: p.wp,
-            label: p.name.includes(p.wp) ? p.name : `${p.wp}: ${p.name}`,
-          })),
-        ]}
-      />
+    <fieldset className="tiv-config__field" aria-describedby={`${id}-hint`}>
+      <legend>{entry.name}</legend>
+      {options.length === 0 && <p>Noch kein PC oder Tablet vorhanden.</p>}
+      {options.map(({ wp, name }) => (
+        <label key={wp}>
+          <input
+            type="checkbox"
+            checked={current.includes(wp)}
+            onChange={(e) => {
+              const next = options
+                .map((o) => o.wp)
+                .filter((w) =>
+                  w === wp ? e.target.checked : current.includes(w),
+                );
+              setConfig(node.id, {
+                workplace: next.length > 1 ? next : next[0],
+              });
+            }}
+          />{" "}
+          {name.includes(wp) ? name : `${wp}: ${name}`}
+        </label>
+      ))}
       <p id={`${id}-hint`} className="tiv-config__hint">
         {hintOf(entry)}
       </p>
-    </div>
+    </fieldset>
   );
 }
 

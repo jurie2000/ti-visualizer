@@ -113,9 +113,19 @@
     "field": "workplace",
     "name": "Arbeitsplatz",
     "default": null,
-    "rule": "Jeder PC und jedes Tablet hat eine feste Arbeitsplatz-ID (AP-1, AP-2, …). Das Kartenterminal wählt daraus seinen Arbeitsplatz",
-    "source": ["gemILF_PS"],
-    "status": "bestätigt"
+    "rule": "Jeder PC und jedes Tablet hat eine feste Arbeitsplatz-ID (AP-1, AP-2, …). Am Kartenterminal wählst du alle Arbeitsplätze aus, die es nutzen",
+    "source": ["gemILF_PS", "gemSpec_Kon"],
+    "status": "bestätigt",
+    "refs": [
+      {
+        "source": "gemILF_PS",
+        "at": "Kap. 9.1.2, Tabelle 38"
+      },
+      {
+        "source": "gemSpec_Kon",
+        "at": "Kap. 4.1.1.1, TAB_KON_509"
+      }
+    ]
   },
   {
     "field": "paired",

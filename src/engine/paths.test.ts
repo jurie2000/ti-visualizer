@@ -718,6 +718,29 @@ describe("Terminal und Zugang 6.0", () => {
     expect(terminalFor(t, "pvs", catalog)).toEqual({ status: "none" });
   });
 
+  it("Ein Terminal mit mehreren Arbeitsplätzen gilt für jeden davon (#519)", () => {
+    const t = zwei("kon1", [["kt2", "kt", { pairedWith: "kon1" }]]);
+    (t.nodes.find((n) => n.id === "pvs") as Node).config = {
+      workplace: "AP-2",
+    };
+    (t.nodes.find((n) => n.id === "kt2") as Node).config = {
+      pairedWith: "kon1",
+      workplace: ["AP-1", "AP-2"],
+    };
+    t.edges.push({
+      id: "sw-kt2",
+      ends: [
+        { node: "sw", port: "p" },
+        { node: "kt2", port: "p" },
+      ],
+      fault: false,
+    });
+    expect(terminalFor(t, "pvs", catalog)).toEqual({
+      status: "one",
+      terminal: "kt2",
+    });
+  });
+
   it("Mehrere Terminals ohne Zuordnung: die App fragt", () => {
     const t = zwei("kon1", [["kt2", "kt", { pairedWith: "kon1" }]]);
     (t.nodes.find((n) => n.id === "pvs") as Node).config = {};

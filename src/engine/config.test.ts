@@ -162,6 +162,13 @@ describe("Arbeitsplatz-ID (Regelwerk 8, #213)", () => {
     expect(defaultConfig("kt", t, catalog)).toMatchObject({
       workplace: "AP-2",
     });
+    const geteilt = withNodes(
+      ...["AP-1", "AP-2", "AP-3"].map((w) => node(w, "pc", { workplace: w })),
+      node("k", "kt", { workplace: ["AP-1", "AP-2"] }),
+    );
+    expect(defaultConfig("kt", geteilt, catalog)).toMatchObject({
+      workplace: "AP-3",
+    });
     const voll = withNodes(
       node("a", "pc", { workplace: "AP-1" }),
       node("k", "kt", { workplace: "AP-1" }),

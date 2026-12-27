@@ -893,6 +893,21 @@ describe("Unicode-Tricks in Topologie-Texten (T-305)", () => {
     expect(r.findings.filter((f) => f.code === "zeichen")).toHaveLength(1);
   });
 
+  it("[#519] Ein oder mehrere Arbeitsplätze überleben Speichern und Öffnen, Steuerzeichen fallen weg", () => {
+    const t = {
+      ...base(),
+      nodes: [
+        { ...node("a", "kt"), config: { workplace: "AP-1" } },
+        { ...node("b", "kt"), config: { workplace: ["AP-1", "AP\u202E-2"] } },
+      ],
+    };
+    const r = ok(JSON.parse(serialize(t, catalog)));
+    expect(r.topology.nodes.map((n) => n.config?.workplace)).toEqual([
+      "AP-1",
+      ["AP-1", "AP-2"],
+    ]);
+  });
+
   it("T-717: Zonenbeschreibung überlebt Speichern und Öffnen, alte Zonen ohne Beschreibung laden unverändert, Steuerzeichen fallen weg", () => {
     const zone = {
       id: "z",

@@ -1079,7 +1079,7 @@ Ausnahmen sind die Token (6.1) und die KIM-Nachricht (Issue #256).
 | DHCP-Client | `dhcp` | aus | bezieht die Adresse von einem DHCP-Server im Segment | Vereinfachung | gemSpec_Kon |
 | DHCP-Server | `dhcpServer` (KonnektorConfig, RouterConfig) | aus | Zugang oder Router kann DHCP-Server sein | plausibel | gemSpec_Kon |
 | VLAN | `vlan` | „TI“ | Geräte liegen im selben Segment wie der Zugang, sonst brauchen sie eine Route | Vereinfachung | DVO, gemSpec_Kon |
-| Arbeitsplatz | `workplace` (Client, Terminal) | PC und Tablet: nächste freie ID (höchste vergebene AP-Nummer + 1). Kartenterminal: kleinster Arbeitsplatz ohne Terminal, sonst ungesetzt | jedem Arbeitsplatz ist im Normalfall ein Kartenterminal zugeordnet. Das Terminal wählt seinen Arbeitsplatz aus der Liste, sein Name trägt die ID | bestätigt | gemILF_PS |
+| Arbeitsplatz | `workplace` (Client, Terminal) | PC und Tablet: nächste freie ID (höchste vergebene AP-Nummer + 1). Kartenterminal: kleinster Arbeitsplatz ohne Terminal, sonst ungesetzt | jedem Arbeitsplatz ist im Normalfall ein Kartenterminal zugeordnet, mehrere dürfen sich eines teilen. Das Terminal wählt seine Arbeitsplätze aus der Liste, sein Name trägt die IDs | bestätigt | gemILF_PS, gemSpec_Kon |
 | Pairing | `paired`, `pairedWith` (TerminalConfig) | ja, mit dem verbundenen Zugang | ohne Pairing führt der Konnektor nur eingeschränkte Kommandos aus | bestätigt | gemSpec_KT, gemSpec_Kon |
 | Zertifikat gSMC-K | `certExpires` (KonnektorConfig) | 31.03.2029 | geprüft gegen `simDate` | bestätigt | Arch, gemF_Laufzeitverlängerung_gSMC-K |
 | Zeitabweichung | `timeOffset` (KonnektorConfig) | 0 s | Grenzwert NTP_MAX_TIMEDIFFERENCE = 3600 s | bestätigt | gemSpec_Kon |
@@ -1100,6 +1100,16 @@ Server, KIM-Clientmodul, CardLink und mobiles KT haben keinen Arbeitsplatz.
 Ein kopierter PC bekommt eine neue ID samt Namen, ein kopiertes Terminal
 behält Arbeitsplatz und Namen. Ungesetzt heißt „keinem zugeordnet“. Keine
 Migration alter Dateien.
+
+Auslegung (2026-12-27, Issue #519, ergänzt #213): Einem Kartenterminal lassen
+sich mehrere Arbeitsplätze zuordnen, die Auswahl erfolgt über Kontrollkästchen.
+Der Name nennt bis zu drei IDs, darüber die erste und die Zahl der weiteren.
+P-29, P-34 und die Wahl des Terminals (6.0) werten alle Zuordnungen aus.
+gemSpec_Kon (Kap. 4.1.1.1, TAB_KON_509) lässt zu, dass Kartenterminals mehreren
+Arbeitsplätzen lokal zugewiesen werden, gemILF_PS (Kap. 9.1.2, Tabelle 38)
+nennt mehrere Arbeitsplätze an genau einem Kartenterminal. Die Trennung in
+lokale und entfernte Kartenterminals bildet die App nicht ab. Status: bestätigt,
+die fehlende Trennung ist eine Vereinfachung.
 
 Das TI-Gateway nutzt die KonnektorConfig. Felder,
 die für sie nicht gelten (z. B. `sis`), bleiben leer.

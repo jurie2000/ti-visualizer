@@ -116,7 +116,10 @@ export const KonnektorConfig = NetConfig.extend({
 export const TerminalConfig = NetConfig.extend({
   paired: z.boolean().optional(),
   pairedWith: key.optional(),
-  workplace: text(LIMITS.name).optional(),
+  /** Mehrere Arbeitsplätze teilen sich ein Terminal (#519); ein einzelner steht als Text wie in älteren Dateien. */
+  workplace: z
+    .union([text(LIMITS.name), z.array(text(LIMITS.name)).max(LIMITS.nodes)])
+    .optional(),
 });
 export const ClientConfig = NetConfig.extend({
   workplace: text(LIMITS.name).optional(),
@@ -155,6 +158,7 @@ const AnyConfig = z.object({
   ...TerminalConfig.shape,
   ...ClientConfig.shape,
   ...RouterConfig.shape,
+  workplace: TerminalConfig.shape.workplace,
 });
 
 export const Node = Element.extend({

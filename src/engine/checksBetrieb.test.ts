@@ -336,6 +336,19 @@ describe("P-29, P-30 Arbeitsplatz und Pairing", () => {
     expect(schwere(praxis(), "P-34")).toBe("Hinweis");
   });
 
+  it("[P-29, P-34] mehrere Arbeitsplätze teilen sich ein Terminal, nur nicht zugeordnete melden (#519)", () => {
+    const t = praxis({
+      pc: { workplace: "AP-1" },
+      kt: { workplace: ["AP-1", "AP-2"] },
+    });
+    t.nodes.push(
+      node("pc2", "pc", { config: { workplace: "AP-2" } }),
+      node("pc3", "pc", { config: { workplace: "AP-3" } }),
+    );
+    expect(hits(t, "P-29").map((f) => f.nodes)).toEqual([["pc3"]]);
+    expect(hits(t, "P-34")).toEqual([]);
+  });
+
   it("[P-34] Terminal ohne Rechner am Arbeitsplatz meldet", () => {
     expect(
       hits(praxis({ kt: { workplace: "AP-2" } }), "P-34").map((f) => f.nodes),

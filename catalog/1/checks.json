@@ -340,7 +340,7 @@
     "name": "Arbeitsplatz eines Clients keinem Kartenterminal zugeordnet",
     "severity": "Warnung",
     "onlyAdvanced": true,
-    "explanation": "Ohne zugeordnetes Kartenterminal kann der Arbeitsplatz keine Karten nutzen. Wähle beim Kartenterminal diesen Arbeitsplatz aus.",
+    "explanation": "Ohne zugeordnetes Kartenterminal kann der Arbeitsplatz keine Karten nutzen. Wähle beim Kartenterminal auch diesen Arbeitsplatz aus. Mehrere Arbeitsplätze dürfen sich ein Kartenterminal teilen.",
     "source": ["gemILF_PS"],
     "status": "bestätigt",
     "refs": [
@@ -370,7 +370,7 @@
     "name": "Kartenterminal keinem Arbeitsplatz-Rechner zugeordnet",
     "severity": "Hinweis",
     "onlyAdvanced": true,
-    "explanation": "Kein Arbeitsplatz nutzt dieses Kartenterminal. Bei gemeinsam genutzten Geräten ist das gewollt. Sonst wähle beim Kartenterminal einen Arbeitsplatz aus.",
+    "explanation": "Kein Arbeitsplatz nutzt dieses Kartenterminal. Wähle beim Kartenterminal alle Arbeitsplätze aus, die es nutzen.",
     "source": ["gemILF_PS"],
     "status": "plausibel",
     "refs": [

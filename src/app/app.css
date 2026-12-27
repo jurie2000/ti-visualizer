@@ -2,6 +2,13 @@
   display: grid;
   grid-template-rows: minmax(62px, auto) auto minmax(0, 1fr) auto;
   height: 100dvh;
+  box-sizing: border-box;
+  /* Installierte App: Kamera und Bedienstreifen des Geräts */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.tiv-more {
+  display: none;
 }
 /* Feste Zeilen: der versteckte Hinweis belegt sonst keine Zelle und verschiebt main */
 .tiv-header {
@@ -295,8 +302,14 @@
   }
   .tiv-overlaybar {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 8px 16px;
+  }
+  .tiv-overlaybar .tiv-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
   .tiv-header {
     flex-wrap: wrap;
@@ -1791,4 +1804,147 @@ a.tiv-btn {
 .tiv-dropzone__hint {
   font-size: 0.875em;
   opacity: 0.8;
+}
+@media (max-width: 700px), (max-width: 1100px) and (max-height: 500px) {
+  /* Handy, auch quer (M-11): Kopfzeile in einer Zeile, Menüs unten, Überlagerungen von unten */
+  .tiv-shell:has(.tiv-view:not([hidden]) .tiv-overlaybar)
+    :is(.tiv-smallhint, .tiv-footer) {
+    display: none;
+  }
+  .tiv-header {
+    position: relative;
+    flex-wrap: nowrap;
+  }
+  .tiv-more {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 999px;
+  }
+  .tiv-header__actions {
+    display: none;
+  }
+  .tiv-header__actions[data-open="true"] {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    position: absolute;
+    z-index: 25;
+    top: calc(100% + 4px);
+    right: 8px;
+    padding: 16px;
+    background: var(--color-neutral-100);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+  }
+  .tiv-overlaybar {
+    order: 1;
+    flex-wrap: nowrap;
+    gap: 0;
+    box-sizing: border-box;
+    height: 64px;
+    padding: 4px;
+    background: var(--color-neutral-100);
+    border-top: 1px solid var(--color-divider);
+  }
+  .tiv-overlaybar .tiv-btn {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .tiv-overlaybar .tiv-btn span {
+    max-width: 100%;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .tiv-overlaybar .tiv-btn svg {
+    flex: none;
+  }
+  .tiv-overlaybar .tiv-btn[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--color-accent) 26%, transparent);
+  }
+  .tiv-palette,
+  .tiv-detail {
+    top: auto;
+    bottom: 64px;
+    left: 0;
+    right: 0;
+    z-index: 9;
+    width: 100%;
+    max-height: 60%;
+    border: 0;
+    border-radius: 16px 16px 0 0;
+  }
+  /* „Begleitkarte“ steht in der Leiste, die Übersichtskarte läge auf der Zoomleiste */
+  .tiv-guide-mini,
+  .tiv-canvas .react-flow__minimap,
+  .tiv-switches [data-switch="minimap"],
+  .tiv-zoom__level {
+    display: none;
+  }
+  .tiv-zoom__bar {
+    flex-wrap: wrap;
+    border-radius: 28px;
+  }
+  .tiv-zoom__bar .tiv-btn {
+    white-space: nowrap;
+  }
+  /* Zwischen „Rückgängig“ und Zoomleiste; das Tutorial misst ab der Menüleiste */
+  .tiv-tutorial {
+    max-height: calc(100% - 160px);
+  }
+  .tiv-canvas > :is(.tiv-tutorial, .tiv-tutorial-mini) {
+    bottom: 144px;
+  }
+  .tiv-canvas > .tiv-tutorial {
+    max-height: calc(100% - 224px);
+  }
+  .tiv-toasts {
+    top: calc(env(safe-area-inset-top) + 70px);
+    bottom: auto;
+    width: calc(100% - 32px);
+  }
+  .tiv-update {
+    bottom: calc(env(safe-area-inset-bottom) + 76px);
+  }
+  /* Der Ablauf braucht die Höhe: erst sein Ende gibt die Leisten wieder frei */
+  .tiv-canvas:has(.tiv-sim:not([hidden]))
+    :is(.tiv-overlaybar, .tiv-undobar, .tiv-drawbar, .tiv-zoom__bar) {
+    display: none;
+  }
+  .tiv-sim {
+    /* Zeilen behalten ihre Höhe, es scrollt die ganze Fläche */
+    grid-auto-rows: max-content;
+    max-height: 50dvh;
+    overflow-y: auto;
+  }
+}
+/* Quer reicht die Höhe nur für eine Fläche neben den Geräten */
+@media (max-width: 1100px) and (max-height: 500px) {
+  .tiv-palette,
+  .tiv-detail {
+    top: 0;
+    width: 320px;
+    max-height: none;
+    border-radius: 0;
+  }
+  .tiv-palette {
+    right: auto;
+  }
+  .tiv-detail {
+    left: auto;
+  }
 }

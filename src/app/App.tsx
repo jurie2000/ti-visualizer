@@ -4,10 +4,13 @@ import {
   BookOpen,
   Clapperboard,
   Compass,
+  Ellipsis,
   Eye,
   Info,
+  LayoutGrid,
   Map as MapIcon,
   Network,
+  Play,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -18,6 +21,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentProps,
 } from "react";
 import { flushSync } from "react-dom";
 import { Canvas } from "../canvas/Canvas";
@@ -83,6 +87,28 @@ export function App() {
   const lexicon = hash === LEXICON_HASH || hash.startsWith(`${LEXICON_HASH}/`);
   const library = hash === PRESETS_HASH;
   const [started, setStarted] = useState(false);
+  // Auf dem Handy liegen die Knöpfe der Kopfzeile in einem Menü (M-11)
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    if (!more) return;
+    const onClick = (e: MouseEvent) => {
+      // Die Umschalter lassen sich nacheinander stellen
+      if (!(e.target as Element).closest(".tiv-more, .tiv-header .tiv-theme"))
+        setMore(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMore(false);
+      document.querySelector<HTMLElement>(".tiv-more")?.focus();
+    };
+    // Die Fläche hält `click` bei Gesten zurück
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [more]);
   const tutorial = useUi((s) => s.tutorial);
   const advanced = useSettings((x) => x.mode === "advanced");
   const guide = useUi((s) => s.guide !== undefined);
@@ -203,6 +229,41 @@ export function App() {
     };
   }, []);
 
+  const detailRail: ComponentProps<typeof SidePanel>["rail"] = [
+    { label: "Auswahl", icon: Info },
+    { label: "Ansicht", icon: Eye },
+    { label: "Legende", icon: MapIcon },
+    {
+      label: "Sicherheit prüfen",
+      icon: ShieldCheck,
+      onClick: () => {
+        useUi.getState().openDialog("security");
+      },
+    },
+    ...(advanced && !space
+      ? [
+          {
+            label: "Szenario",
+            icon: Clapperboard,
+            onClick: () => {
+              useScenario.getState().setOpen(true);
+            },
+          },
+        ]
+      : []),
+    ...(guide
+      ? [
+          {
+            label: "Begleitkarte",
+            icon: Compass,
+            onClick: () => {
+              useUi.getState().setGuideView("open");
+            },
+          },
+        ]
+      : []),
+  ];
+
   return (
     <ToastProvider>
       <div className="tiv-shell">
@@ -224,7 +285,17 @@ export function App() {
               TI Visualizer
             </button>
           </h1>
-          <div className="tiv-header__actions">
+          <Button
+            className="tiv-more"
+            aria-label="Weitere Einstellungen"
+            aria-expanded={more}
+            onClick={() => {
+              setMore(!more);
+            }}
+          >
+            <Ellipsis size={20} aria-hidden="true" />
+          </Button>
+          <div className="tiv-header__actions" data-open={more}>
             {started && <EditShortcuts />}
             {/* Bleibt gemountet (Strg+S, Schutz vor Verlust beim Schließen), nur ausgeblendet (#157) */}
             <span hidden={!started}>
@@ -303,25 +374,43 @@ export function App() {
                 )}
                 <section className="tiv-canvas" aria-label="Canvas">
                   <div className="tiv-overlaybar">
-                    {(["palette", ...DETAIL_MENUS] as const).map((k) => (
-                      <Button
-                        key={k}
-                        aria-expanded={overlay === k}
-                        onClick={() => {
-                          // Erst sichtbar nimmt die Überlagerung den Fokus an
-                          flushSync(() => {
-                            setOverlay(overlay === k ? null : k);
-                          });
-                          document
-                            .querySelector<HTMLElement>(
-                              '.tiv-main aside[data-open="true"]',
-                            )
-                            ?.focus();
-                        }}
-                      >
-                        {k !== "palette" ? k : space ? "Aktionen" : "Palette"}
-                      </Button>
-                    ))}
+                    {[
+                      {
+                        label: space ? "Aktionen" : "Palette",
+                        icon: space ? Play : LayoutGrid,
+                      },
+                      ...detailRail,
+                    ].map((r, i) => {
+                      const key =
+                        i === 0
+                          ? "palette"
+                          : DETAIL_MENUS.find((m) => m === r.label);
+                      return (
+                        <Button
+                          key={r.label}
+                          aria-expanded={key && overlay === key}
+                          onClick={() => {
+                            if (!key) {
+                              setOverlay(null);
+                              r.onClick?.();
+                              return;
+                            }
+                            // Erst sichtbar nimmt die Überlagerung den Fokus an
+                            flushSync(() => {
+                              setOverlay(overlay === key ? null : key);
+                            });
+                            document
+                              .querySelector<HTMLElement>(
+                                '.tiv-main aside[data-open="true"]',
+                              )
+                              ?.focus();
+                          }}
+                        >
+                          <r.icon size={20} aria-hidden="true" />
+                          <span>{r.label}</span>
+                        </Button>
+                      );
+                    })}
                   </div>
                   {tutorial && <TutorialCard />}
                   <Canvas />
@@ -333,40 +422,7 @@ export function App() {
                   overlay={overlayDetail ?? undefined}
                   autoOpen={detail}
                   hold={plugging || naming}
-                  rail={[
-                    { label: "Auswahl", icon: Info },
-                    { label: "Ansicht", icon: Eye },
-                    { label: "Legende", icon: MapIcon },
-                    {
-                      label: "Sicherheit prüfen",
-                      icon: ShieldCheck,
-                      onClick: () => {
-                        useUi.getState().openDialog("security");
-                      },
-                    },
-                    ...(advanced && !space
-                      ? [
-                          {
-                            label: "Szenario",
-                            icon: Clapperboard,
-                            onClick: () => {
-                              useScenario.getState().setOpen(true);
-                            },
-                          },
-                        ]
-                      : []),
-                    ...(guide
-                      ? [
-                          {
-                            label: "Begleitkarte",
-                            icon: Compass,
-                            onClick: () => {
-                              useUi.getState().setGuideView("open");
-                            },
-                          },
-                        ]
-                      : []),
-                  ]}
+                  rail={detailRail}
                 >
                   {(menu) =>
                     menu === "Ansicht" ? (

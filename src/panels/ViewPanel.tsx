@@ -153,6 +153,7 @@ export function ViewPanel() {
         <div className="tiv-switches">
           {toggles.map(([key, label]) => (
             <button
+              data-switch={key}
               key={key}
               type="button"
               className="tiv-switch"

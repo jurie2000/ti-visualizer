@@ -12,7 +12,7 @@ async function öffneHaus(page: Page) {
   await expect(pc).toHaveCount(0);
   const aufFassade = async () => {
     const box = await scene.boundingBox();
-    return { x: (box?.width ?? 0) * 0.42, y: (box?.height ?? 0) * 0.42 };
+    return { x: (box?.width ?? 0) * 0.5, y: (box?.height ?? 0) * 0.45 };
   };
   // Der Hinweis zeigt, dass die Maus das Haus trifft. Ein zweiter Klick schlösse es wieder.
   await expect(async () => {

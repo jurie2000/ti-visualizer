@@ -84,7 +84,10 @@ interface Stage {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   sun: THREE.DirectionalLight;
+  /** Zeichnet im nächsten Bild. */
   draw: () => void;
+  /** Zeichnet sofort. */
+  paint: () => void;
   /** Läuft nach jedem gezeichneten Bild. */
   drawn: () => void;
   /** Läuft vor jedem Bild, wenn die Kamera schon steht. */
@@ -137,11 +140,13 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
     sun,
     draw: () => {
       cancelAnimationFrame(asked);
-      asked = requestAnimationFrame(() => {
-        stage.before();
-        gl.render(scene, camera);
-        stage.drawn();
-      });
+      asked = requestAnimationFrame(stage.paint);
+    },
+    paint: () => {
+      cancelAnimationFrame(asked);
+      stage.before();
+      gl.render(scene, camera);
+      stage.drawn();
     },
     drawn: () => undefined,
     before: () => undefined,
@@ -748,7 +753,8 @@ export default function SpaceView({
       s.gl.setSize(w, h, false);
       const { view } = s.camera;
       frame(s, view ? { x: -view.offsetX, y: -view.offsetY } : freeArea(el));
-      s.draw();
+      // `setSize` leert die Fläche, im nächsten Bild wäre es zu spät (#544)
+      s.paint();
     });
     size.observe(el);
     return () => {

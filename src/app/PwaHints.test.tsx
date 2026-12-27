@@ -4,7 +4,8 @@ import "fake-indexeddb/auto";
 import { clear } from "idb-keyval";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePwa, watchInstall } from "../store";
-import { InstallHint } from "./PwaHints";
+import { ToastProvider } from "../ui/Toast";
+import { InstallHint, UpdateHint } from "./PwaHints";
 
 const media = (standalone: boolean) => {
   vi.stubGlobal("matchMedia", () => ({ matches: standalone }));
@@ -79,5 +80,24 @@ describe("Hinweis zum Installieren (#530)", () => {
     watchInstall();
     await new Promise((r) => setTimeout(r, 20));
     expect(usePwa.getState().install).toBeUndefined();
+  });
+});
+
+describe("Meldungen der App (#529)", () => {
+  it("meldet Offline-Bereitschaft und eine neue Version, „Später“ schließt sie", async () => {
+    usePwa.setState({ offlineReady: false, update: undefined });
+    render(
+      <ToastProvider>
+        <UpdateHint />
+      </ToastProvider>,
+    );
+    const update = vi.fn();
+    act(() => {
+      usePwa.setState({ offlineReady: true, update });
+    });
+    expect(screen.getByText(/^Offline bereit/)).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Später" }));
+    expect(screen.queryByText("Neue Version verfügbar.")).toBeNull();
+    expect(update).not.toHaveBeenCalled();
   });
 });

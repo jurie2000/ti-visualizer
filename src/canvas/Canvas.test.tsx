@@ -46,6 +46,46 @@ beforeEach(() => {
 });
 
 describe("Canvas (Preset Arztpraxis, Erweitert)", () => {
+  it("[M-12] „Mehrere auswählen“ sammelt Geräte, kopiert sie und endet mit „Fertig“ oder in 3D (#532)", async () => {
+    const user = userEvent.setup();
+    render(<Canvas />, { wrapper });
+    await user.click(screen.getByRole("button", { name: "Mehrere auswählen" }));
+    const bar = within(screen.getByRole("group", { name: "Mehrfachauswahl" }));
+    expect(bar.getByRole("button", { name: "Kopieren" })).toBeDisabled();
+    const node = (id: string) => {
+      const el = document.querySelector(`.react-flow__node[data-id="${id}"]`);
+      if (!el) throw new Error(`${id} fehlt`);
+      return el;
+    };
+    fireEvent.click(node("pc1"));
+    fireEvent.click(node("kt1"));
+    fireEvent.click(node("sw1"));
+    fireEvent.click(node("sw1"));
+    expect(useUi.getState().selection).toEqual({
+      kind: "multi",
+      ids: ["pc1", "kt1"],
+    });
+    await user.click(bar.getByRole("button", { name: "Kopieren" }));
+    await user.click(bar.getByRole("button", { name: "Einfügen" }));
+    expect(useTopology.getState().topology.nodes).toHaveLength(
+      praxis.nodes.length + 2,
+    );
+    await user.click(bar.getByRole("button", { name: "Fertig" }));
+    expect(useUi.getState().multi).toBe(false);
+    expect(useUi.getState().selection).toBeUndefined();
+
+    act(() => {
+      useUi.getState().setMulti(true);
+    });
+    act(() => {
+      useUi.getState().setView({ space: true });
+    });
+    expect(useUi.getState().multi).toBe(false);
+    act(() => {
+      useUi.getState().setView({ space: false });
+    });
+  });
+
   it("zeigt alle Geräte mit Rolle und Label", () => {
     render(<Canvas />, { wrapper });
     const devices = document.querySelectorAll(".react-flow__node");

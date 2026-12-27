@@ -63,6 +63,16 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
     {
+      name: "touch",
+      testMatch: "touch.spec.ts",
+      use: { ...devices["Desktop Chrome"], hasTouch: true },
+    },
+    {
+      name: "touch-webkit",
+      testMatch: "touch.spec.ts",
+      use: { ...devices["iPad Pro 11 landscape"] },
+    },
+    {
       // Nur Chromium: Kartenart ist ein natives <select>, das in WebKit die CSP meldet.
       name: "tutorial",
       testMatch: "tutorial.spec.ts",

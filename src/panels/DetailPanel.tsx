@@ -9,6 +9,7 @@ import {
 import { describeEdge } from "../canvas/edgeKind";
 import { KIND_NAME, zoneName } from "../canvas/toFlow";
 import { containedNodes } from "../engine/zones";
+import { availableActions } from "../engine/actions";
 import { runChecks } from "../engine/checks";
 import { matches } from "../engine/rules";
 import type {
@@ -31,6 +32,7 @@ import { LEXICON_HASH } from "../app/lexiconHash";
 import { Actions, ZoneActions } from "./Actions";
 import { CardSlots } from "./CardSlots";
 import { ConfigForm } from "./ConfigForm";
+import { DeviceTabs } from "./DeviceTabs";
 import { PortList } from "./PortList";
 import { ZoneForm } from "./ZoneForm";
 
@@ -292,6 +294,7 @@ function Body({ sel }: { sel: Selection }) {
   const topology = useTopology((s) => s.topology);
   const catalog = useCatalog((s) => s.catalog);
   const mode = useSettings((s) => s.mode);
+  const space = useUi((s) => s.view.space);
   let title = "Auswahl";
   let head: Head | undefined;
   let violations: string[] = [];
@@ -299,9 +302,9 @@ function Body({ sel }: { sel: Selection }) {
   let found = false;
   let content: ReactNode = (
     <p className="tiv-dbody">
-      Wähle ein Gerät, eine Verbindung oder eine Zone. Ein Rechtsklick auf ein
-      Gerät oder <kbd>Umschalt</kbd>+<kbd>F10</kbd> öffnet die möglichen
-      Aktionen.
+      Wähle ein Gerät, eine Verbindung oder eine Zone. Hier startest du dann
+      auch die Aktionen eines Geräts. Schneller geht es per Rechtsklick oder mit{" "}
+      <kbd>Umschalt</kbd>+<kbd>F10</kbd>.
     </p>
   );
   const violated = (
@@ -328,6 +331,17 @@ function Body({ sel }: { sel: Selection }) {
       content = (
         <DeviceDetail node={node} catalog={catalog} topology={topology} />
       );
+      // In 3D stehen die Aktionen in der linken Leiste (R-20)
+      const offered = space
+        ? []
+        : availableActions(node, topology, catalog, mode);
+      if (offered.length > 0)
+        content = (
+          // key: ein anderes Gerät beginnt wieder bei „Aktionen“
+          <DeviceTabs key={node.id} nodeId={node.id} actions={offered}>
+            {content}
+          </DeviceTabs>
+        );
     }
   } else if (sel?.kind === "edge") {
     const edge = topology.edges.find((e) => e.id === sel.id);

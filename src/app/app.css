@@ -341,6 +341,12 @@
   border-radius: 999px;
   background: var(--tiv-seg-bg);
 }
+.tiv-theme--wide {
+  margin: 10px 0;
+}
+.tiv-theme--wide .tiv-btn {
+  flex: 1;
+}
 .tiv-theme .tiv-btn {
   height: 30px;
   padding: 0 13px;

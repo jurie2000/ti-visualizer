@@ -19,6 +19,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { flushSync } from "react-dom";
 import { Canvas } from "../canvas/Canvas";
 import { AutosaveDialog } from "../dialogs/AutosaveDialog";
 import { ImportFindingsDialog } from "../dialogs/ImportFindingsDialog";
@@ -53,7 +54,7 @@ import { LexiconPage } from "./LexiconPage";
 import { LEXICON_HASH } from "./lexiconHash";
 import { PRESETS_HASH, PresetLibrary } from "./PresetLibrary";
 import { ModeSwitch } from "./ModeSwitch";
-import { SidePanel } from "./SidePanel";
+import { OPEN_MS, SidePanel, usePressed } from "./SidePanel";
 import { SaveControls } from "./SaveControls";
 import { StartScreen } from "./StartScreen";
 import { ThemeToggle } from "./ThemeToggle";
@@ -61,6 +62,9 @@ import "./app.css";
 
 /** Lädt wie die 3D-Bibliothek erst beim Öffnen der Ansicht (R-1). */
 const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));
+
+/** Wie in app.css: darunter gibt es keine Schienen (T-703). */
+const NARROW = "(max-width: 1100px)";
 
 /** Menüs der rechten Leiste (M-2). */
 const DETAIL_MENUS = ["Auswahl", "Ansicht", "Legende"] as const;
@@ -109,14 +113,25 @@ export function App() {
   const closeOverlay = useCallback(() => {
     setOverlay(null);
   }, []);
+  // Eine neue Auswahl öffnet ihr Menü auch als Überlagerung (M-2, #527)
+  const pressed = usePressed();
+  const target = detail
+    ? "Auswahl"
+    : space && selection?.kind === "node"
+      ? "palette"
+      : undefined;
   useEffect(() => {
-    if (overlay)
-      document
-        .querySelector<HTMLElement>(
-          overlay === "palette" ? ".tiv-palette" : ".tiv-detail",
-        )
-        ?.focus();
-  }, [overlay]);
+    if (!selection || !target) return;
+    const t = window.setTimeout(() => {
+      if (pressed.current || !matchMedia(NARROW).matches) return;
+      if (target === "palette" && simLocked(useSim.getState().sim)) return;
+      setOverlay(target);
+    }, OPEN_MS);
+    return () => {
+      window.clearTimeout(t);
+      setOverlay((o) => (o === target ? null : o));
+    };
+  }, [selection, target, pressed]);
   // Beim Start der Simulation gibt auch die Überlagerung den Ablauf frei (#446)
   useEffect(
     () =>
@@ -285,7 +300,15 @@ export function App() {
                         key={k}
                         aria-expanded={overlay === k}
                         onClick={() => {
-                          setOverlay(overlay === k ? null : k);
+                          // Erst sichtbar nimmt die Überlagerung den Fokus an
+                          flushSync(() => {
+                            setOverlay(overlay === k ? null : k);
+                          });
+                          document
+                            .querySelector<HTMLElement>(
+                              '.tiv-main aside[data-open="true"]',
+                            )
+                            ?.focus();
                         }}
                       >
                         {k !== "palette" ? k : space ? "Aktionen" : "Palette"}

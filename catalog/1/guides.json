@@ -5,7 +5,7 @@
     "devices": ["pc1", "kt1", "kon1", "erp1"],
     "tasks": [
       {
-        "text": "Klicke mit der rechten Maustaste auf den PC, wähle „E-Rezept ausstellen“ und lass die Simulation bis zum Ende laufen.",
+        "text": "Wähle den PC aus, starte die Aktion „E-Rezept ausstellen“ und lass die Simulation bis zum Ende laufen.",
         "done": { "played": "erezept-ausstellen" }
       },
       {
@@ -15,7 +15,7 @@
     ],
     "faults": [
       {
-        "text": "Zieh den HBA aus dem Kartenterminal und öffne das Menü am PC. Warum ist das E-Rezept gesperrt, und welche Aktionen gehen noch?",
+        "text": "Zieh den HBA aus dem Kartenterminal und sieh dir die Aktionen am PC an. Warum ist das E-Rezept gesperrt, und welche Aktionen gehen noch?",
         "done": { "locked": "erezept-ausstellen", "node": "pc1" }
       },
       {
@@ -227,7 +227,7 @@
     ],
     "faults": [
       {
-        "text": "Simuliere einen Ausfall des Routers in Haus A und öffne das Menü an beiden PCs. Warum bietet AP-1 keine Aktion mehr an, während AP-2 weiterarbeitet?",
+        "text": "Simuliere einen Ausfall des Routers in Haus A und sieh dir die Aktionen an beiden PCs an. Warum bietet AP-1 keine Aktion mehr an, während AP-2 weiterarbeitet?",
         "done": { "reported": "P-1" }
       },
       {

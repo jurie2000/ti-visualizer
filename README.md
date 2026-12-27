@@ -31,8 +31,8 @@ Der TI Visualizer ist ein Baukasten im Browser, mit dem du die deutsche **Telema
 ## In drei Schritten starten
 
 1. Öffne in der App das Preset „Arztpraxis Dr. Behrens“.
-2. Klicke mit der rechten Maustaste auf den Arbeitsplatz-PC.
-3. Wähle „E-Rezept ausstellen“.
+2. Wähle den Arbeitsplatz-PC aus.
+3. Starte rechts die Aktion „E-Rezept ausstellen“.
 
 Wer lieber selbst baut, beginnt mit dem Tutorial auf der Startseite.
 

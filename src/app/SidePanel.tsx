@@ -38,11 +38,11 @@ interface Props {
   children: (menu: string) => ReactNode;
 }
 
-const OPEN_MS = 150;
+export const OPEN_MS = 150;
 const CLOSE_MS = 280;
 
 /** Maustaste gedrückt (Ziehen, Verbinden, Aufziehen): dann öffnet nichts. */
-function usePressed() {
+export function usePressed() {
   const pressed = useRef(false);
   useEffect(() => {
     const down = () => {

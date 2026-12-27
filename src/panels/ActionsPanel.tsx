@@ -1,23 +1,8 @@
-import {
-  FileText,
-  FolderOpen,
-  HeartPulse,
-  IdCard,
-  LayoutGrid,
-  Lock,
-  Mail,
-  MessageCircle,
-  Pill,
-  Play,
-  Smartphone,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { LayoutGrid, Play, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SidePanel } from "../app/SidePanel";
 import { NODE_SIZE } from "../canvas/deviceStyle";
 import { useStartAction } from "../canvas/useStartAction";
-import { ACTION_HASH } from "../app/lexiconHash";
 import { availableActions, type ActionState } from "../engine/actions";
 import { containedNodes } from "../engine/zones";
 import {
@@ -28,30 +13,16 @@ import {
   useTopology,
   useUi,
 } from "../store";
+import {
+  ActionTopics,
+  BlockedActions,
+  TOPIC_ICON,
+  byTopic,
+} from "./ActionList";
 import { ALL } from "./Palette";
-import "./actions.css";
-
-/** Symbole der Themen aus `actions.json`. */
-const TOPIC_ICON: Record<string, LucideIcon> = {
-  "Verordnung & Bescheinigung": FileText,
-  "E-Rezept": Smartphone,
-  "E-Rezept einlösen": Pill,
-  KIM: Mail,
-  ePA: FolderOpen,
-  Versichertenstammdaten: IdCard,
-  Notfalldaten: HeartPulse,
-  "Medikationsplan (eMP)": Pill,
-  "Mobil & CardLink": Smartphone,
-  "TI-Messenger": MessageCircle,
-};
 
 /** Eine Aktion und je Gerät, an dem sie möglich ist, ihr Zustand dort. */
 type Offer = ActionState & { at: Map<string, ActionState> };
-
-const byTopic = (list: readonly ActionState[]) =>
-  [...new Set(list.map((a) => a.category))].map(
-    (topic) => [topic, list.filter((a) => a.category === topic)] as const,
-  );
 
 /** Leiste „Aktionen“ der 3D-Ansicht, dort, wo im Plan die Palette steht (R-20). */
 export default function ActionsPanel({
@@ -222,72 +193,40 @@ export default function ActionsPanel({
                       : "Hier ist gerade keine Aktion möglich."
                     : ""}
               </p>
-              {byTopic(shown).map(([topic, list]) => {
-                const Icon = TOPIC_ICON[topic] ?? Play;
-                return (
-                  <section key={topic}>
-                    <h3>
-                      <Icon size={14} aria-hidden="true" />
-                      {topic}
-                    </h3>
-                    <ul>
-                      {list.map((a) => {
-                        const now = aim?.action === a.id;
-                        const count = offers.get(a.id)?.at.size ?? 0;
-                        return (
-                          <li key={a.id}>
-                            <button
-                              type="button"
-                              className="tiv-actions__item"
-                              disabled={locked}
-                              aria-pressed={now && aim.waiting}
-                              onPointerEnter={() => {
-                                if (!aim?.waiting) point(a.id, false);
-                              }}
-                              onPointerLeave={() => {
-                                if (!aim?.waiting) setAim(undefined);
-                              }}
-                              onClick={() => {
-                                click(a);
-                              }}
-                            >
-                              <Play size={12} aria-hidden="true" />
-                              {a.name}
-                            </button>
-                            {now && aim.waiting && (
-                              <p role="status">
-                                {`An ${String(count)} Geräten möglich. Klicke eines in der Szene an.`}
-                              </p>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                );
-              })}
-              {blocked.length > 0 && (
-                <details>
-                  <summary>
-                    <Lock size={14} aria-hidden="true" />
-                    {`${String(blocked.length)} gesperrt`}
-                  </summary>
-                  <ul>
-                    {blocked.map((a) => (
-                      <li key={a.id}>
+              <ActionTopics heading="h3" actions={shown}>
+                {(a) => {
+                  const now = aim?.action === a.id;
+                  const count = offers.get(a.id)?.at.size ?? 0;
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        className="tiv-actions__item"
+                        disabled={locked}
+                        aria-pressed={now && aim.waiting}
+                        onPointerEnter={() => {
+                          if (!aim?.waiting) point(a.id, false);
+                        }}
+                        onPointerLeave={() => {
+                          if (!aim?.waiting) setAim(undefined);
+                        }}
+                        onClick={() => {
+                          click(a);
+                        }}
+                      >
+                        <Play size={12} aria-hidden="true" />
                         {a.name}
-                        <small>{a.disabledReason || "Nicht ausführbar."}</small>
-                        <a
-                          href={`${ACTION_HASH}/${a.id}`}
-                          aria-label={`Was brauche ich für „${a.name}“?`}
-                        >
-                          Was brauche ich dafür?
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
+                      </button>
+                      {now && aim.waiting && (
+                        <p role="status">
+                          {`An ${String(count)} Geräten möglich. Klicke eines in der Szene an.`}
+                        </p>
+                      )}
+                    </>
+                  );
+                }}
+              </ActionTopics>
+              <BlockedActions actions={blocked} />
             </div>
             {dialog}
           </>

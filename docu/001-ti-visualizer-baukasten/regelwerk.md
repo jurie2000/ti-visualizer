@@ -1560,6 +1560,7 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 | M-5 | „Stockwerke bündig“ gibt den übereinander liegenden Stockwerken eines Hauses dieselbe linke Kante und Breite. Sie werden nur breiter, Räume und Geräte bleiben stehen. Was danach in der Fläche liegt, gehört zum Stockwerk (B-3). Liegen in einem Stapel zwei Stockwerke auf einer Ebene, bleibt er unverändert. |
 | M-6 | „Leitungen begradigen“ führt Linien mit eigenen Gelenkpunkten waagerecht und senkrecht. Die Geräte bleiben stehen, automatische Linien (L-2) unverändert. |
 | M-7 | „Gebäude in Reihe“ stellt die Gebäude mit Inhalt in ihrer Reihenfolge von links nach rechts und mit gleichem Abstand nebeneinander, die Unterkanten der Erdgeschosse auf einer Linie. Versatz und Drehung in der 3D-Ansicht (R-10) entfallen dabei. Was rechts der Gebäude stand, bleibt rechts. Was unter einem Gebäude läge, rückt unter die Reihe. |
+| M-8 | Im Plan zeigt „Auswahl“ bei einem Gerät mit Aktionen die Bereiche „Aktionen“ und „Details“ und beginnt bei „Aktionen“. Gesperrte Aktionen stehen mit Grund eingeklappt darunter. Ein Gerät ohne Aktionen zeigt nur die Details. Das Kontextmenü bietet dieselben Aktionen. In der 3D-Ansicht gilt R-20. Unter 1100 px Breite öffnet eine neue Auswahl ihr Menü als Überlagerung. |
 
 Auslegung (2026-12-27, Issue #525): Die Gebäude richten sich am Erdgeschoss aus, nicht an der
 Oberkante. In der 3D-Ansicht steht ein Haus dort, wo sein Erdgeschoss liegt (R-2), und stünde

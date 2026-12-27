@@ -4,7 +4,7 @@
   gap: 10px;
   font-size: 0.875rem;
 }
-.tiv-actions :is(h2, h3, p, ul) {
+.tiv-actions :is(h2, h3, h4, p, ul) {
   margin: 0;
 }
 .tiv-actions p:empty {
@@ -18,7 +18,7 @@
 .tiv-actions h2 {
   font-size: 1.125rem;
 }
-.tiv-actions h3 {
+.tiv-actions :is(h3, h4) {
   display: flex;
   gap: 6px;
   align-items: center;

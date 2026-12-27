@@ -13,7 +13,14 @@ import {
   useUi,
   DEFAULT_VIEW,
 } from "../store";
-import { DetailPanel } from "./DetailPanel";
+import { ToastProvider } from "../ui/Toast";
+import { DetailPanel as Panel } from "./DetailPanel";
+
+const DetailPanel = () => (
+  <ToastProvider>
+    <Panel />
+  </ToastProvider>
+);
 
 const topo: Topology = {
   name: "t",

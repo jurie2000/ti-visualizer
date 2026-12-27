@@ -1,10 +1,10 @@
 import { ViewportPortal, useReactFlow } from "@xyflow/react";
 import { Package, PackageX } from "lucide-react";
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { travelTimes } from "../engine/simulation";
 import { useSim, useTopology, useUi } from "../store";
 import { boxOf } from "./ConnectionEdge";
-import { pathLength, routePath } from "./route";
+import { lineLength, pointOn, routePath, tracePath } from "./route";
 import type { ConnectionFlowEdge, DeviceFlowNode } from "./toFlow";
 
 /**
@@ -69,7 +69,10 @@ export function SimPacket({
       forward ? wp : [...wp].reverse(),
     ).d;
   });
-  const times = travelTimes(paths.map(pathLength), sim.tempo);
+  const times = travelTimes(
+    paths.map((p) => lineLength(tracePath(p))),
+    sim.tempo,
+  );
   const travel =
     sim.status === "running"
       ? Math.round(times.reduce((sum, t) => sum + t, 0))
@@ -82,25 +85,46 @@ export function SimPacket({
   }, [travel, setTravel]);
 
   const d = paths[hop];
-  if (sim.status === "cancelled" || !step || !d) return null;
+  const ms = times[hop] ?? 0;
+  const shown = sim.status !== "cancelled" && !!step && !!d;
+  const last = hop >= hops - 1;
+  const ref = useRef<HTMLDivElement>(null);
+  // Beginn der Teilstrecke: gemessene Kacheln ändern den Weg, das Paket fängt dann nicht neu an
+  const begun = useRef<{ key: string; at: number }>(undefined);
+  const key = `${String(sim.step)}-${String(hop)}`;
+  // Lage je Bild statt `offset-path`: Safari ließ das Paket sonst oben links stehen (#516)
+  useLayoutEffect(() => {
+    if (!shown || !running) begun.current = undefined;
+    if (!shown) return;
+    if (running && begun.current?.key !== key)
+      begun.current = { key, at: performance.now() };
+    const line = tracePath(d);
+    const from = begun.current?.at ?? 0;
+    let frame = 0;
+    const move = () => {
+      const p = running ? Math.min((performance.now() - from) / ms, 1) : 1;
+      const at = pointOn(line, (1 - Math.cos(p * Math.PI)) / 2);
+      if (ref.current && at)
+        ref.current.style.transform = `translate(${String(at.x)}px, ${String(at.y)}px) translate(-50%, -50%)`;
+      if (p < 1) frame = requestAnimationFrame(move);
+      else if (running && !last) onHop(hop + 1);
+    };
+    move();
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [shown, running, key, d, ms, hop, last, onHop]);
+
+  if (!shown) return null;
   const failed = step.problem?.kind === "ausgefallen";
   const Icon = failed ? PackageX : Package;
 
   return (
     <ViewportPortal>
       <div
-        key={`${String(sim.step)}-${String(hop)}`}
+        ref={ref}
         aria-hidden="true"
-        className={`tiv-packet${running ? " is-moving" : ""}${failed ? " is-failed" : ""}`}
-        onAnimationEnd={() => {
-          if (hop < hops - 1) onHop(hop + 1);
-        }}
-        style={
-          {
-            offsetPath: `path("${d}")`,
-            "--tiv-packet-ms": `${String(times[hop])}ms`,
-          } as CSSProperties
-        }
+        className={`tiv-packet${failed ? " is-failed" : ""}`}
       >
         <Icon size={16} />
       </div>

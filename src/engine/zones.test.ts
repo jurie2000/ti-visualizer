@@ -139,6 +139,18 @@ describe("Räume und Stockwerke (B-2 bis B-4)", () => {
     expect(unten).toEqual({ x: oben?.x, y: (oben?.y ?? 0) + 500 });
   });
 
+  it("[B-4] #522: der Schacht läuft senkrecht, auch wenn die Stockwerke verschieden breit sind", () => {
+    const narrow = zones.map((z) =>
+      z.id === "og" ? { ...z, area: { ...z.area, w: z.area.w - 40 } } : z,
+    );
+    const t = { nodes, edges: [edge("a", "c")] };
+    const [, oben, unten] =
+      corridorPaths({ ...t, zones: narrow }, size).get("a-c") ?? [];
+    const [, gleich] = corridorPaths({ ...t, zones }, size).get("a-c") ?? [];
+    expect(unten?.x).toBe(oben?.x);
+    expect(oben?.x).toBe((gleich?.x ?? 0) - 40);
+  });
+
   it("[B-20] gegenüberliegende Räume haben den Flur in der Mitte", () => {
     const f = floor("f", 0, 0);
     const row = (id: string, y: number, h: number): Zone => ({

@@ -1,4 +1,5 @@
 import { useReactFlow } from "@xyflow/react";
+import { LayoutGrid } from "lucide-react";
 import {
   FALLBACK_ICON,
   ICONS,
@@ -8,7 +9,7 @@ import {
 import { simLocked, useCatalog, useSim, useTopology } from "../store";
 import type { RailItem } from "../app/SidePanel";
 import { useToast } from "../ui/Toast";
-import { Palette } from "./Palette";
+import { ALL, Palette } from "./Palette";
 
 /**
  * Palette in der App-Shell: Enter/Klick setzt das Gerät in die Mitte des
@@ -17,11 +18,11 @@ import { Palette } from "./Palette";
  * Einfach lässt Typen mit `onlyAdvanced` weg (Regelwerk 11).
  */
 export function PalettePanel({
+  menu,
   onAdded,
-  reveal,
 }: {
+  menu: string;
   onAdded?: () => void;
-  reveal?: { id: string; n: number } | undefined;
 }) {
   const { screenToFlowPosition } = useReactFlow();
   const addNode = useTopology((s) => s.addNode);
@@ -47,13 +48,13 @@ export function PalettePanel({
     else onAdded?.(); // Überlagerung schließen, damit das neue Gerät sichtbar ist (T-703)
   };
 
-  return <Palette onAdd={add} reveal={reveal} />;
+  return <Palette onAdd={add} menu={menu} />;
 }
 
-/** Schienen-Symbole der Palette (T-711): je Kategorie mit passenden Geräten das Symbol ihres ersten Geräts. */
-export function usePaletteRail(onReveal: (id: string) => void): RailItem[] {
+/** Symbole der Palette (T-711): „Alle“, dann je Kategorie mit passenden Geräten das Symbol ihres ersten Geräts. */
+export function usePaletteRail(): [RailItem, ...RailItem[]] {
   const catalog = useCatalog((s) => s.catalog);
-  return [...catalog.categories]
+  const categories = [...catalog.categories]
     .sort((a, b) => a.order - b.order)
     .flatMap((c) => {
       const first = catalog.deviceTypes.find(
@@ -65,11 +66,9 @@ export function usePaletteRail(onReveal: (id: string) => void): RailItem[] {
               label: c.name,
               icon: ICONS[first.icon] ?? FALLBACK_ICON,
               color: categoryColor(c.id),
-              onClick: () => {
-                onReveal(c.id);
-              },
             },
           ]
         : [];
     });
+  return [{ label: ALL, icon: LayoutGrid }, ...categories];
 }

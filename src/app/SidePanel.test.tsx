@@ -1,6 +1,6 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { Info } from "lucide-react";
+import { Eye, Info, ShieldCheck } from "lucide-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IDLE } from "../engine/simulation";
 import { useSettings, useSim } from "../store";
@@ -13,16 +13,21 @@ const view = (autoOpen?: unknown, hold?: boolean) => (
       side="right"
       id="detail"
       label="Detailpanel"
-      overlayOpen={false}
+      overlay={undefined}
       autoOpen={autoOpen}
       hold={hold}
-      rail={[{ label: "Details", icon: Info, onClick }]}
+      rail={[
+        { label: "Auswahl", icon: Info },
+        { label: "Ansicht", icon: Eye },
+        { label: "Prüfen", icon: ShieldCheck, onClick },
+      ]}
     >
-      <button type="button">Inhalt</button>
+      {(menu) => <button type="button">Inhalt {menu}</button>}
     </SidePanel>
   </ReactFlowProvider>
 );
 const wrap = () => document.querySelector(".tiv-side") as HTMLElement;
+const symbol = (name: string) => screen.getByRole("button", { name });
 const wait = (ms: number) => {
   act(() => {
     vi.advanceTimersByTime(ms);
@@ -42,50 +47,74 @@ describe("T-711 Seitenleiste (FR-22)", () => {
   it("T-723: bleibt mit `hold` offen, auch wenn der Fokus den Bereich verlässt", () => {
     render(view(undefined, true));
     expect(wrap()).toHaveAttribute("data-open", "true");
-    fireEvent.blur(screen.getByRole("button", { name: "Details" }));
+    fireEvent.blur(symbol("Auswahl"));
     wait(500);
     expect(wrap()).toHaveAttribute("data-open", "true");
   });
 
-  it("öffnet bei Hover nach 150 ms und schließt nach 280 ms", () => {
+  it("[M-1] ein Symbol öffnet genau sein Menü, der zweite Klick schließt es", () => {
     render(view());
-    expect(wrap()).toHaveAttribute("data-open", "false");
-    fireEvent.mouseEnter(wrap());
-    wait(149);
-    expect(wrap()).toHaveAttribute("data-open", "false");
-    wait(1);
+    fireEvent.click(symbol("Ansicht"));
     expect(wrap()).toHaveAttribute("data-open", "true");
-    fireEvent.mouseLeave(wrap());
-    wait(279);
-    expect(wrap()).toHaveAttribute("data-open", "true");
-    wait(1);
+    expect(symbol("Ansicht")).toHaveAttribute("aria-expanded", "true");
+    expect(symbol("Auswahl")).toHaveAttribute("aria-expanded", "false");
+    expect(symbol("Inhalt Ansicht")).toBeInTheDocument();
+    expect(screen.getByLabelText("Detailpanel")).toHaveFocus();
+    fireEvent.click(symbol("Auswahl"));
+    expect(symbol("Inhalt Auswahl")).toBeInTheDocument();
+    fireEvent.click(symbol("Auswahl"));
     expect(wrap()).toHaveAttribute("data-open", "false");
   });
 
-  it("fährt ein, wenn die Auswahl endet und die Maus nicht darin ist (3D-Ansicht)", () => {
+  it("ein Klick gleich nach dem Ende der Auswahl hält das Menü offen", () => {
+    const { rerender } = render(view({ id: "pc1" }));
+    rerender(view(undefined));
+    fireEvent.click(symbol("Auswahl"));
+    wait(1000);
+    expect(wrap()).toHaveAttribute("data-open", "true");
+  });
+
+  it("[M-1] weder Mauszeiger noch Fokus öffnen ein Menü", () => {
+    render(view());
+    fireEvent.mouseEnter(wrap());
+    fireEvent.mouseOver(symbol("Ansicht"));
+    act(() => {
+      symbol("Ansicht").focus();
+    });
+    wait(1000);
+    expect(wrap()).toHaveAttribute("data-open", "false");
+  });
+
+  it("[M-2] ein Fenster-Symbol öffnet kein Menü", () => {
+    render(view());
+    fireEvent.click(symbol("Prüfen"));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(wrap()).toHaveAttribute("data-open", "false");
+    expect(symbol("Prüfen")).not.toHaveAttribute("aria-expanded");
+  });
+
+  it("fährt ein, wenn die Auswahl endet, ein anderes Menü bleibt offen", () => {
     const { rerender } = render(view({ id: "pc1" }));
     wait(150);
     expect(wrap()).toHaveAttribute("data-open", "true");
-    fireEvent.mouseEnter(wrap());
     rerender(view(undefined));
-    wait(500);
-    expect(wrap()).toHaveAttribute("data-open", "true");
-    fireEvent.mouseLeave(wrap());
     wait(280);
     expect(wrap()).toHaveAttribute("data-open", "false");
+    fireEvent.click(symbol("Ansicht"));
     rerender(view({ id: "pc2" }));
     wait(150);
-    expect(wrap()).toHaveAttribute("data-open", "true");
+    expect(symbol("Auswahl")).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(symbol("Ansicht"));
     rerender(view(undefined));
     wait(280);
-    expect(wrap()).toHaveAttribute("data-open", "false");
+    expect(symbol("Ansicht")).toHaveAttribute("aria-expanded", "true");
   });
 
   it("#442: gibt beim Ziehen nach draußen die Fläche frei, nach einem Abbruch ist es wieder da", () => {
-    render(view(undefined));
-    const item = screen.getByRole("button", { name: "Inhalt" });
+    render(view());
     const ends = (dropEffect: string) => {
-      fireEvent.focus(item);
+      fireEvent.click(symbol("Ansicht"));
+      const item = symbol("Inhalt Ansicht");
       fireEvent.dragStart(item);
       fireEvent.dragOver(item);
       expect(wrap()).toHaveAttribute("data-open", "true");
@@ -94,62 +123,31 @@ describe("T-711 Seitenleiste (FR-22)", () => {
       fireEvent.dragEnd(item, { dataTransfer: { dropEffect } });
       return wrap().dataset["open"];
     };
-    expect(ends("none")).toBe("true");
     expect(ends("copy")).toBe("false");
+    expect(ends("none")).toBe("true");
     act(() => {
       useSettings.setState({ pinnedPanels: ["detail"] });
     });
-    fireEvent.dragStart(item);
+    fireEvent.dragStart(symbol("Inhalt Ansicht"));
     fireEvent.dragOver(document.body);
     expect(wrap()).toHaveAttribute("data-open", "true");
   });
 
-  it("öffnet nicht, solange die Maustaste gedrückt ist (Ziehen, Verbinden)", () => {
-    render(view());
+  it("öffnet bei neuer Auswahl nicht, solange die Maustaste gedrückt ist (Ziehen, Verbinden)", () => {
+    const { rerender } = render(view());
     fireEvent.pointerDown(document.body);
-    fireEvent.mouseEnter(wrap());
+    rerender(view({ id: "pc1" }));
     wait(500);
     expect(wrap()).toHaveAttribute("data-open", "false");
     fireEvent.pointerUp(document.body);
-    fireEvent.mouseLeave(wrap());
-    fireEvent.mouseEnter(wrap());
-    wait(150);
-    expect(wrap()).toHaveAttribute("data-open", "true");
   });
 
-  it("Fokus auf die Schiene öffnet, Escape schließt und der Fokus bleibt auf dem Symbol", () => {
+  it("Escape schließt und gibt den Fokus an das Symbol des Menüs zurück", () => {
     render(view());
-    const symbol = screen.getByRole("button", { name: "Details" });
-    act(() => {
-      symbol.focus();
-    });
-    expect(wrap()).toHaveAttribute("data-open", "true");
-    act(() => {
-      screen.getByRole("button", { name: "Inhalt" }).focus();
-    });
-    fireEvent.keyDown(screen.getByRole("button", { name: "Inhalt" }), {
-      key: "Escape",
-    });
+    fireEvent.click(symbol("Ansicht"));
+    fireEvent.keyDown(symbol("Inhalt Ansicht"), { key: "Escape" });
     expect(wrap()).toHaveAttribute("data-open", "false");
-    expect(symbol).toHaveFocus();
-  });
-
-  it("Fokus nach einem Mausklick, etwa beim Schließen einer Karte, öffnet nicht", () => {
-    render(view());
-    const symbol = screen.getByRole("button", { name: "Details" });
-    vi.spyOn(symbol, "matches").mockReturnValue(false);
-    act(() => {
-      symbol.focus();
-    });
-    expect(wrap()).toHaveAttribute("data-open", "false");
-  });
-
-  it("Klick auf ein Schienen-Symbol öffnet das Panel und ruft die Aktion", () => {
-    render(view());
-    fireEvent.click(screen.getByRole("button", { name: "Details" }));
-    expect(onClick).toHaveBeenCalledOnce();
-    expect(wrap()).toHaveAttribute("data-open", "true");
-    expect(screen.getByLabelText("Detailpanel")).toHaveFocus();
+    expect(symbol("Ansicht")).toHaveFocus();
   });
 
   it("Anheften hält das Panel offen und steht in pinnedPanels", () => {
@@ -157,10 +155,7 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     fireEvent.click(screen.getByRole("button", { name: /anheften$/ }));
     expect(useSettings.getState().pinnedPanels).toEqual(["detail"]);
     expect(wrap()).toHaveAttribute("data-open", "true");
-    fireEvent.mouseLeave(wrap());
-    wait(1000);
-    expect(wrap()).toHaveAttribute("data-open", "true");
-    fireEvent.keyDown(screen.getByRole("button", { name: "Inhalt" }), {
+    fireEvent.keyDown(symbol("Inhalt Auswahl"), {
       key: "Escape",
     });
     expect(wrap()).toHaveAttribute("data-open", "true");
@@ -202,7 +197,7 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     );
   });
 
-  it("#181: öffnet bei Auswahl und bleibt offen, auch nach Mauszeiger-Austritt; Klick auf die Fläche schließt", () => {
+  it("#181: öffnet bei Auswahl und bleibt offen; Klick auf die Fläche schließt", () => {
     const pane = <div className="react-flow__pane">Fläche</div>;
     const { rerender } = render(
       <>
@@ -218,26 +213,13 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     );
     wait(150);
     expect(wrap()).toHaveAttribute("data-open", "true");
-    fireEvent.mouseEnter(wrap());
-    fireEvent.mouseLeave(wrap());
     wait(5000);
     expect(wrap()).toHaveAttribute("data-open", "true");
     fireEvent.pointerDown(screen.getByText("Fläche"));
     expect(wrap()).toHaveAttribute("data-open", "false");
   });
 
-  it("Escape ohne vorherigen Schienen-Fokus setzt den Fokus auf das erste Symbol", () => {
-    render(view());
-    const inhalt = screen.getByRole("button", { name: "Inhalt" });
-    act(() => {
-      inhalt.focus();
-    });
-    fireEvent.keyDown(inhalt, { key: "Escape" });
-    expect(wrap()).toHaveAttribute("data-open", "false");
-    expect(screen.getByRole("button", { name: "Details" })).toHaveFocus();
-  });
-
-  it("Klick auf die Fläche fährt das Panel sofort ein, auch bei Fokus darin; angeheftet bleibt es", () => {
+  it("Klick auf die Fläche fährt das Panel sofort ein; angeheftet bleibt es", () => {
     render(
       <>
         {view()}
@@ -245,11 +227,7 @@ describe("T-711 Seitenleiste (FR-22)", () => {
       </>,
     );
     const pane = screen.getByText("Fläche");
-    fireEvent.mouseEnter(wrap());
-    wait(150);
-    act(() => {
-      screen.getByRole("button", { name: "Inhalt" }).focus();
-    });
+    fireEvent.click(symbol("Ansicht"));
     expect(wrap()).toHaveAttribute("data-open", "true");
     fireEvent.pointerDown(pane);
     expect(wrap()).toHaveAttribute("data-open", "false");

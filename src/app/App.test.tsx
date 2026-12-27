@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useCatalog, useSettings, useTopology, useUi } from "../store";
 import { App } from "./App";
@@ -253,13 +253,17 @@ describe("App-Shell", () => {
     await user.keyboard("{Escape}");
     expect(palette).toHaveAttribute("data-open", "false");
     expect(knopf).toHaveFocus();
-    // Details und Umschalten
-    const details = screen.getByRole("button", { name: "Details" });
+    // Menüs rechts und Umschalten
+    const bar = document.querySelector<HTMLElement>(".tiv-overlaybar");
+    const details = within(bar as HTMLElement).getByRole("button", {
+      name: "Ansicht",
+    });
     await user.click(details);
     expect(screen.getByLabelText("Detailpanel")).toHaveAttribute(
       "data-open",
       "true",
     );
+    expect(screen.getByRole("group", { name: "Führung" })).toBeInTheDocument();
     await user.click(details);
     expect(screen.getByLabelText("Detailpanel")).toHaveAttribute(
       "data-open",

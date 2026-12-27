@@ -73,62 +73,13 @@ beforeEach(() => {
 });
 
 describe("T-406 Detailpanel (FR-11)", () => {
-  it("T-713b: Kantenführung und Protokoll-Labels stellen die Ansicht um", async () => {
-    const user = userEvent.setup();
-    render(<DetailPanel />);
-    const route = screen.getByRole("group", { name: "Kantenführung" });
-    expect(
-      within(route).getByRole("button", { name: "Kurven" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await user.click(within(route).getByRole("button", { name: "Gebündelt" }));
-    expect(useUi.getState().view.route).toBe("ortho");
-    const labels = screen.getByRole("group", { name: "Protokoll-Labels" });
-    expect(
-      within(labels).getByRole("button", { name: "Alle" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await user.click(within(labels).getByRole("button", { name: "Wichtige" }));
-    expect(useUi.getState().view.labels).toBe("key");
-    await user.click(within(labels).getByRole("button", { name: "Keine" }));
-    expect(useUi.getState().view.labels).toBe("none");
-  });
-
-  it("T-713a: zeigt ohne Auswahl Hinweis, Legende und Ansicht-Schalter", async () => {
-    useSettings.setState({ mode: "advanced" });
-    const user = userEvent.setup();
+  it("[M-2] zeigt ohne Auswahl nur den Hinweis", () => {
     render(<DetailPanel />);
     expect(
-      screen.getByRole("heading", { name: "Details" }),
+      screen.getByRole("heading", { name: "Auswahl" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Wähle ein Gerät oder eine Verbindung/),
-    ).toBeInTheDocument();
-    const legend = screen.getByRole("region", { name: "Verbindungsarten" });
-    expect(within(legend).getByText("VPN")).toBeInTheDocument();
-    for (const key of ["edges", "zones", "handles", "minimap"] as const) {
-      const label = {
-        edges: "Verbindungen anzeigen",
-        zones: "Zonen anzeigen",
-        handles: "Anschlusspunkte anzeigen",
-        minimap: "Minimap anzeigen",
-      }[key];
-      const toggle = screen.getByRole("button", { name: label });
-      expect(toggle).toHaveAttribute("aria-pressed", "true");
-      await user.click(toggle);
-      expect(toggle).toHaveAttribute("aria-pressed", "false");
-      expect(useUi.getState().view[key]).toBe(false);
-    }
-  });
-
-  it("[R-1] Schalter 3D-Ansicht ist standardmäßig aus und schaltet um", async () => {
-    const user = userEvent.setup();
-    render(<DetailPanel />);
-    const toggle = screen.getByRole("button", {
-      name: "3D-Ansicht",
-    });
-    expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await user.click(toggle);
-    expect(useUi.getState().view.space).toBe(true);
-    useUi.getState().setView({ space: false });
+    expect(screen.getByText(/Wähle ein Gerät/)).toBeInTheDocument();
+    expect(screen.queryByText("VPN")).toBeNull();
   });
 
   it("zeigt für eine Kante Protokoll, Netzport, TLS und die Quelle mit Link", () => {

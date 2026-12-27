@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { categoryColor } from "../canvas/deviceStyle";
 import { useCatalog, useSettings } from "../store";
 import { PaletteGroup } from "./PaletteGroup";
@@ -8,9 +8,12 @@ import "./palette.css";
 interface Props {
   /** Fügt ein Gerät dieses Typs ein (Position bestimmt der Aufrufer). */
   onAdd: (type: string) => void;
-  /** Schienen-Symbol (T-711): klappt diese Gruppe auf und scrollt sie ins Bild; `n` zählt die Klicks. */
-  reveal?: { id: string; n: number } | undefined;
+  /** Kategorie, die zu sehen ist (M-1), `ALL` zeigt alle. */
+  menu: string;
 }
+
+/** Menü mit allen Einträgen, in der Palette und bei den Aktionen (M-1). */
+export const ALL = "Alle";
 
 const PINNED = "__pinned";
 
@@ -21,27 +24,18 @@ const toggled = (set: Set<string>, id: string) => {
 };
 
 /** Gerätepalette: nach Kategorie gruppiert, einklappbar, anpinnbar, mit Suche. */
-export function Palette({ onAdd, reveal }: Props) {
+export function Palette({ onAdd, menu }: Props) {
   const catalog = useCatalog((s) => s.catalog);
   const advanced = useSettings((s) => s.mode === "advanced");
-  const [query, setQuery] = useState("");
+  // Ein anderes Menü beginnt ohne Suche
+  const [search, setSearch] = useState({ menu, text: "" });
+  const query = search.menu === menu ? search.text : "";
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [pinned, setPinned] = useState<Set<string>>(new Set());
   const searching = query.trim() !== "";
 
-  // Neuer Klick auf ein Schienen-Symbol: Gruppe aufklappen (Zustand beim Rendern angleichen)
-  const [seen, setSeen] = useState(reveal);
-  if (reveal !== seen) {
-    setSeen(reveal);
-    if (reveal)
-      setClosed((c) => new Set([...c].filter((x) => x !== reveal.id)));
-  }
-  useEffect(() => {
-    if (reveal)
-      document
-        .querySelector(`[data-group="${reveal.id}"]`)
-        ?.scrollIntoView({ block: "start" });
-  }, [reveal]);
+  // Die Suche geht immer über alle Kategorien
+  const single = menu !== ALL && !searching;
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -67,8 +61,8 @@ export function Palette({ onAdd, reveal }: Props) {
         ? [{ id: PINNED, title: "Angepinnt", color: undefined, devices: pins }]
         : []),
       ...byCategory,
-    ].filter((g) => g.devices.length > 0);
-  }, [catalog, advanced, query, pinned]);
+    ].filter((g) => g.devices.length > 0 && (!single || g.title === menu));
+  }, [catalog, advanced, query, pinned, single, menu]);
 
   return (
     <div className="tiv-palette__root">
@@ -80,7 +74,7 @@ export function Palette({ onAdd, reveal }: Props) {
         placeholder="Gerät suchen"
         value={query}
         onChange={(e) => {
-          setQuery(e.target.value);
+          setSearch({ menu, text: e.target.value });
         }}
       />
       <p className="tiv-palette__empty" role="status">
@@ -92,12 +86,15 @@ export function Palette({ onAdd, reveal }: Props) {
           title={g.title}
           count={g.devices.length}
           color={g.color}
-          id={g.id}
           // Bei einer Suche sind alle Treffer sichtbar
-          open={searching || !closed.has(g.id)}
-          onToggle={() => {
-            setClosed(toggled(closed, g.id));
-          }}
+          open={searching || single || !closed.has(g.id)}
+          onToggle={
+            single
+              ? undefined
+              : () => {
+                  setClosed(toggled(closed, g.id));
+                }
+          }
         >
           {g.devices.map((d) => (
             <PaletteItem

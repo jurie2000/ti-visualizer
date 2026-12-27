@@ -6,6 +6,7 @@ import {
   Compass,
   Eye,
   Info,
+  Map as MapIcon,
   Network,
   ShieldCheck,
 } from "lucide-react";
@@ -31,7 +32,9 @@ import { ImpressumDialog } from "../dialogs/ImpressumDialog";
 import { availableActions } from "../engine/actions";
 import { DetailPanel } from "../panels/DetailPanel";
 import { PalettePanel, usePaletteRail } from "../panels/PalettePanel";
+import { ALL } from "../panels/Palette";
 import { TutorialCard } from "../panels/TutorialCard";
+import { LegendPanel, ViewPanel } from "../panels/ViewPanel";
 import {
   initAutosave,
   simLocked,
@@ -58,6 +61,9 @@ import "./app.css";
 
 /** Lädt wie die 3D-Bibliothek erst beim Öffnen der Ansicht (R-1). */
 const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));
+
+/** Menüs der rechten Leiste (M-2). */
+const DETAIL_MENUS = ["Auswahl", "Ansicht", "Legende"] as const;
 
 const onHash = (cb: () => void) => {
   window.addEventListener("hashchange", cb);
@@ -94,18 +100,22 @@ export function App() {
     !space || idle || selection?.kind === "edge" ? selection : undefined;
   const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
   const naming = useUi((s) => s.naming !== undefined);
-  const [reveal, setReveal] = useState<{ id: string; n: number }>();
-  const paletteRail = usePaletteRail((id) => {
-    setReveal((r) => ({ id, n: (r?.n ?? 0) + 1 }));
-  });
+  const paletteRail = usePaletteRail();
   // Unter 1100 px sind Palette und Detailpanel Überlagerungen (T-703)
-  const [overlay, setOverlay] = useState<"palette" | "detail" | null>(null);
+  const [overlay, setOverlay] = useState<
+    "palette" | (typeof DETAIL_MENUS)[number] | null
+  >(null);
+  const overlayDetail = overlay === "palette" ? null : overlay;
   const closeOverlay = useCallback(() => {
     setOverlay(null);
   }, []);
   useEffect(() => {
     if (overlay)
-      document.querySelector<HTMLElement>(`.tiv-${overlay}`)?.focus();
+      document
+        .querySelector<HTMLElement>(
+          overlay === "palette" ? ".tiv-palette" : ".tiv-detail",
+        )
+        ?.focus();
   }, [overlay]);
   // Beim Start der Simulation gibt auch die Überlagerung den Ablauf frei (#446)
   useEffect(
@@ -252,20 +262,22 @@ export function App() {
                     side="left"
                     id="palette"
                     label="Palette"
-                    overlayOpen={overlay === "palette"}
+                    overlay={overlay === "palette" ? ALL : undefined}
                     rail={paletteRail}
                   >
-                    <PalettePanel
-                      reveal={reveal}
-                      onAdded={() => {
-                        setOverlay(null);
-                      }}
-                    />
+                    {(menu) => (
+                      <PalettePanel
+                        menu={menu}
+                        onAdded={() => {
+                          setOverlay(null);
+                        }}
+                      />
+                    )}
                   </SidePanel>
                 )}
                 <section className="tiv-canvas" aria-label="Canvas">
                   <div className="tiv-overlaybar">
-                    {(["palette", "detail"] as const).map((k) => (
+                    {(["palette", ...DETAIL_MENUS] as const).map((k) => (
                       <Button
                         key={k}
                         aria-expanded={overlay === k}
@@ -273,11 +285,7 @@ export function App() {
                           setOverlay(overlay === k ? null : k);
                         }}
                       >
-                        {k === "detail"
-                          ? "Details"
-                          : space
-                            ? "Aktionen"
-                            : "Palette"}
+                        {k !== "palette" ? k : space ? "Aktionen" : "Palette"}
                       </Button>
                     ))}
                   </div>
@@ -288,27 +296,16 @@ export function App() {
                   side="right"
                   id="detail"
                   label="Detailpanel"
-                  overlayOpen={overlay === "detail"}
+                  overlay={overlayDetail ?? undefined}
                   autoOpen={detail}
                   hold={plugging || naming}
                   rail={[
-                    {
-                      label: selection ? "Details" : "Legende",
-                      icon: Info,
-                      active: !!selection,
-                      onClick: () => undefined,
-                    },
-                    {
-                      label: "Ansicht",
-                      icon: Eye,
-                      onClick: () => {
-                        useUi.getState().select(undefined);
-                      },
-                    },
+                    { label: "Auswahl", icon: Info },
+                    { label: "Ansicht", icon: Eye },
+                    { label: "Legende", icon: MapIcon },
                     {
                       label: "Sicherheit prüfen",
                       icon: ShieldCheck,
-                      keepClosed: true,
                       onClick: () => {
                         useUi.getState().openDialog("security");
                       },
@@ -318,7 +315,6 @@ export function App() {
                           {
                             label: "Szenario",
                             icon: Clapperboard,
-                            keepClosed: true,
                             onClick: () => {
                               useScenario.getState().setOpen(true);
                             },
@@ -330,7 +326,6 @@ export function App() {
                           {
                             label: "Begleitkarte",
                             icon: Compass,
-                            keepClosed: true,
                             onClick: () => {
                               useUi.getState().setGuideView("open");
                             },
@@ -339,7 +334,15 @@ export function App() {
                       : []),
                   ]}
                 >
-                  <DetailPanel />
+                  {(menu) =>
+                    menu === "Ansicht" ? (
+                      <ViewPanel />
+                    ) : menu === "Legende" ? (
+                      <LegendPanel />
+                    ) : (
+                      <DetailPanel />
+                    )
+                  }
                 </SidePanel>
               </main>
             )}

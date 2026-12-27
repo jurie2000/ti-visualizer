@@ -1,19 +1,31 @@
-import { useCatalog, useSettings, useUi, type ViewSettings } from "../store";
+import { useReactFlow } from "@xyflow/react";
+import { Building2, Layers, Spline, type LucideIcon } from "lucide-react";
+import { ACCESS_SIZE, NODE_SIZE } from "../canvas/deviceStyle";
+import { measuredSizes, useEditLocked, useFit } from "../canvas/fit";
+import { alignFloors, rowOfBuildings, straightenEdges } from "../engine/align";
+import { tileSize } from "../engine/layout";
+import type { Topology } from "../schema";
+import {
+  useCatalog,
+  useSettings,
+  useTopology,
+  useUi,
+  type ViewSettings,
+} from "../store";
+import { useToast } from "../ui/Toast";
 
-type Switch = "edges" | "zones" | "handles" | "minimap" | "space" | "scenery";
+type Switch = "edges" | "zones" | "handles" | "minimap" | "scenery";
 
 const TOGGLES: [Switch, string][] = [
-  ["edges", "Verbindungen anzeigen"],
-  ["zones", "Zonen anzeigen"],
-  ["handles", "Anschlusspunkte anzeigen"],
-  ["minimap", "Minimap anzeigen"],
-];
-/** Nur in Erweitert (R-1). */
-const ADVANCED_TOGGLES: typeof TOGGLES = [
-  ["space", "3D-Ansicht"],
-  ["scenery", "Kulisse (3D)"],
+  ["edges", "Verbindungen"],
+  ["zones", "Zonen"],
+  ["handles", "Anschlusspunkte"],
 ];
 
+const DIMENSIONS: [boolean, string][] = [
+  [false, "Plan"],
+  [true, "3D"],
+];
 const ROUTES: [ViewSettings["route"], string][] = [
   ["curve", "Kurven"],
   ["ortho", "Gebündelt"],
@@ -25,51 +37,156 @@ const LABELS: [ViewSettings["labels"], string][] = [
 ];
 
 /** Umschalter mit einer gewählten Stufe (Mockup `routeModes`, `labelModes`). */
-function Segmented<K extends "route" | "labels">({
+function Segmented<K extends "space" | "route" | "labels">({
   name,
   field,
   options,
-  hint,
 }: {
   name: string;
   field: K;
   options: [ViewSettings[K], string][];
-  hint?: string;
 }) {
   const value = useUi((s) => s.view[field]);
   return (
-    <div role="group" aria-label={name} className="tiv-segmented-wrap">
-      <div className="tiv-segmented__name">{name}</div>
-      <div className="tiv-segmented">
-        {options.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={value === id}
-            onClick={() => {
-              useUi.getState().setView({ [field]: id });
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {hint && <p className="tiv-segmented__hint">{hint}</p>}
+    <div role="group" aria-label={name} className="tiv-segmented">
+      {options.map(([id, label]) => (
+        <button
+          key={label}
+          type="button"
+          aria-pressed={value === id}
+          onClick={() => {
+            useUi.getState().setView({ [field]: id });
+          }}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }
 
-/** Detailpanel ohne Auswahl (Mockup `noSelection`): Hinweis, Legende der Verbindungsarten, Ansicht-Schalter. */
+/** Knöpfe, die den Plan ausrichten (M-4, M-5 bis M-7), je Klick ein Rückgängig-Schritt. */
+function Arrange() {
+  const { getNodes } = useReactFlow();
+  const catalog = useCatalog((s) => s.catalog);
+  const locked = useEditLocked();
+  const toast = useToast();
+  const fit = useFit();
+  const button = (
+    Icon: LucideIcon,
+    name: string,
+    hint: string,
+    idle: string,
+    align: (t: Topology) => Topology,
+  ) => (
+    <button
+      type="button"
+      disabled={locked}
+      onClick={() => {
+        const { topology, replace } = useTopology.getState();
+        replace(align(topology));
+        if (useTopology.getState().topology === topology) toast.show(idle);
+        // Erst nach dem Neuzeichnen, sonst gilt die alte Lage
+        else setTimeout(fit, 30);
+      }}
+    >
+      <Icon size={18} aria-hidden="true" />
+      <span>
+        {name}
+        <small>{hint}</small>
+      </span>
+    </button>
+  );
+  return (
+    <section aria-label="Anordnen" className="tiv-arrange">
+      <h4>
+        Anordnen <small>ändert den Plan</small>
+      </h4>
+      {button(
+        Layers,
+        "Stockwerke bündig",
+        "Gleiche Kante und Breite je Haus",
+        "Es gibt keine Stockwerke mit verschiedenen Kanten.",
+        alignFloors,
+      )}
+      {button(
+        Spline,
+        "Leitungen begradigen",
+        "Nur Linien mit eigenen Gelenkpunkten",
+        "Keine Linie mit eigenen Gelenkpunkten läuft schräg.",
+        (t) => {
+          const sizes = measuredSizes(getNodes());
+          return straightenEdges(
+            t,
+            (n) => sizes.get(n.id) ?? tileSize(n, catalog, NODE_SIZE),
+          );
+        },
+      )}
+      {button(
+        Building2,
+        "Gebäude in Reihe",
+        "Erdgeschosse auf einer Linie, gleicher Abstand",
+        "Es gibt keine Gebäude, die versetzt stehen.",
+        (t) => rowOfBuildings(t, NODE_SIZE, ACCESS_SIZE),
+      )}
+    </section>
+  );
+}
+
+/** Menü „Ansicht“ (M-3): Schalter blenden ein und aus, Umschalter ändern die Linien, Knöpfe den Plan. */
 export function ViewPanel() {
-  const kinds = useCatalog((s) => s.catalog.protocols.connectionKinds);
   const view = useUi((s) => s.view);
   const advanced = useSettings((s) => s.mode) === "advanced";
+  const toggles: typeof TOGGLES = [
+    ...TOGGLES,
+    // Die Szene hat keine Minimap, der Plan keine Kulisse (R-1, R-18)
+    view.space ? ["scenery", "Kulisse"] : ["minimap", "Minimap"],
+  ];
   return (
     <div className="tiv-view">
-      <p className="tiv-dbody">
-        Wähle ein Gerät oder eine Verbindung. Ein Rechtsklick auf ein Gerät oder{" "}
-        <kbd>Umschalt</kbd>+<kbd>F10</kbd> öffnet die möglichen Aktionen.
-      </p>
+      <h3>Ansicht</h3>
+      {advanced && (
+        <Segmented name="Darstellung" field="space" options={DIMENSIONS} />
+      )}
+      <section aria-label="Einblenden">
+        <h4>Einblenden</h4>
+        <div className="tiv-switches">
+          {toggles.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className="tiv-switch"
+              aria-pressed={view[key]}
+              onClick={() => {
+                useUi.getState().setView({ [key]: !view[key] });
+              }}
+            >
+              <span>{label}</span>
+              <span className="tiv-switch__track" aria-hidden="true">
+                <span className="tiv-switch__knob" />
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <section aria-label="Linien">
+        <h4>Linien</h4>
+        <p>Führung</p>
+        <Segmented name="Führung" field="route" options={ROUTES} />
+        <p>Beschriftung, „Wichtige“ ohne Ethernet und WLAN</p>
+        <Segmented name="Beschriftung" field="labels" options={LABELS} />
+      </section>
+      {advanced && !view.space && <Arrange />}
+    </div>
+  );
+}
+
+/** Menü „Legende“ (M-2): die Verbindungsarten. */
+export function LegendPanel() {
+  const kinds = useCatalog((s) => s.catalog.protocols.connectionKinds);
+  return (
+    <div className="tiv-view">
+      <h3>Legende</h3>
       <section aria-label="Verbindungsarten">
         <h4>Verbindungsarten</h4>
         <ul className="tiv-legend">
@@ -93,36 +210,6 @@ export function ViewPanel() {
             </li>
           ))}
         </ul>
-      </section>
-      <section aria-label="Ansicht">
-        <h4>Ansicht</h4>
-        {(advanced ? [...TOGGLES, ...ADVANCED_TOGGLES] : TOGGLES).map(
-          ([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className="tiv-switch"
-              aria-pressed={view[key]}
-              onClick={() => {
-                useUi.getState().setView({
-                  [key]: !view[key],
-                });
-              }}
-            >
-              <span>{label}</span>
-              <span className="tiv-switch__track" aria-hidden="true">
-                <span className="tiv-switch__knob" />
-              </span>
-            </button>
-          ),
-        )}
-        <Segmented name="Kantenführung" field="route" options={ROUTES} />
-        <Segmented
-          name="Protokoll-Labels"
-          field="labels"
-          options={LABELS}
-          hint="„Wichtige“ blendet einfache Ethernet- und WLAN-Beschriftungen aus."
-        />
       </section>
     </div>
   );

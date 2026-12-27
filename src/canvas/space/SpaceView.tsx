@@ -920,6 +920,12 @@ export default function SpaceView({
     s.draw();
   }, [card]);
 
+  // Die Geräte zur Wahl liegen sonst teils unter dem Menü „Aktionen“ (R-20)
+  useEffect(() => {
+    if (aim?.waiting && !steered.current)
+      fit((id) => aim.nodes.includes(id), 1600);
+  }, [aim, fit]);
+
   // Gewähltes hervorheben: Umriss, Kabel dicker
   useEffect(() => {
     const s = stage.current;

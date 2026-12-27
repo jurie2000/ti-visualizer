@@ -32,7 +32,7 @@ describe("ModeSwitch", () => {
   });
 
   it("T-725b Palette zeigt in beiden Modi alle Typen", async () => {
-    render(<PalettePanel />, { wrapper });
+    render(<PalettePanel menu="Alle" />, { wrapper });
     const switchBtn = /^Switch .* hinzufügen$/;
     expect(
       await screen.findByRole("button", { name: switchBtn }),

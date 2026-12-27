@@ -3,6 +3,7 @@ import {
   useReactFlow,
   useReactFlowStoreApi,
   type FitViewOptions,
+  type Node as FlowNode,
 } from "@xyflow/react";
 import { useCallback } from "react";
 import {
@@ -110,6 +111,14 @@ export function useFit() {
     );
   }, [fitView, setViewport, getNodesBounds, viewportStore]);
 }
+
+/** Gemessene Kachelgrößen (Kartenmarken, Anschlüsse, Namenszeilen). */
+export const measuredSizes = (nodes: readonly FlowNode[]) =>
+  new Map(
+    nodes.flatMap(({ id, measured: m }) =>
+      m?.width && m.height ? [[id, { width: m.width, height: m.height }]] : [],
+    ),
+  );
 
 /** Lage ist gesperrt: während der Simulation und in der 3D-Ansicht (R-1). */
 export function useEditLocked() {

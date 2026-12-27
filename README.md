@@ -41,11 +41,13 @@ Gebäude, Stockwerke und Räume mit allen Geräten und Kabeln, frei drehbar und 
 
 ![Sicherheitsprüfung mit dem Befund, dass ein Kartenterminal ausgefallen ist](docu/bilder/sicherheitspruefung.png)
 
-### Tablet und Handy
+### Auf dem Tablet
 
-![Drei Ansichten auf dem Handy: Aktionen eines Arbeitsplatz-PCs, laufende Simulation „E-Rezept ausstellen“ und das Klinikum in 3D](docu/bilder/handy.png)
+![Der TI Visualizer auf dem iPad: Szenario „Notaufnahme“ in 3D, darunter die Schritte beim Lesen der Notfalldaten](docu/bilder/ipad-szenario.png)
 
-Bauen, simulieren und Szenarien abspielen geht auch per Touch, mit einer eigenen Ansicht für das Handy.
+![Der TI Visualizer auf dem iPad: Plan einer Arztpraxis, rechts die Aktionen des angetippten Arbeitsplatz-PCs](docu/bilder/ipad-touch.png)
+
+Bauen, simulieren und Szenarien abspielen geht auch per Touch.
 
 ## In drei Schritten starten
 

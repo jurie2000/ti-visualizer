@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { öffne3D, öffneDetails, öffneMenü } from "./leisten";
+import { öffneDetails, öffneMenü } from "./leisten";
 
 /** Häuser starten geschlossen, ein Klick auf die Fassade öffnet das Klinikum (R-15). */
 async function öffneHaus(page: Page) {
@@ -42,7 +42,7 @@ test.describe("space", { tag: "@space" }, () => {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("#/presets");
     await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
-    await öffne3D(page);
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
     const scene = page.getByRole("img", { name: /^3D-Ansicht/ });
     await expect(scene).toBeVisible();
     const bar = page.getByRole("group", { name: "3D-Ansicht" });
@@ -64,7 +64,7 @@ test.describe("space", { tag: "@space" }, () => {
   }) => {
     await page.goto("#/presets");
     await page.getByRole("button", { name: /^MVZ Stadtmitte/ }).click();
-    await öffne3D(page);
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
     const scene = page.getByRole("img", { name: /^3D-Ansicht/ });
     await expect(scene).toBeVisible();
     const saved = page.waitForEvent("download");
@@ -82,7 +82,7 @@ test.describe("space", { tag: "@space" }, () => {
   }) => {
     await page.goto("#/presets");
     await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
-    await öffne3D(page);
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
     const names = page.getByRole("group", { name: "Elemente der 3D-Ansicht" });
     const device = names.getByRole("button", { name: /^PC: / }).first();
     await öffneHaus(page);
@@ -109,7 +109,7 @@ test.describe("space", { tag: "@space" }, () => {
     await page.goto("#/presets");
     await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
     await page.getByRole("button", { name: "Begleitkarte schließen" }).click();
-    await öffne3D(page);
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
     await öffneMenü(page, "left", "Alle");
     const panel = page.getByRole("complementary", { name: "Aktionen" });
     await panel.getByRole("button", { name: "E-Rezept ausstellen" }).click();
@@ -126,9 +126,11 @@ test.describe("space", { tag: "@space" }, () => {
   });
 
   test("[R-9] Simulation läuft in 3D bis zum Ende", async ({ page }) => {
+    // Ohne Grafikkarte braucht der ganze Ablauf in der CI fast die üblichen 30 s
+    test.slow();
     await page.goto("#/presets");
     await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
-    await öffne3D(page);
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
     const names = page.getByRole("group", { name: "Elemente der 3D-Ansicht" });
     const pc = names.getByRole("button", { name: /^PC: / }).first();
     await öffneHaus(page);
@@ -154,7 +156,7 @@ test.describe("space", { tag: "@space" }, () => {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("#/presets");
     await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
-    await öffne3D(page);
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
     const names = page.getByRole("group", { name: "Elemente der 3D-Ansicht" });
     const pc = names.getByRole("button", { name: /^PC: / });
     await öffneHaus(page);
@@ -219,7 +221,7 @@ test.describe("space", { tag: "@space" }, () => {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("#/presets");
     await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
-    await öffne3D(page);
+    await page.getByRole("button", { name: "3D-Ansicht" }).click();
     await page.getByRole("button", { name: "Szenario", exact: true }).click();
     const card = page.getByRole("region", { name: "Szenario" });
     await card.getByRole("button", { name: "Abspielen" }).click();

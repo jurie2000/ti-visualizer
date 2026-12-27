@@ -49,16 +49,6 @@ export async function öffneDetails(page: Page) {
   await öffneMenü(page, "right", "Auswahl");
 }
 
-/** Wechselt in die 3D-Ansicht und schließt das Menü „Ansicht“ wieder. */
-export async function öffne3D(page: Page) {
-  await öffneMenü(page, "right", "Ansicht");
-  await page.getByRole("button", { name: "3D", exact: true }).click();
-  await page
-    .locator(".tiv-side--right .tiv-rail")
-    .getByRole("button", { name: "Ansicht" })
-    .click();
-}
-
 /** Karte stecken über das Detailpanel (T-718): Gerät wählen, Menü „Auswahl“ öffnen, Knopf drücken. */
 export async function öffneKarteStecken(page: Page, gerät: Locator) {
   await gerät.click();

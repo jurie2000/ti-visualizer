@@ -74,6 +74,23 @@ describe("Editor-Hilfen: Kürzel (FR-16, D10, T-508)", () => {
     expect(screen.getByRole("status")).toHaveTextContent(/gesperrt/);
   });
 
+  it("[M-12] Strg+C und Strg+V übernehmen alle gewählten Geräte samt Verbindung (#532)", async () => {
+    const user = userEvent.setup();
+    ui();
+    const pc = add("pc");
+    const sw = add("switch");
+    t().connect(pc, sw);
+    act(() => {
+      useUi.getState().select({ kind: "multi", ids: [pc, sw] });
+    });
+    await user.keyboard("{Control>}c{/Control}");
+    await user.keyboard("{Control>}v{/Control}");
+    expect(t().topology.nodes).toHaveLength(4);
+    expect(t().topology.edges).toHaveLength(2);
+    const sel = useUi.getState().selection;
+    expect(sel?.kind === "multi" && sel.ids).toHaveLength(2);
+  });
+
   it("[B-12] Entf löscht die gewählte Zone, das Gerät darin bleibt", async () => {
     const user = userEvent.setup();
     ui();

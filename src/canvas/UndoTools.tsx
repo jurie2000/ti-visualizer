@@ -2,6 +2,7 @@ import { Panel } from "@xyflow/react";
 import { Redo2, Undo2 } from "lucide-react";
 import { label, REDO } from "../app/keys";
 import { simLocked, useSim, useTopology, useUi } from "../store";
+import { MultiSelectButton } from "./MultiSelect";
 
 /** Bedienfeld oben links (#173, U-1): ein Schritt zurück oder vor, Optik wie die Zonenleiste. */
 export function UndoTools() {
@@ -21,6 +22,7 @@ export function UndoTools() {
           z.id === selection.id,
       ),
   );
+  const space = useUi((s) => s.view.space);
   if (hidden) return null;
   return (
     <Panel position="top-left" className="tiv-undobar">
@@ -54,6 +56,7 @@ export function UndoTools() {
           <Redo2 size={15} aria-hidden="true" />
         </button>
       </div>
+      {!space && <MultiSelectButton disabled={locked} />}
     </Panel>
   );
 }

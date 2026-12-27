@@ -58,6 +58,7 @@ import {
   type ConnectionFlowEdge,
   type ZoneFlowNode,
 } from "./toFlow";
+import { MultiSelectBar } from "./MultiSelect";
 import { fitPadding, outsideOf } from "./fit";
 import { useFollow } from "./follow";
 import { useConnecting } from "./useConnecting";
@@ -157,6 +158,11 @@ export function Canvas() {
   const select = useUi((s) => s.select);
   const view = useUi((s) => s.view);
   const { space } = view;
+  const multi = useUi((s) => s.multi);
+  // Beides sperrt das Verschieben, die Leiste hätte keinen Sinn
+  useEffect(() => {
+    if (multi && (locked || space)) useUi.getState().setMulti(false);
+  }, [multi, locked, space]);
   // Positionen während des Ziehens: erst beim Loslassen geht ein Schritt in den Verlauf
   const [drag, setDrag] = useState<Record<string, Point>>({});
   // Gemessene Größen von React Flow. Ohne sie verlieren neu gebaute Knoten ihre
@@ -306,7 +312,15 @@ export function Canvas() {
   ) => {
     const dropped: Record<string, Point> = {};
     const picked = selectionFrom(
-      changes.toArray(),
+      // Neben ein Gerät getippt träfe sonst oft die Zone und ersetzte die Auswahl (M-12)
+      changes
+        .toArray()
+        .filter(
+          (c) =>
+            !multi ||
+            c.type !== "select" ||
+            topology.nodes.some((n) => n.id === c.id),
+        ),
       useUi.getState().selection,
       new Set(topology.zones.map((z) => z.id)),
     );
@@ -374,7 +388,7 @@ export function Canvas() {
 
   const onEdgesChange: OnEdgesChange<ConnectionFlowEdge> = (changes) => {
     // Ein aufgezogener Bereich wählt nur Geräte, auch wenn er Kanten kreuzt (Issue #220)
-    if (marquee.current) return;
+    if (marquee.current || multi) return;
     for (const c of changes)
       if (c.type === "select" && c.selected) select({ kind: "edge", id: c.id });
   };
@@ -449,6 +463,8 @@ export function Canvas() {
         }
         selectionMode={SelectionMode.Partial}
         selectionKeyCode="Shift"
+        // Der Beginn des Ziehens nähme das Gerät sonst aus der Mehrfachauswahl (M-12)
+        selectNodesOnDrag={!multi}
         // Bereich aufziehen: Umschalt+Ziehen (React-Flow-Standard); Ziehen allein verschiebt die Ansicht
         // Neuer Bereich beginnt ohne die alte Auswahl
         onSelectionStart={() => {
@@ -514,6 +530,8 @@ export function Canvas() {
               onHop={setHop}
             />
           </Suspense>
+        ) : multi ? (
+          <MultiSelectBar />
         ) : (
           <ZoomBar />
         )}

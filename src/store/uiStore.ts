@@ -82,6 +82,8 @@ export const useUi = create<{
   /** Aktionen, die bei Tutorial oder Begleitkarte bis zum Ende durchliefen (Prüfung der Aktions-Schritte). */
   played: string[];
   /** Anschluss, von dem ein Klick im Detailpanel das Verbinden gestartet hat (A-3: der PortPicker wählt ihn vor). */
+  /** Antippen wählt Geräte dazu oder ab, statt die Auswahl zu ersetzen (M-12). */
+  multi: boolean;
   connectPort: { node: string; port?: string } | undefined;
   /** Gewähltes Zonen-Werkzeug (T-715): Form oder Art der Zone, die als Nächstes aufgezogen wird. */
   zoneTool: ZoneTool | undefined;
@@ -99,6 +101,8 @@ export const useUi = create<{
   view: ViewSettings;
   setView: (patch: Partial<ViewSettings>) => void;
   select: (selection: Selection) => void;
+  /** Beginnt und endet ohne Auswahl. */
+  setMulti: (multi: boolean) => void;
   setZoneTool: (tool: ZoneTool | undefined) => void;
   startAction: (action: PendingAction | undefined) => void;
   openDialog: (dialog: string | undefined) => void;
@@ -112,6 +116,7 @@ export const useUi = create<{
   setConnectPort: (p: { node: string; port?: string } | undefined) => void;
 }>((set) => ({
   selection: undefined,
+  multi: false,
   dialog: undefined,
   pendingAction: undefined,
   aim: undefined,
@@ -132,6 +137,9 @@ export const useUi = create<{
   view: DEFAULT_VIEW,
   setView: (patch) => {
     set((s) => ({ view: { ...s.view, ...patch } }));
+  },
+  setMulti: (multi) => {
+    set({ multi, selection: undefined, naming: undefined });
   },
   select: (selection) => {
     set({ selection, naming: undefined });

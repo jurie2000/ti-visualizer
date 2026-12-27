@@ -111,6 +111,7 @@ export function App() {
   }, [more]);
   const tutorial = useUi((s) => s.tutorial);
   const advanced = useSettings((x) => x.mode === "advanced");
+  const multi = useUi((s) => s.multi);
   const guide = useUi((s) => s.guide !== undefined);
   const selection = useUi((s) => s.selection);
   // In 3D lässt sich nichts ablegen, statt der Palette stehen dort die Aktionen (R-1, R-20)
@@ -128,7 +129,9 @@ export function App() {
   });
   /** Öffnet das Detailpanel von selbst, in 3D nur Geräte und Kabel ohne Aktionen (R-8). */
   const detail =
-    !space || idle || selection?.kind === "edge" ? selection : undefined;
+    !multi && (!space || idle || selection?.kind === "edge")
+      ? selection
+      : undefined;
   const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
   const naming = useUi((s) => s.naming !== undefined);
   const paletteRail = usePaletteRail();

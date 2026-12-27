@@ -1564,6 +1564,7 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 | M-9 | „Verbinden“ in der Auswahl eines Geräts startet eine Verbindung wie ein Klick auf seinen Anschlusspunkt, danach genügt ein Klick auf das Zielgerät. Beim Start schließt das Menü, damit das Ziel frei liegt. Ziehen von Punkt zu Punkt bleibt möglich. Nur im Plan, während der Simulation gesperrt. |
 | M-10 | Bei Bedienung mit dem Finger sind Knöpfe mindestens 44 Pixel groß, Anschluss- und Gelenkpunkte haben größere Trefferflächen. Mit der Maus bleiben die Größen. |
 | M-11 | Auf dem Handy (bis 700 Pixel breit oder quer) passt die Kopfzeile in eine Zeile, Speichern, Modus, Lexikon und Farbschema liegen hinter „Weitere Einstellungen“. Die Menüs stehen unten, ihr Inhalt öffnet als Fläche von unten, quer an der Seite. Minimap und Zoomstufe entfallen. Während der Simulation bleiben nur Fläche und Ablauf. |
+| M-12 | Mit Touchscreen schaltet „Mehrere auswählen“ das Antippen um: Es wählt Geräte dazu oder ab, Zonen und Verbindungen bleiben außen vor. Ziehen verschiebt alle gewählten Geräte. Statt der Zoomleiste stehen „Kopieren“, „Einfügen“ und „Fertig“. Nur im Plan, der Start einer Simulation beendet sie. Umschalt+Ziehen bleibt, Strg+C und Strg+V gelten auch für mehrere Geräte. |
 
 Auslegung (2026-12-27, Issue #525): Die Gebäude richten sich am Erdgeschoss aus, nicht an der
 Oberkante. In der 3D-Ansicht steht ein Haus dort, wo sein Erdgeschoss liegt (R-2), und stünde

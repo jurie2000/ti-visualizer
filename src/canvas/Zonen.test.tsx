@@ -278,7 +278,7 @@ describe("Räume und Stockwerke (B-1 bis B-6)", () => {
     s().addNode("pc", { x: 60, y: 80 });
   });
 
-  it("[B-1] zeigt Art und Name an, „Sortieren“ ist gesperrt", () => {
+  it("[B-1] zeigt Art und Name an", () => {
     render(<Canvas />, { wrapper });
     expect(
       screen.getByRole("group", { name: /^Stockwerk: EG, / }),
@@ -286,6 +286,14 @@ describe("Räume und Stockwerke (B-1 bis B-6)", () => {
     expect(
       screen.getByRole("group", { name: /^Raum: Labor, / }),
     ).toBeInTheDocument();
+  });
+
+  it("[B-6] „Sortieren“ fehlt in Erweitert und ist in Einfach gesperrt", () => {
+    render(<Canvas />, { wrapper });
+    expect(screen.queryByRole("button", { name: "Sortieren" })).toBeNull();
+    act(() => {
+      useSettings.setState({ mode: "simple" });
+    });
     expect(screen.getByRole("button", { name: "Sortieren" })).toBeDisabled();
   });
 

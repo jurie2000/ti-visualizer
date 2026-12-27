@@ -30,10 +30,11 @@ import { NODE_SIZE } from "../deviceStyle";
 /** Letztes Bild: jsdom hat kein WebGL, der Ersatz merkt sich Szene und Kamera. */
 const shot = vi.hoisted(
   () =>
-    ({ shadows: 0 }) as {
+    ({ shadows: 0, blank: true }) as {
       scene: THREE.Scene;
       camera: THREE.Camera;
       shadows: number;
+      blank: boolean;
     },
 );
 vi.mock("three", async (original) => ({
@@ -52,12 +53,15 @@ vi.mock("three", async (original) => ({
     getPixelRatio() {
       return 1;
     }
-    setSize() {}
+    /** Leert wie im Browser die Zeichenfläche. */
+    setSize() {
+      shot.blank = true;
+    }
     dispose() {}
     render(scene: THREE.Scene, camera: THREE.Camera) {
       scene.updateMatrixWorld();
       camera.updateMatrixWorld();
-      Object.assign(shot, { scene, camera });
+      Object.assign(shot, { scene, camera, blank: false });
     }
   },
 }));
@@ -360,6 +364,19 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
     act(() => {
       useUi.getState().setAim(undefined);
     });
+  });
+
+  it("nach einer Größenänderung ist die Szene sofort wieder gezeichnet (#544)", async () => {
+    const observe = vi.spyOn(ResizeObserver.prototype, "observe");
+    const canvas = await open();
+    const i = observe.mock.calls.findIndex(([el]) => el === canvas);
+    const size = observe.mock.contexts[i] as {
+      callback: () => void;
+    };
+    act(() => {
+      size.callback();
+    });
+    expect(shot.blank).toBe(false);
   });
 
   it("beim Drehen bleibt der Schatten stehen und wird nach dem Loslassen einmal erneuert (#539)", async () => {

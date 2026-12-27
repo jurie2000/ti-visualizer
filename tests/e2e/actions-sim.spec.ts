@@ -196,6 +196,49 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
     await expect(eintrag(page, "Medikationsplan auslesen")).toHaveCount(0);
   });
 
+  test("das Paket läuft sichtbar auf der hervorgehobenen Verbindung (L-12)", async ({
+    page,
+  }) => {
+    await menüAn(page, "pc1");
+    await eintrag(page, "Befund in die ePA hochladen").click();
+    // Lage in jedem Bild messen: Abstand der Paketmitte zur nächsten hervorgehobenen Leitung
+    const lagen = await page.evaluate(
+      () =>
+        new Promise<{ x: number; abstand: number }[]>((fertig) => {
+          const lagen: { x: number; abstand: number }[] = [];
+          const ende = performance.now() + 5000;
+          const miss = () => {
+            const paket = document.querySelector(".tiv-packet");
+            const leitungen = [
+              ...document.querySelectorAll<SVGPathElement>(
+                ".is-sim path.tiv-edge",
+              ),
+            ];
+            if (paket && leitungen.length > 0) {
+              const r = paket.getBoundingClientRect();
+              const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+              const abstände = leitungen.flatMap((l) => {
+                const m = l.getScreenCTM();
+                const länge = l.getTotalLength();
+                return Array.from({ length: 101 }, (_, i) => {
+                  const p = l
+                    .getPointAtLength((länge * i) / 100)
+                    .matrixTransform(m ?? undefined);
+                  return Math.hypot(p.x - x, p.y - y);
+                });
+              });
+              lagen.push({ x: Math.round(x), abstand: Math.min(...abstände) });
+            }
+            if (performance.now() < ende) requestAnimationFrame(miss);
+            else fertig(lagen);
+          };
+          miss();
+        }),
+    );
+    expect(new Set(lagen.map((l) => l.x)).size).toBeGreaterThan(20);
+    expect(Math.max(...lagen.map((l) => l.abstand))).toBeLessThan(8);
+  });
+
   test("Abspielen läuft von allein weiter (Tempo ändern, FR-9)", async ({
     page,
   }) => {

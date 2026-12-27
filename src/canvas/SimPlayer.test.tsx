@@ -7,6 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { lineLength, tracePath } from "./route";
 import type { ReactNode } from "react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -142,7 +143,7 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
   it("zeigt je Schritt ein Paket, bei reduzierter Bewegung keins (FR-9, D6)", () => {
     const { unmount } = render(<Canvas />, { wrapper });
     start();
-    expect(document.querySelector(".tiv-packet")).toHaveClass("is-moving");
+    expect(document.querySelector(".tiv-packet")).not.toBeNull();
     unmount();
     useSim.getState().close();
     useSettings.setState({ reduceMotion: true });
@@ -152,60 +153,80 @@ describe("SimPlayer (FR-9, FR-10, Regelwerk 7)", () => {
     expect(node("pvs")).toHaveClass("is-sim");
   });
 
-  it("das Paket folgt den Gelenkpunkten, in Laufrichtung (L-12)", () => {
-    const path = () =>
-      document.querySelector<HTMLElement>(".tiv-packet")?.style.offsetPath;
-    render(<Canvas />, { wrapper });
-    start();
-    expect(path()).not.toContain("777");
-    useSim.getState().close();
+  const spot = () => {
+    const m = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(
+      document.querySelector<HTMLElement>(".tiv-packet")?.style.transform ?? "",
+    );
+    return m && { x: Number(m[1]), y: Number(m[2]) };
+  };
+  const tick = () => {
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
+  };
+  const fakeFrames = () => {
+    vi.useFakeTimers({
+      toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"],
+    });
+  };
+
+  it("das Paket läuft durch die Gelenkpunkte, in Laufrichtung (L-12, #516)", () => {
+    fakeFrames();
     // erste Teilstrecke pvs -> sw; die Kante ist von sw nach pvs angelegt
     useTopology.getState().setWaypoints("sw-pvs", [
       { x: 300, y: 555 },
       { x: 777, y: 555 },
     ]);
+    render(<Canvas />, { wrapper });
     start();
-    expect(path()).toMatch(/L 777 555 L 300 555 L/);
+    const along: number[] = [];
+    for (let t = 0; t < useSim.getState().travel; t += 50) {
+      const p = spot();
+      if (p?.y === 555) along.push(p.x);
+      tick();
+    }
+    expect(along.length).toBeGreaterThan(3);
+    expect(along).toEqual([...along].sort((a, b) => b - a));
   });
 
   it("gibt langen Teilstrecken mehr Zeit als kurzen (#495)", () => {
-    const ms = () =>
-      Number.parseFloat(
-        document
-          .querySelector<HTMLElement>(".tiv-packet")
-          ?.style.getPropertyValue("--tiv-packet-ms") ?? "",
-      );
     render(<Canvas />, { wrapper });
     start();
-    const before = ms();
+    const before = useSim.getState().travel;
     act(() => {
       useSim.getState().close();
       useTopology.getState().setWaypoints("sw-pvs", [{ x: 300, y: 4000 }]);
     });
     start();
-    expect(ms()).toBeGreaterThan(before);
+    expect(useSim.getState().travel).toBeGreaterThan(before);
   });
 
-  it("das Paket läuft auch gebündelt und auf dem Rückweg auf der gezeichneten Leitung (#495)", async () => {
-    const points = (d: string | null | undefined) => {
-      const n = d?.match(/-?[\d.]+/g) ?? [];
-      return n.flatMap((x, i) => (i % 2 ? [] : [`${x},${n[i + 1] ?? ""}`]));
-    };
+  it("das Paket läuft auch gebündelt und auf dem Rückweg auf der gezeichneten Leitung (#495, #516)", async () => {
+    fakeFrames();
     act(() => {
       useUi.getState().setView({ route: "ortho" });
     });
     render(<Canvas />, { wrapper });
     start();
+    await waitFor(() => {
+      expect(document.querySelector(".is-hop path.tiv-edge")).not.toBeNull();
+    });
     for (let i = 0; i < 9; i++) {
-      const line = await waitFor(() => {
-        const p = document.querySelector(".is-hop path.tiv-edge");
-        if (!p) throw new Error("Leitung fehlt");
-        return points(p.getAttribute("d"));
-      });
-      const packet = points(
-        document.querySelector<HTMLElement>(".tiv-packet")?.style.offsetPath,
-      );
-      expect([line, [...line].reverse()]).toContainEqual(packet);
+      for (let t = 0; t < useSim.getState().travel; t += 50) {
+        const p = spot();
+        const d = document
+          .querySelector(".is-hop path.tiv-edge")
+          ?.getAttribute("d");
+        if (!p || !d) throw new Error("Paket oder Leitung fehlt");
+        // Auf der rechtwinkligen Leitung kostet der Umweg über das Paket nichts
+        const line = tracePath(d);
+        const off = line.slice(1).map((b, k) => {
+          const a = line[k] ?? b;
+          return lineLength([a, p, b]) - lineLength([a, b]);
+        });
+        expect(Math.min(...off)).toBeLessThan(0.01);
+        tick();
+      }
       act(() => {
         useSim.getState().send("next");
       });

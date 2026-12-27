@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { viewportFor } from "./follow";
-import { pathLength } from "./route";
+import { lineLength, pointOn, tracePath } from "./route";
 
 const size = { width: 1300, height: 550 };
 const margins = { top: 64, right: 24, bottom: 64, left: 24 };
@@ -28,8 +28,18 @@ describe("Ansicht folgt der Simulation (#495)", () => {
   });
 });
 
-describe("Länge eines Wegs", () => {
-  it("zählt alle Abschnitte", () => {
-    expect(pathLength("M 0,0 L 30,40 L 30,-60")).toBe(150);
+describe("Weg des Pakets (#516)", () => {
+  it("zählt alle Abschnitte und findet Punkte darauf", () => {
+    const line = tracePath("M 0,0 L 30,40 L 30,-60");
+    expect(lineLength(line)).toBe(150);
+    expect(pointOn(line, 0)).toEqual({ x: 0, y: 0 });
+    expect(pointOn(line, 0.5)).toEqual({ x: 30, y: 15 });
+    expect(pointOn(line, 1)).toEqual({ x: 30, y: -60 });
+  });
+
+  it("folgt einer Kurve", () => {
+    const line = tracePath("M 0,0 C 50,0 50,100 100,100");
+    expect(line.at(-1)).toEqual({ x: 100, y: 100 });
+    expect(line[12]).toEqual({ x: 50, y: 50 });
   });
 });

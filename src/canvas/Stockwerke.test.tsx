@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCatalog } from "../schema";
 import {
   DEFAULT_VIEW,
@@ -276,11 +276,20 @@ describe("Simulation im Grundriss (B-11)", () => {
   };
   const shownFloor = () => useUi.getState().view.floor;
   const arrive = () => {
-    const packet = document.querySelector(".tiv-packet");
-    if (!packet) throw new Error("Paket fehlt");
-    // jsdom kennt `animation` nur mit Präfix, React hört dort auf diesen Namen
-    fireEvent(packet, new Event("webkitAnimationEnd", { bubbles: true }));
+    if (!document.querySelector(".tiv-packet")) throw new Error("Paket fehlt");
+    // Länger als jede Teilstrecke; die nächste beginnt erst nach dem Zeichnen
+    act(() => {
+      vi.advanceTimersByTime(20_000);
+    });
   };
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ["requestAnimationFrame", "cancelAnimationFrame", "performance"],
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it("[B-11] folgt dem Paket und bleibt außerhalb beim letzten Stockwerk", () => {
     useSettings.setState({ reduceMotion: false });

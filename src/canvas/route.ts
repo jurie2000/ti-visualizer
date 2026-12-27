@@ -49,16 +49,49 @@ export function polyline(
   ];
 }
 
-/** Ungefähre Länge eines Wegs von `routePath`; bei Kurven zählt der Zug durch die Stützpunkte. */
-export function pathLength(d: string): number {
+/** Abschnitte, in die `tracePath` eine Kurve zerlegt. */
+const CURVE_PARTS = 24;
+
+/** Weg von `routePath` als Linienzug, Kurven in kurzen Abschnitten. */
+export function tracePath(d: string): Point[] {
   const n = (d.match(/-?[\d.]+/g) ?? []).map(Number);
-  let sum = 0;
-  for (let i = 2; i < n.length; i += 2)
-    sum += Math.hypot(
-      (n[i] ?? 0) - (n[i - 2] ?? 0),
-      (n[i + 1] ?? 0) - (n[i - 1] ?? 0),
-    );
-  return sum;
+  const pts = n.flatMap((x, i) => (i % 2 ? [] : [{ x, y: n[i + 1] ?? 0 }]));
+  const [a, b, c, e] = pts;
+  if (!d.includes("C") || !a || !b || !c || !e) return pts;
+  return Array.from({ length: CURVE_PARTS + 1 }, (_, i) => {
+    const t = i / CURVE_PARTS;
+    const u = 1 - t;
+    const at = (k: "x" | "y") =>
+      u ** 3 * a[k] +
+      3 * u * u * t * b[k] +
+      3 * u * t * t * c[k] +
+      t ** 3 * e[k];
+    return { x: at("x"), y: at("y") };
+  });
+}
+
+const stretch = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
+
+export const lineLength = (line: readonly Point[]): number =>
+  line.reduce((sum, p, i) => sum + stretch(line[i - 1] ?? p, p), 0);
+
+/** Punkt auf dem Linienzug, `share` von 0 (Anfang) bis 1 (Ende). */
+export function pointOn(
+  line: readonly Point[],
+  share: number,
+): Point | undefined {
+  let left = share * lineLength(line);
+  for (const [i, b] of line.entries()) {
+    const a = line[i - 1];
+    if (!a) continue;
+    const part = stretch(a, b);
+    if (part > 0 && left <= part) {
+      const t = left / part;
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    }
+    left -= part;
+  }
+  return line.at(-1);
 }
 
 /** Index des Abschnitts des Linienzugs, der `p` am nächsten liegt. */

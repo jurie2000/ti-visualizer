@@ -498,23 +498,10 @@
   background: var(--color-accent);
   color: var(--color-surface);
   box-shadow: var(--shadow-md);
-  offset-rotate: 0deg;
-  offset-distance: 100%;
   pointer-events: none;
 }
 .tiv-packet.is-failed {
   background: var(--tiv-error-bd);
-}
-.tiv-packet.is-moving {
-  animation: tiv-packet-move var(--tiv-packet-ms) ease-in-out forwards;
-}
-@keyframes tiv-packet-move {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
 }
 /* Reduzierte Bewegung: kein Paket, dafür Text am Gerät (nicht nur Farbe) */
 .is-reduced-motion .react-flow__edge.is-sim .tiv-edge {

@@ -82,7 +82,7 @@ export const useUi = create<{
   /** Aktionen, die bei Tutorial oder Begleitkarte bis zum Ende durchliefen (Prüfung der Aktions-Schritte). */
   played: string[];
   /** Anschluss, von dem ein Klick im Detailpanel das Verbinden gestartet hat (A-3: der PortPicker wählt ihn vor). */
-  connectPort: { node: string; port: string } | undefined;
+  connectPort: { node: string; port?: string } | undefined;
   /** Gewähltes Zonen-Werkzeug (T-715): Form oder Art der Zone, die als Nächstes aufgezogen wird. */
   zoneTool: ZoneTool | undefined;
   /** Zone, deren Anfasser gerade gezogen wird (T-716), samt vorläufiger Lage und Größe bis zum Loslassen. */
@@ -109,7 +109,7 @@ export const useUi = create<{
   /** Hakt Aufgaben ab; ein Haken bleibt bis zum nächsten Öffnen. */
   tickGuide: (tasks: number[]) => void;
   markPlayed: (actionId: string) => void;
-  setConnectPort: (p: { node: string; port: string } | undefined) => void;
+  setConnectPort: (p: { node: string; port?: string } | undefined) => void;
 }>((set) => ({
   selection: undefined,
   dialog: undefined,

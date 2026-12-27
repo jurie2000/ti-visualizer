@@ -227,6 +227,16 @@
   inset: -10px;
   border-radius: 50%;
 }
+/* Mit dem Finger (M-10): vor allem nach außen, die Kachel bleibt zum Verschieben frei */
+@media (pointer: coarse) {
+  .tiv-handle--source::before {
+    inset: -22px -30px -22px -10px;
+    border-radius: 22px;
+  }
+  .tiv-waypoint__hit {
+    r: 22px;
+  }
+}
 .tiv-handle--source:hover,
 .tiv-handle--source:focus-visible,
 .tiv-handle--source.clickconnecting {

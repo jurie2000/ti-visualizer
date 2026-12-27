@@ -65,7 +65,7 @@ export default defineConfig({
     {
       name: "touch",
       testMatch: "touch.spec.ts",
-      use: { ...devices["Desktop Chrome"], hasTouch: true },
+      use: { ...devices["Desktop Chrome"], hasTouch: true, isMobile: true },
     },
     {
       name: "touch-webkit",

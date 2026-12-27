@@ -33,3 +33,15 @@ h6 {
   outline: var(--tiv-focus-width) solid var(--tiv-focus);
   outline-offset: 2px;
 }
+
+/* Bedienung mit dem Finger: Tippflächen ab 44 px (M-10). Namen in 3D und die
+   Schritte der Simulation lägen sonst übereinander. */
+@media (pointer: coarse) {
+  button:not(.tiv-space__name, .tiv-sim__dot),
+  summary,
+  .tiv-btn,
+  .tiv-seg label {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

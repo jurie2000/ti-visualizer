@@ -4,7 +4,7 @@ import { simLocked, useSim, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 
 /**
- * Aktionsknöpfe unter dem Detail (Mockup `hasDetailActions`): Ausfall und Entfernen eines
+ * Aktionsknöpfe unter dem Detail (Mockup `hasDetailActions`): Verbinden (M-9), Ausfall und Entfernen eines
  * Geräts, Trennen und Löschen einer Verbindung. Wie im Kontextmenü und bei Entf (Regelwerk 7):
  * Störungen sind auch während der Simulation möglich und brechen sie ab, Entfernen ist gesperrt.
  */
@@ -24,8 +24,20 @@ export function Actions({
   const { toggleFault, removeNode, removeEdge, setWaypoints } =
     useTopology.getState();
   const node = kind === "node";
+  // In 3D lässt sich nichts verbinden (R-1)
+  const space = useUi((s) => s.view.space);
   return (
     <div className="tiv-dactions">
+      {node && !space && (
+        <Button
+          disabled={locked}
+          onClick={() => {
+            useUi.getState().setConnectPort({ node: id });
+          }}
+        >
+          Verbinden
+        </Button>
+      )}
       <Button
         onClick={() => {
           toggleFault(id);

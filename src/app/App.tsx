@@ -132,14 +132,19 @@ export function App() {
       setOverlay((o) => (o === target ? null : o));
     };
   }, [selection, target, pressed]);
-  // Beim Start der Simulation gibt auch die Überlagerung den Ablauf frei (#446)
-  useEffect(
-    () =>
-      useSim.subscribe((s, prev) => {
-        if (simLocked(s.sim) && !simLocked(prev.sim)) setOverlay(null);
-      }),
-    [],
-  );
+  // Simulation (#446) und Verbinden (M-9) brauchen die Fläche unter der Überlagerung
+  useEffect(() => {
+    const offSim = useSim.subscribe((s, prev) => {
+      if (simLocked(s.sim) && !simLocked(prev.sim)) setOverlay(null);
+    });
+    const offConnect = useUi.subscribe((s, prev) => {
+      if (s.connectPort && !prev.connectPort) setOverlay(null);
+    });
+    return () => {
+      offSim();
+      offConnect();
+    };
+  }, []);
   useEffect(() => {
     if (!overlay) return;
     const onKey = (e: KeyboardEvent) => {

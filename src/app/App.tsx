@@ -54,6 +54,7 @@ import {
 import { Button } from "../ui/Button";
 import { ToastProvider } from "../ui/Toast";
 import { EditShortcuts } from "./EditShortcuts";
+import { HelpMenu } from "./HelpMenu";
 import { LexiconPage } from "./LexiconPage";
 import { LEXICON_HASH } from "./lexiconHash";
 import { PRESETS_HASH, PresetLibrary } from "./PresetLibrary";
@@ -82,7 +83,7 @@ const onHash = (cb: () => void) => {
 };
 
 export function App() {
-  const [impressumOpen, setImpressumOpen] = useState(false);
+  const [help, setHelp] = useState<"keys" | "impressum" | null>(null);
   const hash = useSyncExternalStore(onHash, () => location.hash);
   const lexicon = hash === LEXICON_HASH || hash.startsWith(`${LEXICON_HASH}/`);
   const library = hash === PRESETS_HASH;
@@ -285,7 +286,7 @@ export function App() {
               <span className="tiv-home__logo" aria-hidden="true">
                 <Network size={19} />
               </span>
-              TI Visualizer
+              <span className="tiv-home__name">TI Visualizer</span>
             </button>
           </h1>
           <Button
@@ -317,6 +318,7 @@ export function App() {
               </a>
             )}
             <ThemeToggle />
+            <HelpMenu onOpen={setHelp} />
           </div>
         </header>
         <p className="tiv-smallhint" role="note">
@@ -365,12 +367,11 @@ export function App() {
                     overlay={overlay === "palette" ? ALL : undefined}
                     rail={paletteRail}
                   >
-                    {(menu) => (
+                    {(menu, close) => (
                       <PalettePanel
                         menu={menu}
-                        onAdded={() => {
-                          setOverlay(null);
-                        }}
+                        onAdded={closeOverlay}
+                        onDropped={close}
                       />
                     )}
                   </SidePanel>
@@ -441,16 +442,6 @@ export function App() {
             )}
           </ReactFlowProvider>
         </div>
-        <footer className="tiv-footer">
-          <Button
-            onClick={() => {
-              setImpressumOpen(true);
-            }}
-          >
-            Impressum
-          </Button>
-          <ShortcutsDialog />
-        </footer>
         <UpdateHint />
         <PlugCardDialog />
         <OpenDialog />
@@ -463,10 +454,16 @@ export function App() {
             setStarted(true);
           }}
         />
+        <ShortcutsDialog
+          open={help === "keys"}
+          onChange={(open) => {
+            setHelp(open ? "keys" : null);
+          }}
+        />
         <ImpressumDialog
-          open={impressumOpen}
+          open={help === "impressum"}
           onClose={() => {
-            setImpressumOpen(false);
+            setHelp(null);
           }}
         />
       </div>

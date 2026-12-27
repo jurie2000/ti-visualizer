@@ -180,17 +180,13 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     ).toBeHidden();
     await öffnePalette(page);
     await expect(hinweis(page)).toBeHidden();
-    // Die Arbeitsfläche füllt die Resthöhe zwischen Kopfleiste und Fußzeile
-    const [kopf, fläche, fuß] = await Promise.all([
+    // Die Arbeitsfläche füllt die Resthöhe unter der Kopfleiste bis zum Rand (M-13)
+    const [kopf, fläche] = await Promise.all([
       page.locator(".tiv-header").boundingBox(),
-      page.locator(".tiv-main").boundingBox(),
-      page.locator(".tiv-footer").boundingBox(),
+      page.locator(".tiv-main .react-flow").boundingBox(),
     ]);
     expect(fläche?.y).toBeCloseTo((kopf?.y ?? 0) + (kopf?.height ?? 0), 0);
-    expect((fläche?.y ?? 0) + (fläche?.height ?? 0)).toBeCloseTo(
-      fuß?.y ?? 0,
-      0,
-    );
+    expect((fläche?.y ?? 0) + (fläche?.height ?? 0)).toBeCloseTo(800, 0);
     expect(fläche?.height).toBeGreaterThan(500);
   });
 });

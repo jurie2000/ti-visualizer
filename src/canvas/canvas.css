@@ -782,6 +782,19 @@
   background: var(--color-neutral-100);
   box-shadow: var(--shadow-sm);
 }
+/* Knöpfe ohne eigenen Rahmen, die Leiste ist die Form; zwei Klassen, weil app.css später lädt */
+.tiv-zoom__bar .tiv-btn {
+  border-color: transparent;
+}
+.tiv-zoom__bar .tiv-btn--ghost:hover:enabled {
+  background: var(--color-neutral-200);
+}
+.tiv-zoom__bar .tiv-zoom__round {
+  padding: 0;
+}
+.tiv-zoom__bar input[type="range"] {
+  accent-color: var(--color-accent);
+}
 .tiv-zoom__round {
   display: inline-grid;
   place-items: center;

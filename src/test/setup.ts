@@ -22,6 +22,12 @@ Object.defineProperty(HTMLDialogElement.prototype, "close", {
   value: close,
 });
 
+// jsdom blendet Popover aus, kann sie aber nicht schließen; der Browser
+// gibt den Fokus dabei an den Auslöser zurück.
+HTMLElement.prototype.hidePopover = function () {
+  document.querySelector<HTMLElement>(`[popovertarget="${this.id}"]`)?.focus();
+};
+
 // React Flow braucht Größen, die jsdom nicht misst (Vorgehen laut React-Flow-Doku
 // „Testing“): ResizeObserver meldet nach dem Beobachten, Maße kommen aus `style`.
 class ResizeObserverStub {

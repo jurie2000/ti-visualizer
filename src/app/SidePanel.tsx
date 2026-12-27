@@ -35,7 +35,7 @@ interface Props {
   /** Bleibt offen, solange etwas daraus Geöffnetes läuft (Dialog „Karte stecken“). */
   hold?: boolean | undefined;
   /** Inhalt des Menüs mit diesem Namen. */
-  children: (menu: string) => ReactNode;
+  children: (menu: string, close: () => void) => ReactNode;
 }
 
 export const OPEN_MS = 150;
@@ -257,7 +257,7 @@ export function SidePanel({
           )}
           Anheften
         </button>
-        {children(overlay ?? menu)}
+        {children(overlay ?? menu, close)}
       </aside>
     </div>
   );

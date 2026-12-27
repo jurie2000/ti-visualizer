@@ -128,7 +128,7 @@ const enter = (canvas: HTMLElement) => {
 const TOOLS = /^(Nach (links|rechts) drehen|Verkleinern|Vergrößern)$/;
 const press = async (name: string) => {
   if (TOOLS.test(name) && !screen.queryByRole("button", { name }))
-    fireEvent.click(screen.getByRole("button", { name: "Drehen und zoomen" }));
+    fireEvent.click(screen.getByRole("button", { name: "Drehen" }));
   fireEvent.click(screen.getByRole("button", { name }));
   await frames();
 };
@@ -223,7 +223,7 @@ describe("[R-1] Blick der 3D-Ansicht", () => {
     await open();
     await act(() => new Promise((done) => setTimeout(done, 500)));
     const from = view().around;
-    fireEvent.click(screen.getByRole("button", { name: "Drehen und zoomen" }));
+    fireEvent.click(screen.getByRole("button", { name: "Drehen" }));
     fireEvent.click(screen.getByRole("button", { name: "Nach rechts drehen" }));
     await act(() => new Promise((done) => setTimeout(done, 150)));
     const mid = view().around - from;
@@ -528,14 +528,14 @@ it("[R-13] speichert die Ansicht samt Namen als Bild (#463)", async () => {
   ) {
     saved.push(this.download);
   });
-  await press("Als Bild speichern");
+  await press("Bild");
   expect(saved).toEqual([expect.stringMatching(/-3d\.png$/)]);
   expect(createUrl).toHaveBeenCalledWith(blob);
   expect(texts).toContain("EG");
   toBlob.mockImplementation((done) => {
     done(null);
   });
-  await press("Als Bild speichern");
+  await press("Bild");
   expect(
     screen.getByText("Das Bild ließ sich nicht speichern."),
   ).toBeInTheDocument();

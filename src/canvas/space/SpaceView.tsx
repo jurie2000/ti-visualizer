@@ -1315,8 +1315,7 @@ export default function SpaceView({
         )}
         <div role="group" aria-label="3D-Ansicht" className="tiv-zoom__bar">
           <Button
-            className="tiv-zoom__round"
-            aria-label="Drehen und zoomen"
+            className="tiv-zoom__fit"
             title="Drehen und zoomen"
             aria-expanded={tools}
             disabled={failed}
@@ -1325,6 +1324,7 @@ export default function SpaceView({
             }}
           >
             <Move3d size={16} aria-hidden="true" />
+            Drehen
           </Button>
           {tools && (
             <>
@@ -1400,12 +1400,15 @@ export default function SpaceView({
                 />
               </label>
             )}
-          <Round
-            name="Als Bild speichern"
-            Icon={ImageDown}
+          <Button
+            className="tiv-zoom__fit"
+            title="Als Bild speichern"
             disabled={failed}
             onClick={() => void savePicture()}
-          />
+          >
+            <ImageDown size={16} aria-hidden="true" />
+            Bild
+          </Button>
           <Button
             className="tiv-zoom__fit tiv-space__scenario"
             onClick={() => {
@@ -1416,6 +1419,7 @@ export default function SpaceView({
             Szenario
           </Button>
           <Button
+            variant="primary"
             className="tiv-zoom__fit"
             onClick={() => {
               useUi.getState().setView({ space: false });

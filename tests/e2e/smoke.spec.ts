@@ -57,6 +57,7 @@ test.describe("smoke", { tag: "@smoke" }, () => {
       page.getByRole("heading", { name: "Womit möchtest du beginnen?" }),
     ).toBeVisible();
 
+    await page.getByRole("button", { name: "Hilfe" }).click();
     await page.getByRole("button", { name: "Impressum" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");

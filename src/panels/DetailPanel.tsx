@@ -36,6 +36,7 @@ import { CardSlots } from "./CardSlots";
 import { ConfigForm } from "./ConfigForm";
 import { DeviceTabs } from "./DeviceTabs";
 import { PortList } from "./PortList";
+import { deviceName } from "../engine/names";
 import { ZoneForm } from "./ZoneForm";
 
 /** Quellen mit Link (nur https laut Schema), Texte nie als HTML (D10). */
@@ -142,9 +143,6 @@ function Row({ name, children }: { name: string; children: ReactNode }) {
     </>
   );
 }
-
-const nameOf = (n: Node, catalog: Catalog) =>
-  n.label ?? catalog.deviceTypes.find((d) => d.id === n.type)?.name ?? n.type;
 
 function DeviceDetail({
   node,
@@ -281,7 +279,7 @@ function ZoneMembers({
                   useUi.getState().select({ kind: "node", id: n.id });
                 }}
               >
-                {nameOf(n, catalog)}
+                {deviceName(topology, catalog, n.id)}
               </button>
             </li>
           ))}
@@ -318,7 +316,7 @@ function Body({ sel }: { sel: Selection }) {
     if (node) {
       found = true;
       const type = catalog.deviceTypes.find((d) => d.id === node.type);
-      title = nameOf(node, catalog);
+      title = deviceName(topology, catalog, node.id);
       head = {
         Icon: ICONS[type?.icon ?? ""] ?? FALLBACK_ICON,
         color: categoryColor(type?.category ?? ""),
@@ -346,7 +344,7 @@ function Body({ sel }: { sel: Selection }) {
     if (edge) {
       found = true;
       title = endsOf(edge, topology)
-        .map((n) => (n ? nameOf(n, catalog) : "?"))
+        .map((n) => deviceName(topology, catalog, n?.id ?? ""))
         .join(" ↔ ");
       head = {
         Icon: Cable,

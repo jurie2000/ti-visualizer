@@ -8,6 +8,7 @@ import type { Selection } from "../../store";
 import { FALLBACK_ICON, ICONS, NODE_SIZE } from "../deviceStyle";
 import { KIND_NAME } from "../toFlow";
 import { WALL } from "./build";
+import { deviceName } from "../../engine/names";
 import { DEVICE, type Service } from "./devices";
 
 export interface SpaceLabel {
@@ -90,7 +91,7 @@ export function labelsOf(
       x: n.position.x + NODE_SIZE.width / 2,
       y: n.position.y + NODE_SIZE.height / 2,
     });
-    const name = n.label ?? device.name;
+    const name = deviceName(topology, catalog, n.id);
     labels.push({
       id: n.id,
       kind: "node",

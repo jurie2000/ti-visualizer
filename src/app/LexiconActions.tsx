@@ -6,6 +6,7 @@ import type { Catalog } from "../schema";
 import { useTopology } from "../store";
 import { ExampleDiagram } from "./ExampleDiagram";
 import { ACTION_HASH, LEXICON_HASH } from "./lexiconHash";
+import { deviceName } from "../engine/names";
 import { requirementsOf, type Option, type Requirement } from "./requirements";
 
 const DEFAULT_ACTION = "erezept-ausstellen";
@@ -165,7 +166,8 @@ export function LexiconActions({
 /** Ergebnis des Abgleichs mit dem eigenen Aufbau (#504). */
 function Verdict({ catalog, own }: { catalog: Catalog; own: Comparison }) {
   const { state, trigger } = own;
-  const at = trigger && (trigger.label ?? shortName(catalog, trigger.type));
+  const topology = useTopology((s) => s.topology);
+  const at = trigger && deviceName(topology, catalog, trigger.id);
   return (
     <div
       className="tiv-lex__verdict"

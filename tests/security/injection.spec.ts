@@ -47,7 +47,7 @@ test.describe("injection", { tag: "@security" }, () => {
           const befunde = await einspielen(page, weg, feindlich(p));
           // Gerätebezeichnung: als Text im Knoten
           await expect(
-            page.locator(".tiv-node__name", { hasText: p }).first(),
+            page.locator(".tiv-node__sub", { hasText: p }).first(),
           ).toHaveText(p);
           // Das unbekannte Feld steht (gekürzt) als Text in den Befunden
           expect(befunde).toContain("unbekannt");
@@ -152,7 +152,7 @@ test.describe("injection", { tag: "@security" }, () => {
           }),
         );
         expect(befunde).toContain("Unsichtbare");
-        const name = page.locator(".tiv-node__name").first();
+        const name = page.locator(".tiv-node__sub").first();
         await expect(name).toHaveText("KT");
         await w.pruefen();
       });

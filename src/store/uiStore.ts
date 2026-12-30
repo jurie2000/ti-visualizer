@@ -67,6 +67,12 @@ export const useUi = create<{
   selection: Selection;
   /** Name des offenen Dialogs oder Panels, `undefined` wenn keiner offen ist. */
   dialog: string | undefined;
+  /** Zuletzt von außen angefordertes Menü der Seitenleiste, je Anforderung ein neues Objekt (M-18). */
+  menu: { name: string } | undefined;
+  openMenu: (name: string) => void;
+  /** Geräte des aufgeklappten Befunds, im Plan umrandet (M-18). */
+  marked: string[];
+  mark: (ids: string[]) => void;
   pendingAction: PendingAction | undefined;
   aim: Aim | undefined;
   setAim: (aim: Aim | undefined) => void;
@@ -118,6 +124,14 @@ export const useUi = create<{
   selection: undefined,
   multi: false,
   dialog: undefined,
+  menu: undefined,
+  openMenu: (name) => {
+    set({ menu: { name } });
+  },
+  marked: [],
+  mark: (marked) => {
+    set({ marked });
+  },
   pendingAction: undefined,
   aim: undefined,
   setAim: (aim) => {
@@ -142,7 +156,7 @@ export const useUi = create<{
     set({ multi, selection: undefined, naming: undefined });
   },
   select: (selection) => {
-    set({ selection, naming: undefined });
+    set({ selection, naming: undefined, marked: [] });
   },
   nameZone: (id, fresh = false) => {
     set({ selection: { kind: "zone", id }, naming: { id, fresh } });

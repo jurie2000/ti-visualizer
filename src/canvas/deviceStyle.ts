@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 /** Größe eines Geräteknotens in Flusskoordinaten (auch Anfangswert vor dem Messen). */
-export const NODE_SIZE = { width: 148, height: 64 } as const;
+export const NODE_SIZE = { width: 148, height: 44 } as const;
 
 /** Platz links neben einem Grundriss für den Namen des Stockwerks (B-1). */
 export const FLOOR_NAME_WIDTH = 140;

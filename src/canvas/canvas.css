@@ -28,84 +28,100 @@
   outline-offset: -2px;
 }
 
-/* Gerät: Rand und Fläche zeichnet die Kategoriefarbe, die Form zeichnet clip-path. */
+/* Gerät (#561): `__shape` zeichnet den Rand in Kategoriefarbe, `__body` die Fläche darin.
+   Der Anschlusspunkt liegt außerhalb der Form, sonst schnitte clip-path ihn ab. */
 .tiv-node {
   --shape: none;
   --radius: 4px;
+  /* Farbfeld links, Platz rechts, Abstand des Anschlusspunkts von der Kante */
+  --field: 34px;
+  --end: 10px;
+  --dot: 0px;
+  position: relative;
   width: 148px;
-  min-height: 64px;
+  color: var(--color-text);
+  font-size: 0.8125rem;
+}
+.tiv-node__shape {
+  min-height: 44px;
   display: flex;
   background: var(--cat);
   border-radius: var(--radius);
   clip-path: var(--shape);
-  color: var(--color-text);
-  font-size: 0.8125rem;
+}
+.tiv-node__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  margin: 2px;
+  background: var(--tiv-group);
+  border-radius: max(0px, calc(var(--radius) - 2px));
+  clip-path: var(--shape);
+  overflow: hidden;
 }
 /* Auswahl: dickerer Rahmen, Häkchen und Fokusfarbe, nicht nur Farbe */
-.tiv-node.is-selected {
+.tiv-node.is-selected .tiv-node__shape {
   background: var(--tiv-focus);
 }
 .tiv-node.is-selected .tiv-node__body {
   margin: 4px;
 }
-.tiv-node__selected {
+/* Zeichen für Auswahl und Störung auf der Kante, der Name behält seinen Platz */
+.tiv-node__state {
+  position: absolute;
+  top: -9px;
+  right: 20px;
+  display: flex;
+  gap: 3px;
+  padding: 1px;
+  border-radius: 999px;
+  background: var(--tiv-group);
   color: var(--tiv-focus);
-  margin-left: auto;
 }
-.tiv-node.is-fault {
+.tiv-node.is-fault .tiv-node__shape {
   background: repeating-linear-gradient(
     45deg,
     var(--tiv-error-bd) 0 6px,
     var(--cat) 6px 12px
   );
 }
-.tiv-node__body {
-  flex: 1;
-  display: flex;
-  margin: 2px;
-  background: var(--color-surface);
-  border-radius: calc(var(--radius) - 2px);
-  clip-path: var(--shape);
-  overflow: hidden;
+.tiv-node.is-fault .tiv-node__body {
+  margin: 4px;
 }
-.tiv-node__bar {
+.tiv-node__icon {
   flex: none;
-  width: 8px;
+  display: grid;
+  place-items: center;
+  width: var(--field);
   background: var(--cat);
+  color: var(--color-surface);
 }
 .tiv-node__text {
   flex: 1;
   min-width: 0;
-  padding: 6px 10px 6px 8px;
+  padding: 4px var(--end) 4px 7px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-.tiv-node__abbr {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 700;
-}
-.tiv-node__abbr svg {
-  color: var(--cat);
-  flex: none;
-}
-.tiv-node__fault {
-  margin-left: auto;
-  color: var(--tiv-error-fg);
+  justify-content: center;
+  line-height: 1.2;
 }
 .tiv-node__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.tiv-node__fault {
+  color: var(--tiv-error-fg);
+}
+.tiv-node__sub {
   color: var(--color-text-muted);
   font-size: 0.75rem;
   overflow-wrap: anywhere;
-  hyphens: auto;
 }
 .tiv-node__slot {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 4px calc(3px - var(--end)) 0 -5px;
 }
 .tiv-chip {
   display: inline-flex;
@@ -133,19 +149,19 @@
   padding: 0 2px;
   text-decoration: none;
 }
-/* Kartenmarke am Gerät (T-718): Mockup `badges`, Schrift mindestens 0,75 rem. */
+/* Kartenmarke am Gerät (T-718): drei Karten passen nebeneinander (#561) */
 .tiv-mark {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 0.8125rem;
+  gap: 3px;
+  font-size: 0.65625rem;
   font-weight: 700;
   line-height: 1.3;
-  padding: 1px 9px;
+  padding: 0 3px;
   color: var(--tiv-card-fg);
   background: color-mix(in srgb, var(--tiv-cat-card) 18%, transparent);
   border: 1px solid var(--tiv-cat-card);
-  border-radius: 999px;
+  border-radius: 7px;
 }
 .tiv-mark--expired,
 .tiv-mark--revoked,
@@ -154,56 +170,90 @@
   color: var(--tiv-error-fg);
   background: var(--tiv-error-bg);
   border-style: dashed;
-  border-width: 2px;
   border-color: var(--tiv-error-fg);
 }
-.tiv-node__slot:empty {
-  display: none;
-}
 
-/* Formen der Kategorien (Katalog `shape`): abgerundet, Kapsel, Kerbe, Kasten, Sechseck, Raute, Sprechblase, Parallelogramm. */
-.tiv-shape-round {
-  --radius: 24px;
-}
+/* Eigene Form je Kategorie (Katalog `shape`), damit Farbe nie allein trägt (D10). */
+.tiv-shape-round,
 .tiv-shape-pill {
-  --radius: 32px;
-}
-.tiv-shape-box {
-  --radius: 4px;
-}
-.tiv-shape-bubble {
-  --radius: 20px 20px 20px 2px;
+  --radius: 22px;
+  --field: 38px;
+  --end: 12px;
 }
 .tiv-shape-notch {
-  --shape: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  --field: 30px;
+  --shape: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+.tiv-shape-socket {
+  --field: 36px;
+  --shape: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 9px),
+    calc(100% - 10px) calc(100% - 9px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    10px calc(100% - 9px),
+    0 calc(100% - 9px)
+  );
+}
+.tiv-shape-arch {
+  --field: 36px;
+}
+.tiv-shape-arch :is(.tiv-node__shape, .tiv-node__body) {
+  border-radius: 22px 22px 4px 4px;
 }
 .tiv-shape-hex {
-  --radius: 0;
+  --radius: 0px;
+  --field: 40px;
+  --end: 15px;
   --shape: polygon(
-    12px 0,
-    calc(100% - 12px) 0,
+    14px 0,
+    calc(100% - 14px) 0,
     100% 50%,
-    calc(100% - 12px) 100%,
-    12px 100%,
+    calc(100% - 14px) 100%,
+    14px 100%,
     0 50%
   );
 }
 .tiv-shape-slant {
-  --radius: 0;
+  --radius: 0px;
+  --field: 40px;
+  --end: 15px;
+  --dot: 7px;
   --shape: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
 }
 .tiv-shape-diamond {
-  --radius: 0;
+  --radius: 0px;
+  --field: 36px;
   --shape: polygon(
-    14px 0,
-    calc(100% - 14px) 0,
-    100% 14px,
-    100% calc(100% - 14px),
-    calc(100% - 14px) 100%,
-    14px 100%,
-    0 calc(100% - 14px),
-    0 14px
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0 calc(100% - 12px),
+    0 12px
   );
+}
+.tiv-shape-bubble {
+  --radius: 14px;
+  --field: 36px;
+}
+/* Zipfel der Sprechblase, liegt unter dem Farbfeld */
+.tiv-shape-bubble::before {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 14px;
+  width: 14px;
+  height: 9px;
+  background: var(--cat);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.tiv-shape-bubble.is-selected::before {
+  background: var(--tiv-focus);
 }
 
 /* Anschlusspunkte: Quelle ist ein sichtbarer Punkt am rechten Rand (Form und Rahmen, nicht nur Farbe).
@@ -213,9 +263,9 @@
   background: var(--color-surface);
 }
 .tiv-handle--source {
-  width: 14px;
-  height: 14px;
-  right: 10px;
+  width: 13px;
+  height: 13px;
+  right: var(--dot);
   top: 50%;
   border-radius: 50%;
   cursor: crosshair;
@@ -263,6 +313,12 @@
 .is-no-handles
   .tiv-handle--source:not(:hover):not(:focus-visible):not(.clickconnecting) {
   opacity: 0;
+}
+/* Betroffen vom aufgeklappten Befund der Sicherheitsprüfung (M-18) */
+.react-flow__node.is-marked {
+  outline: 4px solid var(--tiv-warn-bd);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 /* Quelle per Tastatur gewählt */
 .react-flow__node.is-source {
@@ -471,7 +527,7 @@
 }
 
 /* Simulation (T-405): Hervorhebung über Strichstärke und Fläche, nicht nur Farbe */
-.react-flow__node.is-sim .tiv-node {
+.react-flow__node.is-sim .tiv-node__shape {
   background: var(--tiv-focus);
 }
 .react-flow__node.is-sim .tiv-node__body {
@@ -519,8 +575,13 @@
 }
 .is-reduced-motion .react-flow__node.is-sim .tiv-node::after {
   content: "Aktueller Schritt";
-  display: block;
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
   padding: 2px 4px;
+  border-radius: 6px;
+  background: var(--tiv-focus);
   font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
@@ -535,8 +596,13 @@
   }
   .react-flow__node.is-sim .tiv-node::after {
     content: "Aktueller Schritt";
-    display: block;
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
     padding: 2px 4px;
+    border-radius: 6px;
+    background: var(--tiv-focus);
     font-size: 0.75rem;
     font-weight: 700;
     text-align: center;
@@ -753,24 +819,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Anschluss-Punkte (T-501): gefüllt = belegt, hohl = frei; Zustand steht auch im Text */
-.tiv-ports-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 6px;
-  margin: 2px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.625rem;
-}
-.tiv-ports-row li {
-  display: inline-flex;
-  gap: 2px;
-}
-.tiv-ports-row .is-used {
-  font-weight: 700;
-}
-
 /* Zoomleiste (Mockup): Pille unten links auf der Fläche */
 .tiv-zoom__bar {
   display: flex;
@@ -834,7 +882,9 @@
   height: 32px;
   border-radius: 999px;
 }
-.tiv-security__btn {
+.tiv-security .tiv-security__btn {
+  /* Darunter können Geräte liegen */
+  background: var(--color-neutral-100);
   display: inline-flex;
   gap: 6px;
   align-items: center;

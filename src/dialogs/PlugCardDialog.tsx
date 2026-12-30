@@ -7,6 +7,7 @@ import { useCatalog, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { Select } from "../ui/Select";
+import { deviceName } from "../engine/names";
 import { useToast } from "../ui/Toast";
 
 /** Name des Dialogs in `useUi.dialog`; so öffnet ihn der Knopf am Terminal. */
@@ -95,8 +96,8 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
   // voll und die Engine meldet die Belegung.
   const { hsm, egkOnly, candidates, free } = missingKinds(node, device);
   const kinds = free.length ? free : candidates;
-  const deviceTypes = useCatalog((s) => s.catalog.deviceTypes);
-  const names = new Map(deviceTypes.map((d) => [d.id, d.name]));
+  const catalog = useCatalog((s) => s.catalog);
+  const { deviceTypes } = catalog;
   const [kind, setKind] = useState<CardKind>(kinds[0] ?? "egk");
   // Zieldatum: simDate + 3 Jahre, 29.02. wird zum 28.02.
   const [expires, setExpires] = useState(
@@ -109,7 +110,8 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
   const [pinBlocked, setPinBlocked] = useState(false);
   const [revoked, setRevoked] = useState(false);
   // K-10: das HSM-B gehört einer Software, die erste ist vorbelegt
-  const software = useTopology((s) => s.topology.nodes).filter(
+  const topology = useTopology((s) => s.topology);
+  const software = topology.nodes.filter(
     (n) => deviceTypes.find((d) => d.id === n.type)?.category === "primary",
   );
   // K-14: ohne Angabe schränkt die Karte nichts ein
@@ -170,7 +172,7 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
               <Icon size={18} aria-hidden="true" />
               <span>
                 <strong>{CARD_NAMES[k]}</strong>
-                <span>{names.get(k)}</span>
+                <span>{deviceTypes.find((d) => d.id === k)?.name}</span>
               </span>
             </label>
           );
@@ -195,7 +197,7 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
             value={owner}
             options={software.map((n) => ({
               value: n.id,
-              label: n.label ?? names.get(n.type) ?? n.id,
+              label: deviceName(topology, catalog, n.id),
             }))}
             onChange={setOwner}
           />

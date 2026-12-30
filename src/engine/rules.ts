@@ -1,4 +1,5 @@
 import type { Catalog, Edge, Selector, Topology } from "../schema";
+import { deviceName } from "./names";
 import { systemOf } from "./paths";
 
 // Regel-Engine nach Regelwerk 4.0. Reine Funktionen, ungerichtet (D15), der
@@ -303,13 +304,14 @@ export function validateConnection(
     return { ok: false, reason: MESSAGES.noPort };
   const free = ports.find((c) => c.freeA && c.freeB);
   if (!free) {
-    const name = (n: typeof na) =>
-      n.label ?? deviceOf(n.type, catalog)?.name ?? n.type;
     // Schuld hat die Seite, auf der kein Anschluss eines zulässigen Paares frei ist
     const culprit = ports.some((c) => c.freeA) ? nb : na;
     return {
       ok: false,
-      reason: (g3?.message ?? "").replace("‹Gerät›", name(culprit)),
+      reason: (g3?.message ?? "").replace(
+        "‹Gerät›",
+        deviceName(topology, catalog, culprit.id),
+      ),
       ...(g3 && { ruleId: g3.id }),
     };
   }

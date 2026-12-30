@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TerminalDialog } from "../dialogs/TerminalDialog";
 import type { ActionState } from "../engine/actions";
 import { useCatalog, useTopology, useUi } from "../store";
+import { deviceName } from "../engine/names";
 import { useToast } from "../ui/Toast";
 
 /** Startet eine Aktion und fragt vorher nach dem Terminal, wenn mehrere passen (Regelwerk 6.0). */
@@ -14,14 +15,7 @@ export function useStartAction() {
     action: ActionState;
   }>();
 
-  const nameOf = (id: string) => {
-    const n = nodes.find((x) => x.id === id);
-    return n
-      ? (n.label ??
-          catalog.deviceTypes.find((d) => d.id === n.type)?.name ??
-          n.type)
-      : id;
-  };
+  const nameOf = (id: string) => deviceName({ nodes }, catalog, id);
 
   const run = (
     nodeId: string,

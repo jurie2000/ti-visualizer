@@ -56,6 +56,15 @@ describe("Aktionen im Lexikon (#502)", () => {
     expect(wires[0]).toHaveTextContent("KIM-Clientmodul – PVS");
   });
 
+  it("[M-21] „Alle Aktionen“ zeigt Gruppen je Kategorie", async () => {
+    await open("#/lexikon/aktion");
+    expect(
+      within(region("Aktionen"))
+        .getAllByRole("heading", { level: 4 })
+        .map((h) => h.textContent),
+    ).toEqual([...new Set(catalog.actions.map((a) => a.category))]);
+  });
+
   it("Suche und Kategorien filtern die Aktionen", async () => {
     const user = userEvent.setup();
     await open("#/lexikon/aktion");

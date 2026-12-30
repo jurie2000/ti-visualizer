@@ -60,6 +60,21 @@ describe("Lexikon-Seite (#188)", () => {
     expect(location.hash).toBe("#/lexikon/pvs");
   });
 
+  it("[M-21] „Alle Komponenten“ zeigt einklappbare Gruppen je Kategorie", async () => {
+    await open();
+    const list = screen.getByRole("region", { name: "Begriffe" });
+    const titles = within(list)
+      .getAllByRole("heading", { level: 4 })
+      .map((h) => h.textContent);
+    expect(titles).toEqual(
+      [...catalog.categories]
+        .sort((a, b) => a.order - b.order)
+        .filter((c) => catalog.deviceTypes.some((t) => t.category === c.id))
+        .map((c) => c.name),
+    );
+    expect(list.querySelectorAll("details[open]")).toHaveLength(titles.length);
+  });
+
   it("Suche und Kategorien filtern die Liste samt Zähler", async () => {
     const user = userEvent.setup();
     await open();

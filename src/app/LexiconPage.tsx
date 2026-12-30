@@ -4,6 +4,8 @@ import { useCatalog } from "../store";
 import { LexiconActions } from "./LexiconActions";
 import { ACTION_HASH, LEXICON_HASH } from "./lexiconHash";
 import "./lexicon.css";
+import { LexiconGroup } from "./LexiconGroup";
+import { revealDetail } from "./revealDetail";
 
 const DEFAULT_ENTRY = "kon";
 const GLOSSARY = "glossar";
@@ -84,6 +86,25 @@ export function LexiconPage({ entry }: { entry?: string }) {
         {label}
       </span>
       <span className="tiv-lex__count">{count}</span>
+    </button>
+  );
+
+  const tile = (e: (typeof entries)[number]) => (
+    <button
+      key={e.id}
+      type="button"
+      className="tiv-lex__item"
+      aria-current={e.id === sel?.id || undefined}
+      onClick={(event) => {
+        pick(e.id);
+        revealDetail(event.currentTarget);
+      }}
+    >
+      <span className="tiv-lex__itemhead">
+        <span className="tiv-lex__abbr">{e.type.abbr}</span>
+        <strong>{e.type.name}</strong>
+      </span>
+      <span className="tiv-lex__short">{e.short}</span>
     </button>
   );
 
@@ -221,23 +242,25 @@ export function LexiconPage({ entry }: { entry?: string }) {
                     </h3>
                     <span>{list.length} Begriffe</span>
                   </div>
-                  {list.map((e) => (
-                    <button
-                      key={e.id}
-                      type="button"
-                      className="tiv-lex__item"
-                      aria-current={e.id === sel?.id || undefined}
-                      onClick={() => {
-                        pick(e.id);
-                      }}
-                    >
-                      <span className="tiv-lex__itemhead">
-                        <span className="tiv-lex__abbr">{e.type.abbr}</span>
-                        <strong>{e.type.name}</strong>
-                      </span>
-                      <span>{e.short}</span>
-                    </button>
-                  ))}
+                  {cat === "all" ? (
+                    categories.map((c) => {
+                      const own = list.filter((e) => e.type.category === c.id);
+                      return (
+                        own.length > 0 && (
+                          <LexiconGroup
+                            key={c.id}
+                            title={c.name}
+                            color={DOT[c.id] ?? c.color}
+                            count={own.length}
+                          >
+                            {own.map(tile)}
+                          </LexiconGroup>
+                        )
+                      );
+                    })
+                  ) : (
+                    <div className="tiv-lex__grid">{list.map(tile)}</div>
+                  )}
                   {list.length === 0 && (
                     <div className="tiv-lex__empty">
                       Kein Begriff passt zu „{q}“.
@@ -246,7 +269,7 @@ export function LexiconPage({ entry }: { entry?: string }) {
                 </section>
 
                 {sel && (
-                  <article className="tiv-lex__detail">
+                  <article key={sel.id} className="tiv-lex__detail">
                     <div className="tiv-lex__title">
                       <span className="tiv-lex__navlabel">
                         <Dot

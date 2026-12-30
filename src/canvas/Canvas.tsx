@@ -1,6 +1,5 @@
 import {
   Background,
-  MiniMap,
   ReactFlow,
   SelectionMode,
   useReactFlow,
@@ -39,6 +38,7 @@ import { ExclusionDialog } from "../dialogs/ExclusionDialog";
 import { PortPicker } from "../dialogs/PortPicker";
 import { ConnectionEdge } from "./ConnectionEdge";
 import { DeviceNode } from "./DeviceNode";
+import { Overview } from "./Overview";
 import { UndoTools } from "./UndoTools";
 import { ZoneTools } from "./ZoneTools";
 import { ZoneNode } from "./ZoneNode";
@@ -51,7 +51,7 @@ import { SimPacket } from "./SimPacket";
 import { SimPlayer } from "./SimPlayer";
 import type { BoundStep } from "../engine/simulation";
 import { containedNodes, containedZones, placeOf } from "../engine/zones";
-import { DRAG_TYPE, NODE_SIZE, categoryColor } from "./deviceStyle";
+import { DRAG_TYPE, NODE_SIZE } from "./deviceStyle";
 import {
   toFlow,
   type DeviceFlowNode,
@@ -546,17 +546,7 @@ export function Canvas() {
         <SecurityBadge />
         <GuideCard />
         <ScenarioCard />
-        {view.minimap && !space && (
-          <MiniMap
-            pannable
-            zoomable
-            nodeColor={(n) => {
-              if (n.type === "zone") return "transparent";
-              const device = (n as DeviceFlowNode).data.device;
-              return categoryColor(device.category);
-            }}
-          />
-        )}
+        {view.minimap && !space && <Overview />}
       </ReactFlow>
       <SimPlayer />
       {menu.element}

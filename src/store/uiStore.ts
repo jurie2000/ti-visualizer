@@ -59,7 +59,7 @@ export const DEFAULT_VIEW: ViewSettings = {
   labels: "all",
 };
 
-/** Bis zu dieser Fensterbreite öffnet die Begleitkarte eingeklappt: sie würde die Fläche zudecken (#363). */
+/** Bis zu dieser Fensterbreite deckt die offene Karte die Fläche zu, sie weicht ihr dann nicht aus (#363). */
 export const GUIDE_MIN_WIDTH = 900;
 
 /** Flüchtiger Oberflächenzustand: nicht gespeichert, nicht Teil des Verlaufs. */
@@ -160,8 +160,7 @@ export const useUi = create<{
     set({ tutorial, played: [], guide: undefined });
   },
   setGuide: (preset) => {
-    const view = window.innerWidth > GUIDE_MIN_WIDTH ? "open" : "mini";
-    set({ guide: { preset, view, done: [] }, played: [] });
+    set({ guide: { preset, view: "mini", done: [] }, played: [] });
   },
   setGuideView: (view) => {
     set((s) => (s.guide ? { guide: { ...s.guide, view } } : {}));

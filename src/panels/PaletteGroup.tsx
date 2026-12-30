@@ -1,13 +1,11 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 interface Props {
   title: string;
   count: number;
-  /** Farbe der Kategorie; zusätzlich steht der Name da, Farbe allein trägt nichts. */
-  color?: string | undefined;
   open: boolean;
-  /** Ohne ist die Gruppe das ganze Menü und lässt sich nicht einklappen. */
+  /** Ohne ist die Gruppe das ganze Menü, dessen Titel sie schon nennt. */
   onToggle?: (() => void) | undefined;
   children: ReactNode;
 }
@@ -16,26 +14,16 @@ interface Props {
 export function PaletteGroup({
   title,
   count,
-  color,
   open,
   onToggle,
   children,
 }: Props) {
   const id = useId();
   const Chevron = open ? ChevronDown : ChevronRight;
-  const head = (
-    <>
-      <span className="tiv-palette__title">{title}</span>
-      <span className="tiv-palette__count">{count}</span>
-    </>
-  );
   return (
-    <section
-      className="tiv-palette__group"
-      style={color ? ({ "--cat": color } as CSSProperties) : undefined}
-    >
-      <h3>
-        {onToggle ? (
+    <section className="tiv-palette__group" aria-label={title}>
+      {onToggle && (
+        <h3>
           <button
             type="button"
             className="tiv-palette__head"
@@ -43,14 +31,13 @@ export function PaletteGroup({
             aria-controls={id}
             onClick={onToggle}
           >
+            {title}
+            <span className="tiv-palette__count">{count}</span>
             <Chevron size={14} aria-hidden="true" />
-            {head}
           </button>
-        ) : (
-          <span className="tiv-palette__head">{head}</span>
-        )}
-      </h3>
-      <ul id={id} hidden={!open} className="tiv-palette__list">
+        </h3>
+      )}
+      <ul id={id} hidden={!open} className="tiv-palette__list tiv-group">
         {children}
       </ul>
     </section>

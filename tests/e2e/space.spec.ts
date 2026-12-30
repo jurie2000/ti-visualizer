@@ -4,6 +4,7 @@ import { öffneDetails, öffneMenü } from "./leisten";
 
 /** Häuser starten geschlossen, ein Klick auf die Fassade öffnet das Klinikum (R-15). */
 async function öffneHaus(page: Page) {
+  await page.getByRole("button", { name: /^Begleitkarte ·/ }).click();
   await page.getByRole("button", { name: "Begleitkarte schließen" }).click();
   const scene = page.getByRole("img", { name: /^3D-Ansicht/ });
   const pc = page
@@ -108,6 +109,7 @@ test.describe("space", { tag: "@space" }, () => {
   }) => {
     await page.goto("#/presets");
     await page.getByRole("button", { name: /^Klinikum St. Anna/ }).click();
+    await page.getByRole("button", { name: /^Begleitkarte ·/ }).click();
     await page.getByRole("button", { name: "Begleitkarte schließen" }).click();
     await page.getByRole("button", { name: "3D-Ansicht" }).click();
     await öffneMenü(page, "left", "Alle");
@@ -171,6 +173,7 @@ test.describe("space", { tag: "@space" }, () => {
   }) => {
     await page.goto("#/presets");
     await page.getByRole("button", { name: /^MVZ Stadtmitte/ }).click();
+    await page.getByRole("button", { name: /^Begleitkarte ·/ }).click();
     await page.getByRole("button", { name: "Begleitkarte schließen" }).click();
     await page
       .getByTestId("rf__wrapper")

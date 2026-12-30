@@ -30,6 +30,7 @@ beforeEach(() => {
   useSettings.setState({ mode: "simple" });
   useOpen.setState({ guard: undefined });
   open("praxis");
+  useUi.getState().setGuideView("open");
 });
 
 describe("Begleitkarte (#363)", () => {
@@ -54,9 +55,13 @@ describe("Begleitkarte (#363)", () => {
     act(() => {
       open("praxis");
     });
-    expect(karte()).toBeVisible();
-    act(startTutorial);
+    // Eingeklappt neben dem Logo (M-15)
+    const mini = () =>
+      screen.queryByRole("button", { name: /^Begleitkarte ·/ });
     expect(karte()).toBeNull();
+    expect(mini()).toBeVisible();
+    act(startTutorial);
+    expect(mini()).toBeNull();
   });
 
   it("hakt eine Sperre ab und behält den Haken, wenn die Karte wieder steckt", () => {

@@ -45,6 +45,7 @@ export function SaveControls() {
     <div className="tiv-save">
       <Button
         className={unsaved ? "tiv-save__btn is-open" : "tiv-save__btn is-saved"}
+        title={unsaved ? "Speichern (nicht gespeichert)" : "Speichern"}
         onClick={openSave}
       >
         <span className="tiv-save__icon" aria-hidden="true">
@@ -55,7 +56,7 @@ export function SaveControls() {
             <Check size={9} strokeWidth={3.5} />
           )}
         </span>
-        Speichern{" "}
+        <span className="tiv-save__text">Speichern</span>{" "}
         <span className="tiv-sr-only">
           {unsaved ? "(nicht gespeichert)" : "(gespeichert)"}
         </span>

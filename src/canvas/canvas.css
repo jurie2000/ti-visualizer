@@ -786,6 +786,30 @@
 .tiv-zoom__bar .tiv-btn {
   border-color: transparent;
 }
+.tiv-zoom__bar .tiv-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.tiv-undo {
+  display: flex;
+  gap: 4px;
+}
+/* Trennt den Verlauf von den Knöpfen der Ansicht dahinter */
+.tiv-undo:not(:last-child) {
+  padding-right: 6px;
+  border-right: 1px solid var(--color-divider);
+}
+/* Übersichtskarte nur beim Verschieben und Zoomen (M-3) */
+.react-flow__minimap {
+  transition:
+    opacity 0.25s ease,
+    visibility 0s;
+}
+.react-flow__minimap:not(.is-moving, :hover) {
+  visibility: hidden;
+  opacity: 0;
+  transition-delay: 0s, 0.25s;
+}
 .tiv-zoom__bar .tiv-btn--ghost:hover:enabled {
   background: var(--color-neutral-200);
 }

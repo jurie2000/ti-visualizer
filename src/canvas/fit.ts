@@ -14,6 +14,7 @@ import {
   useSim,
   useUi,
 } from "../store";
+import { isNarrow } from "../app/narrow";
 import type { BoundStep } from "../engine/simulation";
 import { placeOf } from "../engine/zones";
 import type { Topology, Zone } from "../schema";
@@ -28,15 +29,38 @@ import {
 /** Rand beim Einpassen wie vor React Flow 13 (dort `0.1`), Zahlen gelten jetzt als Pixel (#257). */
 const FIT_PADDING = "4.5454%";
 
-/** Rand beim Einpassen; die offene Begleitkarte bleibt links frei, sonst liegt sie auf den Geräten ihrer Aufgaben (#363). */
-export const fitPadding = (): NonNullable<FitViewOptions["padding"]> =>
-  cardOpen() && window.innerWidth > GUIDE_MIN_WIDTH
-    ? {
-        x: FIT_PADDING,
-        y: FIT_PADDING,
-        left: "384px",
-      }
-    : FIT_PADDING;
+/** Breite einer Insel samt Abstand (M-15), etwas mehr als `--tiv-inset`. */
+const ISLAND = 120;
+/** Höhe von Kopfzeile und Leiste unten samt Abstand. */
+const BAR = 72;
+/** Breite der offenen Begleit- oder Szenariokarte samt Abstand. */
+const CARD = 368;
+
+/** Freie Ränder der Fläche: Leisten oben und unten, links und rechts die Inseln, dazu links die Karte. */
+export const margins = () => {
+  const side = isNarrow() ? 24 : ISLAND;
+  const card = cardOpen() && window.innerWidth > GUIDE_MIN_WIDTH ? CARD : 0;
+  return { top: BAR, right: side, bottom: BAR, left: side + card };
+};
+
+type Px = `${number}px`;
+
+/** Rand beim Einpassen; Inseln und die offene Begleitkarte bleiben frei, sonst liegen sie auf den Geräten (#363, M-15). */
+export const fitPadding = (): NonNullable<FitViewOptions["padding"]> => {
+  const { top, right, bottom, left } = margins();
+  if (isNarrow())
+    return left > right
+      ? { x: FIT_PADDING, y: FIT_PADDING, left: `${String(left)}px` as Px }
+      : FIT_PADDING;
+  // Neben den Stockwerken stehen ihre Namen, darüber ihre Auswahl (B-7, B-8)
+  const floors = shownTopology().zones.some((z) => z.kind === "stockwerk");
+  return {
+    top: `${String(top + (floors ? 52 : 0))}px` as Px,
+    right: `${String(right)}px` as Px,
+    bottom: `${String(bottom)}px` as Px,
+    left: `${String(left + (floors ? 56 : 0))}px` as Px,
+  };
+};
 
 /**
  * Geräte des Schritts außerhalb der Gebäude, die auf seinem Weg direkt an die gezeigte

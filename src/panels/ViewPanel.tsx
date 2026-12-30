@@ -48,19 +48,22 @@ function Segmented<K extends "space" | "route" | "labels">({
 }) {
   const value = useUi((s) => s.view[field]);
   return (
-    <div role="group" aria-label={name} className="tiv-segmented">
-      {options.map(([id, label]) => (
-        <button
-          key={label}
-          type="button"
-          aria-pressed={value === id}
-          onClick={() => {
-            useUi.getState().setView({ [field]: id });
-          }}
-        >
-          {label}
-        </button>
-      ))}
+    <div className="tiv-row">
+      <span aria-hidden="true">{name}</span>
+      <div role="group" aria-label={name} className="tiv-segmented">
+        {options.map(([id, label]) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={value === id}
+            onClick={() => {
+              useUi.getState().setView({ [field]: id });
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -102,33 +105,35 @@ function Arrange() {
       <h4>
         Anordnen <small>ändert den Plan</small>
       </h4>
-      {button(
-        Layers,
-        "Stockwerke bündig",
-        "Gleiche Kante und Breite je Haus",
-        "Es gibt keine Stockwerke mit verschiedenen Kanten.",
-        alignFloors,
-      )}
-      {button(
-        Spline,
-        "Leitungen begradigen",
-        "Nur Linien mit eigenen Gelenkpunkten",
-        "Keine Linie mit eigenen Gelenkpunkten läuft schräg.",
-        (t) => {
-          const sizes = measuredSizes(getNodes());
-          return straightenEdges(
-            t,
-            (n) => sizes.get(n.id) ?? tileSize(n, catalog, NODE_SIZE),
-          );
-        },
-      )}
-      {button(
-        Building2,
-        "Gebäude in Reihe",
-        "Erdgeschosse auf einer Linie, gleicher Abstand",
-        "Es gibt keine Gebäude, die versetzt stehen.",
-        (t) => rowOfBuildings(t, NODE_SIZE, ACCESS_SIZE),
-      )}
+      <div className="tiv-group">
+        {button(
+          Layers,
+          "Stockwerke bündig",
+          "Gleiche Kante und Breite je Haus",
+          "Es gibt keine Stockwerke mit verschiedenen Kanten.",
+          alignFloors,
+        )}
+        {button(
+          Spline,
+          "Leitungen begradigen",
+          "Nur Linien mit eigenen Gelenkpunkten",
+          "Keine Linie mit eigenen Gelenkpunkten läuft schräg.",
+          (t) => {
+            const sizes = measuredSizes(getNodes());
+            return straightenEdges(
+              t,
+              (n) => sizes.get(n.id) ?? tileSize(n, catalog, NODE_SIZE),
+            );
+          },
+        )}
+        {button(
+          Building2,
+          "Gebäude in Reihe",
+          "Erdgeschosse auf einer Linie, gleicher Abstand",
+          "Es gibt keine Gebäude, die versetzt stehen.",
+          (t) => rowOfBuildings(t, NODE_SIZE, ACCESS_SIZE),
+        )}
+      </div>
     </section>
   );
 }
@@ -143,41 +148,46 @@ export function ViewPanel() {
     view.space ? ["scenery", "Kulisse"] : ["minimap", "Minimap"],
   ];
   return (
-    <div className="tiv-view">
-      <h3>Ansicht</h3>
-      {advanced && (
-        <Segmented name="Darstellung" field="space" options={DIMENSIONS} />
-      )}
-      <section aria-label="Einblenden">
-        <h4>Einblenden</h4>
-        <div className="tiv-switches">
-          {toggles.map(([key, label]) => (
-            <button
-              data-switch={key}
-              key={key}
-              type="button"
-              className="tiv-switch"
-              aria-pressed={view[key]}
-              onClick={() => {
-                useUi.getState().setView({ [key]: !view[key] });
-              }}
-            >
-              <span>{label}</span>
-              <span className="tiv-switch__track" aria-hidden="true">
-                <span className="tiv-switch__knob" />
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-      <section aria-label="Linien">
-        <h4>Linien</h4>
-        <p>Führung</p>
-        <Segmented name="Führung" field="route" options={ROUTES} />
-        <p>Beschriftung, „Wichtige“ ohne Ethernet und WLAN</p>
-        <Segmented name="Beschriftung" field="labels" options={LABELS} />
-      </section>
-      {advanced && !view.space && <Arrange />}
+    <div className="tiv-sheet">
+      <h3 className="tiv-card__title">Ansicht</h3>
+      <div className="tiv-card__body">
+        {advanced && (
+          <div className="tiv-group">
+            <Segmented name="Darstellung" field="space" options={DIMENSIONS} />
+          </div>
+        )}
+        <section aria-label="Einblenden">
+          <h4>Einblenden</h4>
+          <div className="tiv-group">
+            {toggles.map(([key, label]) => (
+              <button
+                data-switch={key}
+                key={key}
+                type="button"
+                className="tiv-switch"
+                aria-pressed={view[key]}
+                onClick={() => {
+                  useUi.getState().setView({ [key]: !view[key] });
+                }}
+              >
+                <span>{label}</span>
+                <span className="tiv-switch__track" aria-hidden="true">
+                  <span className="tiv-switch__knob" />
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+        <section aria-label="Linien">
+          <h4>Linien</h4>
+          <div className="tiv-group">
+            <Segmented name="Führung" field="route" options={ROUTES} />
+            <Segmented name="Beschriftung" field="labels" options={LABELS} />
+          </div>
+          <p>„Wichtige“ blendet Ethernet und WLAN aus.</p>
+        </section>
+        {advanced && !view.space && <Arrange />}
+      </div>
     </div>
   );
 }
@@ -186,11 +196,10 @@ export function ViewPanel() {
 export function LegendPanel() {
   const kinds = useCatalog((s) => s.catalog.protocols.connectionKinds);
   return (
-    <div className="tiv-view">
-      <h3>Legende</h3>
-      <section aria-label="Verbindungsarten">
-        <h4>Verbindungsarten</h4>
-        <ul className="tiv-legend">
+    <div className="tiv-sheet">
+      <h3 className="tiv-card__title">Legende</h3>
+      <section aria-label="Verbindungsarten" className="tiv-card__body">
+        <ul className="tiv-legend tiv-group">
           {kinds.map((k) => (
             <li key={k.id}>
               <svg width="52" height="12" aria-hidden="true">

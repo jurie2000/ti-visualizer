@@ -53,7 +53,7 @@ export function ActionTopics({
           <Icon size={14} aria-hidden="true" />
           {topic}
         </Heading>
-        <ul>
+        <ul className="tiv-group">
           {list.map((a) => (
             <li key={a.id}>{children(a)}</li>
           ))}

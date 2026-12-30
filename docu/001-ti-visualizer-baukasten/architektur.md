@@ -479,7 +479,7 @@ Ein geteiltes Projekt steckt vollständig in der Adresse: `#/ansehen/<Fassung>.<
 | `2n.` | dieselben Bytes als eine Dezimalzahl mit führender 1, nach je 250 Ziffern ein `-` | QR-Code, der Ziffern dichter speichert als Text |
 | `1.`, `1n.` | wie Fassung 2, ohne Wörterbuch und ohne `-` | wird nur noch geöffnet |
 
-Das Wörterbuch `persistence/dictionary2.txt` enthält Bausteine der Beispiele und ist Teil der Fassung 2. Es darf sich nicht ändern, sonst
+Das Wörterbuch `persistence/dictionary2.ts` enthält Bausteine der Beispiele und ist Teil der Fassung 2. Es darf sich nicht ändern, sonst
 öffnen sich geteilte Links nicht mehr. Ein anderes Wörterbuch braucht eine neue Fassung. Die Bindestriche sind nötig, weil die Kamera am
 iPhone Adressen mit langen Ziffernfolgen abschneidet.
 

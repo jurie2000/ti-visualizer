@@ -1,5 +1,5 @@
 import { deflateSync } from "fflate";
-import DICTIONARY from "./dictionary2.txt?raw";
+import { DICTIONARY } from "./dictionary2";
 import { MAX_FILE_BYTES } from "./parse";
 
 /** Fassung 2 mit Wörterbuch: base64url für Links. */
@@ -14,10 +14,6 @@ const MAX_DIGITS = 7089;
 /** Apples Link-Erkennung schneidet Adressen nach rund 300 Zeichen ohne Trennzeichen ab (#588). */
 const GROUP = 250;
 
-/**
- * Geräte, Verbindungen und Texte aus den Beispielen, höchstens 32 KB. Gehört fest
- * zu Fassung 2: Eine Änderung macht alle geteilten Links unlesbar.
- */
 const dictionary = new TextEncoder().encode(DICTIONARY);
 const joined = (...parts: Uint8Array[]) => {
   const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));

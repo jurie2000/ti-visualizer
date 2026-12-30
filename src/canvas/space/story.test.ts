@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { hasHelipad } from "../../engine/houses";
 import { spaceGap, spaceOf } from "../../engine/space";
 import { wayOf } from "../../engine/street";
 import { loadCatalog, type Chapter } from "../../schema";
@@ -20,6 +21,7 @@ const setup = (id: string, change: { zones?: [] } = {}) => {
     at: spaceOf(topology.zones, spaceGap(topology.zones)),
     street,
     wayOf: (h) => street && wayOf(h, flat, street),
+    pads: site.houses.filter((h) => hasHelipad(h, site.facilities.get(h.id))),
   });
   const walks = (chapters: Chapter[], at: number, card = false) =>
     walksOf(chapters, at, paths, () => card);
@@ -38,6 +40,7 @@ const at = (node: string, along = true): Chapter => ({
   along,
 });
 const rtw: Chapter = { id: "r", kind: "rettungswagen" };
+const heli: Chapter = { id: "hub", kind: "hubschrauber" };
 const zufuss: Chapter = { id: "z", kind: "zufuss" };
 const heim: Chapter = { id: "h", kind: "heimweg" };
 const end = (w: Walk | undefined) => w?.legs.at(-1)?.at(-1);
@@ -122,5 +125,42 @@ describe("[R-19] Wege der Figuren", () => {
     expect(flach.walks([zufuss, at("pc1")], 0)).toEqual([]);
     const [weg] = flach.walks([at("pc1"), at("pc2")], 1);
     expect(weg && poseOf(weg, 1)).toMatchObject(flach.stand("pc2"));
+  });
+});
+
+describe("[S-6] Hubschrauber (#568)", () => {
+  const { walks, stand } = setup("klinikum");
+
+  it("landet auf dem Dach, die Trage geht erst danach zum Aufzug, dann fliegt er ab", () => {
+    const [flug, trage] = walks([heli, at("na_pc")], 0);
+    expect([flug?.who, trage?.who]).toEqual(["heli", "trage"]);
+    const pad = start(flug);
+    if (!flug || !trage || !pad) throw new Error("Weg fehlt");
+    expect(pad.up).toBeGreaterThan(400);
+    expect(poseOf(flug, 0)?.up).toBeGreaterThan(pad.up + 800);
+    expect(poseOf(trage, 0.4)).toBeUndefined();
+    const parked = poseOf(flug, trage.from);
+    expect(parked?.x).toBeCloseTo(pad.x);
+    expect(parked?.y).toBeCloseTo(pad.y);
+    expect(parked).toMatchObject({ up: pad.up, power: 0 });
+    expect(poseOf(flug, trage.to)?.up).toBe(pad.up);
+    expect(poseOf(flug, 0.99)?.up).toBeGreaterThan(pad.up + 800);
+    // Bei reduzierter Bewegung ist er schon wieder weg
+    expect(poseOf(flug, 1)).toBeUndefined();
+    expect(poseOf(trage, 1)).toBeUndefined();
+  });
+
+  it("im nächsten Kapitel kommt der Patient mit dem Aufzug auf der Station an", () => {
+    const [weg, ...rest] = walks([heli, at("rad_pc"), at("na_pc")], 1);
+    expect(rest).toEqual([]);
+    expect(weg?.who).toBe("trage");
+    expect(weg?.legs).toHaveLength(1);
+    expect(start(weg)?.up).toBe(stand("rad_pc").up);
+    expect(end(weg)).toEqual(stand("rad_pc"));
+    expect(walks([heli, at("rad_pc"), at("na_pc")], 2)[0]?.who).toBe("bett");
+  });
+
+  it("ohne Klinik mit Landeplatz gibt es keinen Flug", () => {
+    expect(setup("mvz-cloud").walks([heli, at("pc1")], 0)).toEqual([]);
   });
 });

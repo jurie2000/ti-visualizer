@@ -20,6 +20,7 @@ import {
   LIMITS,
   type AnyCard,
   type Edge,
+  type Environment,
   type Access,
   type Facility,
   type Scenario,
@@ -125,6 +126,8 @@ interface TopologyState {
   setMeta: (
     meta: Partial<Pick<Topology, "name" | "description">>,
   ) => ActionResult;
+  /** Umgebung der 3D-Ansicht (R-18). */
+  setEnvironment: (environment: Environment) => void;
   undo: () => void;
   redo: () => void;
 }
@@ -651,6 +654,10 @@ export const useTopology = create<TopologyState>((set, get) => {
         );
       commit({ ...get().topology, ...meta });
       return { ok: true };
+    },
+
+    setEnvironment: (environment) => {
+      commit({ ...get().topology, environment });
     },
 
     undo: () => {

@@ -1,4 +1,4 @@
-import type { Facility, Point, Rect, Topology, Zone } from "../schema";
+import type { Catalog, Facility, Point, Rect, Topology, Zone } from "../schema";
 import { buildingOf, floorsWith, groundOf, holds } from "./zones";
 
 /** Ein Haus der 3D-Ansicht: ein Gebäude oder alle Stockwerke außerhalb eines Gebäudes (B-17). */
@@ -70,6 +70,37 @@ export function facilityOf(
     ? "klinik"
     : "praxis";
 }
+
+/** Art je Haus, `size` ist die Größe eines Geräts im Plan. */
+export function facilitiesOf(
+  houses: readonly House[],
+  { nodes }: Pick<Topology, "nodes">,
+  { deviceTypes }: Pick<Catalog, "deviceTypes">,
+  size: { width: number; height: number },
+): Map<string, Facility> {
+  const inside = new Map<House | undefined, boolean[]>();
+  for (const { type, position: p } of nodes) {
+    const home = houseAt(houses, {
+      x: p.x + size.width / 2,
+      y: p.y + size.height / 2,
+    });
+    const does = deviceTypes.find((d) => d.id === type)?.capabilities ?? [];
+    inside.set(home, [...(inside.get(home) ?? []), does.includes("workplace")]);
+  }
+  return new Map(houses.map((h) => [h.id, facilityOf(h, inside.get(h) ?? [])]));
+}
+
+/** Zahl der Ebenen, die man von außen sieht. */
+export const levelsAbove = ({ floors, ground }: House) =>
+  new Set(
+    floors.map((f) => f.level ?? 0).filter((l) => l >= (ground.level ?? 0)),
+  ).size;
+
+/** Auf dem Dach einer großen Klinik liegt ein Landeplatz (R-15, S-6). */
+export const hasHelipad = (house: House, facility: Facility | undefined) => {
+  const { w = 0, h = 0 } = house.floors[0]?.area ?? {};
+  return facility === "klinik" && levelsAbove(house) > 2 && w > 600 && h > 260;
+};
 
 /** Höhe eines Stockwerks am geschlossenen Haus, in Plankoordinaten: höher als die Innenwände, so lassen sich Stockwerke zählen. */
 export const STOREY = 170;

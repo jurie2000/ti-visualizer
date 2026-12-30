@@ -221,6 +221,7 @@ classDiagram
         name: string
         description: string
         simDate: date
+        environment?: Umgebung der 3D-Ansicht
     }
     class Node {
         id: string

@@ -3,6 +3,7 @@ import { plugCard } from "../engine/cards";
 import { validateConnection } from "../engine/rules";
 import {
   Edge,
+  Environment,
   LIMITS,
   Node,
   Scenario,
@@ -45,6 +46,7 @@ export interface Finding {
     | "karte"
     | "konfiguration"
     | "tokens"
+    | "umgebung"
     | "regel"
     | "katalogversion"
     | "einstellungen"
@@ -201,6 +203,7 @@ export function parseData(data: unknown, catalog: Catalog): ParseResult {
       "edges",
       "zones",
       "scenarios",
+      "environment",
     ],
     "topology",
   );
@@ -217,6 +220,17 @@ export function parseData(data: unknown, catalog: Catalog): ParseResult {
         code: "tokens",
         message:
           "Der Token-Zustand in der Datei ist ungültig und wurde nicht übernommen.",
+      });
+  }
+  if (raw.environment !== undefined) {
+    const environment = Environment.safeParse(raw.environment);
+    if (environment.success) topology.environment = environment.data;
+    else
+      add({
+        severity: "Warnung",
+        code: "umgebung",
+        message:
+          "Die Umgebung der 3D-Ansicht in der Datei ist unbekannt und wurde nicht übernommen.",
       });
   }
   if (header.data.catalogVersion !== catalog.meta.version) {

@@ -4,8 +4,11 @@ import { simLocked, useSim } from "./simStore";
 import { useUi } from "./uiStore";
 
 /** Dauer des Wegs vor einem Kapitel; in dieser Zeit steht auch sein Text da. */
-export const wayMs = ({ chapters, at }: ScenarioRun) =>
-  chapters[at]?.kind === "rettungswagen" ? 7500 : 5500;
+export const wayMs = ({ chapters, at }: ScenarioRun) => {
+  const kind = chapters[at]?.kind;
+  if (kind === "hubschrauber") return 15_000;
+  return kind === "rettungswagen" ? 7500 : 5500;
+};
 
 export interface ScenarioRun {
   chapters: readonly Chapter[];

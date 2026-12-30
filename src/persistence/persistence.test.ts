@@ -395,6 +395,17 @@ describe("Importbefunde", () => {
     expect(r.findings.map((f) => f.code)).toEqual(["tokens"]);
   });
 
+  it("[R-18] die Umgebung übersteht Speichern und Laden, eine unbekannte wird mit Warnung verworfen (#564)", () => {
+    const t = { ...base(), environment: "berge" as const };
+    expect(ok(JSON.parse(serialize(t, catalog)))).toMatchObject({
+      topology: t,
+      findings: [],
+    });
+    const r = ok(file({ ...base(), environment: "mond" }));
+    expect(r.topology).not.toHaveProperty("environment");
+    expect(r.findings.map((f) => f.code)).toEqual(["umgebung"]);
+  });
+
   it("[#203] unbekannte Felder im Token-Zustand werden gemeldet", () => {
     const r = ok(file({ ...base(), tokens: { zeta: "2026-11-01", x: 1 } }));
     expect(r.topology.tokens).toEqual({ zeta: "2026-11-01" });

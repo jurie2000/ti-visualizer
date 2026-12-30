@@ -193,7 +193,13 @@ export const Zone = Element.extend({
 export const Chapter = z
   .object({
     id: key,
-    kind: z.enum(["rettungswagen", "zufuss", "aktion", "heimweg"]),
+    kind: z.enum([
+      "rettungswagen",
+      "hubschrauber",
+      "zufuss",
+      "aktion",
+      "heimweg",
+    ]),
     text: text(LIMITS.description).optional(),
     node: key.optional(),
     action: key.optional(),
@@ -223,6 +229,9 @@ export const Tokens = z.object({
   kim: z.array(key).max(LIMITS.nodes).optional(),
 });
 
+/** Umgebung der 3D-Ansicht (R-18). */
+export const Environment = z.enum(["ohne", "land", "ort", "stadt", "berge"]);
+
 export const Topology = z
   .object({
     name: text(LIMITS.name),
@@ -233,6 +242,8 @@ export const Topology = z
     edges: z.array(Edge).max(LIMITS.edges),
     zones: z.array(Zone).max(LIMITS.zones),
     scenarios: z.array(Scenario).max(LIMITS.scenarios).optional(),
+    /** Ohne Angabe „Ort“. */
+    environment: Environment.optional(),
   })
   .superRefine((t, ctx) => {
     const issue = (path: (string | number)[], message: string) => {
@@ -288,6 +299,7 @@ export type Door = z.infer<typeof Door>;
 export type Access = z.infer<typeof Access>;
 export type Chapter = z.infer<typeof Chapter>;
 export type Scenario = z.infer<typeof Scenario>;
+export type Environment = z.infer<typeof Environment>;
 export type Facility = z.infer<typeof Facility>;
 export type Endpoint = z.infer<typeof Endpoint>;
 export type Card = z.infer<typeof Card>;

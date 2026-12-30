@@ -1,0 +1,120 @@
+/* Menü „Sicherheit prüfen“ (#563) */
+.tiv-sec [data-severity] {
+  --fg: var(--tiv-error-fg);
+  --bg: var(--tiv-error-bg);
+}
+.tiv-sec [data-severity="Warnung"] {
+  --fg: var(--tiv-warn-fg);
+  --bg: var(--tiv-warn-bg);
+}
+.tiv-sec [data-severity="Hinweis"] {
+  --fg: var(--color-text-muted);
+  --bg: var(--color-neutral-200);
+}
+.tiv-sec ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tiv-sec .tiv-sec__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px 12px;
+}
+.tiv-sec__counts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.tiv-sec__list {
+  --tiv-line: 53px;
+}
+.tiv-sec__row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 60px;
+  padding: 9px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tiv-sec__row > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.tiv-sec__row > svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+.tiv-sec__row[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.tiv-sec__row :is(strong, small) {
+  display: block;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.tiv-sec__row strong {
+  font-weight: 600;
+}
+.tiv-sec__row small {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+.tiv-sec__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.tiv-sec__more {
+  padding: 0 14px 14px 53px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.tiv-sec__more p {
+  margin: 0 0 6px;
+}
+.tiv-sec__more .tiv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+}
+.tiv-sec__none,
+.tiv-sec__imported li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+}
+.tiv-sec__imported svg {
+  flex: none;
+}
+.tiv-sec__none svg {
+  flex: none;
+  color: var(--tiv-ok-fg);
+}
+.tiv-sec__none p {
+  margin: 0;
+}
+.tiv-sec__none strong {
+  display: block;
+}

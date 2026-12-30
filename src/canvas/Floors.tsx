@@ -14,6 +14,7 @@ import {
 import { useToast } from "../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "./deviceStyle";
 import { useFit } from "./fit";
+import { shortName } from "../engine/names";
 import { KIND_NAME, type ConnectionFlowEdge } from "./toFlow";
 
 /** Zeigt ein Stockwerk oder Gebäude, `undefined` zeigt alle (B-7). */
@@ -193,14 +194,7 @@ export function FloorLinks({
   const here = new Set(
     containedNodes(floor, topology.nodes, NODE_SIZE).map((n) => n.id),
   );
-  const nameOf = (id: string) => {
-    const node = topology.nodes.find((n) => n.id === id);
-    return (
-      catalog.deviceTypes.find((d) => d.id === node?.type)?.abbr ??
-      node?.label ??
-      id
-    );
-  };
+  const nameOf = (id: string) => shortName(topology, catalog, id);
   const roomOf = (id: string) => {
     const room = topology.zones.find(
       (z) =>

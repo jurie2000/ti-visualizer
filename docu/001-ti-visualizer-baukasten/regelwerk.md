@@ -156,7 +156,20 @@ in einem Dienst des Anbieters zusammen und bietet die Schnittstellen der TI 1.0
 | `epaapp` | ePA-App der Versicherten | bestätigt | gemSpec_Aktensystem_ePAfueralle |
 
 Kategorien haben je eine farbenblind-sichere Farbe und eine eigene Form
-(Mockup). Neue Kategorien: Zentrale Dienste und Versicherte.
+(Mockup, Issue #561): Software Kapsel, Rechner Kasten, Kartenterminals Kasten
+mit Kartenkerbe, Lokales Netz Netzwerkbuchse, Netzwerk Torbogen, Fachdienste
+Sechseck, TI 2.0 Schräge, Zentrale Dienste Achteck, Versicherte Sprechblase.
+Smartcards stecken im Gerät und haben keine eigene Kachel. Die Kachel zeigt das
+Symbol auf einem Farbfeld, den Kurznamen, den Arbeitsplatz und die gesteckten
+Karten. Die Anschlüsse stehen unter „Auswahl“ und in „Anschlüsse wählen“.
+
+Mehrere Geräte desselben Typs ohne eigenen Namen tragen eine Nummer in der
+Reihenfolge, in der sie hinzukamen, etwa „Konnektor 1“ und „Konnektor 2“. Ein
+einzelnes bleibt ohne Nummer. Der Name ist überall gleich, interne IDs
+erscheinen nicht. (Issue #560)
+
+Auslegung (2026-12-30, Issue #560): Wird ein Gerät gelöscht, rücken die Nummern
+nach. Ein eigener Name zählt nicht mit.
 
 ### 1.9 Fähigkeiten
 
@@ -261,7 +274,9 @@ Abschnitt 5.
   RIS/LIS ↔ KIS). (Vereinfachung)
 - **A-3** Der Nutzer wählt das Anschlusspaar, vorbelegt ist das erste freie,
   verträgliche. Passt auf beiden Seiten nur ein freier Anschluss, entsteht die
-  Verbindung ohne Nachfrage. (Mockup, Issues #438 und #551)
+  Verbindung ohne Nachfrage. Das Fenster zeigt die Anschlüsse beider Geräte als
+  Buchsen. Eine belegte nennt ihre Gegenstelle und ist nicht wählbar.
+  (Mockup, Issues #438, #551 und #562)
 - **A-4** Läuft eine Verbindung über `wifi`, ist sie eine
   WLAN-Verbindung. (Mockup)
 - **A-5** Jede erlaubte Verbindung aus 4.2 und jede Kante der Presets
@@ -1499,7 +1514,7 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 | ID | Regel |
 |---|---|
 | M-1 | Ein Symbol öffnet per Klick genau sein eigenes Menü, ein zweiter Klick, Escape oder ein Klick auf die Fläche schließt es. Mauszeiger und Fokus öffnen nichts. Links zeigt „Alle“ jede Kategorie, ein anderes Symbol nur seine, in der 3D-Ansicht gilt das für die Themen der Aktionen (R-20). Die Suche geht immer über alle. Angeheftet bleibt ein Menü offen, ohne die Fläche zur Seite zu schieben. |
-| M-2 | Rechts stehen „Auswahl“, „Ansicht“ und „Legende“, darunter hinter einer Trennlinie „Sicherheit prüfen“, „Szenario“ und „Begleitkarte“, die ein eigenes Fenster öffnen. Ein Klick auf ein Gerät, eine Verbindung oder eine Zone öffnet „Auswahl“ (in der 3D-Ansicht gilt R-8). Endet die Auswahl, schließt nur dieses Menü. |
+| M-2 | Rechts stehen „Auswahl“, „Ansicht“, „Legende“ und „Sicherheit prüfen“ (M-18), darunter hinter einer Trennlinie „Szenario“ und „Begleitkarte“, die ein eigenes Fenster öffnen. Ein Klick auf ein Gerät, eine Verbindung oder eine Zone öffnet „Auswahl“ (in der 3D-Ansicht gilt R-8). Endet die Auswahl, schließt nur dieses Menü. |
 | M-3 | „Ansicht“ wechselt zwischen Plan und 3D (R-1), blendet unter „Einblenden“ ein und aus und stellt unter „Linien“ Führung und Beschriftung um. Die Minimap gibt es nur im Plan, eingeschaltet erscheint sie nur, solange jemand verschiebt oder zoomt. In 3D steht dort die Wahl der Umgebung (R-18). |
 | M-4 | „Anordnen“ im Menü „Ansicht“ hat drei Knöpfe (M-5 bis M-7), nur im Modus Erweitert und nur im Plan. Während der Simulation sind sie gesperrt. Jeder Klick ist ein Rückgängig-Schritt, ohne Wirkung erscheint nur ein Hinweis. |
 | M-5 | „Stockwerke bündig“ gibt den übereinander liegenden Stockwerken eines Hauses dieselbe linke Kante und Breite. Sie werden nur breiter, Räume und Geräte bleiben stehen. Was danach in der Fläche liegt, gehört zum Stockwerk (B-3). Liegen in einem Stapel zwei Stockwerke auf einer Ebene, bleibt er unverändert. |
@@ -1515,6 +1530,7 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 | M-15 | Über 1100 Pixel Breite füllen Plan und 3D-Ansicht das ganze Fenster. Kopfzeile, Leisten und die Symbole links und rechts schweben als Inseln darüber. Ein Menü öffnet als Karte neben seiner Insel, so hoch wie sein Inhalt, lange Listen rollen in der Karte. Kommt darunter noch Inhalt, laufen Karte und Symbolleiste unten aus, die Karte zeigt mit der Maus zusätzlich einen Scrollbalken. „Übersicht“ lässt Platz für Inseln und Leisten. Die Begleitkarte beginnt eingeklappt neben dem Logo. |
 | M-16 | Die Leisten oben rechts und unten links sehen gleich aus: eine Form, Knöpfe ohne eigenen Rahmen. Gewählte Felder tragen die Akzentfarbe. „Speichern“ zeigt nur das Symbol mit dem Stand, Name und Stand bleiben als Hinweis und für Vorlesehilfen. „Rückgängig“, „Wiederholen“ und „Mehrere auswählen“ (M-12) stehen über 1100 Pixel Breite unten links in der Leiste, darunter oben links. |
 | M-17 | Die Karten für Tutorial, Begleitkarte und Szenario weichen den Leisten aus: Neben der offenen linken Leiste stehen sie rechts, beim Abspielen enden sie über dem Ablauf. Auf dem Handy öffnet die Palette von unten über der Karte. |
+| M-18 | „Sicherheit prüfen“ öffnet als Menü, der Plan bleibt sichtbar und bedienbar. Oben steht die Anzahl der Fehler, Warnungen und Hinweise. Ein Befund klappt für Erklärung und Quelle auf, dann sind seine Geräte im Plan umrandet, bei einer Verbindung ihre beiden Enden. „Im Plan zeigen“ rückt sie ins Bild, in der 3D-Ansicht wählt es das erste Gerät. Unter 1100 Pixel Breite schließt das Menü dabei. Der Knopf mit der Anzahl der Befunde auf der Fläche öffnet dasselbe Menü. |
 
 Auslegung (2026-12-30, Issue #546): Eine angeheftete Karte zählt bei „Übersicht“ nicht als Rand,
 Geräte können unter ihr liegen. Sonst verkleinerte das Anheften den Plan.

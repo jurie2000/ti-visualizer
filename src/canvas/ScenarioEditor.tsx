@@ -15,7 +15,7 @@ import {
 import { Button } from "../ui/Button";
 import { useToast } from "../ui/Toast";
 import { NODE_SIZE } from "./deviceStyle";
-import { deviceName } from "./useScenarioRun";
+import { currentName } from "./useScenarioRun";
 
 const PATIENT = [
   ["rettungswagen", "Rettungswagen"],
@@ -48,7 +48,7 @@ export function ScenarioEditor({
         const at = chapterPlace(
           { id: "", kind: "aktion", node: n.id },
           topology,
-          deviceName,
+          currentName,
           NODE_SIZE,
         );
         return actions.length > 0 ? [{ id: n.id, at, actions }] : [];
@@ -119,7 +119,7 @@ export function ScenarioEditor({
           {chapters.map((c, i) => {
             const open = c.id === openId;
             const title = chapterTitle(c, catalog);
-            const at = chapterPlace(c, topology, deviceName, NODE_SIZE);
+            const at = chapterPlace(c, topology, currentName, NODE_SIZE);
             return (
               <li key={c.id}>
                 <div className="tiv-scenario__row">

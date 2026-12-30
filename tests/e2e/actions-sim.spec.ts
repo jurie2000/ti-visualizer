@@ -312,6 +312,8 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
     await menüAn(page, "kon1");
     await eintrag(page, "Ausfall simulieren").click();
     await expect(spieler(page)).toContainText(abgebrochen);
+    // Das Ziehen oben hat den Plan verschoben, der Knopf der Sicherheitsprüfung kann über dem Gerät liegen
+    await page.getByRole("button", { name: "Übersicht" }).click();
     await menüAn(page, "kon1");
     await expect(eintrag(page, "Wieder in Betrieb nehmen")).toBeVisible();
   });

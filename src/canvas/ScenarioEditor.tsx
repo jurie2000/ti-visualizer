@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { availableActions } from "../engine/actions";
-import { chapterPlace, chapterTitle } from "../engine/scenario";
+import { chapterPlace, chapterTitle, noLanding } from "../engine/scenario";
 import { Field } from "../panels/ZoneForm";
 import type { Chapter, Scenario } from "../schema";
 import {
@@ -19,6 +19,7 @@ import { deviceName } from "./useScenarioRun";
 
 const PATIENT = [
   ["rettungswagen", "Rettungswagen"],
+  ["hubschrauber", "Hubschrauber"],
   ["zufuss", "Zu Fuß"],
   ["heimweg", "Nach Hause"],
 ] as const;
@@ -52,6 +53,10 @@ export function ScenarioEditor({
         );
         return actions.length > 0 ? [{ id: n.id, at, actions }] : [];
       }),
+    [topology, catalog],
+  );
+  const grounded = useMemo(
+    () => noLanding(topology, catalog, NODE_SIZE),
     [topology, catalog],
   );
   // Auf der Fläche gewählt ist auch hier gewählt
@@ -206,6 +211,10 @@ export function ScenarioEditor({
           {PATIENT.map(([kind, label]) => (
             <Button
               key={kind}
+              disabled={kind === "hubschrauber" && !!grounded}
+              aria-describedby={
+                kind === "hubschrauber" && grounded ? "no-landing" : undefined
+              }
               onClick={() => {
                 add({ kind });
               }}
@@ -214,6 +223,11 @@ export function ScenarioEditor({
             </Button>
           ))}
         </div>
+        {grounded && (
+          <p id="no-landing" className="tiv-config__hint">
+            {grounded}
+          </p>
+        )}
         <div className="tiv-config__field">
           <label htmlFor="chapter-node">Arbeitsplatz</label>
           <select

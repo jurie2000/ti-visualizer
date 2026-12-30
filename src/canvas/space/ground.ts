@@ -26,6 +26,8 @@ export interface GroundModel {
   /** Mitte und Radius von allem, was gebaut ist. */
   middle: Point;
   radius: number;
+  /** Wiese und Straße kommen schon aus der Umgebung (R-18). */
+  bare: boolean;
 }
 
 /** Fasst Geräte eines Geländes zusammen, die nah beieinander stehen (R-17). */
@@ -80,6 +82,7 @@ export function buildGround({
   devices,
   middle,
   radius,
+  bare,
 }: GroundModel) {
   const group = new THREE.Group();
   const reach = Math.max(5000, radius * 2.4);
@@ -148,7 +151,14 @@ export function buildGround({
     return new THREE.ShapeGeometry(s, 6);
   };
 
-  lay(new THREE.RingGeometry(0, reach, 64, 24), color.meadow, middle, 0, true);
+  if (!bare)
+    lay(
+      new THREE.RingGeometry(0, reach, 64, 24),
+      color.meadow,
+      middle,
+      0,
+      true,
+    );
   for (const { house } of houses) {
     const { x, y, w, h } = house.ground.area;
     const extra = house.ground.access ? ACCESS_SIZE : 0;
@@ -232,8 +242,9 @@ export function buildGround({
   }
   const road = (wide: number) =>
     new THREE.PlaneGeometry(reach * 2, wide, 48, 1);
-  lay(road(134), color.kerb, spot, turn, true);
+  if (!bare) lay(road(134), color.kerb, spot, turn, true);
   for (const draw of lanes) draw();
+  if (bare) return group;
   lay(road(118), color.road, spot, turn, true);
   const dashes: THREE.BufferGeometry[] = [];
   for (let x = -reach * 0.6; x < reach * 0.6; x += 130)

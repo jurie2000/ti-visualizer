@@ -359,7 +359,8 @@
   left: var(--tiv-line, 14px);
   border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
 }
-.tiv-group + p {
+.tiv-group + p,
+.tiv-places + p {
   margin: 0;
   padding: 8px 14px 0;
   font-size: 0.75rem;
@@ -435,6 +436,44 @@
   .tiv-switch[aria-pressed="true"] .tiv-switch__track {
     background: Highlight;
   }
+}
+.tiv-places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.tiv-places button {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--tiv-group);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow: hidden;
+  cursor: pointer;
+}
+.tiv-places button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+}
+.tiv-places button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.tiv-places img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tiv-places span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
 }
 .tiv-segmented {
   display: flex;

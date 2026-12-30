@@ -1,16 +1,19 @@
-import { centreOf, houseAt, type House } from "../../engine/houses";
-import type { Spot } from "../../engine/space";
+import { centreOf, houseAt, STOREY, type House } from "../../engine/houses";
+import { rotate, type Spot } from "../../engine/space";
 import { SIDES, type Street, type Way } from "../../engine/street";
 import { corridorOf, DEFAULT_DOOR, DOOR, doorAt } from "../../engine/zones";
 import type { Chapter, Point, Topology, Zone } from "../../schema";
 import { NODE_SIZE } from "../deviceStyle";
+import { SLAB } from "./build";
+import { flightAt, UNLOAD } from "./flight";
 import { GROUND } from "./ground";
+import { DECK, PAD, roofOf } from "./shell";
 
 /** Punkt der Szene, `up` ist die Höhe. */
 export interface Step extends Point {
   up: number;
 }
-export type Who = "wagen" | "trage" | "bett" | "fuss" | "bote";
+export type Who = "wagen" | "heli" | "trage" | "bett" | "fuss" | "bote";
 
 /** Weg einer Figur innerhalb eines Kapitels, `from` und `to` als Anteil von 0 bis 1. */
 export interface Walk {
@@ -30,12 +33,18 @@ export interface Ground {
   at: (p: Point) => Spot;
   street: Street | undefined;
   wayOf: (house: House) => Way | undefined;
+  /** Häuser mit Landeplatz (S-6). */
+  pads: readonly House[];
 }
+
+/** Der Hubschrauber landet auf dem Haus des Ziels, hat es keinen Platz, auf dem ersten. */
+export const landingOf = (pads: readonly House[], home: string | undefined) =>
+  pads.find((h) => h.id === home) ?? pads[0];
 
 const flip = (legs: Step[][]) => legs.map((l) => l.toReversed()).toReversed();
 
 /** Wege zwischen Arbeitsplätzen und zur Straße (R-19). */
-export function pathsOf({ topology, houses, at, street, wayOf }: Ground) {
+export function pathsOf({ topology, houses, at, street, wayOf, pads }: Ground) {
   const raise = (p: Point): Step => {
     const { x, y, up } = at(p);
     return { x, y, up };
@@ -142,7 +151,47 @@ export function pathsOf({ topology, houses, at, street, wayOf }: Ground) {
         ? { x: foot.x + side, y: foot.y + along }
         : { x: foot.x + along, y: foot.y + side },
     );
-  return { raise, placeOf, between, enter, road };
+  const landing = (to: Place | undefined) => landingOf(pads, to?.house?.id);
+  /** Landeplatz und der Weg der Trage zum Aufzug auf dem Dach des geschlossenen Hauses. */
+  const roof = (to: Place | undefined) => {
+    const top = landing(to)?.floors[0];
+    if (!top) return undefined;
+    const { x, y, w, h } = top.area;
+    const middle = at({ x: x + w / 2, y: y + h / 2 });
+    const { pad, lift } = roofOf(top);
+    const spot = (p: Point, up: number): Step => {
+      const d = rotate(p, middle.turn);
+      return {
+        x: middle.x + d.x,
+        y: middle.y + d.y,
+        up: middle.up - SLAB + STOREY + up,
+      };
+    };
+    const front = lift.y + 65;
+    return {
+      pad: spot(pad, PAD),
+      walk: [
+        spot({ x: pad.x - 40, y: 0 }, PAD),
+        spot({ x: pad.x - 125, y: front / 2 }, PAD),
+        spot({ x: pad.x - 150, y: front }, DECK),
+        spot({ x: lift.x, y: front }, DECK),
+        spot({ x: lift.x, y: lift.y + 30 }, DECK),
+      ],
+    };
+  };
+  /** Vom Aufzug zum Platz, in ein anderes Haus durch das Erdgeschoss. */
+  const fromLift = (to: Place): Step[][] => {
+    const house = landing(to);
+    const floor = house === to.house ? to.floor : house?.ground;
+    const [stand, lift] = floor ? liftOf(floor) : [];
+    if (!floor || !stand || !lift) return [[raise(to.stand)]];
+    const [first = [], ...rest] = between(
+      { room: undefined, floor, house, stand, staff: stand },
+      to,
+    );
+    return [[raise(lift), ...first], ...rest];
+  };
+  return { raise, placeOf, between, enter, road, roof, fromLift };
 }
 
 /** Wo der Patient vor einem Kapitel ist und wie er unterwegs ist. */
@@ -153,14 +202,14 @@ function patientBefore(chapters: readonly Chapter[], at: number) {
     if (c.kind === "aktion") {
       if (c.along) here = c.node;
     } else {
-      who = c.kind === "rettungswagen" ? "bett" : "fuss";
+      who = c.kind === "zufuss" || c.kind === "heimweg" ? "fuss" : "bett";
       here = c.kind === "heimweg" ? undefined : goalOf(chapters, i);
     }
   });
   return { here, who };
 }
 /** Erster Arbeitsplatz, zu dem der Patient nach seiner Ankunft geht. */
-const goalOf = (chapters: readonly Chapter[], from: number) =>
+export const goalOf = (chapters: readonly Chapter[], from: number) =>
   chapters.slice(from).find((c) => c.kind === "aktion" && c.along)?.node;
 
 /**
@@ -185,6 +234,8 @@ export function walksOf(
   if (chapter.kind === "aktion") {
     const to = paths.placeOf(chapter.node ?? "");
     if (!to) return stay;
+    if (chapter.along && chapters[at - 1]?.kind === "hubschrauber")
+      return [{ who: "trage", from: 0, to: 1, legs: paths.fromLift(to) }];
     if (chapter.along)
       return from && here !== chapter.node
         ? [{ who, from: 0, to: 1, legs: paths.between(from, to) }]
@@ -206,6 +257,14 @@ export function walksOf(
   }
 
   const goal = paths.placeOf(goalOf(chapters, at) ?? "");
+  if (chapter.kind === "hubschrauber") {
+    const roof = paths.roof(goal);
+    if (!roof) return [];
+    return [
+      { who: "heli", from: 0, to: 1, legs: [[roof.pad]], leaves: true },
+      { who: "trage", ...UNLOAD, legs: [roof.walk], leaves: true },
+    ];
+  }
   const way = goal ? paths.enter(goal) : [];
   const foot = way[0]?.[0];
   if (!foot) return [];
@@ -241,22 +300,34 @@ const lengthOf = (leg: readonly Step[]) =>
     return q ? sum + Math.hypot(p.x - q.x, p.y - q.y, p.up - q.up) : sum;
   }, 0);
 
+export interface Pose extends Step {
+  turn: number;
+  size: number;
+  moving: boolean;
+  /** Nummer der Strecke. */
+  leg: number;
+  /** Neigung der Nase und Drehzahl des Rotors. */
+  pitch?: number;
+  power?: number;
+  /** Höhe über dem Landeplatz. */
+  above?: number;
+}
+
 /** Lage einer Figur zum Anteil `share` des Kapitels; `undefined`, wenn sie nicht zu sehen ist. */
-export function poseOf({ from, to, legs, leaves }: Walk, share: number) {
+export function poseOf(
+  { who, from, to, legs, leaves }: Walk,
+  share: number,
+): Pose | undefined {
   if (share < from || (leaves && share >= to)) return undefined;
+  const pad = legs[0]?.[0];
+  if (who === "heli" && pad) return flightAt(pad, share);
   const all = legs.map(lengthOf);
   const total =
     all.reduce((a, b) => a + b, 0) + JUMP * Math.max(legs.length - 1, 0);
   const part = to > from ? Math.min((share - from) / (to - from), 1) : 1;
   let left = total * part;
   let turn = 0;
-  let pose: Step & {
-    turn: number;
-    size: number;
-    moving: boolean;
-    /** Nummer der Strecke. */
-    leg: number;
-  } = {
+  let pose: Pose = {
     ...(legs[0]?.[0] ?? { x: 0, y: 0, up: 0 }),
     turn,
     size: 1,

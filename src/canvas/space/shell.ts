@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { STOREY, type House } from "../../engine/houses";
+import {
+  hasHelipad,
+  levelsAbove,
+  STOREY,
+  type House,
+} from "../../engine/houses";
 import { rotate, type Spot } from "../../engine/space";
 import { SIDES } from "../../engine/street";
 import type { Facility, Point, Zone } from "../../schema";
@@ -106,14 +111,23 @@ function gable(w: number, d: number, dark: boolean): THREE.Mesh[] {
   ];
 }
 
+/** Landeplatz und Aufzug auf dem Dach (S-6), ab der Mitte des obersten Stockwerks. */
+export const roofOf = ({ area: { w, h } }: Zone) => ({
+  pad: { x: w / 2 - 170, y: 0 },
+  lift: { x: w / 2 - 375, y: -Math.min(95, h / 2 - 50) },
+});
+/** Höhe des Landeplatzes und des Dachs über der Decke. */
+export const PAD = 39;
+export const DECK = 8;
+
 /** Flachdach mit Rand; Klinik mit Landeplatz und Solarmodulen, Rechenzentrum mit Kühlgeräten. */
 function flat(
-  w: number,
-  d: number,
+  floor: Zone,
   facility: Facility,
-  tall: boolean,
+  pad: boolean,
   dark: boolean,
 ): THREE.Mesh[] {
+  const { w, h: d } = floor.area;
   const stone = [
     box(w + 18, 26, 12, 0, 0, -d / 2 - 4),
     box(w + 18, 26, 12, 0, 0, d / 2 + 4),
@@ -135,8 +149,7 @@ function flat(
           );
       }
   else {
-    const pad = facility === "klinik" && tall && w > 600 && d > 260;
-    const free = pad ? w - 320 : w;
+    const free = pad ? w - 440 : w;
     for (let i = 0; i < Math.max(1, Math.floor(free / 420)); i++)
       stone.push(box(90, 44, 70, -w / 2 + 110 + i * 420, 8, -d * 0.2));
     for (let i = 0; i < Math.floor(free / 170); i++)
@@ -146,7 +159,8 @@ function flat(
           .translate(-w / 2 + 110 + i * 170, 22, d * 0.22),
       );
     if (pad) {
-      const x = w / 2 - 170;
+      const { pad: at, lift } = roofOf(floor);
+      const { x } = at;
       parts.push(
         new THREE.Mesh(
           new THREE.CylinderGeometry(125, 125, 10, 32).translate(x, 34, 0),
@@ -159,6 +173,14 @@ function flat(
             box(54, 2, 14, x, 40),
           ]),
           lambert(0xffffff),
+        ),
+        new THREE.Mesh(
+          box(96, 96, 80, lift.x, DECK, lift.y),
+          lambert(dark ? 0x5e6468 : 0xdfe3e2),
+        ),
+        new THREE.Mesh(
+          box(60, 74, 4, lift.x, DECK, lift.y + 40),
+          lambert(dark ? 0xffcf80 : 0x8fa9b3),
         ),
       );
     }
@@ -183,12 +205,6 @@ function flat(
     );
   return parts;
 }
-
-/** Ebenen, die man von außen sieht. */
-const levelsAbove = ({ floors, ground }: House) =>
-  new Set(
-    floors.map((f) => f.level ?? 0).filter((l) => l >= (ground.level ?? 0)),
-  ).size;
 
 export interface ShellModel {
   /** Häuser mit Hülle, ihre Art und die Nummer der Wand mit der Haustür. */
@@ -300,7 +316,7 @@ export function buildShell({
           ? [new THREE.Mesh(box(w, 4, h, 0, -4), paint[0])]
           : facility === "praxis" && !tall
             ? gable(w, h, dark)
-            : flat(w, h, facility, tall, dark);
+            : flat(floor, facility, hasHelipad(house, facility), dark);
         for (const part of roof) add(floor, part, undefined, STOREY);
       } else if (above)
         // Halten die Stockwerke auch dort zusammen, wo die Wand zur Kamera fehlt

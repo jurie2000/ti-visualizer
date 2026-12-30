@@ -30,11 +30,12 @@ import { NODE_SIZE } from "../deviceStyle";
 /** Letztes Bild: jsdom hat kein WebGL, der Ersatz merkt sich Szene und Kamera. */
 const shot = vi.hoisted(
   () =>
-    ({ shadows: 0, blank: true }) as {
+    ({ shadows: 0, blank: true, card: "NVIDIA" }) as {
       scene: THREE.Scene;
       camera: THREE.Camera;
       shadows: number;
       blank: boolean;
+      card: string;
     },
 );
 vi.mock("three", async (original) => ({
@@ -50,6 +51,12 @@ vi.mock("three", async (original) => ({
       this.domElement = canvas;
     }
     setPixelRatio() {}
+    getContext() {
+      return {
+        getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 0 }),
+        getParameter: () => shot.card,
+      };
+    }
     getPixelRatio() {
       return 1;
     }
@@ -83,6 +90,8 @@ beforeEach(() => {
     HTMLCanvasElement.prototype,
     "getBoundingClientRect",
   ).mockReturnValue(new DOMRect(0, 0, W, H));
+  // Das Gelände bleibt in jsdom ungemalt
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   HTMLCanvasElement.prototype.setPointerCapture = () => undefined;
   HTMLCanvasElement.prototype.releasePointerCapture = () => undefined;
   useSettings.setState({ mode: "advanced", reduceMotion: true });
@@ -479,7 +488,9 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
       shot.scene.traverse((o) => {
         if (
           o instanceof THREE.Mesh &&
-          o.geometry instanceof THREE.PlaneGeometry
+          o.geometry instanceof THREE.PlaneGeometry &&
+          // Das Gelände ist auch eine Fläche
+          !o.geometry.hasAttribute("color")
         )
           h = Math.max(h, o.geometry.parameters.height);
       });
@@ -845,7 +856,7 @@ describe("[R-15] Häuser öffnen und schließen", () => {
   });
 });
 
-it("[R-18] die Kulisse steht auch beim Planen und lässt sich abschalten", async () => {
+it("[R-18] die Umgebung steht auch beim Planen, „Ohne“ schaltet sie ab (#564)", async () => {
   await open();
   const plants = () => {
     let n = 0;
@@ -856,10 +867,54 @@ it("[R-18] die Kulisse steht auch beim Planen und lässt sich abschalten", async
   };
   expect(plants()).toBeGreaterThan(0);
   act(() => {
-    useUi.getState().setView({ scenery: false });
+    useTopology.getState().setEnvironment("ohne");
   });
   await frames();
   expect(plants()).toBe(0);
+});
+
+it("[R-23] Menschen und Autos bewegen sich, ohne neue Schatten, bei reduzierter Bewegung oder ohne Grafikkarte stehen sie (#567)", async () => {
+  /** Lage der ersten Exemplare jeder Form, Pflanzen bewegen sich nicht. */
+  const places = () => {
+    const list: number[] = [];
+    shot.scene.traverse((o) => {
+      if (o instanceof THREE.InstancedMesh && !o.frustumCulled)
+        list.push(...Array.from(o.instanceMatrix.array.slice(0, 16)));
+    });
+    return list;
+  };
+  const wait = () =>
+    act(async () => {
+      await new Promise((done) => setTimeout(done, 250));
+    });
+  await open();
+  const still = places();
+  expect(still.length).toBeGreaterThan(0);
+  await wait();
+  expect(places()).toEqual(still);
+  act(() => {
+    useSettings.setState({ reduceMotion: false });
+  });
+  // Erst danach ist die Umgebung ausgewachsen
+  await act(async () => {
+    await new Promise((done) => setTimeout(done, 900));
+  });
+  const { shadows } = shot;
+  const before = places();
+  await wait();
+  expect(places()).not.toEqual(before);
+  expect(shot.shadows).toBe(shadows);
+  act(() => {
+    useSettings.setState({ reduceMotion: true });
+  });
+  shot.card = "Google SwiftShader";
+  act(() => {
+    useSettings.setState({ reduceMotion: false });
+  });
+  const stopped = places();
+  await wait();
+  shot.card = "NVIDIA";
+  expect(places()).toEqual(stopped);
 });
 
 describe("[R-19] Figuren im Szenario", () => {
@@ -871,6 +926,8 @@ describe("[R-19] Figuren im Szenario", () => {
     shot.scene.traverse((o) => {
       if (
         o instanceof THREE.Mesh &&
+        // Menschen der Umgebung sind Exemplare einer Form (R-23)
+        !(o instanceof THREE.InstancedMesh) &&
         o.material instanceof THREE.MeshLambertMaterial &&
         o.material.color.getHex() === 0x4b3626
       )
@@ -897,6 +954,25 @@ describe("[R-19] Figuren im Szenario", () => {
     });
     await frames();
     expect(figures()).toBe(0);
+  });
+
+  it("[S-6] für den Hubschrauber bleibt das Haus zu, danach öffnet es sich (#568)", async () => {
+    await open(klinikum?.topology);
+    const story = [
+      { id: "h", kind: "hubschrauber" as const },
+      ...chapters.slice(1),
+    ];
+    const pc = () => screen.queryAllByRole("button", { name: /^PC: / });
+    act(() => {
+      useScenario.getState().start(story, 0);
+    });
+    await frames();
+    expect(pc()).toHaveLength(0);
+    act(() => {
+      useScenario.getState().next();
+    });
+    await frames();
+    expect(pc().length).toBeGreaterThan(0);
   });
 
   it("die Kamera folgt dem Weg, bis jemand selbst dreht", async () => {

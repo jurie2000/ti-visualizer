@@ -1,9 +1,11 @@
 import type { Catalog, Chapter, Topology } from "../schema";
 import { availableActions } from "./actions";
+import { facilitiesOf, hasHelipad, housesOf } from "./houses";
 import { holds } from "./zones";
 
 const KIND: Record<Exclude<Chapter["kind"], "aktion">, string> = {
   rettungswagen: "Ankunft mit dem Rettungswagen",
+  hubschrauber: "Ankunft mit dem Hubschrauber",
   zufuss: "Ankunft zu Fuß",
   heimweg: "Weg nach Hause",
 };
@@ -13,6 +15,19 @@ export const chapterTitle = (c: Chapter, catalog: Pick<Catalog, "actions">) =>
     ? (catalog.actions.find((a) => a.id === c.action)?.name ??
       "Unbekannte Aktion")
     : KIND[c.kind];
+
+/** Grund, warum kein Hubschrauber landen kann (S-6), sonst `undefined`. */
+export function noLanding(
+  t: Pick<Topology, "nodes" | "zones">,
+  catalog: Pick<Catalog, "deviceTypes" | "institutions">,
+  size: { width: number; height: number },
+): string | undefined {
+  const houses = housesOf(t.zones);
+  const facilities = facilitiesOf(houses, t, catalog, size);
+  return houses.some((h) => hasHelipad(h, facilities.get(h.id)))
+    ? undefined
+    : "Der Hubschrauber braucht eine große Klinik mit mindestens drei Stockwerken ab dem Erdgeschoss, auf ihrem Dach liegt der Landeplatz.";
+}
 
 /** Ort eines Kapitels: Raum und Gerät, leer ohne Gerät. */
 export function chapterPlace(

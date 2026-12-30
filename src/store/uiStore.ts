@@ -34,8 +34,6 @@ export interface ViewSettings {
   minimap: boolean;
   /** 3D-Ansicht (R-1): nur Darstellung, sperrt die Lagebearbeitung. */
   space: boolean;
-  /** Kulisse der 3D-Ansicht (R-18). */
-  scenery: boolean;
   /** Grundriss (B-7, B-18): ID des einzeln gezeigten Stockwerks oder Gebäudes, `undefined` zeigt alle. */
   floor: string | undefined;
   /** Abstand der Stockwerke in der 3D-Ansicht (R-2), in Flusskoordinaten; `undefined` nach ihrer Tiefe. */
@@ -52,7 +50,6 @@ export const DEFAULT_VIEW: ViewSettings = {
   handles: true,
   minimap: true,
   space: false,
-  scenery: true,
   floor: undefined,
   floorGap: undefined,
   route: "curve",

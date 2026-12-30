@@ -123,5 +123,42 @@ export function guessFacility(
     : { facility: "praxis", why: "Noch kein Hinweis, daher Praxis" };
 }
 
+/** Art je Haus, `size` ist die Größe eines Geräts im Plan. */
+export function facilitiesOf(
+  houses: readonly House[],
+  { nodes }: Pick<Topology, "nodes">,
+  catalog: Pick<Catalog, "deviceTypes" | "institutions">,
+  size: { width: number; height: number },
+): Map<string, Facility> {
+  const inside = new Map<House | undefined, Node[]>();
+  for (const node of nodes) {
+    const p = node.position;
+    const home = houseAt(houses, {
+      x: p.x + size.width / 2,
+      y: p.y + size.height / 2,
+    });
+    inside.set(home, [...(inside.get(home) ?? []), node]);
+  }
+  return new Map(
+    houses.map((h) => [
+      h.id,
+      h.zone?.facility ??
+        guessFacility(h, inside.get(h) ?? [], catalog).facility,
+    ]),
+  );
+}
+
+/** Zahl der Ebenen, die man von außen sieht. */
+export const levelsAbove = ({ floors, ground }: House) =>
+  new Set(
+    floors.map((f) => f.level ?? 0).filter((l) => l >= (ground.level ?? 0)),
+  ).size;
+
+/** Auf dem Dach einer großen Klinik liegt ein Landeplatz (R-15, S-6). */
+export const hasHelipad = (house: House, facility: Facility | undefined) => {
+  const { w = 0, h = 0 } = house.floors[0]?.area ?? {};
+  return facility === "klinik" && levelsAbove(house) > 2 && w > 600 && h > 260;
+};
+
 /** Höhe eines Stockwerks am geschlossenen Haus, in Plankoordinaten: höher als die Innenwände, so lassen sich Stockwerke zählen. */
 export const STOREY = 170;

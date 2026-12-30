@@ -1,13 +1,7 @@
-import {
-  centreOf,
-  guessFacility,
-  houseAt,
-  housesOf,
-  type House,
-} from "../../engine/houses";
+import { centreOf, facilitiesOf, houseAt, housesOf } from "../../engine/houses";
 import { spaceOf } from "../../engine/space";
 import { streetOf } from "../../engine/street";
-import type { Catalog, Facility, Node, Topology, Zone } from "../../schema";
+import type { Catalog, Topology, Zone } from "../../schema";
 import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
 import { serviceOf, type Service } from "./devices";
 import type { Outdoor } from "./ground";
@@ -16,7 +10,6 @@ import type { Outdoor } from "./ground";
 export function siteOf(topology: Topology, catalog: Catalog) {
   const houses = housesOf(topology.zones);
   const typeOf = (id: string) => catalog.deviceTypes.find((d) => d.id === id);
-  const inside = new Map<House, Node[]>();
   const services = new Map<string, Service>();
   const devices: Outdoor[] = [];
   /** Haus je Gerät, Raum und Stockwerk. */
@@ -34,7 +27,6 @@ export function siteOf(topology: Topology, catalog: Catalog) {
     const { category = "" } = typeOf(type) ?? {};
     if (home) {
       homes.set(id, home.id);
-      inside.set(home, [...(inside.get(home) ?? []), node]);
       continue;
     }
     const service = serviceOf(type, category);
@@ -52,13 +44,7 @@ export function siteOf(topology: Topology, catalog: Catalog) {
   }
   return {
     houses,
-    facilities: new Map<string, Facility>(
-      houses.map((h) => [
-        h.id,
-        h.zone?.facility ??
-          guessFacility(h, inside.get(h) ?? [], catalog).facility,
-      ]),
-    ),
+    facilities: facilitiesOf(houses, topology, catalog, NODE_SIZE),
     homes,
     services,
     devices,

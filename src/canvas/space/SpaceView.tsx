@@ -169,6 +169,18 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
   return stage;
 }
 
+/** Rechnet der Prozessor die Bilder, fehlt die Leistung für ständige Bewegung (R-23). */
+const withoutGraphicsCard = (gl: THREE.WebGLRenderer) => {
+  const context = gl.getContext();
+  const info = context.getExtension("WEBGL_debug_renderer_info");
+  return (
+    !!info &&
+    /swiftshader|llvmpipe|basic render/i.test(
+      String(context.getParameter(info.UNMASKED_RENDERER_WEBGL)),
+    )
+  );
+};
+
 /** Richtet die Sonne auf die Szene aus und zeichnet die Schatten neu. */
 function shade({ gl, sun }: Stage, { center, radius }: THREE.Sphere) {
   const { camera } = sun.shadow;
@@ -991,7 +1003,7 @@ export default function SpaceView({
       // Dreht sich die Kamera, zeigt schon deren Bild den neuen Stand. Die Namen bleiben sonst stehen
       if (now - s.painted > LIFE_MS) s.gl.render(s.scene, s.camera);
     };
-    if (!reduceMotion) live();
+    if (!reduceMotion && !withoutGraphicsCard(s.gl)) live();
     return () => {
       cancelAnimationFrame(alive);
       cancelAnimationFrame(growing);

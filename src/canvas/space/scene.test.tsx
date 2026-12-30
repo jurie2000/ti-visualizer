@@ -30,11 +30,12 @@ import { NODE_SIZE } from "../deviceStyle";
 /** Letztes Bild: jsdom hat kein WebGL, der Ersatz merkt sich Szene und Kamera. */
 const shot = vi.hoisted(
   () =>
-    ({ shadows: 0, blank: true }) as {
+    ({ shadows: 0, blank: true, card: "NVIDIA" }) as {
       scene: THREE.Scene;
       camera: THREE.Camera;
       shadows: number;
       blank: boolean;
+      card: string;
     },
 );
 vi.mock("three", async (original) => ({
@@ -50,6 +51,12 @@ vi.mock("three", async (original) => ({
       this.domElement = canvas;
     }
     setPixelRatio() {}
+    getContext() {
+      return {
+        getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 0 }),
+        getParameter: () => shot.card,
+      };
+    }
     getPixelRatio() {
       return 1;
     }
@@ -866,7 +873,7 @@ it("[R-18] die Umgebung steht auch beim Planen, „Ohne“ schaltet sie ab (#564
   expect(plants()).toBe(0);
 });
 
-it("[R-23] Menschen und Autos bewegen sich, ohne neue Schatten, bei reduzierter Bewegung stehen sie (#567)", async () => {
+it("[R-23] Menschen und Autos bewegen sich, ohne neue Schatten, bei reduzierter Bewegung oder ohne Grafikkarte stehen sie (#567)", async () => {
   /** Lage der ersten Exemplare jeder Form, Pflanzen bewegen sich nicht. */
   const places = () => {
     const list: number[] = [];
@@ -897,6 +904,17 @@ it("[R-23] Menschen und Autos bewegen sich, ohne neue Schatten, bei reduzierter 
   await wait();
   expect(places()).not.toEqual(before);
   expect(shot.shadows).toBe(shadows);
+  act(() => {
+    useSettings.setState({ reduceMotion: true });
+  });
+  shot.card = "Google SwiftShader";
+  act(() => {
+    useSettings.setState({ reduceMotion: false });
+  });
+  const stopped = places();
+  await wait();
+  shot.card = "NVIDIA";
+  expect(places()).toEqual(stopped);
 });
 
 describe("[R-19] Figuren im Szenario", () => {

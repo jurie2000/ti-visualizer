@@ -20,6 +20,8 @@ import {
 import { buildTerrain, heightOf } from "./terrain";
 
 const CELL = 165;
+/** Ab diesem Abstand reichen einfachere Baumkronen. */
+const FAR = 1800;
 /** Ab dieser Dichte steht eine Pflanze, kleiner heißt mehr Wald. */
 const SPARSE: Record<Style, number> = {
   land: 0.6,
@@ -55,13 +57,17 @@ export function buildScenery(model: SceneryModel, style: Style) {
   const houses = buildNeighbours(lots, height, away);
   if (houses) group.add(houses);
 
-  const spots: Record<Plant, THREE.Matrix4[]> = { tree: [], fir: [], bush: [] };
+  const spots: Record<Plant, [near: THREE.Matrix4[], far: THREE.Matrix4[]]> = {
+    tree: [[], []],
+    fir: [[], []],
+    bush: [[], []],
+  };
   const plant = (kind: Plant, p: Point, key: number) => {
     const h = height(p);
     // Über der Baumgrenze wächst nichts
     if (h > 760) return;
     const size = 0.75 + hash(key, 4) * 0.6;
-    spots[kind].push(
+    spots[kind][kind !== "fir" && away(p) > FAR ? 1 : 0].push(
       new THREE.Matrix4()
         .makeRotationY(p.x)
         .scale(new THREE.Vector3(size, size, size))
@@ -122,19 +128,22 @@ export function buildScenery(model: SceneryModel, style: Style) {
     ? { tree: 0x5c6e48, fir: 0x44583f, bush: 0x5c6e48 }
     : { tree: 0x8fa073, fir: 0x74906b, bush: 0x8fa073 };
   for (const kind of ["tree", "fir", "bush"] as const)
-    PLANTS[kind]().forEach((shape, part) => {
-      const plants = new THREE.InstancedMesh(
-        shape,
-        new THREE.MeshLambertMaterial({
-          color: part ? crown[kind] : dark ? 0x4a3a2c : 0x8c6f55,
-        }),
-        spots[kind].length,
-      );
-      spots[kind].forEach((m, i) => {
-        plants.setMatrixAt(i, m);
+    spots[kind].forEach((places, far) => {
+      if (places.length === 0) return;
+      PLANTS[kind](far ? 0 : 1).forEach((shape, part) => {
+        const plants = new THREE.InstancedMesh(
+          shape,
+          new THREE.MeshLambertMaterial({
+            color: part ? crown[kind] : dark ? 0x4a3a2c : 0x8c6f55,
+          }),
+          places.length,
+        );
+        places.forEach((m, i) => {
+          plants.setMatrixAt(i, m);
+        });
+        plants.castShadow = plants.receiveShadow = true;
+        group.add(plants);
       });
-      plants.castShadow = plants.receiveShadow = true;
-      group.add(plants);
     });
 
   const life = buildLife(model, style, roads, lots, middle, reach);

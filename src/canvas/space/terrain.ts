@@ -83,6 +83,48 @@ const FIELDS: Record<Style, number> = {
 const PIXELS = 2048;
 const hex = (c: THREE.Color) => `#${c.getHexString()}`;
 
+/** Dreiecke des Rasters: ebene Stücke zusammengefasst, der unsichtbare Rand entfällt. */
+function thinned(
+  at: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
+  cells: number,
+  reach: number,
+) {
+  const index: number[] = [];
+  const id = (i: number, j: number) => j * (cells + 1) + i;
+  const split = (i: number, j: number, n: number) => {
+    const [a, b, c, d] = [
+      id(i, j),
+      id(i + n, j),
+      id(i, j + n),
+      id(i + n, j + n),
+    ];
+    if ([a, b, c, d].every((k) => Math.hypot(at.getX(k), at.getZ(k)) > reach))
+      return;
+    const { lerp } = THREE.MathUtils;
+    // So kleine Stufen an den Nähten sind aus der Entfernung nicht zu sehen
+    const even = (u: number, v: number) =>
+      Math.abs(
+        at.getY(id(i + u, j + v)) -
+          lerp(
+            lerp(at.getY(a), at.getY(b), u / n),
+            lerp(at.getY(c), at.getY(d), u / n),
+            v / n,
+          ),
+      ) < 3;
+    const steps = Array.from({ length: n + 1 }, (_, k) => k);
+    if (n === 1 || steps.every((u) => steps.every((v) => even(u, v)))) {
+      index.push(a, c, b, c, d, b);
+      return;
+    }
+    const half = n / 2;
+    for (const u of [0, half])
+      for (const v of [0, half]) split(i + u, j + v, half);
+  };
+  for (let i = 0; i < cells; i += 8)
+    for (let j = 0; j < cells; j += 8) split(i, j, 8);
+  return index;
+}
+
 /** Gelände mit gemalten Feldern, Fels und Schnee; läuft zum Rand hin aus. */
 export function buildTerrain(
   model: SceneryModel,
@@ -154,7 +196,7 @@ export function buildTerrain(
     pen.restore();
   }
 
-  const cells = style === "stadt" ? 110 : 190;
+  const cells = style === "stadt" ? 112 : 192;
   const shape = new THREE.PlaneGeometry(
     reach * 2,
     reach * 2,
@@ -184,6 +226,7 @@ export function buildTerrain(
   }
   shape.setAttribute("color", new THREE.BufferAttribute(tint, 4));
   shape.computeVertexNormals();
+  shape.setIndex(thinned(at, cells, reach));
   const map = new THREE.CanvasTexture(picture);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;

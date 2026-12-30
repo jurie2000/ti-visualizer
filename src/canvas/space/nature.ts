@@ -37,15 +37,24 @@ export const tinted = (shape: THREE.BufferGeometry, color: THREE.Color) => {
   return g;
 };
 
-const ball = (r: number, x: number, y: number, z: number, squash = 1) =>
-  new THREE.IcosahedronGeometry(r, 1).scale(1, squash, 1).translate(x, y, z);
+const ball = (
+  r: number,
+  x: number,
+  y: number,
+  z: number,
+  squash: number,
+  detail: number,
+) =>
+  new THREE.IcosahedronGeometry(r, detail)
+    .scale(1, squash, 1)
+    .translate(x, y, z);
 
-/** Stamm und Krone je Pflanzenart. */
+/** Stamm und Krone je Pflanzenart, `detail` 0 für ferne Pflanzen. */
 export const PLANTS = {
-  tree: () => [
+  tree: (detail: number) => [
     new THREE.CylinderGeometry(7, 9, 62, 5, 1, true).translate(0, 31, 0),
     mergeGeometries([
-      ball(46, 0, 100, 0, 1.15),
+      ball(46, 0, 100, 0, 1.15, detail),
       new THREE.IcosahedronGeometry(30, 0).translate(27, 82, 12),
     ]),
   ],
@@ -56,9 +65,9 @@ export const PLANTS = {
       new THREE.ConeGeometry(31, 74, 7).translate(0, 118, 0),
     ]),
   ],
-  bush: () => [
+  bush: (detail: number) => [
     new THREE.CylinderGeometry(3, 3, 6, 5, 1, true).translate(0, 3, 0),
-    ball(24, 0, 16, 0, 0.75),
+    ball(24, 0, 16, 0, 0.75, detail),
   ],
 };
 export type Plant = keyof typeof PLANTS;

@@ -187,17 +187,17 @@ export function SimPlayer() {
               }}
             />
           </label>
-          {locked ? (
-            <Button
-              onClick={() => {
-                send("cancel");
-              }}
-            >
-              Abbrechen (Esc)
-            </Button>
-          ) : (
-            <Button onClick={closePlayer}>Schließen</Button>
-          )}
+          <Button
+            className="tiv-sim__end"
+            onClick={() => {
+              if (locked) send("cancel");
+              else closePlayer();
+            }}
+          >
+            <X size={16} aria-hidden="true" />
+            {locked ? "Abbrechen" : "Schließen"}
+            <kbd aria-hidden="true">Esc</kbd>
+          </Button>
         </div>
         <div className="tiv-sim__info">
           <div aria-live="polite" aria-atomic="true" className="tiv-sim__text">

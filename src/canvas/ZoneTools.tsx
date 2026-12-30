@@ -1,6 +1,6 @@
 import { Panel, useReactFlow } from "@xyflow/react";
 import { Circle, Square } from "lucide-react";
-import { useEffect, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useSettings, useTopology, useUi } from "../store";
 import type { ZoneTool } from "../store/uiStore";
 import { useToast } from "../ui/Toast";
@@ -48,8 +48,25 @@ export function ZoneTools() {
   const addZone = useTopology((s) => s.addZone);
   const toast = useToast();
   const [drag, setDrag] = useState<Drag>();
-  // Klick/Tippen klappt auf, wo es kein Hover gibt (Touch, Tastatur)
   const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+
+  // Wie jedes Menü: Klick daneben oder Escape klappt zu (M-1)
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: globalThis.PointerEvent) => {
+      if (!bar.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   // Startet die Simulation oder die 3D-Ansicht, ist die Fläche gesperrt (R-1): das Werkzeug fällt zurück
   useEffect(() => {
@@ -104,6 +121,7 @@ export function ZoneTools() {
     <>
       <Panel position="top-right" className="tiv-drawbar tiv-drawbar--zone">
         <div
+          ref={bar}
           role="group"
           aria-label="Zone zeichnen"
           className={`tiv-drawbar__bar${open || active ? " is-open" : ""}`}

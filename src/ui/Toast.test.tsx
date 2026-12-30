@@ -56,6 +56,13 @@ describe("Toast", () => {
     vi.useRealTimers();
   });
 
+  it("[#586] zeigt dieselbe Meldung nur einmal", () => {
+    setup();
+    fireEvent.click(screen.getByText("fehler"));
+    fireEvent.click(screen.getByText("fehler"));
+    expect(screen.getAllByText("Kaputt")).toHaveLength(1);
+  });
+
   it("zeigt eine Meldung in einer Live-Region", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "los" }));

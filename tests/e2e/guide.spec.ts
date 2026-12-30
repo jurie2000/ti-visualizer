@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { starteAktion } from "./leisten";
 
 const karte = (page: Page) =>
   page.getByRole("region", { name: "Begleitkarte" });
@@ -15,9 +16,7 @@ test.describe("Begleitkarte (#363)", { tag: "@guide" }, () => {
   test("Aktion abspielen hakt ab, die Karte verdeckt den Player nicht", async ({
     page,
   }) => {
-    await page.locator('.react-flow__node[data-id="pc1"]').focus();
-    await page.keyboard.press("ContextMenu");
-    await page.getByRole("menuitem", { name: /^E-Rezept ausstellen/ }).click();
+    await starteAktion(page, "pc1", "E-Rezept ausstellen");
     const spieler = page.getByRole("group", { name: /^Simulation/ });
     await expect(spieler).toBeVisible();
     const k = await karte(page).boundingBox();

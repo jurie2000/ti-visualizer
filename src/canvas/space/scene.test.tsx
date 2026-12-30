@@ -346,17 +346,16 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
     expect(await screen.findByRole("menu")).toBeInTheDocument();
   });
 
-  it("das Menü am Gerät ist klein und zeigt nur Mögliches, auf Wunsch alles (#487)", async () => {
+  it("das Menü am Gerät zeigt keine Aktionen (#585)", async () => {
     enter(await open());
     await frames();
     const pc = screen.getAllByRole("button", { name: /^PC: / })[0];
     if (!pc) throw new Error("PC fehlt");
     fireEvent.contextMenu(pc);
-    const menu = screen.getByRole("menu");
-    expect(menu).toHaveClass("tiv-menu--compact");
-    expect(menu.querySelector("[aria-disabled]")).toBeNull();
-    fireEvent.click(screen.getByRole("menuitem", { name: /^Alle Aktionen/ }));
-    expect(screen.getByRole("menu")).toHaveClass("tiv-menu--wide");
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
+      "Details",
+      "Ausfall simulieren",
+    ]);
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
   });
 

@@ -108,7 +108,13 @@ function Surroundings() {
               useTopology.getState().setEnvironment(id);
             }}
           >
-            <img src={picture} alt="" width={160} height={100} />
+            <img
+              src={picture}
+              alt=""
+              draggable={false}
+              width={160}
+              height={100}
+            />
             <span>
               {chosen === id && <Check size={14} aria-hidden="true" />}
               {name}

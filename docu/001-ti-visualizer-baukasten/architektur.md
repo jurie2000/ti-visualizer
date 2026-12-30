@@ -561,7 +561,7 @@ stateDiagram-v2
 
 | Zustand | Name im Code | Was der Benutzer sieht | Bedienung |
 |---|---|---|---|
-| Bereit | `idle` | kein Player, Kontextmenü verfügbar | Aktion im Kontextmenü starten |
+| Bereit | `idle` | kein Player | Aktion in der Karte „Auswahl“ starten, in 3D in der Leiste „Aktionen“ |
 | Spielt ab | `running` | Paket wandert, Erklärtext je Schritt | Leertaste pausiert, Tempo-Regler |
 | Pausiert | `paused` | Schritt bleibt stehen | Leertaste spielt weiter, Pfeiltasten gehen einen Schritt vor oder zurück |
 | Fertig | `done` | Zusammenfassung des Ablaufs | schließen |

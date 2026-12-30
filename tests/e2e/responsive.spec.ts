@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { öffneDetails, öffneKarteStecken, öffnePalette } from "./leisten";
+import {
+  öffneDetails,
+  öffneKarteStecken,
+  öffneMenü,
+  öffnePalette,
+  starteAktion,
+} from "./leisten";
 
 const preset = (page: Page) =>
   page.getByRole("button", { name: /^Arztpraxis Dr/ }).click();
@@ -159,10 +165,7 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     const starte = async () => {
       await pc.press("Enter");
       await expect(seite).toHaveAttribute("data-open", "true");
-      await pc.press("Shift+F10");
-      await page
-        .getByRole("menuitem", { name: /^E-Rezept ausstellen/ })
-        .click();
+      await starteAktion(page, "pc1", "E-Rezept ausstellen");
     };
     await starte();
     await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
@@ -315,10 +318,7 @@ test.describe("responsive", { tag: "@responsive" }, () => {
         await expect(palette).toBeHidden();
       }
 
-      await page.locator('.react-flow__node[data-id="pc1"]').press("Shift+F10");
-      await page
-        .getByRole("menuitem", { name: /^E-Rezept ausstellen/ })
-        .click();
+      await starteAktion(page, "pc1", "E-Rezept ausstellen");
       await expect(page.locator(".tiv-sim")).toBeVisible();
       await expect
         .poll(() => frei(page, ".tiv-tutorial", ".tiv-sim"))
@@ -349,4 +349,35 @@ test.describe("responsive", { tag: "@responsive" }, () => {
       }
       await expect.poll(auslauf).toBe("0px");
     });
+});
+
+test("[M-19, #583, #584] Karte rechts: gleicher Rand, die Leisten oben bleiben stehen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("#/presets");
+  await page.getByRole("button", { name: /^MVZ Stadtmitte/ }).click();
+  const links = (auswahl: string) =>
+    page
+      .locator(auswahl)
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().x);
+  const oben = async () => [
+    await links(".tiv-floors"),
+    await links(".tiv-drawbar"),
+  ];
+  const vorher = await oben();
+  await öffneMenü(page, "right", "Legende");
+  const rand = await page.locator(".tiv-detail").evaluate((karte) => {
+    const k = karte.getBoundingClientRect();
+    const g = karte.querySelector(".tiv-group")?.getBoundingClientRect();
+    return g && [g.left - k.left, k.right - g.right].map(Math.round);
+  });
+  expect(rand?.[0]).toBe(rand?.[1]);
+  expect(await oben()).toEqual(vorher);
+  // Diese Karte reicht bis nach oben, dann rückt „Zone zeichnen“ daneben
+  await öffneMenü(page, "right", "Ansicht");
+  await expect
+    .poll(async () => (await oben())[1])
+    .toBeLessThan((vorher[1] ?? 0) - 300);
 });

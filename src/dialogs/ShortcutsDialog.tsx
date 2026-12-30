@@ -28,7 +28,7 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
       ["Tab", "Zum nächsten Gerät oder zur nächsten Verbindung"],
       ["Enter, dann Pfeiltasten", "Gerät wählen und verschieben"],
       ["V", "Verbinden: Quelle wählen, mit Tab zum Ziel, erneut V"],
-      ["Menütaste oder Umschalt+F10", "Kontextmenü mit den Aktionen"],
+      ["Menütaste oder Umschalt+F10", "Menü des gewählten Elements"],
     ],
   },
   {

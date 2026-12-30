@@ -65,3 +65,13 @@ export async function schliesseBegleitkarte(page: Page) {
   await page.getByRole("button", { name: "Begleitkarte schließen" }).click();
   await page.getByRole("button", { name: "Übersicht" }).click();
 }
+
+/** Aktion in der Karte „Auswahl“ starten (M-8), der Weg dorthin geht über die Tastatur. */
+export async function starteAktion(page: Page, id: string, aktion: string) {
+  await page.locator(`.react-flow__node[data-id="${id}"]`).press("Shift+F10");
+  await page.getByRole("menuitem", { name: "Details" }).click();
+  await page
+    .getByRole("complementary", { name: "Detailpanel" })
+    .getByRole("button", { name: aktion, exact: true })
+    .click();
+}

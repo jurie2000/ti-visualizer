@@ -2,6 +2,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   schliesseBegleitkarte,
   schliessePalette,
+  starteAktion,
+  öffneDetails,
   öffnePalette,
 } from "./leisten";
 
@@ -25,8 +27,7 @@ async function menüAn(page: Page, id: string) {
 
 /** Wählt eine Aktion und hält an (Pause), damit der Schritt stehen bleibt. */
 async function starte(page: Page, id: string, aktion: string) {
-  await menüAn(page, id);
-  await eintrag(page, aktion).click();
+  await starteAktion(page, id, aktion);
   await expect(spieler(page)).toBeVisible();
   await page.getByRole("button", { name: "Pause" }).click();
 }
@@ -97,11 +98,9 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
     await page.keyboard.press("Shift+F10");
     const menü = page.getByRole("menu");
     await expect(menü).toBeVisible();
-    await expect(eintrag(page, "E-Rezept ausstellen")).toBeFocused();
+    await expect(eintrag(page, "Details")).toBeFocused();
     await page.keyboard.press("ArrowDown");
-    await expect(
-      eintrag(page, "eAU ausstellen und per KIM senden"),
-    ).toBeFocused();
+    await expect(eintrag(page, "Ausfall simulieren")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(menü).toHaveCount(0);
     await expect(gerät(page, "pc1")).toBeFocused();
@@ -118,16 +117,20 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
     await page.keyboard.press("Delete");
     await expect(gerät(page, "kimcm1")).toHaveCount(0);
 
-    await menüAn(page, "pc1");
-    const kim = eintrag(page, "KIM-Nachricht senden");
-    await expect(kim).toHaveAttribute("aria-disabled", "true");
-    // nicht nur Farbe: Begründung als Text, dazu ein Symbol
+    const panel = page.getByRole("complementary", { name: "Detailpanel" });
+    const zeige = async () => {
+      await gerät(page, "pc1").click();
+      await öffneDetails(page);
+      const liste = panel.locator("details");
+      if ((await liste.getAttribute("open")) === null)
+        await liste.locator("summary").click();
+    };
+    const kim = panel
+      .getByRole("listitem")
+      .filter({ hasText: /^KIM-Nachricht senden/ });
+    await zeige();
     await expect(kim).toContainText("KIM-Clientmodul fehlt in der Topologie.");
-    await expect(kim.locator("svg")).toBeVisible();
-    // Playwright wartet sonst auf „enabled“; hier zählt, dass der Klick nichts startet
-    await kim.click({ force: true });
-    await expect(spieler(page)).toBeHidden();
-    await page.keyboard.press("Escape");
+    await expect(kim.getByRole("button")).toHaveCount(0);
 
     await öffnePalette(page);
     await page
@@ -138,20 +141,16 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
       .click();
     await schliessePalette(page);
     // Vorhanden, aber ohne Verbindung: weiter gesperrt (#500)
-    await menüAn(page, "pc1");
-    await expect(kim).toHaveAttribute("aria-disabled", "true");
+    await zeige();
     await expect(kim).toContainText("gibt es keinen Weg.");
-    await page.keyboard.press("Escape");
 
     for (const id of ["kimcm-1", "pvs1"]) {
       await gerät(page, id).focus();
       await page.keyboard.press("v");
     }
     await expect(page.locator(".tiv-toasts")).toContainText("Verbunden: ");
-    await menüAn(page, "pc1");
-    await expect(kim).not.toHaveAttribute("aria-disabled", "true");
     // KIM-Mail senden
-    await kim.click();
+    await starteAktion(page, "pc1", "KIM-Nachricht senden");
     await expect(spieler(page)).toContainText("KIM-Nachricht senden");
     await bisZumEnde(page);
   });
@@ -182,23 +181,23 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
       .getByRole("button", { name: "TI Visualizer, zur Startansicht" })
       .click();
     await öffne(page, /^Apotheke am/);
-    await starte(page, "pc1", "E-Rezept einlösen \\(eGK einlesen\\)");
+    await starte(page, "pc1", "E-Rezept einlösen (eGK einlesen)");
     await bisZumEnde(page);
   });
 
   test("eHealth-KT bietet keine TI-Aktionen an (Issue #219)", async ({
     page,
   }) => {
-    await menüAn(page, "kt1");
-    await expect(eintrag(page, "VSDM-Prüfung anstoßen")).toHaveCount(0);
-    await expect(eintrag(page, "Medikationsplan auslesen")).toHaveCount(0);
+    await gerät(page, "kt1").click();
+    const panel = page.getByRole("complementary", { name: "Detailpanel" });
+    await expect(panel).toContainText("Kartenterminal");
+    await expect(panel.getByRole("group", { name: "Bereich" })).toHaveCount(0);
   });
 
   test("das Paket läuft sichtbar auf der hervorgehobenen Verbindung (L-12)", async ({
     page,
   }) => {
-    await menüAn(page, "pc1");
-    await eintrag(page, "Befund in die ePA hochladen").click();
+    await starteAktion(page, "pc1", "Befund in die ePA hochladen");
     // Lage in jedem Bild messen: Abstand der Paketmitte zur nächsten hervorgehobenen Leitung
     const lagen = await page.evaluate(
       () =>
@@ -240,8 +239,7 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
   test("Abspielen läuft von allein weiter (Tempo ändern, FR-9)", async ({
     page,
   }) => {
-    await menüAn(page, "pc1");
-    await eintrag(page, "Medikationsplan auslesen").click();
+    await starteAktion(page, "pc1", "Medikationsplan auslesen");
     const tempo = page.getByRole("slider", { name: "Tempo" });
     await tempo.fill("0.4");
     await expect(tempo).toHaveAttribute("aria-valuetext", "0.4×");
@@ -255,8 +253,7 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
   test("Abbrechen mit Esc, Leertaste pausiert, Schließen gibt den Fokus zurück (FR-10)", async ({
     page,
   }) => {
-    await menüAn(page, "pc1");
-    await eintrag(page, "E-Rezept ausstellen").click();
+    await starteAktion(page, "pc1", "E-Rezept ausstellen");
     await expect(spieler(page)).toBeFocused();
     await page.keyboard.press("Space");
     await expect(

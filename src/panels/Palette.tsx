@@ -15,22 +15,19 @@ interface Props {
 /** Menü mit allen Einträgen, in der Palette und bei den Aktionen (M-1). */
 export const ALL = "Alle";
 
-const PINNED = "__pinned";
-
 const toggled = (set: Set<string>, id: string) => {
   const next = new Set(set);
   if (!next.delete(id)) next.add(id);
   return next;
 };
 
-/** Gerätepalette: nach Kategorie gruppiert, einklappbar, anpinnbar, mit Suche. */
+/** Gerätepalette: nach Kategorie gruppiert, einklappbar, mit Suche. */
 export function Palette({ onAdd, menu }: Props) {
   const catalog = useCatalog((s) => s.catalog);
   // Ein anderes Menü beginnt ohne Suche
   const [search, setSearch] = useState({ menu, text: "" });
   const query = search.menu === menu ? search.text : "";
   const [closed, setClosed] = useState<Set<string>>(new Set());
-  const [pinned, setPinned] = useState<Set<string>>(new Set());
   const searching = query.trim() !== "";
 
   // Die Suche geht immer über alle Kategorien
@@ -45,21 +42,15 @@ export function Palette({ onAdd, menu }: Props) {
           d.name.toLowerCase().includes(q) ||
           d.abbr.toLowerCase().includes(q)),
     );
-    const byCategory = [...catalog.categories]
+    return [...catalog.categories]
       .sort((a, b) => a.order - b.order)
       .map((c) => ({
         id: c.id,
         title: c.name,
         devices: devices.filter((d) => d.category === c.id),
-      }));
-    const pins = devices.filter((d) => pinned.has(d.id));
-    return [
-      ...(pins.length
-        ? [{ id: PINNED, title: "Angepinnt", devices: pins }]
-        : []),
-      ...byCategory,
-    ].filter((g) => g.devices.length > 0 && (!single || g.title === menu));
-  }, [catalog, query, pinned, single, menu]);
+      }))
+      .filter((g) => g.devices.length > 0 && (!single || g.title === menu));
+  }, [catalog, query, single, menu]);
 
   return (
     <div className="tiv-sheet">
@@ -91,15 +82,7 @@ export function Palette({ onAdd, menu }: Props) {
             }
           >
             {g.devices.map((d) => (
-              <PaletteItem
-                key={d.id}
-                device={d}
-                pinned={pinned.has(d.id)}
-                onAdd={onAdd}
-                onTogglePin={(id) => {
-                  setPinned(toggled(pinned, id));
-                }}
-              />
+              <PaletteItem key={d.id} device={d} onAdd={onAdd} />
             ))}
           </PaletteGroup>
         ))}

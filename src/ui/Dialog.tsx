@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -57,8 +58,12 @@ export function Dialog({ open, title, onClose, children }: Props) {
     >
       <header className="tiv-dialog__head">
         <h2 id={titleId}>{title}</h2>
-        <Button aria-label="Dialog schließen" onClick={onClose}>
-          ×
+        <Button
+          className="tiv-dhead__close"
+          aria-label="Dialog schließen"
+          onClick={onClose}
+        >
+          <X size={16} aria-hidden="true" />
         </Button>
       </header>
       <div className="tiv-dialog__body">{open ? children : null}</div>

@@ -48,7 +48,7 @@ export function chapterPlace(
 
 /**
  * Prüft vor einem Kapitel, ob seine Aktion möglich ist (S-3), mit denselben
- * Regeln wie das Kontextmenü. Passen mehrere Terminals, gilt das erste.
+ * Regeln wie die Karte „Auswahl“. Passen mehrere Terminals, gilt das erste.
  */
 export function chapterReady(
   chapter: Chapter,

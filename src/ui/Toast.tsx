@@ -47,7 +47,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (text: string, kind: ToastKind = "info") => {
       const id = next.current++;
       setItems((list) => [
-        ...(kind === "done" ? list.filter((t) => t.kind !== "done") : list),
+        // Dieselbe Meldung steht nur einmal da
+        ...list.filter(
+          (t) => t.text !== text && !(kind === "done" && t.kind === "done"),
+        ),
         { id, text, kind },
       ]);
       const timer = setTimeout(() => {

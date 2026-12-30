@@ -287,8 +287,7 @@ function Body({ sel }: { sel: Selection }) {
   let content: ReactNode = (
     <p className="tiv-dbody">
       Wähle ein Gerät, eine Verbindung oder eine Zone. Hier startest du dann
-      auch die Aktionen eines Geräts. Schneller geht es per Rechtsklick oder mit{" "}
-      <kbd>Umschalt</kbd>+<kbd>F10</kbd>.
+      auch die Aktionen eines Geräts.
     </p>
   );
   const violated = (

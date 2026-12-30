@@ -180,25 +180,54 @@
   .tiv-canvas .react-flow__panel.top.tiv-security {
     margin-top: calc(var(--tiv-bar-h) + 52px + env(safe-area-inset-top));
   }
-  .tiv-main:has(.tiv-side--right[data-open="true"])
-    .tiv-canvas
-    :is(.tiv-drawbar, .tiv-security) {
-    margin-right: var(--tiv-card-edge);
+  /* M-19: Die Leisten oben weichen einer Karte rechts nur, wenn sie bis zu ihnen hinaufreicht */
+  .tiv-main {
+    --tiv-top-r: 12px;
   }
-  .tiv-main:has(.tiv-side--right[data-open="true"]) .tiv-floorbar {
-    margin-left: calc(var(--tiv-card-w) / -2);
+  .tiv-main:is(
+    :has(.tiv-side--right[data-open="true"][data-reach="top"]),
+    :has(.tiv-side--right[data-open="true"][data-reach="badge"]):has(
+      .tiv-security
+    ),
+    :has(.tiv-side--right[data-open="true"]):has(.tiv-drawbar__bar.is-open)
+  ) {
+    --tiv-top-r: var(--tiv-card-edge);
   }
-  .tiv-main:has(.tiv-side--left[data-open="true"])
-    .tiv-canvas:has(.tiv-space)
-    .tiv-floorbar {
-    margin-left: calc(var(--tiv-card-w) / 2);
+  .tiv-canvas :is(.tiv-drawbar, .tiv-security).react-flow__panel {
+    margin-right: var(--tiv-top-r);
   }
-  .tiv-main:has(.tiv-side--left[data-open="true"]):has(
-      .tiv-side--right[data-open="true"]
-    )
-    .tiv-canvas:has(.tiv-space)
-    .tiv-floorbar {
-    margin-left: 0;
+  /* Mittig, solange links `--l` und rechts `--r` frei bleiben, rechts stehen „Zone zeichnen“ und der Befund */
+  .tiv-canvas .tiv-floorbar.react-flow__panel {
+    --l: var(--tiv-inset);
+    --r: calc(var(--tiv-top-r) + 258px);
+    inset-inline: 0;
+    margin-inline: 0;
+    grid-template-columns:
+      minmax(var(--l), 1fr) minmax(0, auto)
+      minmax(min(var(--r), 100vw - var(--l) - 240px), 1fr);
+    transform: none;
+    pointer-events: none;
+  }
+  .tiv-canvas .tiv-floorbar > * {
+    grid-column: 2;
+    pointer-events: auto;
+  }
+  .tiv-canvas:has(.tiv-space) .tiv-floorbar.react-flow__panel {
+    --r: max(var(--tiv-inset), var(--tiv-top-r));
+  }
+  .tiv-side--left[data-open="true"][data-reach]
+    ~ .tiv-canvas
+    .tiv-floorbar.react-flow__panel {
+    --l: var(--tiv-card-edge);
+  }
+  /* Die offene Karte links verdeckte sonst „Alle“ (#569) */
+  .tiv-canvas:has(.tiv-tutorial) .tiv-floorbar.react-flow__panel {
+    --l: 512px;
+  }
+  .tiv-side--left[data-open="true"]
+    ~ .tiv-canvas:has(.tiv-tutorial)
+    .tiv-floorbar.react-flow__panel {
+    --l: calc(var(--tiv-card-edge) + 400px);
   }
   .tiv-side--left[data-open="true"]
     ~ .tiv-canvas
@@ -228,8 +257,10 @@
   .tiv-rail hr {
     margin-block: 3px;
   }
-  .tiv-canvas
-    :is(.tiv-drawbar, .tiv-security, .react-flow__minimap).react-flow__panel {
+  .tiv-main {
+    --tiv-top-r: var(--tiv-inset);
+  }
+  .tiv-canvas .react-flow__minimap.react-flow__panel {
     margin-right: var(--tiv-inset);
   }
 }
@@ -524,6 +555,15 @@
 .tiv-sheet .tiv-dbody {
   margin-top: 4px;
   padding: 0 8px;
+}
+/* Text neben den Feldern beginnt und endet wie die Überschriften */
+.tiv-sheet .tiv-card__body > p,
+.tiv-sheet .tiv-config__field > :where(label:not(:has(> input)), legend),
+.tiv-sheet .tiv-config__hint {
+  padding-inline: 8px;
+}
+.tiv-sheet .tiv-ports-list__head span {
+  padding-right: 8px;
 }
 .tiv-sheet
   :is(
@@ -1046,13 +1086,24 @@ button.tiv-row:disabled {
     .tiv-sheet > .tiv-card__body {
       padding-right: 2px;
     }
+    /* Feste Breite: der Rand rechts bleibt gleich, ob der Browser für den Balken Platz lässt oder nicht */
+    .tiv-sheet > .tiv-card__body > * {
+      box-sizing: border-box;
+      width: calc(var(--tiv-card-w) - 24px);
+    }
   }
   @media (hover: hover) and (pointer: fine) {
-    .tiv-tutorial__body {
+    .tiv-tutorial {
+      container-type: inline-size;
+    }
+    .tiv-tutorial > .tiv-tutorial__body {
       padding-right: 7px;
     }
+    .tiv-tutorial__body > * {
+      box-sizing: border-box;
+      width: 100cqi;
+    }
     :is(.tiv-sheet > .tiv-card__body, .tiv-tutorial__body) {
-      scrollbar-gutter: stable;
       scrollbar-width: auto;
     }
     :is(.tiv-sheet > .tiv-card__body, .tiv-tutorial__body)::-webkit-scrollbar {

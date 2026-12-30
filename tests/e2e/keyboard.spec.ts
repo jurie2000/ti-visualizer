@@ -75,12 +75,12 @@ test.describe("keyboard", { tag: "@keyboard" }, () => {
     await page.keyboard.press("Enter");
     await expect(page.locator(".react-flow__edge")).toHaveCount(kanten + 1);
 
-    // Aktion über das Kontextmenü am PC (Aktionen starten am Rechner), im Player mit Esc abbrechen
+    // Aktion am PC über Kontextmenü und „Auswahl“, im Player mit Esc abbrechen
     await tabbeZuGerät(page, "pc1");
     await page.keyboard.press("Shift+F10");
-    await expect(
-      page.getByRole("menuitem", { name: /^E-Rezept ausstellen/ }),
-    ).toBeFocused();
+    await expect(page.getByRole("menuitem", { name: "Details" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await tabbeZu(page, "E-Rezept ausstellen");
     await page.keyboard.press("Enter");
     const spieler = page.getByRole("group", { name: /^Simulation/ });
     await expect(spieler).toBeVisible();

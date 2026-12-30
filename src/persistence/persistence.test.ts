@@ -230,7 +230,7 @@ describe("Ablehnung", () => {
 
   it.each([
     ["kein Objekt", "[]", MESSAGES.foreign],
-    ["kein JSON", "{", MESSAGES.json],
+    ["kein JSON", "{", MESSAGES.foreign],
     ["fremdes Format", '{"format":"x"}', MESSAGES.foreign],
     [
       "Version 0",

@@ -75,8 +75,8 @@ export type ParseResult =
 
 export const MESSAGES = {
   tooBig: "Die Datei ist größer als 1 MB.",
-  json: "Die Datei ist kein gültiges JSON.",
-  foreign: "Das ist keine Datei dieser App.",
+  foreign:
+    "Das ist kein lesbares TI-Visualizer-Projekt. Öffnen lassen sich Dateien, die du hier gespeichert hast (.tiv.json).",
   version: "Die Datei hat keine gültige Versionsangabe.",
   newer:
     "Die Datei stammt aus einer neueren Version der App. Lade die Seite neu.",
@@ -121,7 +121,7 @@ export function parse(text: string, catalog: Catalog): ParseResult {
     data = JSON.parse(text.codePointAt(0) === 0xfeff ? text.slice(1) : text);
   } catch {
     // auch zu tief verschachteltes JSON (Stapelüberlauf)
-    return fail(MESSAGES.json);
+    return fail(MESSAGES.foreign);
   }
   return parseData(data, catalog);
 }

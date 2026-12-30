@@ -5,7 +5,6 @@ import {
   fireEvent,
   render,
   screen,
-  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -82,18 +81,6 @@ describe("Palette", () => {
     await user.clear(search);
     await user.type(search, "gibtesnicht");
     expect(screen.getByRole("status")).toHaveTextContent("Kein Gerät gefunden");
-  });
-
-  it("pinnt ein Gerät in die Gruppe Angepinnt", async () => {
-    const user = userEvent.setup();
-    render(<Palette menu={ALL} onAdd={() => undefined} />);
-    await user.click(
-      screen.getAllByRole("button", { name: /anpinnen$/ })[0] as HTMLElement,
-    );
-    const group = screen
-      .getByRole("button", { name: /Angepinnt/ })
-      .closest("section") as HTMLElement;
-    expect(within(group).getAllByRole("listitem")).toHaveLength(1);
   });
 
   it("fügt per Enter hinzu, beliebig oft je Typ", async () => {

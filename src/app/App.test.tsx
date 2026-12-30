@@ -224,6 +224,20 @@ describe("App-Shell", () => {
     expect(screen.getByRole("button", { name: "Hilfe" })).toHaveFocus();
   });
 
+  it("[M-13] die Legende steht nur in „Hilfe“ und nennt die Verbindungsarten", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: /^Arztpraxis Dr/ }));
+    await user.click(
+      screen.getByRole("button", { name: "Legende", hidden: true }),
+    );
+    expect(screen.getByRole("dialog", { name: "Legende" })).toHaveTextContent(
+      "VPN",
+    );
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: "Hilfe" })).toHaveFocus();
+  });
+
   it("[M-13] öffnet die Tastaturkürzel aus „Hilfe“", async () => {
     const user = userEvent.setup();
     render(<App />);

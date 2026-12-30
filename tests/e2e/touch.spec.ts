@@ -134,6 +134,10 @@ test.describe("touch", { tag: "@touch" }, () => {
       );
     expect(new Set(lagen).size).toBe(1);
     await page.getByRole("button", { name: "Hilfe" }).tap();
+    await expect(page.getByRole("button", { name: "Legende" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Tastaturkürzel" }),
+    ).toBeHidden();
     await page.getByRole("button", { name: "Impressum" }).tap();
     await expect(page.getByRole("dialog", { name: /Impressum/ })).toBeVisible();
     await page.keyboard.press("Escape");

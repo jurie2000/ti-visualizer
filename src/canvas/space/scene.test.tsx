@@ -51,8 +51,10 @@ vi.mock("three", async (original) => ({
     constructor({ canvas }: { canvas: HTMLCanvasElement }) {
       this.domElement = canvas;
     }
+    /** Leert wie im Browser die Zeichenfläche. */
     setPixelRatio(ratio: number) {
       shot.ratio = ratio;
+      shot.blank = true;
     }
     getContext() {
       return {
@@ -431,6 +433,7 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
     const canvas = await open();
     const at = { ...onScreen(600, 350), pointerId: 1, buttons: 1 };
     fireEvent.pointerDown(canvas, at);
+    expect(shot.blank).toBe(false);
     fireEvent.pointerMove(canvas, { ...at, clientX: at.clientX + 80 });
     expect(shot.ratio).toBe(1);
     fireEvent.pointerUp(canvas, { ...at, clientX: at.clientX + 80 });

@@ -782,16 +782,22 @@ export default function SpaceView({
       before = { at: s.camera.position.clone(), steered: steered.current };
       steered.current = true;
       s.held = true;
-      // Beim Ziehen genügt Pixeldichte 1, das spart auf hochauflösenden Geräten den Großteil der Zeit (#575)
-      s.gl.setPixelRatio(1);
+    };
+    // Beim Ziehen genügt Pixeldichte 1, das spart auf hochauflösenden Geräten den Großteil der Zeit (#575).
+    // Erst mit der Bewegung, denn der Wechsel leert die Fläche und ein Klick zeichnet nicht neu
+    const soften = () => {
+      if (s.held && s.gl.getPixelRatio() > 1) s.gl.setPixelRatio(1);
     };
     const letGo = () => {
       s.held = false;
-      s.gl.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      s.draw();
+      const full = Math.min(window.devicePixelRatio, 2);
+      const soft = s.gl.getPixelRatio() !== full;
+      if (soft) s.gl.setPixelRatio(full);
+      if (soft || s.staleShadow) s.draw();
       if (before.at.equals(s.camera.position)) steered.current = before.steered;
     };
     s.controls.addEventListener("start", grab);
+    s.controls.addEventListener("change", soften);
     s.controls.addEventListener("end", letGo);
     const size = new ResizeObserver(() => {
       const { clientWidth: w, clientHeight: h } = el;

@@ -128,7 +128,6 @@ export function App() {
       ? selection
       : undefined;
   const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
-  const naming = useUi((s) => s.naming !== undefined);
   const paletteRail = usePaletteRail();
   // Unter 1100 px sind Palette und Detailpanel Überlagerungen (T-703)
   const [overlay, setOverlay] = useState<
@@ -145,8 +144,10 @@ export function App() {
     : space && selection?.kind === "node"
       ? "palette"
       : undefined;
+  // Sonst läge sie über dem Namen, der gerade im Plan bearbeitet wird (B-24)
+  const naming = useUi((s) => s.naming !== undefined);
   useEffect(() => {
-    if (!selection || !target) return;
+    if (!selection || !target || naming) return;
     const t = window.setTimeout(() => {
       if (pressed.current || !isNarrow()) return;
       if (target === "palette" && simLocked(useSim.getState().sim)) return;
@@ -156,7 +157,7 @@ export function App() {
       window.clearTimeout(t);
       setOverlay((o) => (o === target ? null : o));
     };
-  }, [selection, target, pressed]);
+  }, [selection, target, naming, pressed]);
   // Simulation (#446) und Verbinden (M-9) brauchen die Fläche unter der Überlagerung
   useEffect(() => {
     const offSim = useSim.subscribe((s, prev) => {
@@ -416,7 +417,7 @@ export function App() {
                   label="Detailpanel"
                   overlay={overlayDetail ?? undefined}
                   autoOpen={detail}
-                  hold={plugging || naming}
+                  hold={plugging}
                   rail={detailRail}
                 >
                   {(menu) =>

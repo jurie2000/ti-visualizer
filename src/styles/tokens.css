@@ -95,6 +95,7 @@
   --tiv-cat-central: #b04a00;
   --tiv-cat-central-shape: tab;
   --tiv-cat-insured: #786e00;
+  --tiv-zone-red: #a8322a;
   --tiv-cat-insured-shape: oval;
 
   /* Kantenarten (EDGEKIND): Farbe, Strichstärke, Strichmuster */
@@ -203,6 +204,7 @@
   --tiv-cat-ti2: #b9a0f2;
   --tiv-cat-central: #e8743b;
   --tiv-cat-insured: #f0e442;
+  --tiv-zone-red: #ef8a80;
   --tiv-edge-phys: #cec5b5;
   --tiv-edge-nfc: #e79cc4;
   --tiv-edge-tcp: #7cbdea;

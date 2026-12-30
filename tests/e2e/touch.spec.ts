@@ -30,6 +30,35 @@ test.describe("touch", { tag: "@touch" }, () => {
       ).toBeHidden();
     });
 
+  test("[B-24] Handy: der Name einer Zone bleibt beim Bearbeiten im Plan sichtbar (#554)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("#/presets");
+    await page.getByRole("button", { name: /^MVZ Stadtmitte/ }).tap();
+    await page.locator(".tiv-drawbar__btn", { hasText: "Haus B" }).tap();
+    await page.locator(".is-raum .tiv-zone__name:visible").first().tap();
+    const feld = page.getByLabel("Name der Zone");
+    const panel = page.getByRole("complementary", { name: "Detailpanel" });
+    await expect(feld).toBeFocused();
+    // Länger als das Detailpanel bis zum Öffnen wartet (150 ms)
+    await page.waitForTimeout(400);
+    await expect(panel).toBeHidden();
+    // Nichts liegt über dem Feld
+    expect(
+      await feld.evaluate((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return (
+          document.elementFromPoint(x + width - 8, y + height - 4) === el &&
+          document.elementFromPoint(x + 8, y + height - 4) === el
+        );
+      }),
+    ).toBe(true);
+    await feld.fill("Aufnahme");
+    await page.keyboard.press("Enter");
+    await expect(panel).toContainText("Aufnahme");
+  });
+
   test("[M-9] Verbinden per Knopf und Antippen des Ziels (#528)", async ({
     page,
   }) => {

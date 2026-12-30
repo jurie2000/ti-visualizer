@@ -10,6 +10,7 @@ import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { useToast } from "../ui/Toast";
 import "./portPicker.css";
+import "./window.css";
 
 export interface PickPair {
   a: string;

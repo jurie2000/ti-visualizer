@@ -7,7 +7,7 @@ import { IDLE } from "../engine/simulation";
 import type { Topology } from "../schema";
 import { useSettings, useSim, useTopology, useUi } from "../store";
 import { ToastProvider } from "../ui/Toast";
-import { LegendPanel, ViewPanel } from "./ViewPanel";
+import { ViewPanel } from "./ViewPanel";
 
 const render = (ui: ReactElement) =>
   mount(ui, {
@@ -32,7 +32,7 @@ beforeEach(() => {
   useUi.setState({ view: VIEW });
 });
 
-describe("Menüs „Ansicht“ und „Legende“ (M-2, M-3)", () => {
+describe("Menü „Ansicht“ (M-3)", () => {
   it("T-713b: Führung und Beschriftung stellen die Linien um", async () => {
     render(<ViewPanel />);
     await press("Führung", "Gebündelt");
@@ -136,10 +136,5 @@ describe("Menüs „Ansicht“ und „Legende“ (M-2, M-3)", () => {
       useSettings.setState({ mode: "simple" });
     });
     expect(button()).toBeNull();
-  });
-
-  it("die Legende nennt die Verbindungsarten", () => {
-    render(<LegendPanel />);
-    expect(screen.getByText("VPN")).toBeInTheDocument();
   });
 });

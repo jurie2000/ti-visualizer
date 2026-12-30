@@ -367,7 +367,7 @@ test("[M-19, #583, #584] Karte rechts: gleicher Rand, die Leisten oben bleiben s
     await links(".tiv-drawbar"),
   ];
   const vorher = await oben();
-  await öffneMenü(page, "right", "Legende");
+  await öffneMenü(page, "right", "Sicherheit prüfen");
   const rand = await page.locator(".tiv-detail").evaluate((karte) => {
     const k = karte.getBoundingClientRect();
     const g = karte.querySelector(".tiv-group")?.getBoundingClientRect();

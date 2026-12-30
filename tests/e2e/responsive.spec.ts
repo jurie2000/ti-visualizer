@@ -181,6 +181,35 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     expect(panel.y + panel.height).toBeLessThanOrEqual(schritte.y);
   });
 
+  test("[M-15] Leiste und Karte laufen nur aus, wenn noch Inhalt folgt", async ({
+    page,
+  }) => {
+    const leiste = page.locator(".tiv-side--left .tiv-rail");
+    const leisteAus = () =>
+      leiste.evaluate((el) => getComputedStyle(el, "::after").opacity);
+    const karte = page.locator(".tiv-side--left .tiv-card__body");
+    const auslauf = () =>
+      karte.evaluate((el) =>
+        getComputedStyle(el).getPropertyValue("--tiv-fade"),
+      );
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("./");
+    await preset(page);
+    await expect.poll(leisteAus).toBe("0");
+    await leiste.getByRole("button", { name: "Software", exact: true }).click();
+    await expect.poll(auslauf).toBe("0px");
+    await leiste.getByRole("button", { name: "Alle", exact: true }).click();
+    await expect.poll(auslauf).toBe("64px");
+    await karte.evaluate((el) => {
+      el.scrollTo(0, el.scrollHeight);
+    });
+    await expect.poll(auslauf).toBe("0px");
+
+    await page.setViewportSize({ width: 1280, height: 560 });
+    await expect.poll(leisteAus).toBe("1");
+  });
+
   test("[M-15] Breite 1280 px: Inseln über der ganzen Fläche, kein Hinweis", async ({
     page,
   }) => {

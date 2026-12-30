@@ -136,6 +136,15 @@
     padding: calc(4px + env(safe-area-inset-top)) 14px 4px;
   }
 }
+/* Neben der offenen Palette bleibt Platz für die Karte, schmaler liegt die Palette unten (#552) */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .tiv-side--left:has(> [data-open="true"])
+    ~ .tiv-canvas
+    :is(.tiv-tutorial, .tiv-tutorial-mini) {
+    left: 334px;
+    max-width: calc(100% - 348px);
+  }
+}
 @media (max-width: 700px) {
   .tiv-smallhint {
     display: block;
@@ -1563,15 +1572,9 @@ a.tiv-btn {
     text-align: start;
     white-space: normal;
   }
-  /* Zwischen „Rückgängig“ und Zoomleiste; das Tutorial misst ab der Menüleiste */
+  /* Zwischen „Rückgängig“ und Zoomleiste */
   .tiv-tutorial {
     max-height: calc(100% - 160px);
-  }
-  .tiv-canvas > :is(.tiv-tutorial, .tiv-tutorial-mini) {
-    bottom: 144px;
-  }
-  .tiv-canvas > .tiv-tutorial {
-    max-height: calc(100% - 224px);
   }
   .tiv-toasts {
     top: calc(env(safe-area-inset-top) + 70px);
@@ -1585,6 +1588,11 @@ a.tiv-btn {
   .tiv-canvas:has(.tiv-sim:not([hidden]))
     :is(.tiv-overlaybar, .tiv-undobar, .tiv-drawbar, .tiv-zoom__bar) {
     display: none;
+  }
+  .tiv-canvas:has(.tiv-sim:not([hidden]))
+    :is(.tiv-tutorial, .tiv-tutorial-mini) {
+    bottom: 14px;
+    max-height: calc(100% - 28px);
   }
   .tiv-sim {
     /* Zeilen behalten ihre Höhe, es scrollt die ganze Fläche */

@@ -25,7 +25,7 @@ const ZONE = { w: 480, h: 320, gap: 120 };
 /**
  * Geführtes Tutorial (FR-20): schwebende Karte unten links wie im Mockup mit
  * Fortschrittsbalken, Persona, Aufgabe mit Erledigt-Hinweis, Vor und Zurück. Weiter ist gesperrt, bis die Aufgabe erledigt ist (#160). Der Fortschritt
- * steht in den Einstellungen. Läuft innerhalb des `ReactFlowProvider`.
+ * steht in den Einstellungen. Steht wie die Begleitkarte in der Fläche von React Flow (#552).
  */
 export function TutorialCard() {
   const catalog = useCatalog((s) => s.catalog);
@@ -116,7 +116,7 @@ export function TutorialCard() {
     return (
       <button
         type="button"
-        className="tiv-tutorial-mini"
+        className="tiv-tutorial-mini nopan"
         onClick={() => {
           wurdeUmgeschaltet.current = true;
           setMinimiert(false);
@@ -132,7 +132,7 @@ export function TutorialCard() {
 
   return (
     <section
-      className="tiv-tutorial"
+      className="tiv-tutorial nopan nowheel"
       aria-label="Tutorial"
       data-compact={kompakt}
       onMouseEnter={() => {

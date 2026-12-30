@@ -25,6 +25,7 @@
   max-width: calc(100% - 28px);
   max-height: calc(100% - 140px);
   overflow-y: auto;
+  cursor: auto;
   padding: 15px 17px 16px;
   background: var(--color-neutral-100);
   border: 1px solid var(--color-divider);

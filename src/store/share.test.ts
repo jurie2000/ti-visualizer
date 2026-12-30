@@ -26,8 +26,8 @@ const preset = (id: string) => {
   if (!p) throw new Error(id);
   return p.topology;
 };
-const contentOf = async (id: string, view: SharedView) =>
-  (await shareProject(preset(id), view)).link.split(VIEW_HASH)[1] ?? "";
+const contentOf = (id: string, view: SharedView) =>
+  shareProject(preset(id), view).link.split(VIEW_HASH)[1] ?? "";
 
 const phone = (coarse: boolean, width: number, height: number) => {
   vi.spyOn(window, "matchMedia").mockImplementation(
@@ -60,7 +60,7 @@ describe("Projekt teilen (H-6, H-7)", () => {
       start: { node: "pc1", action: "eau-senden" },
       space: true,
     };
-    const r = await openShared(await contentOf("praxis", view));
+    const r = await openShared(contentOf("praxis", view));
     expect(r).toEqual({ ok: true, view, incomplete: false });
     expect(useTopology.getState().topology).toEqual(preset("praxis"));
     expect(useUi.getState().view.space).toBe(true);
@@ -69,7 +69,7 @@ describe("Projekt teilen (H-6, H-7)", () => {
   });
 
   it("nennt bei einem kaputten Link den Grund", async () => {
-    const r = await openShared("1.kaputt");
+    const r = await openShared("2.kaputt");
     expect(r).toMatchObject({ ok: false });
     expect(!r.ok && r.reason).toMatch(/unvollständig oder beschädigt/);
   });
@@ -78,7 +78,7 @@ describe("Projekt teilen (H-6, H-7)", () => {
     useTopology.getState().addNode("pc", { x: 0, y: 0 });
     await saveNow();
     const before = await idb.get<string>("autosave");
-    await openShared(await contentOf("klinikum", { space: false }));
+    await openShared(contentOf("klinikum", { space: false }));
     expect(await idb.get("autosave")).toBe(before);
   });
 
@@ -88,7 +88,7 @@ describe("Projekt teilen (H-6, H-7)", () => {
     useTopology.getState().reset(emptyTopology());
     sessionStorage.setItem(
       "tiv-kopie",
-      await contentOf("klinikum", { space: false }),
+      contentOf("klinikum", { space: false }),
     );
     const restored = vi.fn();
     stop = await startAutosave(restored);
@@ -134,7 +134,7 @@ describe("Zurück aus dem Editor auf dem Handy (H-8)", () => {
     useTopology.getState().reset(preset("praxis"));
     leaveEditor();
     await vi.waitFor(() => {
-      expect(location.hash).toMatch(/^#\/ansehen\/1\./);
+      expect(location.hash).toMatch(/^#\/ansehen\/2\./);
     });
     expect(sessionStorage.getItem("tiv-modellieren")).toBeNull();
   });

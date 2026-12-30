@@ -20,7 +20,7 @@ const preset = (id: string) => {
 
 /** Ansicht wie nach dem Öffnen eines Links. */
 async function show(id: string, view: SharedView) {
-  const { link } = await shareProject(preset(id), view);
+  const { link } = shareProject(preset(id), view);
   location.hash = VIEW_HASH + (link.split(VIEW_HASH)[1] ?? "");
   render(<Viewer />);
   await screen.findByRole("heading", { name: preset(id).name });
@@ -174,7 +174,7 @@ describe("Ansicht (H-1, H-3)", () => {
     expect(screen.getByRole("dialog", { name: /Impressum/ })).toBeVisible();
     await choose("Kopie bearbeiten");
     expect(location.hash).toBe("#/modellieren");
-    expect(sessionStorage.getItem("tiv-kopie")).toMatch(/^1\./);
+    expect(sessionStorage.getItem("tiv-kopie")).toMatch(/^2\./);
   });
 
   it("[H-7] nennt bei einem beschädigten Link den Grund", async () => {

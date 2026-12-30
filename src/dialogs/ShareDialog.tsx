@@ -83,10 +83,10 @@ function Share({
   useEffect(() => {
     let gone = false;
     const make = async () => {
-      const { link, code } = await shareProject(topology, view);
+      const { link, code } = shareProject(topology, view);
       // Die Bibliothek lädt erst mit dem Fenster
       const qr =
-        code && (await import("./qrCode")).qrCode(code.text, code.digits);
+        code && (await import("./qrCode")).qrCode(code.text, code.groups);
       if (!gone) setReady({ link, qr });
     };
     make().catch(() => {
@@ -128,7 +128,7 @@ function Share({
     try {
       const { qrPicture } = await import("./qrCode");
       const name = suggestFileName(topology, "-qr.png");
-      download(await qrPicture(qr), name);
+      download(await qrPicture(qr, topology.name || "TI Visualizer"), name);
       toast.show(`Bild gespeichert: ${name}`, "done");
     } catch {
       toast.show("Das Bild ließ sich nicht speichern.", "error");
@@ -233,11 +233,23 @@ function Share({
           <div className="tiv-share__qr" data-dense={ready.qr.size > DENSE}>
             <svg
               viewBox={`0 0 ${String(ready.qr.size)} ${String(ready.qr.size)}`}
-              shapeRendering="crispEdges"
               role="img"
               aria-label="QR-Code zum Projekt"
             >
-              <path d={ready.qr.path} />
+              {ready.qr.shapes.map(({ path, color }) => (
+                <path key={path} d={path} fill={color} />
+              ))}
+              {ready.qr.icon && (
+                <path
+                  d={ready.qr.icon.path}
+                  transform={`translate(${String(ready.qr.icon.at)} ${String(ready.qr.icon.at)}) scale(${String(ready.qr.icon.scale)})`}
+                  fill="none"
+                  stroke={ready.qr.icon.color}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              )}
             </svg>
             <div className="tiv-share__part">
               <p>

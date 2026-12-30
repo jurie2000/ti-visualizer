@@ -44,7 +44,7 @@ export function ViewerStart() {
               key={p.id}
               topology={p.topology}
               onOpen={() => {
-                void viewTopology(p.topology);
+                viewTopology(p.topology);
               }}
             />
           ))}

@@ -338,7 +338,7 @@
   align-items: flex-start;
 }
 .tiv-lex__list {
-  flex: 1 1 320px;
+  flex: 1.3 1 400px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -354,6 +354,44 @@
   font-family: var(--lex-head);
   font-weight: 600;
   font-size: 18px;
+}
+.tiv-lex__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 8px;
+}
+.tiv-lex__group summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--lex-line);
+  cursor: pointer;
+}
+.tiv-lex__group summary h4 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.tiv-lex__group summary .tiv-lex__count {
+  margin-left: auto;
+}
+.tiv-lex__group summary::after {
+  content: "▾";
+  color: var(--lex-muted);
+}
+.tiv-lex__group:not([open]) summary::after {
+  content: "▸";
+}
+.tiv-lex__group summary::-webkit-details-marker {
+  display: none;
+}
+.tiv-lex__short {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .tiv-lex__item {
   font: inherit;
@@ -386,6 +424,12 @@
   font-weight: 600;
   color: var(--lex-text);
 }
+/* lange Fachwörter passen sonst nicht in die Kachel */
+.tiv-lex__item strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
 .tiv-lex__abbr {
   font-family: var(--lex-mono);
   font-size: 11px;
@@ -404,7 +448,11 @@
   font-size: 14px;
 }
 .tiv-lex__detail {
-  flex: 1.5 1 440px;
+  flex: 1 1 380px;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
   min-width: 0;
   background: var(--lex-card);
   border: 1px solid var(--lex-line);
@@ -593,10 +641,20 @@
   font-weight: 600;
 }
 .tiv-lex__list--actions {
-  flex: 1 1 260px;
+  flex: 1 1 360px;
 }
 .tiv-lex__detail--action {
-  flex: 2.6 1 440px;
+  flex: 1.5 1 480px;
+}
+.tiv-lex__list--actions .tiv-lex__grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
+}
+/* darunter steht die Erklärung unter der Liste und rollt mit der Seite */
+@media (max-width: 1100px) {
+  .tiv-lex__detail {
+    position: static;
+    max-height: none;
+  }
 }
 .tiv-lex__example {
   display: flex;

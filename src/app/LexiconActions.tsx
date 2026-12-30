@@ -8,6 +8,8 @@ import { ExampleDiagram } from "./ExampleDiagram";
 import { ACTION_HASH, LEXICON_HASH } from "./lexiconHash";
 import { deviceName } from "../engine/names";
 import { requirementsOf, type Option, type Requirement } from "./requirements";
+import { LexiconGroup } from "./LexiconGroup";
+import { revealDetail } from "./revealDetail";
 
 const DEFAULT_ACTION = "erezept-ausstellen";
 
@@ -69,6 +71,23 @@ export function LexiconActions({
     </button>
   );
 
+  const tile = (a: (typeof list)[number]) => (
+    <button
+      key={a.id}
+      type="button"
+      className="tiv-lex__item"
+      aria-current={a.id === sel?.id || undefined}
+      onClick={(event) => {
+        location.hash = `${ACTION_HASH}/${a.id}`;
+        revealDetail(event.currentTarget);
+      }}
+    >
+      <span className="tiv-lex__itemhead">
+        <strong>{a.name}</strong>
+      </span>
+    </button>
+  );
+
   return (
     <div className="tiv-lex__layout">
       <nav aria-label="Kategorien" className="tiv-lex__cats">
@@ -91,22 +110,18 @@ export function LexiconActions({
                 {list.length} {list.length === 1 ? "Aktion" : "Aktionen"}
               </span>
             </div>
-            {list.map((a) => (
-              <button
-                key={a.id}
-                type="button"
-                className="tiv-lex__item"
-                aria-current={a.id === sel?.id || undefined}
-                onClick={() => {
-                  location.hash = `${ACTION_HASH}/${a.id}`;
-                }}
-              >
-                <span className="tiv-lex__itemhead">
-                  <strong>{a.name}</strong>
-                </span>
-                <span>{a.category}</span>
-              </button>
-            ))}
+            {cat ? (
+              <div className="tiv-lex__grid">{list.map(tile)}</div>
+            ) : (
+              [...new Set(list.map((a) => a.category))].map((c) => {
+                const own = list.filter((a) => a.category === c);
+                return (
+                  <LexiconGroup key={c} title={c} count={own.length}>
+                    {own.map(tile)}
+                  </LexiconGroup>
+                );
+              })
+            )}
             {list.length === 0 && (
               <div className="tiv-lex__empty">
                 Keine Aktion passt zu „{query}“.
@@ -114,7 +129,10 @@ export function LexiconActions({
             )}
           </section>
           {sel && example && (
-            <article className="tiv-lex__detail tiv-lex__detail--action">
+            <article
+              key={sel.id}
+              className="tiv-lex__detail tiv-lex__detail--action"
+            >
               <div className="tiv-lex__title">
                 <span className="tiv-lex__navlabel">
                   Aktion · {sel.category}

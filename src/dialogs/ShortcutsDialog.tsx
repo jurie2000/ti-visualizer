@@ -8,7 +8,7 @@ const GROUPS: { title: string; rows: [string[], string, string?][] }[] = [
   {
     title: "Allgemein",
     rows: [
-      [[label("S")], "Speichern"],
+      [[label("S")], "Als Datei speichern (Teilen)"],
       [["?"], "Diese Übersicht öffnen"],
       [["Esc"], "Dialog, Menü oder Verbinden abbrechen"],
     ],

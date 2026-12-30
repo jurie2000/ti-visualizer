@@ -62,16 +62,14 @@ async function speichern(page: Page, mitEinstellungen: boolean) {
   await öffnePalette(page);
   await page.getByRole("button", { name: /Switch hinzufügen$/ }).click();
   await page.keyboard.press("ControlOrMeta+s");
-  const dialog = page.getByRole("dialog", { name: "Speichern" });
+  const dialog = page.getByRole("dialog", { name: "Projekt teilen" });
   if (mitEinstellungen)
     await dialog.getByLabel("Einstellungen mitspeichern").check();
   const download = page.waitForEvent("download");
-  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await dialog.getByRole("button", { name: "Datei speichern" }).click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/\.tiv\.json$/);
-  await expect(
-    page.getByRole("button", { name: "Speichern (gespeichert)" }),
-  ).toBeVisible();
+  await expect(page.getByTitle("Gespeichert", { exact: true })).toBeVisible();
   return {
     name: file.suggestedFilename(),
     text: await readFile(await file.path(), "utf8"),

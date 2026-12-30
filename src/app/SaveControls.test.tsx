@@ -26,23 +26,24 @@ beforeEach(() => {
   useSettings.getState().set({ saveSettingsWithFile: false });
 });
 
-describe("Speichern: Dialog und Schutz", () => {
+describe("Speicherstand und Schutz", () => {
   it("Status-Icon: gespeichert grün mit Haken, geändert rot mit Punkt, jeweils auch als Text", () => {
     ui();
-    const knopf = screen.getByRole("button", { name: /^Speichern/ });
-    expect(knopf).toHaveClass("is-saved");
-    expect(knopf).toHaveAccessibleName("Speichern (gespeichert)");
+    const stand = screen.getByTitle(/espeichert$/);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(stand).toHaveClass("is-saved");
+    expect(stand).toHaveTextContent("Gespeichert");
     act(() => {
       useTopology.getState().addNode("switch", { x: 0, y: 0 });
     });
-    expect(knopf).toHaveClass("is-open");
-    expect(knopf).toHaveAccessibleName("Speichern (nicht gespeichert)");
+    expect(stand).toHaveClass("is-open");
+    expect(stand).toHaveTextContent("Nicht gespeichert");
     act(() => {
       useFile
         .getState()
         .markSaved(useTopology.getState().topology, "x.tiv.json");
     });
-    expect(knopf).toHaveClass("is-saved");
+    expect(stand).toHaveClass("is-saved");
   });
 
   it("meldet ein unverändertes Preset nicht, ein bearbeitetes schon", () => {
@@ -70,14 +71,11 @@ describe("Speichern: Dialog und Schutz", () => {
     expect(offen.defaultPrevented).toBe(true);
   });
 
-  it("Strg+S und der Knopf öffnen den Speichern-Dialog", async () => {
+  it("Strg+S öffnet „Teilen“ bei der Datei", async () => {
     const user = userEvent.setup();
     ui();
     await user.keyboard("{Control>}s{/Control}");
-    expect(useUi.getState().dialog).toBe("save");
-    useUi.getState().openDialog(undefined);
-    await user.click(screen.getByRole("button", { name: /^Speichern/ }));
-    expect(useUi.getState().dialog).toBe("save");
+    expect(useUi.getState().dialog).toBe("share-file");
   });
 
   it("meldet leere Fläche mit offener Datei als ungespeichert", () => {

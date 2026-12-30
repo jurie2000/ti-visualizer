@@ -176,16 +176,12 @@ describe("App-Shell", () => {
   it("Issue #157: Speichern und Modus-Umschalter nur mit geöffnetem Canvas sichtbar", async () => {
     const user = userEvent.setup();
     render(<App />);
-    expect(
-      screen.queryByRole("button", { name: /Speichern/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByTitle(/espeichert$/)).not.toBeVisible();
     expect(
       screen.queryByRole("group", { name: "Modus" }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Leer starten/ }));
-    expect(
-      screen.getByRole("button", { name: /Speichern/ }),
-    ).toBeInTheDocument();
+    expect(screen.getByTitle(/espeichert$/)).toBeVisible();
     expect(screen.getByRole("group", { name: "Modus" })).toBeInTheDocument();
   });
 

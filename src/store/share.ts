@@ -218,9 +218,3 @@ export async function openCopy(onRestored: () => void) {
     useOpen.setState({ findings: found, imported: found });
   });
 }
-
-/** Datei zum Weitergeben, ohne Einstellungen und ohne den Stand „gespeichert“ zu ändern. */
-export const projectFile = (topology: Topology) =>
-  new Blob([serialize(topology, useCatalog.getState().catalog)], {
-    type: "application/json",
-  });

@@ -275,8 +275,8 @@ test.describe("injection", { tag: "@security" }, () => {
     await page.keyboard.press("ControlOrMeta+s");
     const download = page.waitForEvent("download");
     await page
-      .getByRole("dialog", { name: "Speichern" })
-      .getByRole("button", { name: "Speichern" })
+      .getByRole("dialog", { name: "Projekt teilen" })
+      .getByRole("button", { name: "Datei speichern" })
       .click();
     const name = (await download).suggestedFilename();
     expect(name).toMatch(/^[a-z0-9äöüß-]+\.tiv\.json$/);

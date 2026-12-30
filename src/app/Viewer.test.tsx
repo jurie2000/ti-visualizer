@@ -280,12 +280,16 @@ describe("Startseite auf dem Handy (H-8)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Das hat nicht geklappt.",
     );
-    const { projectFile } = await import("../store");
+    const { serialize } = await import("../persistence/serialize");
     await userEvent.upload(
       input,
-      new File([projectFile(preset("apotheke"))], "b.tiv.json", {
-        type: "application/json",
-      }),
+      new File(
+        [serialize(preset("apotheke"), useCatalog.getState().catalog)],
+        "b.tiv.json",
+        {
+          type: "application/json",
+        },
+      ),
     );
     expect(
       await screen.findByRole("heading", { name: preset("apotheke").name }),

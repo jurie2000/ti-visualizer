@@ -1,31 +1,26 @@
 import { Check, Circle, Save } from "lucide-react";
 import { useEffect } from "react";
 import { useHasUnsaved, usePwa, useUi } from "../store";
-import { Button } from "../ui/Button";
 
 /**
- * Speichern (Kopfleiste und Strg/Cmd+S) öffnet den Speichern-Dialog. Die
- * Diskette zeigt den Stand: grün mit Haken gespeichert, rot mit Punkt nicht.
+ * Die Diskette zeigt nur den Stand: grün mit Haken gespeichert, rot mit Punkt
+ * nicht. Gespeichert wird über „Teilen“, Strg/Cmd+S öffnet dort die Datei.
  */
 export function SaveControls() {
   const unsaved = useHasUnsaved();
-
-  const openSave = () => {
-    useUi.getState().openDialog("save");
-  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        openSave();
+        useUi.getState().openDialog("share-file");
       }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  });
+  }, []);
 
   useEffect(() => {
     if (!unsaved) return;
@@ -41,12 +36,13 @@ export function SaveControls() {
     };
   }, [unsaved]);
 
+  const state = unsaved ? "Nicht gespeichert" : "Gespeichert";
   return (
     <div className="tiv-save">
-      <Button
-        className={unsaved ? "tiv-save__btn is-open" : "tiv-save__btn is-saved"}
-        title={unsaved ? "Speichern (nicht gespeichert)" : "Speichern"}
-        onClick={openSave}
+      <span
+        className={`tiv-save__state ${unsaved ? "is-open" : "is-saved"}`}
+        role="status"
+        title={state}
       >
         <span className="tiv-save__icon" aria-hidden="true">
           <Save size={17} />
@@ -56,11 +52,8 @@ export function SaveControls() {
             <Check size={9} strokeWidth={3.5} />
           )}
         </span>
-        <span className="tiv-save__text">Speichern</span>{" "}
-        <span className="tiv-sr-only">
-          {unsaved ? "(nicht gespeichert)" : "(gespeichert)"}
-        </span>
-      </Button>
+        <span className="tiv-save__text">{state}</span>
+      </span>
     </div>
   );
 }

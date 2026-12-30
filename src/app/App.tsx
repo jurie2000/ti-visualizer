@@ -28,7 +28,6 @@ import { Canvas } from "../canvas/Canvas";
 import { AutosaveDialog } from "../dialogs/AutosaveDialog";
 import { ImportFindingsDialog } from "../dialogs/ImportFindingsDialog";
 import { OpenDialog } from "../dialogs/OpenDialog";
-import { SaveDialog } from "../dialogs/SaveDialog";
 import { ShareDialog } from "../dialogs/ShareDialog";
 import { UnsavedGuardDialog } from "../dialogs/UnsavedGuardDialog";
 import { ShortcutsDialog } from "../dialogs/ShortcutsDialog";
@@ -461,7 +460,6 @@ export function App() {
         <UpdateHint />
         <PlugCardDialog />
         <OpenDialog />
-        <SaveDialog />
         <ShareDialog />
         <UnsavedGuardDialog />
         <ImportFindingsDialog />

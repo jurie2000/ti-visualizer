@@ -362,20 +362,19 @@ a {
   box-shadow: var(--shadow-sm);
 }
 .tiv-header__actions > .tiv-btn,
-.tiv-save > .tiv-btn {
+.tiv-save__state {
   height: 32px;
   padding: 0 14px;
   border-color: transparent;
   white-space: nowrap;
 }
-.tiv-header__actions > .tiv-btn--ghost:hover,
-.tiv-save > .tiv-btn:hover {
+.tiv-header__actions > .tiv-btn--ghost:hover {
   background: var(--color-neutral-200);
 }
 /* Die Handyansicht zeigt beide im Menü „Weitere Einstellungen“ anders */
 @media (min-width: 701px) and (min-height: 501px), (min-width: 1101px) {
   .tiv-header__actions > .tiv-help,
-  .tiv-save > .tiv-btn {
+  .tiv-save__state {
     justify-content: center;
     width: 32px;
     padding: 0;
@@ -601,7 +600,7 @@ a.tiv-btn {
   gap: 12px;
   align-items: center;
 }
-.tiv-save__btn {
+.tiv-save__state {
   display: inline-flex;
   gap: 8px;
   align-items: center;
@@ -618,10 +617,10 @@ a.tiv-btn {
   border-radius: 999px;
   background: var(--color-neutral-100);
 }
-.tiv-save__btn.is-saved .tiv-save__icon {
+.tiv-save__state.is-saved .tiv-save__icon {
   color: var(--tiv-ok-bd);
 }
-.tiv-save__btn.is-open .tiv-save__icon {
+.tiv-save__state.is-open .tiv-save__icon {
   color: var(--tiv-error-bd);
 }
 .tiv-save__check {

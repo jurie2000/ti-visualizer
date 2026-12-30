@@ -122,7 +122,7 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.goto("./");
     await preset(page);
-    await expect(page.getByRole("button", { name: "Speichern" })).toBeVisible();
+    await expect(page.getByTitle("Gespeichert")).toBeVisible();
     expect(await keinSeitenScroll(page)).toBe(true);
   });
 

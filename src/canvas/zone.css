@@ -399,6 +399,14 @@
   }
 }
 
+/* Beim Bearbeiten des Namens liegt die Zone über den Geräten: nur der Name deckt */
+.tiv-zone:has(> input.tiv-zone__name) {
+  background: none !important;
+}
+.tiv-zone > input.tiv-zone__name {
+  pointer-events: all;
+}
+
 /* Schloss über der rechten oberen Ecke (B-3), im Bildschirmmaß. Der Abstand zählt zur Fläche, damit die Maus es erreicht. */
 .tiv-lockbar {
   padding-bottom: 8px;

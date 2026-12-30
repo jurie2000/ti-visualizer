@@ -102,8 +102,8 @@ test.describe("keyboard", { tag: "@keyboard" }, () => {
     await page.keyboard.press("ControlOrMeta+s");
     const download = page.waitForEvent("download");
     await page
-      .getByRole("dialog", { name: "Speichern" })
-      .getByRole("button", { name: "Speichern" })
+      .getByRole("dialog", { name: "Projekt teilen" })
+      .getByRole("button", { name: "Datei speichern" })
       .focus();
     await page.keyboard.press("Enter");
     expect((await download).suggestedFilename()).toMatch(/\.tiv\.json$/);

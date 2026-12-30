@@ -1,7 +1,21 @@
 import { Panel, useReactFlow, useViewportStore } from "@xyflow/react";
-import { Box, LayoutGrid, Maximize, Minus, Plus } from "lucide-react";
+import {
+  Box,
+  LayoutGrid,
+  LocateFixed,
+  Maximize,
+  Minus,
+  Plus,
+} from "lucide-react";
 import { arrange } from "../engine/layout";
-import { useCatalog, useSettings, useTopology, useUi } from "../store";
+import {
+  simLocked,
+  useCatalog,
+  useSettings,
+  useSim,
+  useTopology,
+  useUi,
+} from "../store";
 import { Button } from "../ui/Button";
 import { NODE_SIZE } from "./deviceStyle";
 import { measuredSizes, useEditLocked, useFit } from "./fit";
@@ -94,6 +108,41 @@ export function ZoomBar() {
           </Button>
         )}
       </div>
+    </Panel>
+  );
+}
+
+/** Übersicht in der Ansicht (H-4), beim Abspielen danach „Paket folgen“. */
+export function ViewFit() {
+  const fit = useFit();
+  const playing = useSim((s) => simLocked(s.sim));
+  const away = useUi((s) => s.steered) && playing;
+  return (
+    <ViewFitButton
+      away={away}
+      onClick={() => {
+        useUi.getState().setSteered(playing && !away);
+        if (!away) fit();
+      }}
+    />
+  );
+}
+
+export function ViewFitButton({
+  away = false,
+  onClick,
+}: {
+  /** Die Fläche folgt gerade nicht, der Knopf bringt sie zum Paket zurück. */
+  away?: boolean;
+  onClick: () => void;
+}) {
+  const name = away ? "Paket folgen" : "Übersicht";
+  const Icon = away ? LocateFixed : Maximize;
+  return (
+    <Panel position="top-right" className="tiv-viewer__fit">
+      <Button aria-label={name} title={name} onClick={onClick}>
+        <Icon size={20} aria-hidden="true" />
+      </Button>
     </Panel>
   );
 }

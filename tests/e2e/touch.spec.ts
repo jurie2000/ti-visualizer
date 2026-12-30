@@ -11,6 +11,13 @@ const praxis = async (page: Page) => {
 const pc = (page: Page) => page.locator('.react-flow__node[data-id="pc1"]');
 
 test.describe("touch", { tag: "@touch" }, () => {
+  // Auf dem Handy beginnt sonst die Ansicht (H-8), hier geht es um den Editor
+  test.beforeEach(({ page }) =>
+    page.addInitScript(() => {
+      sessionStorage.setItem("tiv-modellieren", "1");
+    }),
+  );
+
   for (const [name, width, height] of [
     ["quer", 1180, 820],
     ["hoch", 820, 1180],

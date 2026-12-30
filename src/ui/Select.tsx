@@ -73,6 +73,8 @@ export function Select({ id, value, options, onChange, ...aria }: Props) {
       pick(active);
     } else if (e.key === "Escape") {
       e.preventDefault();
+      // Ein Dialog darum bliebe sonst nicht offen
+      e.stopPropagation();
       setOpen(false);
     } else if (e.key === "Tab") setOpen(false);
   };

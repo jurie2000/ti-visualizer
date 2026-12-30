@@ -1538,3 +1538,21 @@ Geräte können unter ihr liegen. Sonst verkleinerte das Anheften den Plan.
 Auslegung (2026-12-27, Issue #525): Die Gebäude richten sich am Erdgeschoss aus, nicht an der
 Oberkante. In der 3D-Ansicht steht ein Haus dort, wo sein Erdgeschoss liegt (R-2), und stünde
 sonst bei verschieden vielen Stockwerken versetzt.
+
+## 21. Ansicht und Teilen (Issues #578 bis #581)
+
+Neu 2026-12-30. Die Ansicht zeigt ein Projekt und spielt es ab, zum Beispiel für Kunden am Handy. Modelliert wird im Editor.
+
+| ID | Regel |
+|---|---|
+| H-1 | Die Ansicht zeigt nur Plan oder 3D und die Leiste zum Abspielen. Nichts lässt sich auswählen, verschieben, verbinden oder löschen. Paletten, Details, Sicherheitsprüfung, Begleitkarten und Erklärtexte fehlen. Sie erscheint für jede Adresse mit `#/ansehen/` und auf dem Handy ohne Link (H-8). |
+| H-2 | Oben stehen der Name des Projekts und „Mehr“ mit Teilen, Kopie bearbeiten, Startseite, Impressum und Farbschema. Unten steht die Leiste, quer auf dem Handy in einer Zeile. „Übersicht“ hält beide frei. |
+| H-3 | Die Leiste startet den vorgegebenen Ablauf, sonst das erste Szenario oder die erste mögliche Aktion. „Alle Abläufe“ nennt Szenarien und jede jetzt mögliche Aktion einmal, solange die Liste offen ist, hält der Ablauf an. Beim Abspielen stehen dort Ablauf, Schritt und Fortschritt, bei einer Störung auch ihr Grund. Anhalten, vor und zurück gehen jederzeit, angehalten läuft der gewählte Schritt einmal. Wege eines Szenarios (S-2) dauern im Plan nur zwei Sekunden, dort ist dabei nichts zu sehen. Es gelten die Regeln aus Abschnitt 6 und 7. |
+| H-4 | Passt der Plan auf einem schmalen Bildschirm nicht lesbar ins Bild, fährt die Ansicht mit dem Paket von Gerät zu Gerät. Wer selbst verschiebt, zoomt oder „Übersicht“ wählt, behält seinen Ausschnitt, bis er „Paket folgen“ wählt oder ein neuer Ablauf beginnt. Am Ende steht wieder der ganze Plan da. In 3D gilt R-9. |
+| H-5 | „Teilen“ öffnet ein Fenster mit QR-Code, Link und Datei. Vorher lassen sich Name, Ablauf und Plan oder 3D wählen. Ist das Projekt für einen QR-Code zu groß, bleiben Link und Datei. Das Fenster weist darauf hin, dass jeder mit Link, Code oder Datei das Projekt ansehen und kopieren kann. |
+| H-6 | Link und QR-Code enthalten das ganze Projekt gepackt in der Adresse hinter `#`. Es geht nicht an einen Server. Der Link zeigt immer auf die öffentliche Adresse der App. |
+| H-7 | Ein Link wird geprüft wie eine Datei, auch nach dem Entpacken gilt die Grenze von 1 MB. Ein beschädigter Link nennt den Grund. Die Ansicht sichert nichts: Der gesicherte Stand des Editors bleibt liegen, „Kopie bearbeiten“ fragt vor dem Ersetzen nach ihm. |
+| H-8 | Als Handy gilt ein Gerät mit Fingerbedienung, dessen kürzere Seite unter 600 Pixel misst. Dort beginnt die App mit Beispiel, Datei und dem Hinweis, dass Modellieren am Handy nicht empfohlen ist. „Trotzdem modellieren“ öffnet nach einer Rückfrage den Editor, „Nur ansehen“ und „Zurück“ führen wieder in die Ansicht. Wer einen Link öffnet, sieht den Hinweis nicht. |
+
+Auslegung (2026-12-30, Issue #578): Passen für eine Aktion mehrere Kartenterminals, nimmt die Ansicht
+das erste, wie S-3. Eine Rückfrage würde beim Vorführen stören.

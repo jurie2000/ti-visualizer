@@ -8,6 +8,7 @@ import {
   type NodeTypes,
   type OnEdgesChange,
   type OnNodesChange,
+  type ReactFlowProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
@@ -47,7 +48,7 @@ import { TutorialCard } from "../panels/TutorialCard";
 import { GuideCard } from "./GuideCard";
 import { ScenarioCard } from "./ScenarioCard";
 import { SecurityBadge } from "./SecurityBadge";
-import { ZoomBar } from "./ZoomBar";
+import { ViewFit, ZoomBar } from "./ZoomBar";
 import { SimPacket } from "./SimPacket";
 import { SimPlayer } from "./SimPlayer";
 import type { BoundStep } from "../engine/simulation";
@@ -61,7 +62,7 @@ import {
 } from "./toFlow";
 import { MultiSelectBar } from "./MultiSelect";
 import { fitPadding, outsideOf } from "./fit";
-import { useFollow } from "./follow";
+import { useChase, useFollow } from "./follow";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
 import "./canvas.css";
@@ -142,8 +143,11 @@ export function selectionFrom(
  *
  * Erweiterungspunkte:
  * Verbinden (T-204) steckt in `useConnecting`, das Kontextmenü (T-404) in `useContextMenu`.
+ *
+ * `viewOnly` zeigt nur Plan oder 3D und das Paket (H-1): nichts lässt sich wählen,
+ * verschieben oder verbinden, Leisten und Karten fehlen.
  */
-export function Canvas() {
+export function Canvas({ viewOnly = false }: { viewOnly?: boolean }) {
   const topology = useShownTopology();
   const moveNodes = useTopology((s) => s.moveNodes);
   const moveZone = useTopology((s) => s.moveZone);
@@ -237,7 +241,10 @@ export function Canvas() {
       ]),
     [floor, topology],
   );
-  useFollow(lit, floor?.id);
+  // In der Ansicht steht nach dem Ablauf wieder der ganze Plan da (H-4)
+  const followed = viewOnly && sim.status === "done" ? undefined : lit;
+  const chase = useChase(followed, viewOnly);
+  useFollow(followed, floor?.id, chase !== undefined);
   const steered = useUi((s) => s.steered);
   // Geräte des Schritts außerhalb des Gebäudes gehören beim Abspielen zum Grundriss (B-11)
   const outside = useMemo(
@@ -455,6 +462,34 @@ export function Canvas() {
     if (!result.ok) toast.show(result.reason);
   };
 
+  const editing: Partial<
+    ReactFlowProps<DeviceFlowNode | ZoneFlowNode, ConnectionFlowEdge>
+  > = {
+    onConnect: connecting.onConnect,
+    onConnectEnd: connecting.onConnectEnd,
+    onClickConnectStart: connecting.onClickConnectStart,
+    onClickConnectEnd: connecting.onClickConnectEnd,
+    onNodeClick: connecting.onNodeClick,
+    isValidConnection: connecting.isValidConnection,
+    onKeyDown: (e) => {
+      if (!locked && !space) connecting.onKeyDown(e);
+      menu.onKeyDown(e);
+    },
+    onNodeContextMenu: menu.onNodeContextMenu,
+    onEdgeContextMenu: menu.onEdgeContextMenu,
+    onPaneClick: () => {
+      connecting.cancelClick();
+      select(undefined);
+    },
+    onDragOver: (e) => {
+      const t = e.dataTransfer.types;
+      if (!t.includes(DRAG_TYPE) && !t.includes("Files")) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+    },
+    onDrop,
+  };
+
   return (
     <>
       <ReactFlow
@@ -469,13 +504,14 @@ export function Canvas() {
             reduceMotion && "is-reduced-motion",
             !view.handles && "is-no-handles",
             space && "is-space",
-            lit && !steered && !reduceMotion && !space && "is-follow",
+            lit && !steered && !reduceMotion && !space && !chase && "is-follow",
+            viewOnly && "is-view-only",
           ]
             .filter(Boolean)
             .join(" ") || undefined
         }
         selectionMode={SelectionMode.Partial}
-        selectionKeyCode="Shift"
+        selectionKeyCode={viewOnly ? null : "Shift"}
         // Der Beginn des Ziehens nähme das Gerät sonst aus der Mehrfachauswahl (M-12)
         selectNodesOnDrag={!multi}
         // Bereich aufziehen: Umschalt+Ziehen (React-Flow-Standard); Ziehen allein verschiebt die Ansicht
@@ -487,47 +523,35 @@ export function Canvas() {
         onSelectionEnd={() => {
           marquee.current = false;
         }}
-        nodesDraggable={!locked && !space}
-        nodesConnectable={!locked && !space}
-        onConnect={connecting.onConnect}
-        onConnectEnd={connecting.onConnectEnd}
-        onClickConnectStart={connecting.onClickConnectStart}
-        onClickConnectEnd={connecting.onClickConnectEnd}
-        onNodeClick={connecting.onNodeClick}
-        isValidConnection={connecting.isValidConnection}
-        onKeyDown={(e) => {
-          if (!locked && !space) connecting.onKeyDown(e);
-          menu.onKeyDown(e);
-        }}
-        onNodeContextMenu={menu.onNodeContextMenu}
-        onEdgeContextMenu={menu.onEdgeContextMenu}
-        onPaneClick={() => {
-          connecting.cancelClick();
-          select(undefined);
-        }}
-        onDragOver={(e) => {
-          const t = e.dataTransfer.types;
-          if (!t.includes(DRAG_TYPE) && !t.includes("Files")) return;
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "copy";
-        }}
-        onDrop={onDrop}
+        nodesDraggable={!viewOnly && !locked && !space}
+        nodesConnectable={!viewOnly && !locked && !space}
+        elementsSelectable={!viewOnly}
+        nodesFocusable={!viewOnly}
+        edgesFocusable={!viewOnly}
+        {...(!viewOnly && editing)}
         onMove={(e) => {
           // Ohne Ereignis bewegt die App selbst
           if (e) useUi.getState().setSteered(true);
         }}
         deleteKeyCode={null}
         fitView={filled}
-        minZoom={0.2}
+        // Auf dem Handy passt das Klinikum erst kleiner ganz ins Bild
+        minZoom={viewOnly ? 0.05 : 0.2}
         maxZoom={2}
         fitViewOptions={{ maxZoom: 1, padding: fitPadding() }}
         elevateEdgesOnSelect={false}
         ariaLabelConfig={ariaLabelConfig}
       >
         <Background />
-        {!reduceMotion && !space && <SimPacket hop={hop} onHop={setHop} />}
-        <ZoneTools />
-        <UndoTools />
+        {!reduceMotion && !space && (
+          <SimPacket hop={hop} onHop={setHop} onMove={chase} />
+        )}
+        {!viewOnly && (
+          <>
+            <ZoneTools />
+            <UndoTools />
+          </>
+        )}
         {space ? (
           <Suspense
             fallback={
@@ -541,14 +565,17 @@ export function Canvas() {
               lit={lit}
               hop={hop}
               onHop={setHop}
+              viewOnly={viewOnly}
             />
           </Suspense>
+        ) : viewOnly ? (
+          <ViewFit />
         ) : multi ? (
           <MultiSelectBar />
         ) : (
           <ZoomBar />
         )}
-        <FloorBar />
+        {!viewOnly && <FloorBar />}
         {floor && !space && view.edges && (
           <FloorLinks
             floor={floor}
@@ -556,20 +583,31 @@ export function Canvas() {
             list={outside.length === 0}
           />
         )}
-        <SecurityBadge />
-        {tutorial && <TutorialCard />}
-        <GuideCard />
-        <ScenarioCard />
-        {view.minimap && !space && <Overview />}
+        {!viewOnly && (
+          <>
+            <SecurityBadge />
+            {tutorial && <TutorialCard />}
+            <GuideCard />
+            <ScenarioCard />
+            {view.minimap && !space && <Overview />}
+          </>
+        )}
       </ReactFlow>
-      <SimPlayer />
-      {menu.element}
-      <ExclusionDialog
-        open={connecting.exclusion !== undefined}
-        reason={connecting.exclusion ?? ""}
-        onClose={connecting.closeExclusion}
-      />
-      <PortPicker pair={connecting.picking} onClose={connecting.closePicking} />
+      {!viewOnly && (
+        <>
+          <SimPlayer />
+          {menu.element}
+          <ExclusionDialog
+            open={connecting.exclusion !== undefined}
+            reason={connecting.exclusion ?? ""}
+            onClose={connecting.closeExclusion}
+          />
+          <PortPicker
+            pair={connecting.picking}
+            onClose={connecting.closePicking}
+          />
+        </>
+      )}
     </>
   );
 }

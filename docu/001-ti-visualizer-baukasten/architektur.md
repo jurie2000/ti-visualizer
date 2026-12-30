@@ -436,7 +436,7 @@ ist nicht freigeschaltet (Regelwerk P-22).
 
 ## 4. Speichern und Öffnen
 
-Der einzige Weg zu einem anderen Browser oder Benutzer ist die Datei. Sie enthält immer die Topologie, die Einstellungen nur auf Wunsch. Der
+Zu einem anderen Browser oder Benutzer führen die Datei und der geteilte Link (4.1). Die Datei enthält immer die Topologie, die Einstellungen nur auf Wunsch. Der
 Autosave sichert nur im eigenen Browser.
 
 ```mermaid
@@ -468,6 +468,19 @@ sequenceDiagram
     AppA-->>A: Letzten Stand wiederherstellen?
     end
 ```
+
+### 4.1 Link und Ansicht
+
+Ein geteiltes Projekt steckt vollständig in der Adresse: `#/ansehen/<Fassung>.<Inhalt>`. Der Teil hinter `#` geht nicht an den Server.
+
+| Fassung | Inhalt | Verwendung |
+|---|---|---|
+| `1.` | Datei samt gewähltem Ablauf (`view`), gepackt mit `deflate-raw`, als base64url | Link |
+| `1n.` | dieselben Bytes als eine Dezimalzahl mit führender 1 | QR-Code, der Ziffern dichter speichert als Text |
+
+`persistence/pack.ts` packt und entpackt, danach prüft derselbe Weg wie bei einer Datei. `store/share.ts` wählt beim Start die Oberfläche:
+Editor (`App`) oder Ansicht (`Viewer`). Beide nutzen dieselben Stores, Engines und dieselbe Canvas (`viewOnly`), laufen aber nie zugleich. Der
+Wechsel lädt die Seite neu. Vorher sichert der Editor seinen Stand, die Ansicht startet den Autosave nicht.
 
 ## 5. CI/CD-Pipeline
 

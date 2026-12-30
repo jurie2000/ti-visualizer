@@ -11,6 +11,7 @@ import {
   Map as MapIcon,
   Network,
   Play,
+  Share2,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -29,6 +30,7 @@ import { AutosaveDialog } from "../dialogs/AutosaveDialog";
 import { ImportFindingsDialog } from "../dialogs/ImportFindingsDialog";
 import { OpenDialog } from "../dialogs/OpenDialog";
 import { SaveDialog } from "../dialogs/SaveDialog";
+import { ShareDialog } from "../dialogs/ShareDialog";
 import { UnsavedGuardDialog } from "../dialogs/UnsavedGuardDialog";
 import { ShortcutsDialog } from "../dialogs/ShortcutsDialog";
 import { PlugCardDialog } from "../dialogs/PlugCardDialog";
@@ -40,6 +42,9 @@ import { ALL } from "../panels/Palette";
 import { SecurityPanel } from "../panels/SecurityPanel";
 import { LegendPanel, ViewPanel } from "../panels/ViewPanel";
 import {
+  isPhone,
+  leaveEditor,
+  openCopy,
   simLocked,
   startAutosave,
   useCatalog,
@@ -226,11 +231,13 @@ export function App() {
   useEffect(() => {
     let off: (() => void) | undefined;
     let gone = false;
-    void startAutosave(() => {
+    const onRestored = () => {
       setStarted(true);
-    }).then((stop) => {
+    };
+    void startAutosave(onRestored).then((stop) => {
       if (gone) stop();
       else off = stop;
+      void openCopy(onRestored);
     });
     return () => {
       gone = true;
@@ -299,11 +306,28 @@ export function App() {
             <Ellipsis size={20} aria-hidden="true" />
           </Button>
           <div className="tiv-header__actions" data-open={more}>
+            {isPhone() && (
+              <Button className="tiv-share-open" onClick={leaveEditor}>
+                <Eye size={16} aria-hidden="true" />
+                Nur ansehen
+              </Button>
+            )}
             {started && <EditShortcuts />}
             {/* Bleibt gemountet (Strg+S, Schutz vor Verlust beim Schließen), nur ausgeblendet (#157) */}
             <span hidden={!started}>
               <SaveControls />
             </span>
+            {started && (
+              <Button
+                className="tiv-share-open"
+                onClick={() => {
+                  useUi.getState().openDialog("share");
+                }}
+              >
+                <Share2 size={16} aria-hidden="true" />
+                Teilen
+              </Button>
+            )}
             {started && <ModeSwitch />}
             {lexicon ? (
               <a className="tiv-btn tiv-btn--primary" href="#/">
@@ -444,6 +468,7 @@ export function App() {
         <PlugCardDialog />
         <OpenDialog />
         <SaveDialog />
+        <ShareDialog />
         <UnsavedGuardDialog />
         <ImportFindingsDialog />
         <AutosaveDialog

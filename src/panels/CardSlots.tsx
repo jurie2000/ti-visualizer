@@ -2,6 +2,7 @@ import { CardChip } from "../canvas/CardChip";
 import { missingKinds, plugCardDialog } from "../dialogs/PlugCardDialog";
 import type { AnyCard, Catalog, Node } from "../schema";
 import { useTopology, useUi } from "../store";
+import { deviceName } from "../engine/names";
 import { Button } from "../ui/Button";
 
 /**
@@ -22,13 +23,9 @@ export function CardSlots({ node, catalog }: { node: Node; catalog: Catalog }) {
   const cards = node.cards ?? [];
   const software = (c: AnyCard) => {
     const id = c.kind === "hsmb" ? c.software : undefined;
-    const n = topology.nodes.find((x) => x.id === id);
-    return (
-      n &&
-      (n.label ??
-        catalog.deviceTypes.find((d) => d.id === n.type)?.name ??
-        n.id)
-    );
+    return topology.nodes.some((x) => x.id === id) && id
+      ? deviceName(topology, catalog, id)
+      : undefined;
   };
   return (
     <section className="tiv-cards" aria-label="Gesteckte Karten">
@@ -41,7 +38,7 @@ export function CardSlots({ node, catalog }: { node: Node; catalog: Catalog }) {
             nodeId={node.id}
             card={c}
             nfc={nfc}
-            owner={node.label ?? device?.name ?? node.type}
+            owner={deviceName(topology, catalog, node.id)}
             software={software(c)}
             institution={
               catalog.institutions.types.find(

@@ -26,7 +26,7 @@ describe("Zugang zur Sicherheitsprüfung im Canvas", () => {
     ).toBeNull();
   });
 
-  it("erscheint mit Befunden und öffnet den Dialog", async () => {
+  it("erscheint mit Befunden und öffnet das Menü", async () => {
     const user = userEvent.setup();
     const preset = loadCatalog().presets.find((p) => p.id === "praxis");
     if (!preset) throw new Error("Preset praxis fehlt");
@@ -36,6 +36,6 @@ describe("Zugang zur Sicherheitsprüfung im Canvas", () => {
     await user.click(
       screen.getByRole("button", { name: /Sicherheitsprüfung: \d+ Befund/ }),
     );
-    expect(useUi.getState().dialog).toBe("security");
+    expect(useUi.getState().menu?.name).toBe("Sicherheit prüfen");
   });
 });

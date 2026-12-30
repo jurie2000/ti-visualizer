@@ -1,4 +1,5 @@
 import { isWlan } from "../engine/rules";
+import { shortName } from "../engine/names";
 import type { Catalog, Edge, Selector, Topology } from "../schema";
 
 /** Verbindungsarten mit eigenem Linienstil (Tokens `--tiv-edge-…`). */
@@ -60,7 +61,7 @@ export function describeEdge(
     const device = catalog.deviceTypes.find((d) => d.id === node?.type);
     const port = device?.ports.find((p) => p.id === end.port);
     return {
-      device: node?.label ?? device?.abbr ?? end.node,
+      device: shortName(topology, catalog, end.node),
       port: port?.name ?? end.port,
       kind: port?.kind,
       type: node?.type ?? "",

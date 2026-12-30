@@ -146,6 +146,16 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
     expect(nodeOf("kt-1")?.config?.pairedWith).toBe("kon-1");
   });
 
+  it("[#560] „Pairing mit“ nennt mehrere Konnektoren wie im Plan, nie die interne ID", () => {
+    useTopology.getState().removeNode("kon-1");
+    for (const x of [0, 200])
+      useTopology.getState().addNode("kon", { x, y: 900 });
+    render(<DetailPanel />);
+    open("kt-1");
+    for (const name of ["Konnektor 1", "Konnektor 2"])
+      expect(screen.getByRole("radio", { name })).toBeInTheDocument();
+  });
+
   it("[#213] Tablet zeigt seine ID, die Auswahl sortiert nach Nummer und führt Altwerte mit", () => {
     useSettings.setState({ mode: "simple" });
     const st = useTopology.getState();

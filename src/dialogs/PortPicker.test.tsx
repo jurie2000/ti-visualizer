@@ -137,32 +137,27 @@ describe("PortPicker", () => {
     expect(useTopology.getState().topology).toEqual(vorher);
   });
 
-  it("[G-3] ein belegter Anschluss ist als belegt gekennzeichnet und liefert die Meldung", async () => {
+  it("[A-3] eine belegte Buchse nennt ihre Gegenstelle und ist nicht wählbar (#562)", async () => {
     const user = userEvent.setup();
     render(app);
     await verbinden(user);
     const dialog = screen.getByRole("dialog", { name: "Anschlüsse wählen" });
-    await user.click(
-      within(dialog).getByRole("radio", { name: "Port 1 (belegt)" }),
-    );
-    await user.click(within(dialog).getByRole("button", { name: "Verbinden" }));
-    expect(within(dialog).getByRole("alert")).toHaveTextContent(
-      /keinen freien passenden Anschluss/,
-    );
-    expect(useTopology.getState().topology.edges).toHaveLength(
-      praxis.edges.length,
-    );
+    const p1 = within(dialog).getByRole("radio", { name: "Port 1 PC AP-1" });
+    expect(p1).toBeDisabled();
+    await user.click(p1);
+    expect(p1).not.toBeChecked();
   });
 
-  it("[A-3] Anschluss-Punkte in beiden Modi (#551), belegt nicht nur über Farbe", () => {
-    useSettings.setState({ mode: "simple" });
+  it("[A-3] der Text nennt die gewählte Verbindung vor dem Verbinden (#562)", async () => {
+    const user = userEvent.setup();
     render(app);
-    const list = within(node("sw1")).getByRole("list", { name: "Anschlüsse" });
-    expect(
-      within(list).getByRole("listitem", { name: "Port 1: belegt" }),
-    ).toHaveTextContent("●");
-    expect(
-      within(list).getByRole("listitem", { name: "Port 8: frei" }),
-    ).toHaveTextContent("○");
+    await verbinden(user);
+    const dialog = screen.getByRole("dialog", { name: "Anschlüsse wählen" });
+    const status = within(dialog).getByRole("status");
+    expect(status).toHaveTextContent(/^Port 5 mit Port 1 · /);
+    const [, p2] = within(dialog).getAllByRole("radio", { name: /^Port 2/ });
+    if (!p2) throw new Error("Port 2 am zweiten Switch fehlt");
+    await user.click(p2);
+    expect(status).toHaveTextContent(/^Port 5 mit Port 2 · /);
   });
 });

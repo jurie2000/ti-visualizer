@@ -19,6 +19,7 @@ import {
 } from "../store";
 import type { Catalog, Node } from "../schema";
 import { Button } from "../ui/Button";
+import { deviceName } from "../engine/names";
 import { SourceRefs } from "../ui/SourceRefs";
 
 type Issues = NonNullable<Catalog["actions"][number]["issues"]>;
@@ -136,12 +137,7 @@ export function SimPlayer() {
     [],
   );
 
-  const nameOf = (id: string) => {
-    const n = topology.nodes.find((x) => x.id === id);
-    return (
-      n?.label ?? catalog.deviceTypes.find((d) => d.id === n?.type)?.name ?? id
-    );
-  };
+  const nameOf = (id: string) => deviceName(topology, catalog, id);
   const closePlayer = () => {
     close();
     document

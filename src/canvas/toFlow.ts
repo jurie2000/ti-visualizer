@@ -12,6 +12,7 @@ import type {
 } from "../schema";
 import type { Selection } from "../store";
 import { isOwn, NODE_SIZE } from "./deviceStyle";
+import { deviceName, tileText } from "../engine/names";
 import { describeEdge, type EdgeKind } from "./edgeKind";
 
 type DeviceType = Catalog["deviceTypes"][number];
@@ -21,6 +22,9 @@ export interface DeviceNodeData extends Record<string, unknown> {
   node: TopoNode;
   device: DeviceType;
   category: Catalog["categories"][number] | undefined;
+  /** Zeilen der Kachel (`tileText`). */
+  title: string;
+  sub: string;
 }
 export interface ZoneNodeData extends Record<string, unknown> {
   zone: Zone;
@@ -112,7 +116,7 @@ export function toFlow(
   for (const node of topology.nodes) {
     const device = catalog.deviceTypes.find((d) => d.id === node.type);
     if (!device) continue;
-    const title = node.label ?? device.name;
+    const title = deviceName(topology, catalog, node.id);
     const selected =
       selection?.kind === "multi"
         ? multi.has(node.id)
@@ -129,6 +133,7 @@ export function toFlow(
       data: {
         node,
         device,
+        ...tileText(topology, catalog, node),
         category: catalog.categories.find((c) => c.id === device.category),
       },
     });

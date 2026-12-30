@@ -681,29 +681,6 @@ a.tiv-btn {
   background: var(--color-neutral-200);
   color: var(--color-text);
 }
-.tiv-secdlg {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-size: 1rem;
-}
-.tiv-secdlg ul {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tiv-secdlg .tiv-dwarn {
-  margin: 0;
-}
-.tiv-secdlg .tiv-dwarn p {
-  margin: 4px 0 0;
-}
-.tiv-secdlg .tiv-dwarn .tiv-btn {
-  margin-top: 8px;
-}
 .tiv-dbody {
   margin: 14px 0;
   line-height: 1.6;
@@ -719,12 +696,6 @@ a.tiv-btn {
 .tiv-detail__list {
   margin: 4px 0 12px;
   padding-left: 18px;
-}
-.tiv-ports {
-  margin: 0 0 12px;
-}
-.tiv-ports label {
-  display: block;
 }
 /* Konfiguration im Detailpanel (T-712d, Mockup `showCfg`): Beschriftung über dem Feld, Pillenfelder, Auswahl als Segment */
 .tiv-config {
@@ -1145,8 +1116,8 @@ a.tiv-btn {
   border-color: var(--color-divider);
   background: var(--color-bg);
 }
-/* Dialoge „Karte stecken“ (T-723) und Sicherheitsprüfung (#246): Mockup-Optik, rechtes Detailpanel bleibt sichtbar */
-.tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) {
+/* Dialog „Karte stecken“ (T-723): Mockup-Optik, rechtes Detailpanel bleibt sichtbar */
+.tiv-dialog:has(.tiv-plug) {
   width: min(460px, calc(100% - 32px));
   padding: 0;
   background: var(--color-neutral-100);
@@ -1154,46 +1125,32 @@ a.tiv-btn {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
 }
-.tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) .tiv-dialog__head {
+.tiv-dialog:has(.tiv-plug) .tiv-dialog__head {
   padding: 18px 20px 4px;
 }
-.tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) .tiv-dialog__head h2 {
+.tiv-dialog:has(.tiv-plug) .tiv-dialog__head h2 {
   margin: 0;
   font-size: 1.4rem;
   line-height: 1.15;
 }
-.tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) .tiv-dialog__head .tiv-btn {
+.tiv-dialog:has(.tiv-plug) .tiv-dialog__head .tiv-btn {
   width: 32px;
   height: 32px;
   padding: 0;
   border-radius: 999px;
 }
-.tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) .tiv-dialog__body {
+.tiv-dialog:has(.tiv-plug) .tiv-dialog__body {
   padding: 0 20px 20px;
 }
 @media (min-width: 1101px) {
   /* Rechts Schiene und Detailpanel: Dialog daneben mittig */
-  .tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) {
+  .tiv-dialog:has(.tiv-plug) {
     inset-inline-end: var(--tiv-card-edge);
   }
 }
 /* Auch das Panel abdunkeln, es ist hinter dem Dialog nicht bedienbar (#436) */
 .tiv-dialog:has(.tiv-plug)::backdrop {
   background: rgb(32 30 29 / 38%);
-}
-/* Sicherheitsprüfung: volle Breite neben dem Detailpanel, Hintergrund nicht abdunkeln */
-.tiv-dialog:has(.tiv-secdlg) {
-  max-width: none;
-}
-.tiv-dialog:has(.tiv-secdlg)::backdrop {
-  background: transparent;
-}
-@media (min-width: 1101px) {
-  /* mittig im Arbeitsbereich: links die Schiene, rechts Schiene und Detailpanel */
-  .tiv-dialog:has(.tiv-secdlg) {
-    inset-inline-start: var(--tiv-inset);
-    width: calc(100% - var(--tiv-inset) - var(--tiv-card-edge) - 32px);
-  }
 }
 .tiv-plug {
   display: flex;

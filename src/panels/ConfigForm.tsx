@@ -11,6 +11,7 @@ import {
   isTerminal,
   workplacesOf,
 } from "../engine/config";
+import { deviceName } from "../engine/names";
 import { simLocked, useCatalog, useSim, useTopology } from "../store";
 
 type Kind = "text" | "number" | "date" | "bool" | "radio";
@@ -226,7 +227,10 @@ function WorkplaceField({
   const places = topology.nodes
     .filter((n) => hasCapability(n.type, catalog, "workplace"))
     .flatMap((n) =>
-      workplacesOf(n).map((wp) => ({ wp, name: n.label ?? n.id })),
+      workplacesOf(n).map((wp) => ({
+        wp,
+        name: deviceName(topology, catalog, n.id),
+      })),
     )
     .sort((a, b) => apNumber(a.wp) - apNumber(b.wp));
   // Zuordnungen ohne Rechner bleiben sichtbar, damit sie sich abwählen lassen.
@@ -322,7 +326,7 @@ export function ConfigForm({ node }: { node: Node }) {
                         { value: "", label: "keiner" },
                         ...zugaenge.map((z) => ({
                           value: z.id,
-                          label: z.label ?? z.id,
+                          label: deviceName(topology, catalog, z.id),
                         })),
                       ]
                 }

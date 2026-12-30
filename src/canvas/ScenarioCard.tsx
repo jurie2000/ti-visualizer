@@ -23,7 +23,7 @@ import { useToast } from "../ui/Toast";
 import { NODE_SIZE } from "./deviceStyle";
 import "./guide.css";
 import { ScenarioEditor } from "./ScenarioEditor";
-import { deviceName, useScenarioRun } from "./useScenarioRun";
+import { currentName, useScenarioRun } from "./useScenarioRun";
 import "./scenario.css";
 
 /** Szenario-Karte (S-1 bis S-5) an der Stelle der Begleitkarte. */
@@ -157,7 +157,7 @@ function Card() {
               {chapters.map((c, i) => {
                 const now = at === i && run?.phase !== "ende";
                 const done = at !== undefined && !now && i <= at;
-                const place = chapterPlace(c, topology, deviceName, NODE_SIZE);
+                const place = chapterPlace(c, topology, currentName, NODE_SIZE);
                 return (
                   <li key={c.id} data-done={done}>
                     <button

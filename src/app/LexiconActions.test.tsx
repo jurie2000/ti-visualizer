@@ -56,6 +56,17 @@ describe("Aktionen im Lexikon (#502)", () => {
     expect(wires[0]).toHaveTextContent("KIM-Clientmodul – PVS");
   });
 
+  it("[M-21] ein Klick auf eine Kachel wählt die Aktion", async () => {
+    const user = userEvent.setup();
+    await open("#/lexikon/aktion");
+    await user.click(
+      within(region("Aktionen")).getByRole("button", {
+        name: "KIM-Nachricht senden",
+      }),
+    );
+    expect(location.hash).toBe("#/lexikon/aktion/kim-senden");
+  });
+
   it("[M-21] „Alle Aktionen“ zeigt Gruppen je Kategorie", async () => {
     await open("#/lexikon/aktion");
     expect(

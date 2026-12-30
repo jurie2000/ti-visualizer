@@ -30,10 +30,11 @@ import { NODE_SIZE } from "../deviceStyle";
 /** Letztes Bild: jsdom hat kein WebGL, der Ersatz merkt sich Szene und Kamera. */
 const shot = vi.hoisted(
   () =>
-    ({ shadows: 0, blank: true, card: "NVIDIA" }) as {
+    ({ shadows: 0, ratio: 1, blank: true, card: "NVIDIA" }) as {
       scene: THREE.Scene;
       camera: THREE.Camera;
       shadows: number;
+      ratio: number;
       blank: boolean;
       card: string;
     },
@@ -50,7 +51,9 @@ vi.mock("three", async (original) => ({
     constructor({ canvas }: { canvas: HTMLCanvasElement }) {
       this.domElement = canvas;
     }
-    setPixelRatio() {}
+    setPixelRatio(ratio: number) {
+      shot.ratio = ratio;
+    }
     getContext() {
       return {
         getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 0 }),
@@ -58,7 +61,7 @@ vi.mock("three", async (original) => ({
       };
     }
     getPixelRatio() {
-      return 1;
+      return shot.ratio;
     }
     /** Leert wie im Browser die Zeichenfläche. */
     setSize() {
@@ -421,6 +424,18 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
     fireEvent.pointerUp(canvas, { ...drag, clientX: at.clientX + 320 });
     await frames();
     expect(shot.shadows).toBe(before + 1);
+  });
+
+  it("beim Ziehen sinkt die Pixeldichte auf 1 und kehrt danach zurück (#575)", async () => {
+    vi.stubGlobal("devicePixelRatio", 2);
+    const canvas = await open();
+    const at = { ...onScreen(600, 350), pointerId: 1, buttons: 1 };
+    fireEvent.pointerDown(canvas, at);
+    fireEvent.pointerMove(canvas, { ...at, clientX: at.clientX + 80 });
+    expect(shot.ratio).toBe(1);
+    fireEvent.pointerUp(canvas, { ...at, clientX: at.clientX + 80 });
+    expect(shot.ratio).toBe(2);
+    vi.unstubAllGlobals();
   });
 
   it("am Haus öffnet und schließt das Menü nur, erst beim Loslassen und nicht nach dem Ziehen (#487)", async () => {

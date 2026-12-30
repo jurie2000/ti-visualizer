@@ -108,6 +108,80 @@
     }
   }
 
+  /* Palette: eingeklappt nur die Insel, von dort wächst die Leiste nach oben und unten (M-20) */
+  .tiv-side[data-panel="palette"] {
+    --tiv-rail-w: 250px;
+  }
+  .tiv-side[data-expanded="true"] {
+    z-index: 20;
+  }
+  .tiv-island,
+  .tiv-side[data-expanded] > .tiv-rail {
+    grid-area: 2 / 1;
+  }
+  .tiv-island {
+    display: grid;
+    align-self: center;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--tiv-island);
+    box-shadow: var(--shadow-island);
+    backdrop-filter: blur(28px) saturate(1.7);
+    color: var(--color-accent);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: opacity 0.1s ease 0.14s;
+  }
+  .tiv-side[data-expanded="true"] > .tiv-island {
+    visibility: hidden;
+    opacity: 0;
+    transition: none;
+  }
+  .tiv-side[data-expanded] > .tiv-rail {
+    align-items: stretch;
+    visibility: hidden;
+    clip-path: inset(
+      calc(50% - 28px) calc(100% - 56px) calc(50% - 28px) 0 round 28px
+    );
+    transition:
+      clip-path 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+  /* Über den Rand hinaus, sonst fehlt der Schatten */
+  .tiv-side[data-expanded="true"] > .tiv-rail {
+    visibility: visible;
+    clip-path: inset(-60px round 26px);
+    transition: clip-path 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* Mit dem Finger gezogen: die Fläche darunter ist frei (M-14) */
+  .tiv-side:has(> [data-away]) > .tiv-rail {
+    visibility: hidden;
+  }
+  .tiv-side[data-expanded] .tiv-rail__btn {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 50px;
+    padding: 6px 10px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+  .tiv-side[data-expanded="true"] .tiv-rail__btn {
+    opacity: 1;
+    transition: opacity 0.2s ease 0.06s;
+  }
+  .tiv-side[data-expanded] .tiv-rail__btn svg {
+    flex: none;
+  }
+  .tiv-side[data-expanded] .tiv-rail__btn span {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
   /* So hoch wie der Inhalt; links bündig mit der Insel, rechts mittig neben ihr */
   .tiv-side > aside {
     position: absolute;
@@ -161,7 +235,7 @@
     max-height: calc(100% - 2 * var(--tiv-bar-h));
   }
   .tiv-side--left[data-open="true"] ~ .tiv-canvas .tiv-tutorial {
-    left: var(--tiv-card-edge);
+    left: var(--tiv-left-edge);
   }
   .tiv-canvas .tiv-tutorial-mini {
     top: calc(15px + env(safe-area-inset-top));
@@ -183,6 +257,10 @@
   /* M-19: Die Leisten oben weichen einer Karte rechts nur, wenn sie bis zu ihnen hinaufreicht */
   .tiv-main {
     --tiv-top-r: 12px;
+    --tiv-left-edge: var(--tiv-card-edge);
+  }
+  .tiv-main:has(> [data-panel="palette"]) {
+    --tiv-left-edge: calc(var(--tiv-card-edge) + 166px);
   }
   .tiv-main:is(
     :has(.tiv-side--right[data-open="true"][data-reach="top"]),
@@ -218,7 +296,7 @@
   .tiv-side--left[data-open="true"][data-reach]
     ~ .tiv-canvas
     .tiv-floorbar.react-flow__panel {
-    --l: var(--tiv-card-edge);
+    --l: var(--tiv-left-edge);
   }
   /* Die offene Karte links verdeckte sonst „Alle“ (#569) */
   .tiv-canvas:has(.tiv-tutorial) .tiv-floorbar.react-flow__panel {
@@ -227,12 +305,12 @@
   .tiv-side--left[data-open="true"]
     ~ .tiv-canvas:has(.tiv-tutorial)
     .tiv-floorbar.react-flow__panel {
-    --l: calc(var(--tiv-card-edge) + 400px);
+    --l: calc(var(--tiv-left-edge) + 400px);
   }
   .tiv-side--left[data-open="true"]
     ~ .tiv-canvas
     .tiv-space__bars:has(.tiv-space__move) {
-    margin-left: var(--tiv-card-edge);
+    margin-left: var(--tiv-left-edge);
   }
 }
 @media (min-width: 1101px) and (pointer: coarse) {
@@ -254,6 +332,9 @@
     gap: 2px;
     padding-block: 3px;
   }
+  .tiv-side[data-expanded] .tiv-rail__btn {
+    min-height: 44px;
+  }
   .tiv-rail hr {
     margin-block: 3px;
   }
@@ -268,6 +349,9 @@
   .tiv-side > aside,
   .tiv-side[data-open="true"] > aside {
     transform: none;
+    transition: none;
+  }
+  .tiv-side[data-expanded] :is(.tiv-island, .tiv-rail, .tiv-rail__btn) {
     transition: none;
   }
 }
@@ -1130,6 +1214,7 @@ button.tiv-row:disabled {
   }
 }
 @media (max-width: 1100px) {
+  .tiv-island,
   .tiv-rail,
   .tiv-side__pin {
     display: none;

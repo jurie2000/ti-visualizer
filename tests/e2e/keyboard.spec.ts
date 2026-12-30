@@ -54,7 +54,11 @@ test.describe("keyboard", { tag: "@keyboard" }, () => {
     await page.keyboard.press("Enter");
 
     // Gerät ergänzen
-    await tabbeZu(page, "Alle");
+    await tabbeZu(page, "Komponenten");
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("button", { name: "Alle", exact: true }),
+    ).toBeFocused();
     await page.keyboard.press("Enter");
     await tabbeZu(page, /Switch hinzufügen$/);
     await page.keyboard.press("Enter");

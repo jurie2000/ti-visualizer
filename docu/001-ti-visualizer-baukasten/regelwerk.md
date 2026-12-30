@@ -1509,11 +1509,11 @@ ihren eigenen Regeln und Quellen.
 
 ## 20. Menüs und Anordnen (Issues #524, #525)
 
-Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Namen.
+Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Namen, die Palette klappt aus einer Insel aus (M-20).
 
 | ID | Regel |
 |---|---|
-| M-1 | Ein Symbol öffnet per Klick genau sein eigenes Menü, ein zweiter Klick, Escape oder ein Klick auf die Fläche schließt es. Mauszeiger und Fokus öffnen nichts. Links zeigt „Alle“ jede Kategorie, ein anderes Symbol nur seine, in der 3D-Ansicht gilt das für die Themen der Aktionen (R-20). Die Suche geht immer über alle. Angeheftet bleibt ein Menü offen, ohne die Fläche zur Seite zu schieben. |
+| M-1 | Ein Symbol öffnet per Klick genau sein eigenes Menü, ein zweiter Klick, Escape oder ein Klick auf die Fläche schließt es. Mauszeiger und Fokus öffnen kein Menü. Links zeigt „Alle“ jede Kategorie, ein anderes Symbol nur seine, in der 3D-Ansicht gilt das für die Themen der Aktionen (R-20). Die Suche geht immer über alle. Angeheftet bleibt ein Menü offen, ohne die Fläche zur Seite zu schieben. |
 | M-2 | Rechts stehen „Auswahl“, „Ansicht“, „Legende“ und „Sicherheit prüfen“ (M-18), darunter hinter einer Trennlinie „Szenario“ und „Begleitkarte“, die ein eigenes Fenster öffnen. Ein Klick auf ein Gerät, eine Verbindung oder eine Zone öffnet „Auswahl“ (in der 3D-Ansicht gilt R-8). Endet die Auswahl, schließt nur dieses Menü. |
 | M-3 | „Ansicht“ wechselt zwischen Plan und 3D (R-1), blendet unter „Einblenden“ ein und aus und stellt unter „Linien“ Führung und Beschriftung um. Die Minimap gibt es nur im Plan, eingeschaltet erscheint sie nur, solange jemand verschiebt oder zoomt. In 3D steht dort die Wahl der Umgebung (R-18). |
 | M-4 | „Anordnen“ im Menü „Ansicht“ hat drei Knöpfe (M-5 bis M-7), nur im Modus Erweitert und nur im Plan. Während der Simulation sind sie gesperrt. Jeder Klick ist ein Rückgängig-Schritt, ohne Wirkung erscheint nur ein Hinweis. |
@@ -1532,6 +1532,10 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 | M-17 | Die Karten für Tutorial, Begleitkarte und Szenario weichen den Leisten aus: Neben der offenen linken Leiste stehen sie rechts, beim Abspielen enden sie über dem Ablauf. Auf dem Handy öffnet die Palette von unten über der Karte. Ist der Text länger als die Karte, rollt nur er: Kopf und Knöpfe bleiben stehen, Scrollbalken und Auslauf wie in M-15. Quer auf dem Handy rollt die ganze Karte. |
 | M-18 | „Sicherheit prüfen“ öffnet als Menü, der Plan bleibt sichtbar und bedienbar. Oben steht die Anzahl der Fehler, Warnungen und Hinweise. Ein Befund klappt für Erklärung und Quelle auf, dann sind seine Geräte im Plan umrandet, bei einer Verbindung ihre beiden Enden. „Im Plan zeigen“ rückt sie ins Bild, in der 3D-Ansicht wählt es das erste Gerät. Unter 1100 Pixel Breite schließt das Menü dabei. Der Knopf mit der Anzahl der Befunde auf der Fläche öffnet dasselbe Menü. |
 | M-19 | Über 1100 Pixel Breite bleiben „Zone zeichnen“, der Knopf mit den Befunden und die Stockwerkleiste stehen, wenn eine Karte öffnet. Sie weichen nur aus, wenn die Karte bis zu ihnen hinaufreicht, die Stockwerkleiste nur so weit wie nötig. „Zone zeichnen“ klappt per Klick auf und wie jedes Menü mit einem zweiten Klick, Escape oder einem Klick auf die Fläche zu. Rechts schließt dabei eine nicht angeheftete Karte. |
+| M-20 | Über 1100 Pixel Breite ist die Palette im Plan eingeklappt eine kleine runde Insel mit einem Symbol. Mauszeiger, Antippen, Enter oder Leertaste klappen sie nach oben und unten zur Leiste aus, der Name steht rechts neben dem Symbol. Sie klappt ein, sobald der Mauszeiger oder der Fokus sie verlässt, nach dem Antippen nach 3 Sekunden ohne Berührung, außerdem mit Escape oder einem Klick auf die Fläche. Solange ihr Menü offen oder angeheftet ist, bleibt sie ausgeklappt. Beim Ziehen eines Geräts gibt sie mit der Karte die Fläche frei. |
+
+Auslegung (2026-12-30, Issue #596): Die 3 Sekunden gelten nur für den Finger. Die Maus kann die Leiste
+verlassen, dann klappt sie gleich ein. Die Leiste „Aktionen“ der 3D-Ansicht bleibt ausgeklappt.
 
 Auslegung (2026-12-30, Issue #585): Aktionen startet man nur noch in der Karte „Auswahl“ (M-8) und in
 der Leiste „Aktionen“ der 3D-Ansicht (R-20). Mit der Tastatur führt Umschalt+F10 und „Details“ dorthin.

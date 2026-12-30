@@ -1,8 +1,14 @@
-import { CircleQuestionMark, Keyboard, Scale } from "lucide-react";
+import {
+  CircleQuestionMark,
+  Keyboard,
+  Map as MapIcon,
+  Scale,
+} from "lucide-react";
 import { useRef } from "react";
 import { Button } from "../ui/Button";
 
 const ITEMS = [
+  { key: "legend", label: "Legende", Icon: MapIcon },
   { key: "keys", label: "Tastaturkürzel", Icon: Keyboard },
   { key: "impressum", label: "Impressum", Icon: Scale },
 ] as const;

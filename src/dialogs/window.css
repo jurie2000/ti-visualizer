@@ -1,0 +1,93 @@
+/* Fenster im Stil der Karten: „Anschlüsse wählen“ und die Einträge von „Hilfe“ (M-13) */
+.tiv-dialog:is(:has(.tiv-pick), :has(.tiv-info)) {
+  width: min(680px, calc(100% - 24px));
+  max-width: none;
+  padding: 14px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--color-neutral-100);
+  box-shadow: var(--shadow-island);
+}
+.tiv-dialog:is(:has(.tiv-pick), :has(.tiv-info)) .tiv-dialog__head {
+  padding-left: 8px;
+}
+.tiv-dialog:is(:has(.tiv-pick), :has(.tiv-info)) .tiv-dialog__head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.tiv-dialog:is(:has(.tiv-pick), :has(.tiv-info)) .tiv-dialog__head .tiv-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+}
+.tiv-dialog:has(.tiv-info) {
+  width: min(560px, calc(100% - 24px));
+}
+.tiv-dialog:has(.tiv-info--keys) {
+  width: min(760px, calc(100% - 24px));
+}
+.tiv-info {
+  margin-top: 12px;
+  font-size: 0.875rem;
+}
+.tiv-info section + section {
+  margin-top: 14px;
+}
+.tiv-info h3 {
+  margin: 0;
+  padding: 0 8px 7px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.tiv-info .tiv-group > p {
+  margin: 0;
+  padding: 11px 14px;
+  line-height: 1.5;
+}
+@media (min-width: 701px) {
+  .tiv-info--keys {
+    columns: 2;
+    column-gap: 14px;
+  }
+  .tiv-info--keys section {
+    break-inside: avoid;
+  }
+}
+.tiv-keys {
+  margin: 0;
+}
+.tiv-keys > div {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 6px 12px 6px 14px;
+}
+.tiv-keys dt {
+  max-width: 58%;
+  font-size: 0.75rem;
+  text-align: right;
+  color: var(--color-text-muted);
+}
+.tiv-keys dd {
+  margin: 0;
+  line-height: 1.35;
+}
+.tiv-keys kbd {
+  display: inline-block;
+  margin: 2px 0;
+  padding: 3px 8px;
+  border: 1px solid var(--color-divider);
+  border-radius: 8px;
+  background: var(--color-neutral-100);
+  color: var(--color-text);
+  font: 600 0.75rem/1.4 var(--font-body);
+  white-space: nowrap;
+}

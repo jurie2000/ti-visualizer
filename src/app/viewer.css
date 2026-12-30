@@ -178,6 +178,21 @@
   line-height: 1.35;
   color: var(--color-text-muted);
 }
+/* Bei wenig Platz kürzt der Name, der Schritt bleibt lesbar */
+.tiv-viewer__where {
+  display: flex;
+  white-space: pre;
+}
+.tiv-viewer__where > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tiv-viewer__where > :last-child {
+  flex-shrink: 0;
+}
+.tiv-viewer__where > :only-child {
+  flex-shrink: 1;
+}
 .tiv-viewer__now .tiv-viewer__step {
   font-size: 1.2rem;
   font-weight: 700;
@@ -188,13 +203,16 @@
   gap: 4px;
   padding: 0 8px;
 }
-.tiv-viewer__dots span {
+.tiv-viewer__dots > span {
   flex: 1;
   height: 5px;
+  overflow: hidden;
   border-radius: 3px;
   background: var(--color-neutral-400);
 }
-.tiv-viewer__dots span[data-on="true"] {
+.tiv-viewer__dots > span > span {
+  display: block;
+  height: 100%;
   background: var(--color-accent);
 }
 .tiv-viewer__note {
@@ -373,7 +391,7 @@
     display: flex;
     align-items: center;
     max-width: none;
-    padding: 6px 10px;
+    padding: 11px 10px 6px;
   }
   .tiv-viewer__start {
     flex: 1;
@@ -384,7 +402,7 @@
     order: 1;
     min-width: 0;
   }
-  .tiv-viewer__now p {
+  .tiv-viewer__now p:not(.tiv-viewer__where) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -393,7 +411,14 @@
     font-size: 1rem;
   }
   .tiv-viewer__dots {
-    display: none;
+    position: absolute;
+    top: 4px;
+    right: 28px;
+    left: 28px;
+    padding: 0;
+  }
+  .tiv-viewer__dots > span {
+    height: 3px;
   }
   .tiv-viewer__bar .tiv-viewer__round.is-play {
     width: 48px;

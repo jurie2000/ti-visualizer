@@ -139,6 +139,19 @@ describe("Ansicht (H-1, H-3)", () => {
     await vi.waitFor(() => {
       expect(run()).toMatchObject({ at: 1, phase: "aktion" });
     });
+    // Beschriftung und Balken gehen mit jedem Schritt weiter (#594)
+    const shown = () => [
+      screen.getByText(/Schritt \d+ von/).textContent,
+      screen.getByRole("img", { name: /^Kapitel 2 von/ }).children[1]
+        ?.firstElementChild,
+    ];
+    const total = useSim.getState().steps.length;
+    for (const n of [1, 2]) {
+      const [text, bar] = shown();
+      expect(text).toContain(`Schritt ${String(n)} von ${String(total)}`);
+      expect(bar).toHaveStyle({ width: `${String((n / total) * 100)}%` });
+      await press(n === 1 ? "Nächster Schritt" : "Schritt zurück");
+    }
     await press("Schritt zurück");
     expect(run()).toMatchObject({ at: 1, phase: "weg" });
     await press("Schritt zurück");

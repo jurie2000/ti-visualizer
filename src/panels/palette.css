@@ -118,53 +118,6 @@
   white-space: nowrap;
   color: var(--color-text-muted);
 }
-/* Neben dem Plus, der Text weicht nur aus, solange der Knopf zu sehen ist */
-.tiv-palette__pin {
-  position: absolute;
-  top: calc(50% - 16px);
-  right: 36px;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  opacity: 0;
-}
-.tiv-palette__pin svg {
-  display: block;
-  margin: auto;
-}
-.tiv-palette__pin:hover {
-  background: color-mix(in srgb, var(--color-text) 8%, transparent);
-}
-.tiv-palette__pin[aria-pressed="true"] {
-  color: var(--color-accent);
-}
-.tiv-palette__item:is(:hover, :focus-within) .tiv-palette__pin,
-.tiv-palette__pin[aria-pressed="true"] {
-  opacity: 1;
-}
-.tiv-palette__item:is(:hover, :focus-within, :has([aria-pressed="true"]))
-  .tiv-palette__text {
-  padding-right: 32px;
-}
-@media (any-pointer: coarse) {
-  .tiv-palette__pin {
-    opacity: 1;
-  }
-  .tiv-palette__text {
-    padding-right: 32px;
-  }
-}
-@media (pointer: coarse) {
-  .tiv-palette__pin {
-    top: calc(50% - 22px);
-    right: 30px;
-  }
-}
 .tiv-palette__empty {
   margin: 0;
   padding: 0 8px 12px;

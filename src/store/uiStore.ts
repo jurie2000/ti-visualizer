@@ -10,7 +10,7 @@ export type Selection =
 /** Werkzeug der Zonenleiste: Form einer einfachen Zone oder bauliche Art (B-1). */
 export type ZoneTool = ZoneShape | ZoneKind;
 
-/** Gewählte Aktion aus dem Kontextmenü; der Player (T-405) spielt sie ab. */
+/** Gewählte Aktion; der Player (T-405) spielt sie ab. */
 export interface PendingAction {
   nodeId: string;
   actionId: string;

@@ -22,7 +22,6 @@ export interface ActionState {
   id: string;
   name: string;
   category: string;
-  section: "online" | "lokal";
   enabled: boolean;
   /** Erste nicht erfüllte Bedingung (Regelwerk 6.1). */
   disabledReason?: string;
@@ -401,7 +400,6 @@ export function availableActions(
         id: a.id,
         name: a.name,
         category: a.category,
-        section: a.section,
       };
       const results = [...groups].map(([zugang, terminals]) => {
         const ctx: Ctx = {

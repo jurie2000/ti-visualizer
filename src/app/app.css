@@ -1133,12 +1133,6 @@ a.tiv-btn {
   font-size: 1.4rem;
   line-height: 1.15;
 }
-.tiv-dialog:has(.tiv-plug) .tiv-dialog__head .tiv-btn {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border-radius: 999px;
-}
 .tiv-dialog:has(.tiv-plug) .tiv-dialog__body {
   padding: 0 20px 20px;
 }

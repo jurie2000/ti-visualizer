@@ -136,9 +136,11 @@ test.describe("space", { tag: "@space" }, () => {
     const names = page.getByRole("group", { name: "Elemente der 3D-Ansicht" });
     const pc = names.getByRole("button", { name: /^PC: / }).first();
     await öffneHaus(page);
-    await pc.focus();
-    await pc.press("Shift+F10");
-    await page.getByRole("menuitem", { name: /^E-Rezept ausstellen/ }).click();
+    await pc.press("Enter");
+    await page
+      .getByRole("complementary", { name: "Aktionen" })
+      .getByRole("button", { name: "E-Rezept ausstellen", exact: true })
+      .click();
     const packet = page.locator(".tiv-space__packet");
     await expect(packet).toBeVisible();
     const from = await packet.evaluate((el) => el.getBoundingClientRect().x);
@@ -172,8 +174,11 @@ test.describe("space", { tag: "@space" }, () => {
     const names = page.getByRole("group", { name: "Elemente der 3D-Ansicht" });
     const pc = names.getByRole("button", { name: /^PC: / });
     await öffneHaus(page);
-    await pc.first().press("Shift+F10");
-    await page.getByRole("menuitem", { name: /^E-Rezept ausstellen/ }).click();
+    await pc.first().press("Enter");
+    await page
+      .getByRole("complementary", { name: "Aktionen" })
+      .getByRole("button", { name: "E-Rezept ausstellen", exact: true })
+      .click();
     await laufeBisEnde(page);
     expect(errors).toEqual([]);
   });

@@ -1,4 +1,4 @@
-import { Pin, PinOff, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -14,15 +14,12 @@ export type DeviceType = Catalog["deviceTypes"][number];
 
 interface Props {
   device: DeviceType;
-  pinned: boolean;
   onAdd: (type: string, at?: { x: number; y: number }) => void;
-  onTogglePin: (type: string) => void;
 }
 
-/** Ein Gerätetyp: Knopf zum Hinzufügen (Klick, Enter, Leertaste oder Ziehen) und Knopf zum Anpinnen. */
-export function PaletteItem({ device, pinned, onAdd, onTogglePin }: Props) {
+/** Ein Gerätetyp: Knopf zum Hinzufügen (Klick, Enter, Leertaste oder Ziehen). */
+export function PaletteItem({ device, onAdd }: Props) {
   const Icon = ICONS[device.icon] ?? FALLBACK_ICON;
-  const PinIcon = pinned ? PinOff : Pin;
   const ref = useRef<HTMLButtonElement>(null);
   const at = useTouchDrag(ref, (p) => {
     onAdd(device.id, p);
@@ -77,17 +74,6 @@ export function PaletteItem({ device, pinned, onAdd, onTogglePin }: Props) {
           </div>,
           document.body,
         )}
-      <button
-        type="button"
-        className="tiv-palette__pin"
-        aria-pressed={pinned}
-        aria-label={`${device.name} anpinnen`}
-        onClick={() => {
-          onTogglePin(device.id);
-        }}
-      >
-        <PinIcon size={14} aria-hidden="true" />
-      </button>
     </li>
   );
 }

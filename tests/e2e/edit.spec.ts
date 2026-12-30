@@ -104,7 +104,7 @@ test("Issue #554, #437: Zone nach dem Aufziehen und per Klick im Plan benennen",
 }) => {
   await page.goto("#/start");
   await page.getByRole("button", { name: /^Leer starten/ }).click();
-  await page.getByRole("button", { name: "Zone zeichnen" }).hover();
+  await page.getByRole("button", { name: "Zone zeichnen" }).click();
   await page.getByRole("button", { name: "Rechteck als Zone" }).click();
   await page.mouse.move(250, 250);
   await page.mouse.down();
@@ -169,7 +169,7 @@ test("Issue #419: das erste Element auf leerer Fläche bleibt, wo es aufgezogen 
 }) => {
   await page.goto("#/start");
   await page.getByRole("button", { name: /^Leer starten/ }).click();
-  await page.getByRole("button", { name: "Zone zeichnen" }).hover();
+  await page.getByRole("button", { name: "Zone zeichnen" }).click();
   await page.getByRole("button", { name: "Rechteck als Zone" }).click();
   await page.mouse.move(150, 250);
   await page.mouse.down();
@@ -193,17 +193,12 @@ test("Issue #434: „Zone zeichnen“ klappt nur auf und lässt die Gebäudeausw
     const leiste = await page
       .getByRole("group", { name: "Zone zeichnen" })
       .boundingBox();
-    const auswahl = await page.locator(".tiv-floorbar").boundingBox();
+    const auswahl = await page.locator(".tiv-floors").first().boundingBox();
     if (!leiste || !auswahl) throw new Error("Leisten fehlen");
     expect(leiste.x).toBeGreaterThanOrEqual(auswahl.x + auswahl.width);
   };
-  const b = await titel.boundingBox();
-  if (!b) throw new Error("Zonenleiste fehlt");
-  // Echter Mausweg: erst zeigen, dann an derselben Stelle klicken
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await titel.click();
   await expect(rechteck).toBeVisible();
-  await page.mouse.down();
-  await page.mouse.up();
   await expect(titel).toHaveAttribute("aria-expanded", "true");
   await expect(
     page
@@ -211,12 +206,13 @@ test("Issue #434: „Zone zeichnen“ klappt nur auf und lässt die Gebäudeausw
       .getByRole("button", { pressed: true }),
   ).toHaveCount(0);
   await frei();
-  // Offenes Detailpanel schiebt die Leiste zur Mitte
+  // Neben dem offenen Detailpanel bleibt die Auswahl ebenso frei
   await öffneDetails(page);
   await expect(page.locator(".tiv-side--right")).toHaveAttribute(
     "data-open",
     "true",
   );
-  await expect(rechteck).toBeVisible();
+  // Es ist immer nur eins offen (M-19)
+  await expect(rechteck).toBeHidden();
   await frei();
 });

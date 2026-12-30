@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   räumePanelsAuf,
   schliessePalette,
+  starteAktion,
   öffneDetails,
   öffneKarteStecken,
   öffnePalette,
@@ -50,11 +51,9 @@ async function stecke(page: Page, gerätId: string, arten: string[]) {
   }
 }
 
-/** Aktion per Menütaste starten und im Player bis zum Ende schalten. */
+/** Aktion starten und im Player bis zum Ende schalten. */
 async function spiele(page: Page, gerätId: string, aktion: string) {
-  await gerät(page, gerätId).focus();
-  await page.keyboard.press("ContextMenu");
-  await page.getByRole("menuitem", { name: new RegExp(`^${aktion}`) }).click();
+  await starteAktion(page, gerätId, aktion);
   await expect(spieler(page)).toBeVisible();
   await page.getByRole("button", { name: "Pause" }).click();
   const titel = spieler(page).locator(".tiv-sim__title");

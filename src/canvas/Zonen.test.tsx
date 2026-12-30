@@ -147,6 +147,20 @@ describe("FR-15 Zonen auf der Canvas", () => {
     expect(titel).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("[M-19] ein Klick auf die Fläche oder Escape klappt „Zone zeichnen“ zu", async () => {
+    const user = userEvent.setup();
+    render(<Canvas />, { wrapper });
+    const titel = screen.getByRole("button", { name: "Zone zeichnen" });
+    const pane = document.querySelector(".react-flow__pane");
+    if (!pane) throw new Error("Fläche fehlt");
+    await user.click(titel);
+    fireEvent.pointerDown(pane);
+    expect(titel).toHaveAttribute("aria-expanded", "false");
+    await user.click(titel);
+    await user.keyboard("{Escape}");
+    expect(titel).toHaveAttribute("aria-expanded", "false");
+  });
+
   describe("T-715 Zonen-Werkzeug", () => {
     const flaeche = () => {
       const el = document.querySelector(".tiv-zonedraw");

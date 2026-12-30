@@ -40,6 +40,9 @@ interface Props {
 
 export const OPEN_MS = 150;
 const CLOSE_MS = 280;
+/** So weit reichen „Zone zeichnen“ und darunter der Knopf mit den Befunden herab, samt Abstand. */
+const TOP_BAR = 52;
+const BADGE = 112;
 
 /** Maustaste gedrückt (Ziehen, Verbinden, Aufziehen): dann öffnet nichts. */
 export function usePressed() {
@@ -83,6 +86,7 @@ export function SidePanel({
   const [{ menu, shown }, setState] = useState({ menu: first, shown: false });
   // Ein daraus gezogenes Gerät hat das Panel verlassen: die Fläche darunter ist frei (#442)
   const [away, setAway] = useState(false);
+  const sideRef = useRef<HTMLDivElement>(null);
   const asideRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const pressed = usePressed();
@@ -115,6 +119,23 @@ export function SidePanel({
     };
   }, [autoOpen, first, pressed]);
 
+  // Wie weit die Karte zu den Leisten oben hinaufreicht (M-19)
+  useEffect(() => {
+    const box = sideRef.current;
+    const card = asideRef.current;
+    if (!box || !card) return;
+    const sizes = new ResizeObserver(() => {
+      const top = card.offsetTop;
+      if (top >= BADGE) delete box.dataset["reach"];
+      else box.dataset["reach"] = top < TOP_BAR ? "top" : "badge";
+    });
+    sizes.observe(box);
+    sizes.observe(card);
+    return () => {
+      sizes.disconnect();
+    };
+  }, []);
+
   // Klick auf die Fläche oder die 3D-Szene fährt das Panel ein
   useEffect(() => {
     const down = (e: PointerEvent) => {
@@ -126,6 +147,18 @@ export function SidePanel({
       document.removeEventListener("pointerdown", down);
     };
   }, []);
+
+  // „Zone zeichnen“ klappt dort auf, wo rechts die Karte liegt. Erst beim Klick, sonst rutscht der Knopf unter der Maus weg
+  useEffect(() => {
+    if (side !== "right") return;
+    const click = (e: globalThis.MouseEvent) => {
+      if ((e.target as Element).closest(".tiv-drawbar__title")) close();
+    };
+    document.addEventListener("click", click);
+    return () => {
+      document.removeEventListener("click", click);
+    };
+  }, [side]);
 
   // Der Ablauf der Simulation liegt unter dem Panel, sein Ende wäre verdeckt (#446)
   useEffect(() => {
@@ -233,6 +266,7 @@ export function SidePanel({
   const windows = rail.filter((r) => r.onClick);
   return (
     <div
+      ref={sideRef}
       role="presentation"
       className={`tiv-side tiv-side--${side}`}
       data-panel={id}

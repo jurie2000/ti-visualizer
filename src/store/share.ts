@@ -90,19 +90,20 @@ export async function viewFile(file: File): Promise<string | undefined> {
   return undefined;
 }
 
+const BROKEN = {
+  ok: false,
+  reason:
+    "Der Link ist unvollständig oder beschädigt. Manche Programme kürzen lange Links. Lass ihn dir noch einmal schicken, am besten als QR-Code oder Datei.",
+} as const;
+
 async function read(content: string) {
   const text = await unpack(content);
-  if (text === undefined)
-    return {
-      ok: false,
-      reason:
-        "Der Link ist unvollständig oder beschädigt. Manche Programme kürzen lange Links. Lass ihn dir noch einmal schicken, am besten als QR-Code oder Datei.",
-    } as const;
+  if (text === undefined) return BROKEN;
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, reason: MESSAGES.json } as const;
+    return BROKEN;
   }
   const { view: raw, ...file } = Object(data) as { view?: unknown };
   const r = parseData(file, useCatalog.getState().catalog);

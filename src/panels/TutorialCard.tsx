@@ -192,6 +192,7 @@ export function TutorialCard() {
           <div className="tiv-tutorial__story">
             {persona && (
               <img
+                draggable={false}
                 src={portraits[`../assets/${persona.image}`]}
                 alt={persona.alt}
                 width={44}

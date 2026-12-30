@@ -14,7 +14,6 @@ const wrapper = ({ children }: { children: ReactNode }) => (
   </ToastProvider>
 );
 
-const AKTION = "E-Rezept ausstellen";
 const cards: AnyCard[] = [
   { kind: "egk", expires: "2027-01-01", pinActive: true },
   { kind: "hba", expires: "2027-01-01", unlocked: true },
@@ -127,88 +126,18 @@ describe("Kontextmenü (FR-6, FR-7, FR-18)", () => {
     expect(items.at(-1)).toHaveFocus();
   });
 
-  it("ordnet Aktionen in Kategorie-Gruppen, Ausfall bleibt außerhalb, oben steht das Schließen-Kreuz (#217)", async () => {
+  it("[M-8, #585] zeigt am Gerät keine Aktionen, „Details“ wählt es und öffnet „Auswahl“", async () => {
     const user = userEvent.setup();
     render(<Canvas />, { wrapper });
     node("pvs").focus();
     await user.keyboard("{ContextMenu}");
-    const menu = screen.getByRole("menu");
-    const erp = within(menu).getByRole("group", {
-      name: "Verordnung & Bescheinigung",
-    });
-    expect(
-      within(erp).getByRole("menuitem", { name: AKTION }),
-    ).toBeInTheDocument();
-    expect(
-      within(menu).getByRole("group", { name: "KIM" }),
-    ).toBeInTheDocument();
-    // Kategorien ohne Aktion an diesem Gerät fehlen
-    expect(
-      within(menu).queryByRole("group", { name: "TI-Messenger" }),
-    ).toBeNull();
-    // Details sind über das Kreuz ersetzt: Auswahl des Geräts öffnet das Detailpanel
-    expect(
-      within(menu).queryByRole("menuitem", { name: "Details" }),
-    ).toBeNull();
-    expect(
-      within(menu).getByRole("button", { name: "Schließen" }),
-    ).toBeInTheDocument();
-    const ausfall = within(menu).getByRole("menuitem", {
-      name: "Ausfall simulieren",
-    });
-    expect(ausfall.closest('[role="group"]')).toBeNull();
-    // Pfeiltasten laufen in Dokumentreihenfolge durch alle Gruppen
-    const items = within(menu).getAllByRole("menuitem");
-    expect(items.at(-1)).toBe(ausfall);
-    await user.keyboard("{End}");
-    expect(ausfall).toHaveFocus();
-  });
-
-  it("zeigt ausgegraute Einträge mit Schloss, Begründung und aria-disabled, ohne Wirkung", async () => {
-    const user = userEvent.setup();
-    useTopology.getState().reset(praxis([]));
-    render(<Canvas />, { wrapper });
-    node("pvs").focus();
-    await user.keyboard("{ContextMenu}");
-    const item = screen.getByRole("menuitem", { name: new RegExp(AKTION) });
-    expect(item).toHaveAttribute("aria-disabled", "true");
-    expect(item.querySelector("svg")).not.toBeNull();
-    expect(item.textContent.length).toBeGreaterThan(AKTION.length);
-    item.focus();
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
+      "Details",
+      "Ausfall simulieren",
+    ]);
     await user.keyboard("{Enter}");
-    expect(screen.getByRole("menu")).toBeInTheDocument();
-    expect(useUi.getState().pendingAction).toBeUndefined();
-  });
-
-  it("merkt eine ausführbare Aktion vor und schließt das Menü", async () => {
-    const user = userEvent.setup();
-    render(<Canvas />, { wrapper });
-    node("pvs").focus();
-    await user.keyboard("{ContextMenu}");
-    const item = screen.getByRole("menuitem", { name: AKTION });
-    expect(item).not.toHaveAttribute("aria-disabled");
-    await user.click(item);
-    // der Player in der Canvas übernimmt die Aktion sofort
-    expect(useUi.getState().pendingAction).toBeUndefined();
-    expect(useSim.getState().nodeId).toBe("pvs");
-    expect(screen.queryByRole("menu")).toBeNull();
-  });
-
-  it("fragt bei mehreren Terminals „Welches Kartenterminal?“", async () => {
-    const user = userEvent.setup();
-    useTopology.getState().reset(praxis(["kt", "kt2"]));
-    render(<Canvas />, { wrapper });
-    node("pvs").focus();
-    await user.keyboard("{ContextMenu}");
-    await user.click(screen.getByRole("menuitem", { name: AKTION }));
-    const dialog = await screen.findByRole("dialog", {
-      name: "Welches Kartenterminal?",
-    });
-    expect(useUi.getState().pendingAction).toBeUndefined();
-    await user.click(within(dialog).getAllByRole("radio")[1] as HTMLElement);
-    await user.click(within(dialog).getByRole("button", { name: "Weiter" }));
-    expect(useSim.getState().steps[6]?.nodes).toContain("kt2");
-    expect(screen.getByRole("status")).toHaveTextContent("gewählt");
+    expect(useUi.getState().selection).toEqual({ kind: "node", id: "pvs" });
+    expect(useUi.getState().menu).toEqual({ name: "Auswahl" });
   });
 
   it("schaltet Ausfall und Verbindung um (FR-18)", async () => {

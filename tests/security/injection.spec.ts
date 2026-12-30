@@ -230,7 +230,7 @@ test.describe("injection", { tag: "@security" }, () => {
     );
     await fall(
       `{"a":${"[".repeat(200_000)}${"]".repeat(200_000)}}`,
-      /kein gültiges JSON|keine Datei/,
+      /kein lesbares TI-Visualizer-Projekt/,
     );
     await w.pruefen();
   });

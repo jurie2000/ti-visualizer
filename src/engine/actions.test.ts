@@ -642,7 +642,6 @@ describe("Token-Bausteine (#203)", () => {
         id: "x",
         name: "X",
         category: "X",
-        section: "online" as const,
         offeredBy: { types: ["pvs"] },
         requires: { need },
         flow: "erezept",

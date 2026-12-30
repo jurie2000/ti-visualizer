@@ -4,10 +4,13 @@ import { showcases } from "../engine/scenario";
 import {
   defaultView,
   download,
-  projectFile,
+  saveToFile,
+  hasUnsaved,
   shareProject,
   suggestFileName,
   useCatalog,
+  useFile,
+  useSettings,
   useTopology,
   useUi,
   type SharedView,
@@ -33,19 +36,28 @@ const DENSE = 130;
 
 /** Projekt teilen (H-5): QR-Code, Link oder Datei, alles entsteht im Browser. */
 export function ShareDialog({ viewOnly = false }: { viewOnly?: boolean }) {
-  const open = useUi((s) => s.dialog === "share");
+  // "share-file": Strg/Cmd+S beginnt beim Reiter „Datei“
+  const dialog = useUi((s) => s.dialog);
+  const open = dialog === "share" || dialog === "share-file";
   const topology = useTopology((s) => s.topology);
   const close = () => {
     useUi.getState().openDialog(undefined);
   };
   return (
     <Dialog open={open} title="Projekt teilen" onClose={close}>
-      {topology.nodes.length === 0 ? (
+      {/* Eine geleerte Datei oder reine Zonen müssen sich speichern lassen */}
+      {topology.nodes.length === 0 &&
+      topology.zones.length === 0 &&
+      !hasUnsaved() ? (
         <p>
           Hier ist noch nichts zu teilen. Setze zuerst Geräte auf die Fläche.
         </p>
       ) : (
-        <Share topology={topology} viewOnly={viewOnly} />
+        <Share
+          topology={topology}
+          viewOnly={viewOnly}
+          startTab={dialog === "share-file" ? "file" : "qr"}
+        />
       )}
     </Dialog>
   );
@@ -54,9 +66,11 @@ export function ShareDialog({ viewOnly = false }: { viewOnly?: boolean }) {
 function Share({
   topology: stored,
   viewOnly,
+  startTab,
 }: {
   topology: Topology;
   viewOnly: boolean;
+  startTab: (typeof TABS)[number][0];
 }) {
   const catalog = useCatalog((s) => s.catalog);
   // Link und Code folgen schon beim Tippen, das Projekt erst danach
@@ -69,7 +83,14 @@ function Share({
     () => showcases(topology, catalog),
     [topology, catalog],
   );
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>("qr");
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>(startTab);
+  // Strg/Cmd+S bei offenem Fenster wechselt zur Datei
+  const [seen, setSeen] = useState(startTab);
+  if (seen !== startTab) {
+    setSeen(startTab);
+    if (startTab === "file") setTab("file");
+  }
+  const withSettings = useSettings((s) => s.saveSettingsWithFile);
   const [view, setView] = useState<SharedView>(() =>
     defaultView(topology, flows),
   );
@@ -133,6 +154,20 @@ function Share({
     } catch {
       toast.show("Das Bild ließ sich nicht speichern.", "error");
     }
+  };
+  const saveFile = () => {
+    saveToFile()
+      .then((saved) => {
+        // false: Dateiauswahl abgebrochen
+        if (!saved) return;
+        toast.show(
+          `Datei gespeichert: ${useFile.getState().fileName ?? ""}`,
+          "done",
+        );
+      })
+      .catch(() => {
+        toast.show("Speichern fehlgeschlagen.", "error");
+      });
   };
   const canSend = "share" in navigator;
 
@@ -210,14 +245,19 @@ function Share({
             Zum Aufbewahren und Weiterbearbeiten. Auf dem Handy öffnet „Datei
             öffnen“ sie zum Ansehen.
           </p>
-          <Button
-            variant="primary"
-            onClick={() => {
-              const name = suggestFileName(topology);
-              download(projectFile(topology), name);
-              toast.show(`Datei gespeichert: ${name}`, "done");
-            }}
-          >
+          <label className="tiv-save__check">
+            <input
+              type="checkbox"
+              checked={withSettings}
+              onChange={(e) => {
+                useSettings
+                  .getState()
+                  .set({ saveSettingsWithFile: e.target.checked });
+              }}
+            />
+            Einstellungen mitspeichern
+          </label>
+          <Button variant="primary" onClick={saveFile}>
             <Download size={18} aria-hidden="true" />
             Datei speichern
           </Button>

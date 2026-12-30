@@ -74,7 +74,7 @@ TypeScript ohne React und ohne Browser-Speicher (vollständig testbar).
 flowchart TB
     subgraph ui["UI (React, CSS Modules, Design-Tokens aus dem Mockup)"]
         direction LR
-        header["Kopfleiste<br/>Modus, Suche, Speichern"]
+        header["Kopfleiste<br/>Modus, Suche, Teilen"]
         palette["Palette"]
         canvas["Canvas (React Flow)<br/>Knoten, Kanten, Zonen"]
         detail["Detailpanel"]
@@ -450,7 +450,7 @@ sequenceDiagram
 
     rect rgba(198,113,57,0.10)
     note over A,AppB: Speichern und in einem anderen Browser öffnen
-    A->>AppA: Speichern
+    A->>AppA: Teilen, Datei speichern
     AppA-->>A: praxis.tiv.json (Topologie, optional Einstellungen)
     A-->>B: Datei mitnehmen oder weitergeben (Mail, Moodle, USB)
     B->>AppB: Öffnen oder Drag & Drop

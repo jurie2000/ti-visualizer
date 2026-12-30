@@ -3,8 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   emptyTopology,
+  hasUnsaved,
   openShared,
   useCatalog,
+  useFile,
+  useSettings,
   useTopology,
   useUi,
   VIEW_HASH,
@@ -18,8 +21,8 @@ const preset = (id: string) => {
   if (!p) throw new Error(id);
   return p.topology;
 };
-const press = (name: string | RegExp) =>
-  userEvent.click(screen.getByRole("button", { name }));
+const press = (name: string | RegExp, role = "button") =>
+  userEvent.click(screen.getByRole(role, { name }));
 const link = () => screen.findByLabelText<HTMLInputElement>("Link zum Projekt");
 const show = () =>
   render(
@@ -29,6 +32,8 @@ const show = () =>
   );
 
 beforeEach(() => {
+  localStorage.clear();
+  useSettings.getState().set({ saveSettingsWithFile: false });
   useTopology.getState().reset(preset("praxis"));
   useUi.getState().openDialog("share");
   URL.createObjectURL = vi.fn(() => "blob:x");
@@ -102,14 +107,38 @@ describe("Teilen-Fenster (H-5)", () => {
   });
 
   it("speichert die Datei", async () => {
+    useFile.getState().markSaved(preset("apotheke"), null);
     show();
     await press("Datei");
     await press("Datei speichern");
     expect(await screen.findByText(/^Datei gespeichert: /)).toBeVisible();
+    expect(hasUnsaved()).toBe(false);
+  });
+
+  it("speichert die Einstellungen nur mit Häkchen mit", async () => {
+    show();
+    await press("Datei");
+    const box = screen.getByRole("checkbox", {
+      name: "Einstellungen mitspeichern",
+    });
+    expect(box).not.toBeChecked();
+    await press("Einstellungen mitspeichern", "checkbox");
+    expect(useSettings.getState().saveSettingsWithFile).toBe(true);
+  });
+
+  it("beginnt nach Strg+S beim Reiter „Datei“", () => {
+    show();
+    act(() => {
+      useUi.getState().openDialog("share-file");
+    });
+    expect(
+      screen.getByRole("button", { name: "Datei speichern" }),
+    ).toBeVisible();
   });
 
   it("bietet ohne Geräte nichts an, ohne Ablauf nur das Ansehen", async () => {
     useTopology.getState().reset(emptyTopology());
+    useFile.getState().markSaved(useTopology.getState().topology, null);
     show();
     expect(screen.getByText(/noch nichts zu teilen/)).toBeVisible();
     act(() => {

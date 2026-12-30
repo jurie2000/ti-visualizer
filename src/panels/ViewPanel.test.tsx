@@ -59,12 +59,28 @@ describe("Menüs „Ansicht“ und „Legende“ (M-2, M-3)", () => {
     }
   });
 
-  it("[R-1, R-18] 3D nur in Erweitert, dort Kulisse statt Minimap", async () => {
+  it("[R-1, R-18] 3D nur in Erweitert, dort die Umgebung statt der Minimap (#564)", async () => {
     const { rerender } = render(<ViewPanel />);
     expect(useUi.getState().view.space).toBe(false);
     await press("Darstellung", "3D");
     expect(useUi.getState().view.space).toBe(true);
-    expect(screen.getByRole("button", { name: "Kulisse" })).toBeVisible();
+    expect(screen.queryByRole("group", { name: "Umgebung" })).not.toBeNull();
+    const tile = (name: string) => screen.getByRole("button", { name });
+    expect(tile("Ort")).toHaveAttribute("aria-pressed", "true");
+    await press("Umgebung", "Berge");
+    expect(tile("Ort")).toHaveAttribute("aria-pressed", "false");
+    expect(useTopology.getState().topology.environment).toBe("berge");
+    act(() => {
+      useTopology.getState().undo();
+    });
+    expect(tile("Ort")).toHaveAttribute("aria-pressed", "true");
+    act(() => {
+      useSim.setState({ sim: { ...IDLE, status: "running" } });
+    });
+    expect(tile("Berge")).toBeDisabled();
+    act(() => {
+      useSim.setState({ sim: IDLE });
+    });
     expect(screen.queryByRole("button", { name: "Minimap" })).toBeNull();
     useUi.setState({ view: VIEW });
     useSettings.setState({ mode: "simple" });

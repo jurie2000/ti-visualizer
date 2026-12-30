@@ -30,7 +30,6 @@ import { ImportFindingsDialog } from "../dialogs/ImportFindingsDialog";
 import { OpenDialog } from "../dialogs/OpenDialog";
 import { SaveDialog } from "../dialogs/SaveDialog";
 import { UnsavedGuardDialog } from "../dialogs/UnsavedGuardDialog";
-import { SecurityDialog } from "../dialogs/SecurityDialog";
 import { ShortcutsDialog } from "../dialogs/ShortcutsDialog";
 import { PlugCardDialog } from "../dialogs/PlugCardDialog";
 import { ImpressumDialog } from "../dialogs/ImpressumDialog";
@@ -38,7 +37,7 @@ import { availableActions } from "../engine/actions";
 import { DetailPanel } from "../panels/DetailPanel";
 import { PalettePanel, usePaletteRail } from "../panels/PalettePanel";
 import { ALL } from "../panels/Palette";
-import { TutorialCard } from "../panels/TutorialCard";
+import { SecurityPanel } from "../panels/SecurityPanel";
 import { LegendPanel, ViewPanel } from "../panels/ViewPanel";
 import {
   simLocked,
@@ -72,7 +71,12 @@ import "./islands.css";
 const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));
 
 /** Menüs der rechten Leiste (M-2). */
-const DETAIL_MENUS = ["Auswahl", "Ansicht", "Legende"] as const;
+const DETAIL_MENUS = [
+  "Auswahl",
+  "Ansicht",
+  "Legende",
+  "Sicherheit prüfen",
+] as const;
 
 const onHash = (cb: () => void) => {
   window.addEventListener("hashchange", cb);
@@ -109,7 +113,6 @@ export function App() {
       document.removeEventListener("keydown", onKey);
     };
   }, [more]);
-  const tutorial = useUi((s) => s.tutorial);
   const advanced = useSettings((x) => x.mode === "advanced");
   const multi = useUi((s) => s.multi);
   const guide = useUi((s) => s.guide !== undefined);
@@ -168,9 +171,14 @@ export function App() {
     const offConnect = useUi.subscribe((s, prev) => {
       if (s.connectPort && !prev.connectPort) setOverlay(null);
     });
+    const offMenu = useUi.subscribe(({ menu }, prev) => {
+      const name = DETAIL_MENUS.find((m) => m === menu?.name);
+      if (name && menu !== prev.menu && isNarrow()) setOverlay(name);
+    });
     return () => {
       offSim();
       offConnect();
+      offMenu();
     };
   }, []);
   useEffect(() => {
@@ -234,13 +242,7 @@ export function App() {
     { label: "Auswahl", icon: Info },
     { label: "Ansicht", icon: Eye },
     { label: "Legende", icon: MapIcon },
-    {
-      label: "Sicherheit prüfen",
-      icon: ShieldCheck,
-      onClick: () => {
-        useUi.getState().openDialog("security");
-      },
-    },
+    { label: "Sicherheit prüfen", icon: ShieldCheck },
     ...(advanced && !space
       ? [
           {
@@ -411,7 +413,6 @@ export function App() {
                       );
                     })}
                   </div>
-                  {tutorial && <TutorialCard />}
                   <Canvas />
                 </section>
                 <SidePanel
@@ -428,6 +429,8 @@ export function App() {
                       <ViewPanel />
                     ) : menu === "Legende" ? (
                       <LegendPanel />
+                    ) : menu === "Sicherheit prüfen" ? (
+                      <SecurityPanel onShow={closeOverlay} />
                     ) : (
                       <DetailPanel />
                     )
@@ -443,7 +446,6 @@ export function App() {
         <SaveDialog />
         <UnsavedGuardDialog />
         <ImportFindingsDialog />
-        <SecurityDialog />
         <AutosaveDialog
           onRestored={() => {
             setStarted(true);

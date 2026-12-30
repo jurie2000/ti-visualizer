@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { chapterReady } from "../engine/scenario";
+import { chapterReady, noLanding } from "../engine/scenario";
 import { problemText } from "../engine/simulation";
+import { deviceName } from "../engine/names";
 import {
   useCatalog,
   useOpen,
@@ -12,24 +13,35 @@ import {
   wayMs,
   wayShare,
 } from "../store";
+import { NODE_SIZE } from "./deviceStyle";
 
-/** Name eines Geräts, ohne eigenen der seines Typs. */
-export const deviceName = (id: string) => {
-  const node = useTopology.getState().topology.nodes.find((n) => n.id === id);
-  const { deviceTypes } = useCatalog.getState().catalog;
-  return (
-    node?.label ?? deviceTypes.find((d) => d.id === node?.type)?.name ?? id
+/** Name eines Geräts im aktuellen Aufbau. */
+export const currentName = (id: string) =>
+  deviceName(
+    useTopology.getState().topology,
+    useCatalog.getState().catalog,
+    id,
   );
-};
 
 /** Verkettet die Kapitel (S-2): Weg, Aktion im vorhandenen Player, nächstes Kapitel. */
 export function useScenarioRun() {
   const run = useScenario((s) => s.run);
   useEffect(() => {
     if (run?.phase !== "weg" || run.since === undefined) return;
+    const landing =
+      run.chapters[run.at]?.kind === "hubschrauber" &&
+      noLanding(
+        useTopology.getState().topology,
+        useCatalog.getState().catalog,
+        NODE_SIZE,
+      );
     const t = setTimeout(
       () => {
         const { arrive, next, halt } = useScenario.getState();
+        if (landing) {
+          halt(landing);
+          return;
+        }
         const chapter = run.chapters[run.at];
         if (chapter?.kind !== "aktion") {
           next();
@@ -51,7 +63,7 @@ export function useScenarioRun() {
           ...(ready.terminal && { terminal: ready.terminal }),
         });
       },
-      (1 - wayShare(run)) * wayMs(run),
+      landing ? 0 : (1 - wayShare(run)) * wayMs(run),
     );
     return () => {
       clearTimeout(t);
@@ -68,7 +80,7 @@ export function useScenarioRun() {
         else if (sim.status === "idle" && prev.sim.status !== "idle")
           halt("Der Ablauf wurde geschlossen.");
         else if (step?.problem) {
-          halt(`${step.label}: ${problemText(step, deviceName)}`);
+          halt(`${step.label}: ${problemText(step, currentName)}`);
           send("pause");
         } else if (sim.status === "done") next();
       }),

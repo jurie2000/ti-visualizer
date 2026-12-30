@@ -1,20 +1,34 @@
 import { useReactFlow } from "@xyflow/react";
-import { Building2, Layers, Spline, type LucideIcon } from "lucide-react";
+import {
+  Building2,
+  Check,
+  Layers,
+  Spline,
+  type LucideIcon,
+} from "lucide-react";
 import { ACCESS_SIZE, NODE_SIZE } from "../canvas/deviceStyle";
 import { measuredSizes, useEditLocked, useFit } from "../canvas/fit";
 import { alignFloors, rowOfBuildings, straightenEdges } from "../engine/align";
 import { tileSize } from "../engine/layout";
-import type { Topology } from "../schema";
+import type { Environment, Topology } from "../schema";
 import {
+  simLocked,
   useCatalog,
   useSettings,
+  useSim,
   useTopology,
   useUi,
   type ViewSettings,
 } from "../store";
 import { useToast } from "../ui/Toast";
 
-type Switch = "edges" | "zones" | "handles" | "minimap" | "scenery";
+import land from "../assets/umgebung/land.webp";
+import none from "../assets/umgebung/ohne.webp";
+import mountains from "../assets/umgebung/berge.webp";
+import city from "../assets/umgebung/stadt.webp";
+import town from "../assets/umgebung/ort.webp";
+
+type Switch = "edges" | "zones" | "handles" | "minimap";
 
 const TOGGLES: [Switch, string][] = [
   ["edges", "Verbindungen"],
@@ -34,6 +48,14 @@ const LABELS: [ViewSettings["labels"], string][] = [
   ["all", "Alle"],
   ["key", "Wichtige"],
   ["none", "Keine"],
+];
+
+const PLACES: [Environment, string, string][] = [
+  ["ohne", "Ohne", none],
+  ["land", "Ländlich", land],
+  ["ort", "Ort", town],
+  ["stadt", "Stadt", city],
+  ["berge", "Berge", mountains],
 ];
 
 /** Umschalter mit einer gewählten Stufe (Mockup `routeModes`, `labelModes`). */
@@ -65,6 +87,41 @@ function Segmented<K extends "space" | "route" | "labels">({
         ))}
       </div>
     </div>
+  );
+}
+
+/** Umgebung der 3D-Ansicht (R-18), gespeichert mit dem Projekt. */
+function Surroundings() {
+  const chosen = useTopology((s) => s.topology.environment) ?? "ort";
+  const locked = useSim((s) => simLocked(s.sim));
+  return (
+    <section aria-labelledby="umgebung">
+      <h4 id="umgebung">Umgebung</h4>
+      <div role="group" aria-labelledby="umgebung" className="tiv-places">
+        {PLACES.map(([id, name, picture]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={chosen === id}
+            disabled={locked}
+            onClick={() => {
+              useTopology.getState().setEnvironment(id);
+            }}
+          >
+            <img src={picture} alt="" width={160} height={100} />
+            <span>
+              {chosen === id && <Check size={14} aria-hidden="true" />}
+              {name}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p>
+        {chosen === "ohne"
+          ? "Nur eigene Häuser, ohne Menschen und Autos."
+          : "Mit Menschen und Autos. Wird mit dem Projekt gespeichert."}
+      </p>
+    </section>
   );
 }
 
@@ -144,8 +201,8 @@ export function ViewPanel() {
   const advanced = useSettings((s) => s.mode) === "advanced";
   const toggles: typeof TOGGLES = [
     ...TOGGLES,
-    // Die Szene hat keine Minimap, der Plan keine Kulisse (R-1, R-18)
-    view.space ? ["scenery", "Kulisse"] : ["minimap", "Minimap"],
+    // Die Szene hat keine Minimap (R-1)
+    ...(view.space ? [] : ([["minimap", "Minimap"]] as typeof TOGGLES)),
   ];
   return (
     <div className="tiv-sheet">
@@ -178,6 +235,7 @@ export function ViewPanel() {
             ))}
           </div>
         </section>
+        {view.space && <Surroundings />}
         <section aria-label="Linien">
           <h4>Linien</h4>
           <div className="tiv-group">

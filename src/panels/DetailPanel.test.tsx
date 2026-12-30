@@ -267,7 +267,7 @@ describe("T-406 Detailpanel (FR-11)", () => {
     select("node", "kon1");
     expect(
       screen.getByRole("button", {
-        name: /^LAN: .*verbunden mit eHealth-KT · /,
+        name: /^LAN: .*verbunden mit eHealth-KT .* · /,
       }),
     ).toBeInTheDocument();
   });

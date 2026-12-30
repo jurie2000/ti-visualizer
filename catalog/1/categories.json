@@ -36,7 +36,7 @@
     "name": "Lokales Netz",
     "color": "#5E6E2C",
     "colorDark": "#B6C77A",
-    "shape": "box",
+    "shape": "socket",
     "order": 5
   },
   {
@@ -44,7 +44,7 @@
     "name": "Netzwerk",
     "color": "#00795C",
     "colorDark": "#44D7AC",
-    "shape": "box",
+    "shape": "arch",
     "order": 6
   },
   {

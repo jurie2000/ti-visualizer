@@ -34,7 +34,7 @@ import {
   weightsOf,
   type Spot,
 } from "../../engine/space";
-import { centreOf } from "../../engine/houses";
+import { centreOf, hasHelipad } from "../../engine/houses";
 import { printOf, wayOf } from "../../engine/street";
 import { containedNodes, containedZones, holds } from "../../engine/zones";
 import type { Place, Point } from "../../schema";
@@ -65,18 +65,26 @@ import { DEVICE } from "./devices";
 import { isPicked, labelsOf, placeLabels } from "./labels";
 import { glow, mark } from "./mark";
 import { pictureOf } from "./picture";
+import type { Priority } from "./life";
+import type { SceneryModel } from "./roads";
 import { buildScenery } from "./scenery";
 import { buildShell } from "./shell";
 import { roadOf, siteOf } from "./site";
 import { SpacePacket } from "./SpacePacket";
 import { figureOf, staffOf } from "./figures";
-import { pathsOf, poseOf, walksOf } from "./story";
+import { goalOf, landingOf, pathsOf, poseOf, walksOf } from "./story";
 import "./space.css";
 
 /** Blick beim Öffnen und bei „Übersicht“: schräg von vorn oben. */
 const VIEW = { around: 0.45, down: 0.95 };
 const FLY_MS = 450;
 const GROW_MS = 700;
+/** Menschen und Autos bewegen sich mit höchstens 30 Bildern je Sekunde (R-23). */
+const LIFE_MS = 32;
+/** Braucht ein Bild im Schnitt länger, fehlt die Grafikleistung und alle bleiben stehen (R-23). */
+const TOO_SLOW_MS = 125;
+/** Darunter läuft es flüssig, auch wenn der Browser im Stromsparmodus nur 30 Bilder zeigt. */
+const SLOW_MS = 50;
 /** Räume, in denen Verwaltung statt Pflege sitzt. */
 const OFFICE = /verwaltung|anmeldung|empfang|patientenaufnahme/i;
 
@@ -94,6 +102,8 @@ interface Stage {
   drawn: () => void;
   /** Läuft vor jedem Bild, wenn die Kamera schon steht. */
   before: () => void;
+  /** Zeitpunkt des letzten ganzen Bilds. */
+  painted: number;
   /** Die Kamera wird gerade gezogen. */
   held?: boolean;
   /** Die Wände haben sich bewegt, der Schatten ist noch alt. */
@@ -149,13 +159,27 @@ function createStage(canvas: HTMLCanvasElement): Stage | undefined {
       stage.before();
       gl.render(scene, camera);
       stage.drawn();
+      stage.painted = performance.now();
     },
+    painted: 0,
     drawn: () => undefined,
     before: () => undefined,
   };
   controls.addEventListener("change", stage.draw);
   return stage;
 }
+
+/** Rechnet der Prozessor die Bilder, fehlt die Leistung für ständige Bewegung (R-23). */
+const withoutGraphicsCard = (gl: THREE.WebGLRenderer) => {
+  const context = gl.getContext();
+  const info = context.getExtension("WEBGL_debug_renderer_info");
+  return (
+    !!info &&
+    /swiftshader|llvmpipe|basic render/i.test(
+      String(context.getParameter(info.UNMASKED_RENDERER_WEBGL)),
+    )
+  );
+};
 
 /** Richtet die Sonne auf die Szene aus und zeichnet die Schatten neu. */
 function shade({ gl, sun }: Stage, { center, radius }: THREE.Sphere) {
@@ -180,7 +204,12 @@ function dispose(...roots: THREE.Group[]) {
       if (!(o instanceof THREE.Mesh)) return;
       const mesh = o as THREE.Mesh;
       mesh.geometry.dispose();
-      for (const m of [mesh.material].flat()) m.dispose();
+      if (o instanceof THREE.InstancedMesh)
+        (o as THREE.InstancedMesh).dispose();
+      for (const m of [mesh.material].flat()) {
+        if (m instanceof THREE.MeshLambertMaterial) m.map?.dispose();
+        m.dispose();
+      }
     });
 }
 
@@ -259,21 +288,36 @@ export default function SpaceView({
     [topology, showZones],
   );
   const site = useMemo(() => siteOf(plan, catalog), [plan, catalog]);
-  const street = useMemo(
-    () =>
-      showZones ? roadOf(siteOf(stored, catalog), stored.zones) : undefined,
+  // Straße und Umgebung folgen erst dem Loslassen eines Hauses (R-16)
+  const settled = useMemo(
+    () => siteOf(showZones ? stored : { ...stored, zones: [] }, catalog),
     [stored, catalog, showZones],
   );
+  const street = useMemo(
+    () => roadOf(settled, stored.zones),
+    [settled, stored],
+  );
+  const environment = stored.environment ?? "ort";
   const steps = useSim((s) => s.steps);
   const run = useScenario((s) => s.run);
   const aim = useUi((s) => s.aim);
   const onWay = run?.phase === "weg";
   const goal = run?.chapters[run.at]?.node;
   const story = run?.phase !== "ende" ? run?.chapters : undefined;
+  const pads = useMemo(
+    () => site.houses.filter((h) => hasHelipad(h, site.facilities.get(h.id))),
+    [site],
+  );
+  // Ohne Dach gäbe es keinen Landeplatz, das Haus öffnet sich danach (S-6)
+  const landing =
+    run && story?.[run.at]?.kind === "hubschrauber" && !floor
+      ? landingOf(pads, site.homes.get(goalOf(story, run.at) ?? ""))?.id
+      : undefined;
   // Von Hand geöffnete Häuser, anfangs sind alle geschlossen (R-15)
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const closedIds = site.houses
     .filter(({ id }) => {
+      if (id === landing) return true;
       if (floor || toggled[id]) return false;
       const inside = (el: string | undefined) =>
         el !== undefined && site.homes.get(el) === id;
@@ -739,12 +783,21 @@ export default function SpaceView({
       steered.current = true;
       s.held = true;
     };
+    // Beim Ziehen genügt Pixeldichte 1, das spart auf hochauflösenden Geräten den Großteil der Zeit (#575).
+    // Erst mit der Bewegung, denn der Wechsel leert die Fläche und ein Klick zeichnet nicht neu
+    const soften = () => {
+      if (s.held && s.gl.getPixelRatio() > 1) s.gl.setPixelRatio(1);
+    };
     const letGo = () => {
       s.held = false;
-      if (s.staleShadow) s.draw();
+      const full = Math.min(window.devicePixelRatio, 2);
+      const soft = s.gl.getPixelRatio() !== full;
+      if (soft) s.gl.setPixelRatio(full);
+      if (soft || s.staleShadow) s.draw();
       if (before.at.equals(s.camera.position)) steered.current = before.steered;
     };
     s.controls.addEventListener("start", grab);
+    s.controls.addEventListener("change", soften);
     s.controls.addEventListener("end", letGo);
     const size = new ResizeObserver(() => {
       const { clientWidth: w, clientHeight: h } = el;
@@ -816,6 +869,7 @@ export default function SpaceView({
       devices: site.devices,
       middle: { x: center.x, y: center.z },
       radius,
+      bare: environment !== "ohne",
     });
     s.scene.add(group, walls.group, ground);
     // Beim Ziehen bleibt der alte Schatten stehen, sonst kostet jedes Bild einen
@@ -872,38 +926,51 @@ export default function SpaceView({
     showEdges,
     theme,
     reduceMotion,
+    environment,
   ]);
 
-  const scenery = useUi((s) => s.view.scenery);
-  const grown = useRef(false);
-  useEffect(() => {
-    const s = stage.current;
-    if (!s || !scenery) {
-      grown.current = false;
-      return;
-    }
+  // Als Text, damit nur baut, was die Umgebung ändert, nicht jede Karte oder jedes Token
+  const around = useMemo(() => {
     const flat = spaceOf(stored.zones, 0);
-    const prints = site.houses.map((h) => printOf(h, flat, ACCESS_SIZE));
-    const spots = [
-      ...site.devices,
-      ...prints.flatMap(({ l, r, t, b }) => [
-        { x: l, y: t },
-        { x: r, y: b },
-      ]),
-    ];
-    const box = new THREE.Box2().setFromPoints(
-      spots.map(({ x, y }) => new THREE.Vector2(x, y)),
-    );
-    const group = buildScenery({
-      prints,
+    const model: SceneryModel = {
+      prints: [
+        ...settled.houses.map((h) => printOf(h, flat, ACCESS_SIZE)),
+        // Zonen im Freien sind Flächen auf dem Boden
+        ...(showZones ? stored.zones : []).flatMap(({ kind, area }) =>
+          kind
+            ? []
+            : [
+                {
+                  l: area.x,
+                  r: area.x + area.w,
+                  t: area.y,
+                  b: area.y + area.h,
+                },
+              ],
+        ),
+      ],
       street,
-      ways: street ? site.houses.map((h) => wayOf(h, flat, street)) : [],
-      devices: site.devices,
+      ways: street ? settled.houses.map((h) => wayOf(h, flat, street)) : [],
+      devices: settled.devices.map(({ x, y }) => ({ x, y })),
       lines: cableRoutes(stored, catalog, flat).map(({ points }) =>
         points.map(({ x, z }) => ({ x, y: z })),
       ),
-      middle: box.getCenter(new THREE.Vector2()),
-    });
+    };
+    return JSON.stringify(model);
+  }, [stored, settled, street, catalog, showZones]);
+  /** Rettungswagen und Figuren des Szenarios haben Vorrang (R-23). */
+  const priority = useRef<Priority>({});
+  const grown = useRef(false);
+  useEffect(() => {
+    const s = stage.current;
+    if (!s || environment === "ohne") {
+      grown.current = false;
+      return;
+    }
+    const { group, move } = buildScenery(
+      JSON.parse(around) as SceneryModel,
+      environment,
+    );
     s.scene.add(group);
     // Wächst aus dem Boden
     const begun = performance.now();
@@ -921,14 +988,40 @@ export default function SpaceView({
       if (p < 1) growing = requestAnimationFrame(grow);
     };
     grow();
+    let alive = 0;
+    let last = performance.now();
+    let tick = last;
+    let drew = false;
+    let cost = 0;
+    const live = () => {
+      const now = performance.now();
+      // Der Abstand zum nächsten Bild zeigt, was das letzte gekostet hat,
+      // gedeckelt, sonst zählte ein verdeckter Tab
+      if (drew) cost += (Math.min(now - tick, 250) - cost) * 0.15;
+      tick = now;
+      drew = false;
+      if (cost > TOO_SLOW_MS) return;
+      alive = requestAnimationFrame(live);
+      // Langsame Geräte behalten so drei Viertel der Zeit für alles andere
+      if (now - last < Math.max(LIFE_MS, cost > SLOW_MS ? cost * 4 : 0)) return;
+      drew = true;
+      // In kleinen Schritten, sonst liefen Autos ineinander
+      for (let left = Math.min((now - last) / 1000, 0.5); left > 0; left -= 0.1)
+        move(Math.min(left, 0.1), priority.current);
+      last = now;
+      // Dreht sich die Kamera, zeigt schon deren Bild den neuen Stand. Die Namen bleiben sonst stehen
+      if (now - s.painted > LIFE_MS) s.gl.render(s.scene, s.camera);
+    };
+    if (!reduceMotion && !withoutGraphicsCard(s.gl)) live();
     return () => {
+      cancelAnimationFrame(alive);
       cancelAnimationFrame(growing);
       s.scene.remove(group);
       dispose(group);
       s.gl.shadowMap.needsUpdate = true;
       s.draw();
     };
-  }, [scenery, stored, catalog, site, street, reduceMotion, theme]);
+  }, [environment, around, reduceMotion, theme]);
 
   const card = useUi((u) => u.guide?.view);
   useEffect(() => {
@@ -1038,13 +1131,14 @@ export default function SpaceView({
       at,
       street,
       wayOf: (house) => street && wayOf(house, flat, street),
+      pads: floor ? [] : pads,
     });
     const needsCard = (id: string) =>
       JSON.stringify(
         catalog.actions.find((a) => a.id === id)?.requires ?? "",
       ).includes('"egk"');
     return walksOf(story, chapterAt, paths, needsCard);
-  }, [story, chapterAt, topology, site, at, street, catalog]);
+  }, [story, chapterAt, topology, site, at, street, catalog, pads, floor]);
   const going = run?.since !== undefined;
   useEffect(() => {
     const s = stage.current;
@@ -1067,7 +1161,9 @@ export default function SpaceView({
     });
     s.scene.add(group);
     // Die Kamera zeigt immer die Strecke, auf der gerade jemand geht
-    const main = walks.find((w) => w.to > w.from && w.who !== "wagen");
+    const main = walks.find(
+      (w) => w.to > w.from && w.who !== "wagen" && w.who !== "heli",
+    );
     let shown: number | undefined;
     const follow = (leg: number) => {
       if (leg === shown || reduceMotion || steered.current) return;
@@ -1084,14 +1180,16 @@ export default function SpaceView({
       const share = run && !reduceMotion ? wayShare(run) : 1;
       // Vor der Trage kommt der Wagen, die Kamera wartet schon an der Straße
       if (main && onWay) follow(poseOf(main, share)?.leg ?? 0);
+      priority.current = { busy: true };
       for (const { way, figure } of actors) {
         const pose = poseOf(way, share);
+        if (pose && way.who === "wagen") priority.current.siren = pose;
         figure.group.visible = !!pose;
         if (!pose) continue;
         figure.group.position.set(pose.x, pose.up, pose.y);
-        figure.group.rotation.y = pose.turn;
+        figure.group.rotation.set(0, pose.turn, pose.pitch ?? 0, "YXZ");
         figure.group.scale.setScalar(Math.max(pose.size, 0.001));
-        figure.walk(pose.moving ? performance.now() : undefined);
+        figure.walk(pose.moving ? performance.now() : undefined, pose);
       }
       s.draw();
       if (share < 1 && run?.since !== undefined)
@@ -1100,6 +1198,7 @@ export default function SpaceView({
     move();
     return () => {
       cancelAnimationFrame(moving);
+      priority.current = {};
       s.scene.remove(group);
       dispose(group);
       s.draw();

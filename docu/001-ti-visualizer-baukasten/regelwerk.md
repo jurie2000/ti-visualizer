@@ -156,7 +156,20 @@ in einem Dienst des Anbieters zusammen und bietet die Schnittstellen der TI 1.0
 | `epaapp` | ePA-App der Versicherten | bestätigt | gemSpec_Aktensystem_ePAfueralle |
 
 Kategorien haben je eine farbenblind-sichere Farbe und eine eigene Form
-(Mockup). Neue Kategorien: Zentrale Dienste und Versicherte.
+(Mockup, Issue #561): Software Kapsel, Rechner Kasten, Kartenterminals Kasten
+mit Kartenkerbe, Lokales Netz Netzwerkbuchse, Netzwerk Torbogen, Fachdienste
+Sechseck, TI 2.0 Schräge, Zentrale Dienste Achteck, Versicherte Sprechblase.
+Smartcards stecken im Gerät und haben keine eigene Kachel. Die Kachel zeigt das
+Symbol auf einem Farbfeld, den Kurznamen, den Arbeitsplatz und die gesteckten
+Karten. Die Anschlüsse stehen unter „Auswahl“ und in „Anschlüsse wählen“.
+
+Mehrere Geräte desselben Typs ohne eigenen Namen tragen eine Nummer in der
+Reihenfolge, in der sie hinzukamen, etwa „Konnektor 1“ und „Konnektor 2“. Ein
+einzelnes bleibt ohne Nummer. Der Name ist überall gleich, interne IDs
+erscheinen nicht. (Issue #560)
+
+Auslegung (2026-12-30, Issue #560): Wird ein Gerät gelöscht, rücken die Nummern
+nach. Ein eigener Name zählt nicht mit.
 
 ### 1.9 Fähigkeiten
 
@@ -261,7 +274,9 @@ Abschnitt 5.
   RIS/LIS ↔ KIS). (Vereinfachung)
 - **A-3** Der Nutzer wählt das Anschlusspaar, vorbelegt ist das erste freie,
   verträgliche. Passt auf beiden Seiten nur ein freier Anschluss, entsteht die
-  Verbindung ohne Nachfrage. (Mockup, Issues #438 und #551)
+  Verbindung ohne Nachfrage. Das Fenster zeigt die Anschlüsse beider Geräte als
+  Buchsen. Eine belegte nennt ihre Gegenstelle und ist nicht wählbar.
+  (Mockup, Issues #438, #551 und #562)
 - **A-4** Läuft eine Verbindung über `wifi`, ist sie eine
   WLAN-Verbindung. (Mockup)
 - **A-5** Jede erlaubte Verbindung aus 4.2 und jede Kante der Presets
@@ -1455,14 +1470,21 @@ Neu 2026-12-25. Die 3D-Ansicht zeigt dieselbe Topologie als Szene, die sich dreh
 | R-13 | „Als Bild speichern“ legt den sichtbaren Ausschnitt der 3D-Ansicht als PNG ab, mit doppelter Auflösung und dem Farbschema der Ansicht. Namen und das Paket der Simulation sind im Bild, Leisten und Panels nicht. |
 | R-14 | Räume bekommen schlichte Möbel nach ihrem Namen: Wartezimmer Stühle, Behandlung, Ambulanz, Sprechzimmer und Notaufnahme eine Liege, Anmeldung, Aufnahme und Empfang einen Tresen, Patientenzimmer und Station Betten, Verwaltung, Dienstzimmer und Büro einen Schreibtisch. Alle anderen Räume bleiben leer. Möbel stehen an der Wand und nur, wo weder Gerät noch Tür ist, sonst entfallen sie. Sie gehören zum Raum, ein Klick darauf wählt ihn. Auslegung (2026-12-25): Die Zuordnung ist eine Annahme zur Orientierung, sie steht nicht in der Datei. |
 | R-15 | Ein Haus ist geschlossen oder offen. Geschlossen zeigt es Außenwände mit Fenstern, eine Haustür und ein Dach, seine Stockwerke liegen dicht übereinander, Untergeschoss, Räume und Geräte sind nicht zu sehen. Offen fehlt das Dach, die Wände zur Kamera sinken, die übrigen verbinden die Stockwerke. Ein Klick auf Wand oder Dach wechselt, ebenso „Öffnen“ und „Schließen“ am gewählten Gebäude. Beim Start sind alle Häuser geschlossen (Auslegung 2026-12-26). Das Haus eines gewählten Geräts und die Häuser der laufenden Simulation sind immer offen. Der Zustand steht nicht in der Datei. |
-| R-16 | Die Häuser stehen auf einer Wiese mit eigenem Grundstück. Eine Straße entsteht von selbst: gerade, neben allen Häusern und Geräten, mit möglichst kurzen Wegen zu den Haustüren. Die Haustür liegt in der Wand, die zur Straße zeigt, nie am Treppenhaus. Nach dem Loslassen eines verschobenen oder gedrehten Hauses folgen Straße und Weg. Ohne Haus gibt es keine Straße. Im dunklen Farbschema ist Abend, die Fenster leuchten. |
+| R-16 | Die Häuser stehen auf einer Wiese mit eigenem Grundstück. Eine Straße entsteht von selbst: gerade, neben allen Häusern und Geräten, mit möglichst kurzen Wegen zu den Haustüren. Die Haustür liegt in der Wand, die zur Straße zeigt, nie am Treppenhaus. Nach dem Loslassen eines verschobenen oder gedrehten Hauses folgen Straße, Weg und Umgebung (R-18). Ohne Haus gibt es keine eigene Straße. Im dunklen Farbschema ist Abend, die Fenster leuchten. |
 | R-17 | Zentrales Netz, Zugang zur TI, Fachdienste und Krankenkasse sind außerhalb der Häuser kleine Betriebsgebäude in der Farbe ihrer Kategorie: runder Bau für das zentrale Netz, Tor für TI-Gateway und VPN-Zugangsdienst, Bürobau für die übrigen. Dienste der TI, die nah beieinander stehen, teilen sich ein umrandetes Gelände. Internet und Krankenkasse stehen für sich. Jeder Dienst behält ein eigenes Gebäude, weil die Dienste verschiedene Betreiber haben. |
-| R-18 | Bäume, Büsche und blasse Nachbarhäuser umgeben die Szene, auch beim Planen, denn gebaut wird im Plan (Auslegung 2026-12-26). Sie stehen nie auf Häusern, Geräten, Kabeln, Straße oder Wegen, vorn im Bild nur Büsche. „Kulisse“ im Menü „Ansicht“ (M-3) schaltet sie aus. Bei reduzierter Bewegung stehen sie sofort da. Sie sind nicht wählbar und nicht in der Datei. |
+| R-18 | Um alles Eigene liegt eine Umgebung, auch beim Planen. Zur Wahl stehen im Menü „Ansicht“ (M-3) „Ohne“, „Ländlich“ mit viel Grün und wenigen Häusern, „Ort“, „Stadt“ mit vielen Häusern und Straßen und „Berge“. Die Wahl steht in der Datei der Topologie und lässt sich rückgängig machen, ohne Angabe gilt „Ort“. Während einer Simulation ist sie gesperrt. „Ohne“ zeigt nur Wiese und Straße nach R-16. Dieselbe Topologie zeigt immer dieselbe Umgebung. Nichts davon steht auf Häusern, Zonen, Geräten, Kabeln oder Wegen, direkt neben Eigenem wachsen nur Büsche. Bei reduzierter Bewegung steht sie sofort da. Sie ist nicht wählbar. |
 | R-19 | Beim Abspielen eines Szenarios (Abschnitt 19) zeigen Figuren, wer unterwegs ist: Rettungswagen, Patient im Bett oder zu Fuß, Personal an jedem Arbeitsplatz des Szenarios. Sie gehen über Straße, Weg, Haustür, Flur und Zimmertür, zwischen Stockwerken über den Steigschacht. Bleibt der Patient zurück und braucht die Aktion seine eGK, bringt eine Pflegekraft die Karte. Häuser mit Arbeitsplätzen des Szenarios sind geöffnet. Unterwegs folgt die Kamera der Strecke, bis jemand selbst dreht, und Namen anderer Geräte sind ausgeblendet. Bei reduzierter Bewegung stehen die Figuren sofort am Ziel. Sie sind nicht wählbar. |
 | R-20 | Die Leiste „Aktionen“ der 3D-Ansicht öffnet per Klick (M-1) und zeigt ohne gewähltes Gerät alle möglichen Aktionen oder ein Thema, mit Suche über alle. Unter der Maus leuchten die Geräte auf, an denen die Aktion möglich ist. Ein Klick spielt sie ab. Kommen mehrere Geräte infrage, öffnen sich deren Häuser, die Kamera zeigt diese Geräte neben dem Menü (R-9 bleibt), und der nächste Klick auf eines davon spielt sie dort ab. Ein zweiter Klick auf die Aktion oder ein anderes Gerät bricht ab. Mit gewähltem Gerät zeigt sie nur dessen Aktionen, gesperrte eingeklappt mit Begründung. Während der Simulation ist sie gesperrt (Auslegung 2026-12-26). |
+| R-21 | An die Straße aus R-16 schließen Querstraßen an, in Ort und Stadt auch Parallelstraßen. Jede Straße ist mit ihr verbunden. Jedes Nachbarhaus steht an einer Straße, zeigt mit der Haustür zu ihr und hat eine Zufahrt. Nachbarhäuser sind blass, nach hinten blasser, hohe stehen erst mit Abstand zu eigenen Häusern. Ort und Stadt haben Gehwege, die Stadt Zebrastreifen. |
+| R-22 | Das Gelände ist unter allem Eigenen und entlang der Straßen eben, dahinter beginnen Hügel. In „Berge“ stehen einzelne Gipfel mit Fels und Schnee. Kein Hügel verdeckt die eigenen Häuser. Pflanzen und Nachbarhäuser stehen auf der Höhe des Geländes. |
+| R-23 | Außer in „Ohne“ fahren Autos rechts auf den Straßen, halten Abstand und lassen einander an Kreuzungen vor. Menschen gehen auf Gehwegen und zu den eigenen Haustüren. Kommt im Szenario der Rettungswagen, halten Autos in seiner Nähe am Rand der Hauptstraße. Die Wege zu den Haustüren gehören dann den Figuren (R-19). Bei reduzierter Bewegung stehen alle still. Sie bewegen sich mit höchstens 30 Bildern je Sekunde und ohne neue Schatten, auf langsamen Geräten mit weniger. Dauert ein Bild im Schnitt länger als eine Achtelsekunde oder hat das Gerät keine Grafikkarte, bleiben sie stehen. |
 
-Auslegung (2026-12-25, Issues #472 bis #476): Fassaden, Gelände, Straße und Kulisse dienen der
+Auslegung (2026-12-25, Issues #472 bis #476): Fassaden, Gelände, Straße und Umgebung dienen der
 Orientierung. Sie sind keine Aussage über echte Gebäude oder Standorte der Dienste.
+
+Auslegung (2026-12-30, Issues #564 bis #568): Die Umgebung steht in der Datei, weil sie zum Projekt
+gehört. „Ort“ ist die Vorgabe, weil er der bisherigen Darstellung am nächsten kommt. Der Hubschrauber
+trägt kein Rotes Kreuz, das Zeichen ist geschützt.
 
 Auslegung (2026-12-25, Issue #421): `quellen.md` enthält keine Vorgabe zur räumlichen Darstellung. Orientierung ist Issue #410.
 
@@ -1472,11 +1494,12 @@ Neu 2026-12-25. Ein Szenario verbindet Aktionen zu einer Geschichte.
 
 | ID | Regel |
 |---|---|
-| S-1 | Ein Szenario hat einen Namen und Kapitel. Ein Kapitel ist eine Ankunft (Rettungswagen oder zu Fuß), eine Aktion an einem Arbeitsplatz oder der Weg nach Hause, jeweils mit kurzem Text. Szenarien stehen in der Datei der Topologie, Änderungen lassen sich rückgängig machen. Höchstens 20 Szenarien mit je 30 Kapiteln. |
+| S-1 | Ein Szenario hat einen Namen und Kapitel. Ein Kapitel ist eine Ankunft (Rettungswagen, Hubschrauber oder zu Fuß), eine Aktion an einem Arbeitsplatz oder der Weg nach Hause, jeweils mit kurzem Text. Szenarien stehen in der Datei der Topologie, Änderungen lassen sich rückgängig machen. Höchstens 20 Szenarien mit je 30 Kapiteln. |
 | S-2 | Beim Abspielen folgt je Kapitel auf den Weg die Aktion im Player (Abschnitt 7). Danach beginnt das nächste Kapitel. Anhalten, zum nächsten Kapitel gehen, ein Kapitel direkt wählen und beenden ist jederzeit möglich. Alles läuft auch im Plan. |
 | S-3 | Vor jeder Aktion gelten die Voraussetzungen aus Abschnitt 6. Ist die Aktion nicht möglich, fehlt das Gerät oder kommt ein Schritt nicht weiter, hält das Szenario an und nennt den Grund. Passen mehrere Kartenterminals, gilt das erste. |
 | S-4 | Im Editor schlägt ein auf der Fläche oder in der Liste gewählter Arbeitsplatz seine Aktionen vor. Auch eine zurzeit nicht mögliche Aktion lässt sich aufnehmen, so lassen sich Störungen zeigen. Während einer Simulation ist der Editor gesperrt. |
 | S-5 | Szenarien gibt es nur im Modus Erweitert. In Einfach bleiben sie in der Datei. |
+| S-6 | Der Hubschrauber landet auf dem Dach der Klinik, in der der Patient behandelt wird, sonst auf der ersten Klinik mit Landeplatz. Einen Landeplatz hat eine große Klinik mit mindestens drei Stockwerken ab dem Erdgeschoss. Ohne ihn ist die Ankunft im Editor gesperrt, beim Abspielen hält das Szenario an, beides nennt den Grund. In 3D bleibt das Haus bis nach dem Abflug geschlossen (R-15). Die Trage geht zum Aufzug auf dem Dach und kommt im nächsten Kapitel auf der Station aus dem Aufzug. Der Hubschrauber blinkt nicht. |
 
 Personen und Wege sind Erzählung und haben keinen Einfluss auf die Regeln. Die Karte weist darauf hin.
 
@@ -1491,8 +1514,8 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 | ID | Regel |
 |---|---|
 | M-1 | Ein Symbol öffnet per Klick genau sein eigenes Menü, ein zweiter Klick, Escape oder ein Klick auf die Fläche schließt es. Mauszeiger und Fokus öffnen nichts. Links zeigt „Alle“ jede Kategorie, ein anderes Symbol nur seine, in der 3D-Ansicht gilt das für die Themen der Aktionen (R-20). Die Suche geht immer über alle. Angeheftet bleibt ein Menü offen, ohne die Fläche zur Seite zu schieben. |
-| M-2 | Rechts stehen „Auswahl“, „Ansicht“ und „Legende“, darunter hinter einer Trennlinie „Sicherheit prüfen“, „Szenario“ und „Begleitkarte“, die ein eigenes Fenster öffnen. Ein Klick auf ein Gerät, eine Verbindung oder eine Zone öffnet „Auswahl“ (in der 3D-Ansicht gilt R-8). Endet die Auswahl, schließt nur dieses Menü. |
-| M-3 | „Ansicht“ wechselt zwischen Plan und 3D (R-1), blendet unter „Einblenden“ ein und aus und stellt unter „Linien“ Führung und Beschriftung um. Die Minimap gibt es nur im Plan, eingeschaltet erscheint sie nur, solange jemand verschiebt oder zoomt. Die Kulisse gibt es nur in 3D (R-18). |
+| M-2 | Rechts stehen „Auswahl“, „Ansicht“, „Legende“ und „Sicherheit prüfen“ (M-18), darunter hinter einer Trennlinie „Szenario“ und „Begleitkarte“, die ein eigenes Fenster öffnen. Ein Klick auf ein Gerät, eine Verbindung oder eine Zone öffnet „Auswahl“ (in der 3D-Ansicht gilt R-8). Endet die Auswahl, schließt nur dieses Menü. |
+| M-3 | „Ansicht“ wechselt zwischen Plan und 3D (R-1), blendet unter „Einblenden“ ein und aus und stellt unter „Linien“ Führung und Beschriftung um. Die Minimap gibt es nur im Plan, eingeschaltet erscheint sie nur, solange jemand verschiebt oder zoomt. In 3D steht dort die Wahl der Umgebung (R-18). |
 | M-4 | „Anordnen“ im Menü „Ansicht“ hat drei Knöpfe (M-5 bis M-7), nur im Modus Erweitert und nur im Plan. Während der Simulation sind sie gesperrt. Jeder Klick ist ein Rückgängig-Schritt, ohne Wirkung erscheint nur ein Hinweis. |
 | M-5 | „Stockwerke bündig“ gibt den übereinander liegenden Stockwerken eines Hauses dieselbe linke Kante und Breite. Sie werden nur breiter, Räume und Geräte bleiben stehen. Was danach in der Fläche liegt, gehört zum Stockwerk (B-3). Liegen in einem Stapel zwei Stockwerke auf einer Ebene, bleibt er unverändert. |
 | M-6 | „Leitungen begradigen“ führt Linien mit eigenen Gelenkpunkten waagerecht und senkrecht. Die Geräte bleiben stehen, automatische Linien (L-2) unverändert. |
@@ -1506,6 +1529,8 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 | M-14 | Ein Gerät lässt sich mit der Maus oder dem Finger aus der Palette auf die Fläche ziehen und landet dort, wo es losgelassen wird. Mit dem Finger beginnt das Ziehen seitlich und schräg sofort, senkrecht nach kurzem Halten. Senkrechtes Wischen scrollt sonst eine lange Palette, Antippen fügt in der Mitte hinzu. Beim Ziehen gibt die Palette die Fläche frei und schließt nach dem Ablegen. Loslassen außerhalb der Fläche ändert nichts. |
 | M-15 | Über 1100 Pixel Breite füllen Plan und 3D-Ansicht das ganze Fenster. Kopfzeile, Leisten und die Symbole links und rechts schweben als Inseln darüber. Ein Menü öffnet als Karte neben seiner Insel, so hoch wie sein Inhalt, lange Listen rollen in der Karte. Kommt darunter noch Inhalt, laufen Karte und Symbolleiste unten aus, die Karte zeigt mit der Maus zusätzlich einen Scrollbalken. „Übersicht“ lässt Platz für Inseln und Leisten. Die Begleitkarte beginnt eingeklappt neben dem Logo. |
 | M-16 | Die Leisten oben rechts und unten links sehen gleich aus: eine Form, Knöpfe ohne eigenen Rahmen. Gewählte Felder tragen die Akzentfarbe. „Speichern“ zeigt nur das Symbol mit dem Stand, Name und Stand bleiben als Hinweis und für Vorlesehilfen. „Rückgängig“, „Wiederholen“ und „Mehrere auswählen“ (M-12) stehen über 1100 Pixel Breite unten links in der Leiste, darunter oben links. |
+| M-17 | Die Karten für Tutorial, Begleitkarte und Szenario weichen den Leisten aus: Neben der offenen linken Leiste stehen sie rechts, beim Abspielen enden sie über dem Ablauf. Auf dem Handy öffnet die Palette von unten über der Karte. Ist der Text länger als die Karte, rollt nur er: Kopf und Knöpfe bleiben stehen, Scrollbalken und Auslauf wie in M-15. Quer auf dem Handy rollt die ganze Karte. |
+| M-18 | „Sicherheit prüfen“ öffnet als Menü, der Plan bleibt sichtbar und bedienbar. Oben steht die Anzahl der Fehler, Warnungen und Hinweise. Ein Befund klappt für Erklärung und Quelle auf, dann sind seine Geräte im Plan umrandet, bei einer Verbindung ihre beiden Enden. „Im Plan zeigen“ rückt sie ins Bild, in der 3D-Ansicht wählt es das erste Gerät. Unter 1100 Pixel Breite schließt das Menü dabei. Der Knopf mit der Anzahl der Befunde auf der Fläche öffnet dasselbe Menü. |
 
 Auslegung (2026-12-30, Issue #546): Eine angeheftete Karte zählt bei „Übersicht“ nicht als Rand,
 Geräte können unter ihr liegen. Sonst verkleinerte das Anheften den Plan.

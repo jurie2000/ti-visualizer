@@ -21,7 +21,7 @@ export function SecurityBadge() {
       <Button
         className="tiv-security__btn"
         onClick={() => {
-          useUi.getState().openDialog("security");
+          useUi.getState().openMenu("Sicherheit prüfen");
         }}
       >
         <ShieldAlert size={16} aria-hidden="true" />

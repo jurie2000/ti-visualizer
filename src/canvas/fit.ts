@@ -136,6 +136,30 @@ export function useFit() {
   }, [fitView, setViewport, getNodesBounds, viewportStore]);
 }
 
+/** Zeigt diese Geräte neben der offenen Menükarte (M-18), dafür notfalls wieder alle Stockwerke. */
+export function useShowNodes() {
+  const { fitView } = useReactFlow();
+  return (ids: string[]) => {
+    const { view, setView } = useUi.getState();
+    if (view.floor) setView({ floor: undefined });
+    const { top, right, bottom, left } = margins();
+    const card = isNarrow() ? 0 : CARD;
+    // Erst nach dem Neuzeichnen stehen wieder alle Geräte auf der Fläche
+    setTimeout(() => {
+      void fitView({
+        nodes: ids.map((id) => ({ id })),
+        maxZoom: 1,
+        padding: {
+          top: `${String(top + 52)}px` as Px,
+          right: `${String(right + card)}px` as Px,
+          bottom: `${String(bottom)}px` as Px,
+          left: `${String(left)}px` as Px,
+        },
+      });
+    }, 30);
+  };
+}
+
 /** Gemessene Kachelgrößen (Kartenmarken, Anschlüsse, Namenszeilen). */
 export const measuredSizes = (nodes: readonly FlowNode[]) =>
   new Map(

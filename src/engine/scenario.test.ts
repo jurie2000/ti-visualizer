@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { Topology, loadCatalog, type Chapter } from "../schema";
-import { chapterPlace, chapterReady, chapterTitle } from "./scenario";
+import {
+  chapterPlace,
+  chapterReady,
+  chapterTitle,
+  noLanding,
+} from "./scenario";
 import { bindFlow } from "./simulation";
 
 const catalog = loadCatalog();
@@ -107,4 +112,15 @@ describe("[S-1] Prüfung geöffneter Dateien", () => {
       parse([{ id: "s", name: "S", chapters: [action("weg", "x")] }]),
     ).toBe(true);
   });
+});
+
+it("[S-6] der Hubschrauber braucht eine große Klinik ab drei Stockwerken (#568)", () => {
+  const size = { width: 116, height: 62 };
+  expect(noLanding(klinikum, catalog, size)).toBeUndefined();
+  for (const id of ["krankenhaus", "mvz-cloud", "praxis-parallel"])
+    expect(noLanding(load(id), catalog, size)).toMatch(/große Klinik/);
+  const zones = klinikum.zones.filter((z) => z.level !== 2);
+  expect(noLanding({ ...klinikum, zones }, catalog, size)).toMatch(
+    /drei Stockwerken/,
+  );
 });

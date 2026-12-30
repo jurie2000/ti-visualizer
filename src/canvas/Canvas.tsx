@@ -43,6 +43,7 @@ import { UndoTools } from "./UndoTools";
 import { ZoneTools } from "./ZoneTools";
 import { ZoneNode } from "./ZoneNode";
 import { FloorBar, FloorLinks } from "./Floors";
+import { TutorialCard } from "../panels/TutorialCard";
 import { GuideCard } from "./GuideCard";
 import { ScenarioCard } from "./ScenarioCard";
 import { SecurityBadge } from "./SecurityBadge";
@@ -159,6 +160,7 @@ export function Canvas() {
   const view = useUi((s) => s.view);
   const { space } = view;
   const multi = useUi((s) => s.multi);
+  const tutorial = useUi((s) => s.tutorial);
   // Beides sperrt das Verschieben, die Leiste hätte keinen Sinn
   useEffect(() => {
     if (multi && (locked || space)) useUi.getState().setMulti(false);
@@ -401,6 +403,7 @@ export function Canvas() {
       if (c.type === "select" && c.selected) select({ kind: "edge", id: c.id });
   };
 
+  const marked = useUi((s) => s.marked);
   // Quelle einer Verbindung per Tastatur: gestrichelter Rahmen (CSS `.is-source`)
   const shown = useMemo(() => {
     const litNodes = new Set([
@@ -416,9 +419,11 @@ export function Canvas() {
           }
         : n.id === connecting.source
           ? { ...n, className: "is-source" }
-          : n,
+          : marked.includes(n.id)
+            ? { ...n, className: "is-marked" }
+            : n,
     );
-  }, [nodes, lit, connecting.source]);
+  }, [nodes, lit, connecting.source, marked]);
 
   // Drop aus der Palette: Mauszeiger ist die Mitte des neuen Geräts
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
@@ -552,6 +557,7 @@ export function Canvas() {
           />
         )}
         <SecurityBadge />
+        {tutorial && <TutorialCard />}
         <GuideCard />
         <ScenarioCard />
         {view.minimap && !space && <Overview />}

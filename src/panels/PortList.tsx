@@ -11,9 +11,11 @@ import {
 import { isFree } from "../engine/rules";
 import type { Catalog, Edge, Node, Topology } from "../schema";
 import { useUi } from "../store";
+import { shortName } from "../engine/names";
 import { useEditLocked } from "../canvas/fit";
 
-const ICON: Record<string, LucideIcon> = {
+/** Symbol je Anschlussart. */
+export const PORT_ICON: Record<string, LucideIcon> = {
   eth: EthernetPort,
   wan: Globe,
   usb: Usb,
@@ -47,7 +49,7 @@ export function PortList({
     const o = e.ends.find((x) => x.node !== node.id || x.port !== port);
     const type = topology.nodes.find((n) => n.id === o?.node)?.type;
     const d = catalog.deviceTypes.find((x) => x.id === type);
-    return `${d?.abbr ?? "?"} · ${d?.ports.find((q) => q.id === o?.port)?.name ?? "?"}`;
+    return `${shortName(topology, catalog, o?.node ?? "")} · ${d?.ports.find((q) => q.id === o?.port)?.name ?? "?"}`;
   };
   return (
     <section className="tiv-ports-list" aria-label="Anschlüsse">
@@ -70,7 +72,7 @@ export function PortList({
                 : `${String(edges.length)} Verbindungen`
               : (peers[0] ?? "");
           const kind = catalog.portKinds.kinds.find((k) => k.id === p.kind);
-          const Icon = ICON[p.kind] ?? Network;
+          const Icon = PORT_ICON[p.kind] ?? Network;
           const only = edges.length === 1 && !p.multi ? edges[0] : undefined;
           const peerInfo = used ? `verbunden mit ${peers.join(", ")}` : "frei";
           return (

@@ -15,6 +15,7 @@ import { portPairs, validateConnection } from "../engine/rules";
 import { refsOf } from "../schema";
 import { useCatalog, useTopology, useUi } from "../store";
 import type { PickPair } from "../dialogs/PortPicker";
+import { currentName } from "./useScenarioRun";
 import { useToast } from "../ui/Toast";
 
 /** Regeln, deren Verstoß der ExclusionDialog erklärt: X-1 und V-10 (Konnektor an TI-Gateway). */
@@ -49,13 +50,7 @@ export function useConnecting() {
     return true;
   };
 
-  const nameOf = (id: string) => {
-    const node = useTopology.getState().topology.nodes.find((n) => n.id === id);
-    const device = useCatalog
-      .getState()
-      .catalog.deviceTypes.find((d) => d.id === node?.type);
-    return node?.label ?? device?.name ?? id;
-  };
+  const nameOf = currentName;
 
   const check = (a: string, b: string) =>
     validateConnection(

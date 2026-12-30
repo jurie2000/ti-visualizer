@@ -12,6 +12,7 @@ import {
   zugangOf,
   type PathResult,
 } from "./paths";
+import { deviceName } from "./names";
 import { bindFlow, problemText } from "./simulation";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;
@@ -58,8 +59,8 @@ const typeName = (c: Cat, id: string) =>
   c.deviceTypes.find((d) => d.id === id)?.name ?? id;
 
 function nameOf(topology: Topology, catalog: Cat, id: string): string {
-  const n = topology.nodes.find((x) => x.id === id);
-  if (n) return n.label ?? typeName(catalog, n.type);
+  if (topology.nodes.some((x) => x.id === id))
+    return deviceName(topology, catalog, id);
   return topology.edges.find((e) => e.id === id)?.label ?? "Verbindung";
 }
 

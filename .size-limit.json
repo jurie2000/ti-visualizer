@@ -2,7 +2,7 @@
   {
     "name": "Bundle (JS und CSS, gzip)",
     "path": "dist/**/*.{js,css}",
-    "limit": "545 kB",
+    "limit": "560 kB",
     "gzip": true
   }
 ]

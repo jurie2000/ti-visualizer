@@ -87,6 +87,10 @@ export function SidePanel({
   const railRef = useRef<HTMLDivElement>(null);
   const pressed = usePressed();
   const pending = useRef(0);
+  const names = useRef<string[]>([]);
+  useEffect(() => {
+    names.current = rail.map((r) => r.label);
+  }, [rail]);
 
   const close = () => {
     setState((s) => ({ ...s, shown: false }));
@@ -132,6 +136,16 @@ export function SidePanel({
     const offScenario = useScenario.subscribe(({ run }, prev) => {
       if (run && !prev.run) close();
     });
+    // Ein Knopf auf der Fläche öffnet ein Menü dieser Leiste (M-18)
+    const offMenu = useUi.subscribe(({ menu }, prev) => {
+      if (!menu || menu === prev.menu || !names.current.includes(menu.name))
+        return;
+      window.clearTimeout(pending.current);
+      flushSync(() => {
+        setState({ menu: menu.name, shown: true });
+      });
+      asideRef.current?.focus();
+    });
     // Beim Verbinden liegt das Zielgerät oft unter dem Panel (M-9)
     const offConnect = useUi.subscribe((s, prev) => {
       if (s.connectPort && !prev.connectPort) close();
@@ -140,6 +154,7 @@ export function SidePanel({
       offSim();
       offScenario();
       offConnect();
+      offMenu();
     };
   }, []);
 

@@ -136,6 +136,15 @@
     padding: calc(4px + env(safe-area-inset-top)) 14px 4px;
   }
 }
+/* Neben der offenen Palette bleibt Platz für die Karte, schmaler liegt die Palette unten (#552) */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .tiv-side--left:has(> [data-open="true"])
+    ~ .tiv-canvas
+    :is(.tiv-tutorial, .tiv-tutorial-mini) {
+    left: 334px;
+    max-width: calc(100% - 348px);
+  }
+}
 @media (max-width: 700px) {
   .tiv-smallhint {
     display: block;
@@ -672,29 +681,6 @@ a.tiv-btn {
   background: var(--color-neutral-200);
   color: var(--color-text);
 }
-.tiv-secdlg {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-size: 1rem;
-}
-.tiv-secdlg ul {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tiv-secdlg .tiv-dwarn {
-  margin: 0;
-}
-.tiv-secdlg .tiv-dwarn p {
-  margin: 4px 0 0;
-}
-.tiv-secdlg .tiv-dwarn .tiv-btn {
-  margin-top: 8px;
-}
 .tiv-dbody {
   margin: 14px 0;
   line-height: 1.6;
@@ -710,12 +696,6 @@ a.tiv-btn {
 .tiv-detail__list {
   margin: 4px 0 12px;
   padding-left: 18px;
-}
-.tiv-ports {
-  margin: 0 0 12px;
-}
-.tiv-ports label {
-  display: block;
 }
 /* Konfiguration im Detailpanel (T-712d, Mockup `showCfg`): Beschriftung über dem Feld, Pillenfelder, Auswahl als Segment */
 .tiv-config {
@@ -1136,8 +1116,8 @@ a.tiv-btn {
   border-color: var(--color-divider);
   background: var(--color-bg);
 }
-/* Dialoge „Karte stecken“ (T-723) und Sicherheitsprüfung (#246): Mockup-Optik, rechtes Detailpanel bleibt sichtbar */
-.tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) {
+/* Dialog „Karte stecken“ (T-723): Mockup-Optik, rechtes Detailpanel bleibt sichtbar */
+.tiv-dialog:has(.tiv-plug) {
   width: min(460px, calc(100% - 32px));
   padding: 0;
   background: var(--color-neutral-100);
@@ -1145,46 +1125,32 @@ a.tiv-btn {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
 }
-.tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) .tiv-dialog__head {
+.tiv-dialog:has(.tiv-plug) .tiv-dialog__head {
   padding: 18px 20px 4px;
 }
-.tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) .tiv-dialog__head h2 {
+.tiv-dialog:has(.tiv-plug) .tiv-dialog__head h2 {
   margin: 0;
   font-size: 1.4rem;
   line-height: 1.15;
 }
-.tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) .tiv-dialog__head .tiv-btn {
+.tiv-dialog:has(.tiv-plug) .tiv-dialog__head .tiv-btn {
   width: 32px;
   height: 32px;
   padding: 0;
   border-radius: 999px;
 }
-.tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) .tiv-dialog__body {
+.tiv-dialog:has(.tiv-plug) .tiv-dialog__body {
   padding: 0 20px 20px;
 }
 @media (min-width: 1101px) {
   /* Rechts Schiene und Detailpanel: Dialog daneben mittig */
-  .tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) {
+  .tiv-dialog:has(.tiv-plug) {
     inset-inline-end: var(--tiv-card-edge);
   }
 }
 /* Auch das Panel abdunkeln, es ist hinter dem Dialog nicht bedienbar (#436) */
 .tiv-dialog:has(.tiv-plug)::backdrop {
   background: rgb(32 30 29 / 38%);
-}
-/* Sicherheitsprüfung: volle Breite neben dem Detailpanel, Hintergrund nicht abdunkeln */
-.tiv-dialog:has(.tiv-secdlg) {
-  max-width: none;
-}
-.tiv-dialog:has(.tiv-secdlg)::backdrop {
-  background: transparent;
-}
-@media (min-width: 1101px) {
-  /* mittig im Arbeitsbereich: links die Schiene, rechts Schiene und Detailpanel */
-  .tiv-dialog:has(.tiv-secdlg) {
-    inset-inline-start: var(--tiv-inset);
-    width: calc(100% - var(--tiv-inset) - var(--tiv-card-edge) - 32px);
-  }
 }
 .tiv-plug {
   display: flex;
@@ -1465,15 +1431,9 @@ a.tiv-btn {
     text-align: start;
     white-space: normal;
   }
-  /* Zwischen „Rückgängig“ und Zoomleiste; das Tutorial misst ab der Menüleiste */
+  /* Zwischen „Rückgängig“ und Zoomleiste */
   .tiv-tutorial {
     max-height: calc(100% - 160px);
-  }
-  .tiv-canvas > :is(.tiv-tutorial, .tiv-tutorial-mini) {
-    bottom: 144px;
-  }
-  .tiv-canvas > .tiv-tutorial {
-    max-height: calc(100% - 224px);
   }
   .tiv-toasts {
     top: calc(env(safe-area-inset-top) + 70px);
@@ -1488,6 +1448,11 @@ a.tiv-btn {
     :is(.tiv-overlaybar, .tiv-undobar, .tiv-drawbar, .tiv-zoom__bar) {
     display: none;
   }
+  .tiv-canvas:has(.tiv-sim:not([hidden]))
+    :is(.tiv-tutorial, .tiv-tutorial-mini) {
+    bottom: 14px;
+    max-height: calc(100% - 28px);
+  }
   .tiv-sim {
     /* Zeilen behalten ihre Höhe, es scrollt die ganze Fläche */
     grid-auto-rows: max-content;
@@ -1497,6 +1462,11 @@ a.tiv-btn {
 }
 /* Quer reicht die Höhe nur für eine Fläche neben den Geräten */
 @media (max-width: 1100px) and (max-height: 500px) {
+  /* und die Karte rollt als Ganzes, neben Kopf und Knöpfen bliebe kein Platz für Text */
+  .tiv-tutorial {
+    display: block;
+    overflow-y: auto;
+  }
   .tiv-palette,
   .tiv-detail {
     top: 0;

@@ -125,6 +125,44 @@ describe("[S-2] Szenario abspielen", () => {
   });
 });
 
+describe("[S-6] Hubschrauber (#568)", () => {
+  const arrival: Chapter[] = [{ id: "h", kind: "hubschrauber" }];
+  const helicopter = () => card().getByRole("button", { name: "Hubschrauber" });
+
+  it("ist ohne Klinik gesperrt und nennt den Grund, beim Abspielen hält es an", () => {
+    setup(arrival);
+    press("Bearbeiten");
+    expect(helicopter()).toBeDisabled();
+    expect(helicopter()).toHaveAccessibleDescription(/große Klinik/);
+    press("Fertig");
+    press("Abspielen");
+    wait(100);
+    expect(run()).toMatchObject({ at: 0, phase: "halt" });
+    expect(card().getByText(/große Klinik/)).toBeInTheDocument();
+  });
+
+  it("lässt sich mit Klinik hinzufügen und abspielen", () => {
+    setup([]);
+    const klinikum = loadCatalog().presets.find((p) => p.id === "klinikum");
+    act(() => {
+      if (klinikum)
+        useTopology.getState().reset({
+          ...klinikum.topology,
+          scenarios: [{ id: "s", name: "Flug", chapters: [] }],
+        });
+    });
+    press("Bearbeiten");
+    press("Hubschrauber");
+    expect(stored()?.[0]?.chapters[0]?.kind).toBe("hubschrauber");
+    press("Fertig");
+    press("Abspielen");
+    wait(14_000);
+    expect(run()).toMatchObject({ at: 0, phase: "weg" });
+    wait(1100);
+    expect(run()).toMatchObject({ at: 0, phase: "ende" });
+  });
+});
+
 describe("[S-3] Szenario hält mit Grund an", () => {
   it("bei fehlendem Gerät, danach geht es weiter", () => {
     setup([

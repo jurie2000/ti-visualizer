@@ -1,4 +1,5 @@
 import { LIMITS, type Catalog, type Node, type Topology } from "../schema";
+import { tileText } from "./names";
 import { containedNodes } from "./zones";
 
 // Verfahren und Abstände nach dem Mockup (`autoLayout`): Spalte = Breite + 118,
@@ -24,20 +25,14 @@ const clamp = (v: number) => Math.min(v, LIMITS.coord);
 type Size = { width: number; height: number };
 
 /**
- * Höhe einer Kachel, geschätzt aus dem Inhalt (Basis, Namenszeilen, Kartenmarken,
- * Anschlusszeilen), damit Positionen frei von Überlappung bleiben (D36).
+ * Höhe einer Kachel, geschätzt aus dem Inhalt (Kurzname, Rest des Namens, Zeile
+ * der Karten), damit Positionen frei von Überlappung bleiben (D36).
  */
 function estimateHeight(node: Node, catalog: Catalog, base: Size): number {
-  const d = catalog.deviceTypes.find((x) => x.id === node.type);
-  const lines = Math.ceil((node.label ?? d?.name ?? "").length / 18);
-  const cards = node.cards?.length ?? 0;
-  const portRows = Math.ceil((d?.ports.length ?? 0) / 2);
-  return (
-    base.height +
-    18 * Math.max(0, lines - 1) +
-    (cards > 0 ? 25 * cards - 4 : 0) +
-    17 * portRows
-  );
+  const { title, sub } = tileText({ nodes: [node] }, catalog, node);
+  const lines = Math.ceil(title.length / 13) + Math.ceil(sub.length / 14);
+  const cards = node.cards?.length ? 23 : 0;
+  return Math.max(base.height, 12 + 16 * lines) + cards;
 }
 
 /**

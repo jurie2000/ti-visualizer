@@ -1,16 +1,20 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { box } from "./devices";
+import { helicopter } from "./helicopter";
 import type { Who } from "./story";
 
 export interface Figure {
   group: THREE.Group;
-  /** Lässt die Beine schwingen, `time` in Millisekunden; `undefined` steht still. */
-  walk: (time: number | undefined) => void;
+  /** Lässt die Beine schwingen und die Rotoren laufen, `time` in Millisekunden; `undefined` steht still. */
+  walk: (
+    time: number | undefined,
+    pose?: { power?: number; above?: number },
+  ) => void;
 }
 
-const SKIN = [0xe8c4a0, 0xb98260, 0x8a5a3c, 0xf0d2b4] as const;
-const HAIR = 0x4b3626;
+export const SKIN = [0xe8c4a0, 0xb98260, 0x8a5a3c, 0xf0d2b4] as const;
+export const HAIR = 0x4b3626;
 
 const put = (
   group: THREE.Group,
@@ -147,6 +151,8 @@ export function figureOf(who: Who): Figure {
   switch (who) {
     case "wagen":
       return van();
+    case "heli":
+      return helicopter();
     case "trage":
     case "bett":
       return bed(who === "trage");

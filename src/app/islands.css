@@ -154,9 +154,6 @@
   }
 
   /* Was sonst unter der offenen Karte läge, rückt daneben (T-722, #172, #434, #493) */
-  .tiv-canvas > :is(.tiv-tutorial, .tiv-tutorial-mini) {
-    grid-area: 1 / 1 / 2 / 2;
-  }
   .tiv-canvas .tiv-tutorial {
     top: calc(var(--tiv-bar-h) + env(safe-area-inset-top));
     bottom: auto;
@@ -362,7 +359,8 @@
   left: var(--tiv-line, 14px);
   border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
 }
-.tiv-group + p {
+.tiv-group + p,
+.tiv-places + p {
   margin: 0;
   padding: 8px 14px 0;
   font-size: 0.75rem;
@@ -438,6 +436,44 @@
   .tiv-switch[aria-pressed="true"] .tiv-switch__track {
     background: Highlight;
   }
+}
+.tiv-places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.tiv-places button {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--tiv-group);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow: hidden;
+  cursor: pointer;
+}
+.tiv-places button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+}
+.tiv-places button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.tiv-places img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tiv-places span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
 }
 .tiv-segmented {
   display: flex;
@@ -988,17 +1024,20 @@ button.tiv-row:disabled {
     margin: 0;
     padding: 0 12px 12px;
     overflow-y: auto;
-    scrollbar-width: thin;
-    /* Unten läuft die Liste aus, solange darunter noch etwas kommt; der Balken rechts nicht */
-    mask:
-      linear-gradient(#000, #000) right / 12px 100% no-repeat,
-      linear-gradient(#000 calc(100% - var(--tiv-fade)), transparent);
   }
-  @supports (animation-timeline: scroll()) {
-    .tiv-sheet > .tiv-card__body {
-      animation: tiv-fade linear;
-      animation-timeline: scroll(self);
-    }
+}
+/* Menükarten und die Karten für Tutorial, Begleitkarte und Szenario (M-15, M-17) */
+:is(.tiv-sheet > .tiv-card__body, .tiv-tutorial__body) {
+  scrollbar-width: thin;
+  /* Unten läuft der Inhalt aus, solange darunter noch etwas kommt; der Balken rechts nicht */
+  mask:
+    linear-gradient(#000, #000) right / 12px 100% no-repeat,
+    linear-gradient(#000 calc(100% - var(--tiv-fade)), transparent);
+}
+@supports (animation-timeline: scroll()) {
+  :is(.tiv-sheet > .tiv-card__body, .tiv-tutorial__body) {
+    animation: tiv-fade linear;
+    animation-timeline: scroll(self);
   }
 }
 /* macOS blendet Scrollbalken aus, nur ein eigener bleibt stehen (nicht in Firefox und auf dem iPad) */
@@ -1006,22 +1045,35 @@ button.tiv-row:disabled {
   @media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
     .tiv-sheet > .tiv-card__body {
       padding-right: 2px;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tiv-tutorial__body {
+      padding-right: 7px;
+    }
+    :is(.tiv-sheet > .tiv-card__body, .tiv-tutorial__body) {
       scrollbar-gutter: stable;
       scrollbar-width: auto;
     }
-    .tiv-sheet > .tiv-card__body::-webkit-scrollbar {
+    :is(.tiv-sheet > .tiv-card__body, .tiv-tutorial__body)::-webkit-scrollbar {
       width: 10px;
     }
     .tiv-sheet > .tiv-card__body::-webkit-scrollbar-track {
       margin-bottom: 14px;
     }
-    .tiv-sheet > .tiv-card__body::-webkit-scrollbar-thumb {
+    :is(
+      .tiv-sheet > .tiv-card__body,
+      .tiv-tutorial__body
+    )::-webkit-scrollbar-thumb {
       border: 2px solid transparent;
       border-radius: 5px;
       background: color-mix(in srgb, var(--color-text) 40%, transparent)
         padding-box;
     }
-    .tiv-sheet > .tiv-card__body::-webkit-scrollbar-thumb:hover {
+    :is(
+        .tiv-sheet > .tiv-card__body,
+        .tiv-tutorial__body
+      )::-webkit-scrollbar-thumb:hover {
       background-color: color-mix(in srgb, var(--color-text) 60%, transparent);
     }
   }

@@ -1,14 +1,25 @@
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { STOREY, housesOf } from "../../engine/houses";
 import { spaceOf } from "../../engine/space";
 import { printOf, wayOf } from "../../engine/street";
 import { loadCatalog, type Facility, type Topology } from "../../schema";
 import { serviceOf, serviceShape } from "./devices";
 import { buildGround, sitesOf } from "./ground";
-import { buildScenery, freeSpot } from "./scenery";
+import { buildLife, LANE } from "./life";
+import {
+  coreOf,
+  freeSpot,
+  lotsOf,
+  pointOn,
+  roadsOf,
+  toRoads,
+  type Style,
+} from "./roads";
+import { buildScenery } from "./scenery";
 import { buildShell } from "./shell";
 import { roadOf, siteOf } from "./site";
+import { heightOf } from "./terrain";
 
 const catalog = loadCatalog();
 const preset = (id: string): Topology => {
@@ -92,7 +103,28 @@ describe("[R-17] Dienste", () => {
   });
 });
 
-describe("Gelände und Kulisse", () => {
+describe("Gelände und Umgebung", () => {
+  const pen = {
+    fillRect: vi.fn(),
+    save: vi.fn(),
+    translate: vi.fn(),
+    rotate: vi.fn(),
+    restore: vi.fn(),
+  };
+  // jsdom kann nicht malen
+  beforeAll(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      pen as unknown as CanvasRenderingContext2D &
+        WebGLRenderingContext &
+        WebGL2RenderingContext &
+        ImageBitmapRenderingContext &
+        GPUCanvasContext,
+    );
+  });
+  afterAll(() => {
+    vi.restoreAllMocks();
+  });
+
   const model = (id: string) => {
     const topology = preset(id);
     const site = siteOf(topology, catalog);
@@ -108,6 +140,7 @@ describe("Gelände und Kulisse", () => {
       devices: site.devices,
       lines: [],
       middle: { x: 1000, y: 500 },
+      bare: false,
     };
   };
 
@@ -131,28 +164,151 @@ describe("Gelände und Kulisse", () => {
     expect(model("praxis-parallel").street).toBeUndefined();
   });
 
-  it("[R-18] Pflanzen und Nachbarhäuser stehen frei, jedes Mal gleich", () => {
+  const styles: Style[] = ["land", "ort", "stadt", "berge"];
+  const REACH = 7500;
+  const plan = (id: string, style: Style) => {
+    const m = model(id);
+    const roads = roadsOf(m, style, REACH);
+    return { m, roads, lots: lotsOf(m, style, roads, REACH) };
+  };
+
+  it("[R-16] mit Umgebung fehlen eigene Wiese und Fahrbahn", () => {
     const m = model("mvz-cloud");
-    const free = freeSpot(m);
-    const scene = buildScenery(m);
-    const at = new THREE.Matrix4();
-    let plants = 0;
-    for (const mesh of meshes(scene)) {
-      if (!(mesh instanceof THREE.InstancedMesh)) {
-        expect(free({ x: mesh.position.x, y: mesh.position.z }, 200)).toBe(
-          true,
-        );
-        continue;
+    const houses = m.site.houses.map((house, i) => ({ house, way: m.ways[i] }));
+    const count = (bare: boolean) =>
+      buildGround({ ...m, houses, radius: 2000, bare }).children.length;
+    expect(count(false) - count(true)).toBe(4);
+  });
+
+  it.each(styles)(
+    "[R-21] %s: Straßen hängen zusammen, jedes Haus hat eine Zufahrt, nichts steht auf Eigenem (#565)",
+    (style) => {
+      const { m, roads, lots } = plan("mvz-cloud", style);
+      const free = freeSpot(m);
+      const joined = new Set([roads.find((r) => r.main)?.a]);
+      for (const c of joined)
+        for (const { a, b } of c?.roads ?? []) joined.add(a).add(b);
+      for (const r of roads) {
+        expect(joined.has(r.a) && joined.has(r.b)).toBe(true);
+        if (r.main) continue;
+        for (let s = 90; s < r.length; s += 60)
+          expect(free(pointOn(r, s), 150)).toBe(true);
       }
-      for (let i = 0; i < mesh.count; i++) {
-        mesh.getMatrixAt(i, at);
-        const p = new THREE.Vector3().setFromMatrixPosition(at);
-        expect(free({ x: p.x, y: p.z }, 95)).toBe(true);
-        plants++;
+      expect(lots.length).toBeGreaterThan(3);
+      for (const l of lots) {
+        expect(toRoads(roads, l.foot)).toBeLessThan(1);
+        expect(toRoads(roads, l)).toBeGreaterThan(110);
+        expect(free(l, 130)).toBe(true);
       }
+    },
+  );
+
+  it("[R-21] Stadt, Ort und Ländlich unterscheiden sich in Häusern und Straßen (#565)", () => {
+    const [land, ort, stadt] = (["land", "ort", "stadt"] as const).map((s) =>
+      plan("klinikum", s),
+    );
+    if (!land || !ort || !stadt) throw new Error("Umgebung fehlt");
+    expect(ort.lots.length).toBeGreaterThan(land.lots.length);
+    expect(stadt.lots.length).toBeGreaterThan(ort.lots.length * 2);
+    expect(ort.roads.length).toBeGreaterThan(land.roads.length);
+    expect(stadt.roads.length).toBeGreaterThan(ort.roads.length);
+  });
+
+  it("[R-22] eben unter Eigenem und an Straßen, Berge höher, nichts verdeckt das Haus (#566)", () => {
+    const top = Object.fromEntries(
+      styles.map((style) => {
+        const { m, roads } = plan("klinikum", style);
+        const height = heightOf(m, style, roads);
+        const core = coreOf(m);
+        const { x, y } = {
+          x: (core.l + core.r) / 2,
+          y: (core.t + core.b) / 2,
+        };
+        expect(height({ x, y })).toBe(0);
+        for (const r of roads)
+          for (let s = 0; s < r.length; s += 300)
+            expect(height(pointOn(r, s, 60))).toBe(0);
+        let max = 0;
+        for (let dx = -REACH; dx < REACH; dx += 250)
+          for (let dy = -REACH; dy < REACH; dy += 250) {
+            const h = height({ x: x + dx, y: y + dy });
+            max = Math.max(max, h);
+            // Der Blick endet bei etwa 13 Grad über dem Boden (R-1)
+            if (dy > 0 && Math.abs(dx) < 1500)
+              expect(h).toBeLessThan(Math.max(dy, 1) * 0.42);
+          }
+        return [style, max];
+      }),
+    );
+    expect(top["land"]).toBeGreaterThan(150);
+    expect(top["berge"]).toBeGreaterThan(3 * (top["land"] ?? 0));
+  });
+
+  it("[R-23] Autos fahren rechts auf Straßen, halten Abstand und machen dem Rettungswagen Platz (#567)", () => {
+    const { m, roads, lots } = plan("klinikum", "stadt");
+    const { cars, move } = buildLife(m, "stadt", roads, lots, m.middle, REACH);
+    let moved = 0;
+    for (let i = 0; i < 3000; i++) {
+      const before = cars.map(({ x, y }) => ({ x, y }));
+      move(0.033);
+      cars.forEach((c, k) => {
+        const p = before[k] ?? c;
+        moved += Math.min(Math.hypot(c.x - p.x, c.y - p.y), 20);
+        expect(toRoads(roads, c)).toBeLessThan(59);
+      });
+      for (const a of cars)
+        for (const b of cars)
+          if (a !== b && a.road === b.road && a.ahead === b.ahead && a.s < b.s)
+            expect(b.s - a.s).toBeGreaterThan(40);
     }
-    expect(plants).toBeGreaterThan(100);
-    expect(meshes(buildScenery(m))).toHaveLength(meshes(scene).length);
+    expect(moved).toBeGreaterThan(20_000);
+    const car = cars.find((c) => c.road.main);
+    if (!car) throw new Error("Kein Auto auf der Hauptstraße");
+    expect(car.side).toBeCloseTo(LANE);
+    const siren = { x: car.x, y: car.y };
+    for (let i = 0; i < 90; i++) move(0.033, { siren, busy: true });
+    expect(car.speed).toBeLessThan(1);
+    expect(car.side).toBeGreaterThan(55);
+  });
+
+  it.each(["praxis-parallel", "leer"])(
+    "[R-18] auch ohne Häuser gibt es eine Umgebung: %s",
+    (id) => {
+      const m =
+        id === "leer"
+          ? { ...model("praxis-parallel"), devices: [] }
+          : model(id);
+      for (const style of styles) {
+        const { group } = buildScenery(m, style);
+        const { min, max } = new THREE.Box3().setFromObject(group);
+        expect(Number.isFinite(min.x) && Number.isFinite(max.y)).toBe(true);
+      }
+    },
+  );
+
+  it("[R-18] Pflanzen stehen frei, jedes Mal gleich, auf der Höhe des Geländes", () => {
+    const { m, roads } = plan("mvz-cloud", "land");
+    const free = freeSpot(m);
+    const height = heightOf(m, "land", roads);
+    const plants = () =>
+      meshes(buildScenery(m, "land").group).flatMap((mesh) =>
+        mesh instanceof THREE.InstancedMesh && mesh.frustumCulled
+          ? Array.from({ length: mesh.count }, (_, i) => {
+              const at = new THREE.Matrix4();
+              mesh.getMatrixAt(i, at);
+              return new THREE.Vector3().setFromMatrixPosition(at);
+            })
+          : [],
+      );
+    const list = plants();
+    expect(list.length).toBeGreaterThan(500);
+    for (const p of list) {
+      const spot = { x: p.x, y: p.z };
+      expect(free(spot, 60)).toBe(true);
+      expect(toRoads(roads, spot)).toBeGreaterThan(100);
+      expect(Math.abs(p.y - height(spot))).toBeLessThan(6);
+    }
+    expect(plants()).toEqual(list);
     const [print] = m.prints;
     if (print)
       expect(free({ x: print.l + 10, y: print.t + 10 }, 95)).toBe(false);

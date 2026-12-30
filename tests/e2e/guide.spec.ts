@@ -8,6 +8,7 @@ test.describe("Begleitkarte (#363)", { tag: "@guide" }, () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("./");
     await page.getByRole("button", { name: /^Arztpraxis Dr/ }).click();
+    await page.getByRole("button", { name: /^Begleitkarte ·/ }).click();
     await expect(karte(page)).toBeVisible();
   });
 
@@ -32,7 +33,8 @@ test.describe("Begleitkarte (#363)", { tag: "@guide" }, () => {
     await expect(karte(page)).toContainText("1 von 4 erledigt");
   });
 
-  test("liegt beim Öffnen auf keinem Gerät", async ({ page }) => {
+  test("liegt nach „Übersicht“ auf keinem Gerät", async ({ page }) => {
+    await page.getByRole("button", { name: "Übersicht" }).click();
     const k = await karte(page).boundingBox();
     if (!k) throw new Error("Karte nicht sichtbar");
     for (const g of await page.locator(".react-flow__node-device").all())

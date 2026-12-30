@@ -63,7 +63,7 @@ test.describe("build-and-connect", { tag: "@build-and-connect" }, () => {
     };
     await ziehe();
     // Außerhalb der Fläche losgelassen: nichts passiert, die Palette ist wieder da
-    await page.mouse.move(600, 20, { steps: 3 });
+    await page.mouse.move(1000, 34, { steps: 3 });
     await page.mouse.up();
     await expect(seite).toHaveAttribute("data-open", "true");
     await expect(gerät(page, "switch-1")).toHaveCount(0);

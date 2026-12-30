@@ -1,28 +1,18 @@
 /* Leiste „Aktionen“ der 3D-Ansicht (R-20) */
-.tiv-actions {
-  display: grid;
-  gap: 10px;
-  font-size: 0.875rem;
-}
-.tiv-actions :is(h2, h3, h4, p, ul) {
+.tiv-actions :is(h3, h4, p, ul) {
   margin: 0;
 }
 .tiv-actions p:empty {
   display: none;
 }
-.tiv-actions section {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.tiv-actions h2 {
-  font-size: 1.125rem;
+.tiv-actions section + :is(section, details) {
+  margin-top: 14px;
 }
 .tiv-actions :is(h3, h4) {
   display: flex;
   gap: 6px;
   align-items: center;
-  margin-bottom: 5px;
+  padding: 0 8px 7px;
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -32,6 +22,9 @@
   font-size: 0.8125rem;
   color: var(--color-text-muted);
 }
+.tiv-actions p {
+  padding: 0 8px 10px;
+}
 .tiv-actions small {
   display: block;
 }
@@ -39,20 +32,21 @@
   font-size: 0.8125rem;
 }
 .tiv-actions ul {
-  display: grid;
-  gap: 4px;
   padding: 0;
   list-style: none;
 }
+.tiv-actions section li {
+  --tiv-line: 34px;
+}
 .tiv-actions__item {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
   width: 100%;
-  padding: 6px 9px;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -67,11 +61,11 @@
   color: var(--color-accent);
   fill: currentColor;
 }
-.tiv-actions__item:is(:hover:enabled, [aria-pressed="true"]) {
-  border-color: var(--color-accent);
+.tiv-actions__item:hover:enabled {
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
 }
 .tiv-actions__item[aria-pressed="true"] {
-  box-shadow: 0 0 0 1px var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
   font-weight: 600;
 }
 .tiv-actions__item + p {
@@ -82,10 +76,10 @@
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: var(--tiv-group);
 }
 .tiv-actions__device button {
   display: flex;
@@ -102,10 +96,7 @@
   margin: 0 6px -2px 2px;
 }
 .tiv-actions details ul {
+  display: grid;
   gap: 8px;
   padding: 8px 2px;
-}
-.tiv-actions :focus-visible {
-  outline: var(--tiv-focus-width) solid var(--tiv-focus);
-  outline-offset: 2px;
 }

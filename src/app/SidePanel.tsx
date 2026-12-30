@@ -64,8 +64,8 @@ export function usePressed() {
 }
 
 /**
- * Seitenleiste (T-711, FR-22, M-1): Schiene mit Symbolen, jedes öffnet per Klick sein
- * Menü als Überlagerung. Von selbst öffnet nur eine neue Auswahl. Angeheftet bleibt
+ * Seitenleiste (T-711, FR-22, M-1): Insel mit Symbolen, jedes öffnet per Klick sein
+ * Menü als Karte daneben (M-15). Von selbst öffnet nur eine neue Auswahl. Angeheftet bleibt
  * das Panel offen (`pinnedPanels`).
  */
 export function SidePanel({
@@ -220,6 +220,7 @@ export function SidePanel({
     <div
       role="presentation"
       className={`tiv-side tiv-side--${side}`}
+      data-panel={id}
       data-open={open}
       data-pinned={pinned}
       onKeyDown={onKeyDown}
@@ -251,11 +252,10 @@ export function SidePanel({
           onClick={togglePin}
         >
           {pinned ? (
-            <PinOff size={14} aria-hidden="true" />
+            <PinOff size={15} aria-hidden="true" />
           ) : (
-            <Pin size={14} aria-hidden="true" />
+            <Pin size={15} aria-hidden="true" />
           )}
-          Anheften
         </button>
         {children(overlay ?? menu, close)}
       </aside>

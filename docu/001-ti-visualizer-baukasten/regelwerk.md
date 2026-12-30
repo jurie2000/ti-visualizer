@@ -1457,7 +1457,7 @@ Neu 2026-11-15. Die Schritte-Historie (D25) hat ein eigenes Bedienfeld.
 
 | ID | Regel |
 |---|---|
-| U-1 | Oben links auf der Fläche liegt die Leiste „Rückgängig“ mit den Knöpfen „Einen Schritt zurück“ und „Einen Schritt vor“. Beide sind im Plan immer sichtbar, die Optik ist wie bei der Zonenleiste. |
+| U-1 | Auf der Fläche stehen die Knöpfe „Einen Schritt zurück“ und „Einen Schritt vor“, ihre Lage regelt M-16. Beide sind im Plan immer sichtbar. |
 | U-2 | Gibt es keinen Schritt zurück bzw. vor, ist der jeweilige Knopf deaktiviert. Während die Simulation die Fläche sperrt, sind beide deaktiviert. |
 | U-3 | Strg+Z geht einen Schritt zurück, Strg+Y und Strg+Umschalt+Z einen vor (macOS: ⌘Z und ⌘⇧Z), auch in der 3D-Ansicht. In Textfeldern, Dialogen und Menüs gilt das Rückgängig des Browsers. |
 
@@ -1553,9 +1553,9 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 
 | ID | Regel |
 |---|---|
-| M-1 | Ein Symbol öffnet per Klick genau sein eigenes Menü, ein zweiter Klick, Escape oder ein Klick auf die Fläche schließt es. Mauszeiger und Fokus öffnen nichts. Links zeigt „Alle“ jede Kategorie, ein anderes Symbol nur seine, in der 3D-Ansicht gilt das für die Themen der Aktionen (R-20). Die Suche geht immer über alle. Angeheftet bleibt ein Menü offen. |
+| M-1 | Ein Symbol öffnet per Klick genau sein eigenes Menü, ein zweiter Klick, Escape oder ein Klick auf die Fläche schließt es. Mauszeiger und Fokus öffnen nichts. Links zeigt „Alle“ jede Kategorie, ein anderes Symbol nur seine, in der 3D-Ansicht gilt das für die Themen der Aktionen (R-20). Die Suche geht immer über alle. Angeheftet bleibt ein Menü offen, ohne die Fläche zur Seite zu schieben. |
 | M-2 | Rechts stehen „Auswahl“, „Ansicht“ und „Legende“, darunter hinter einer Trennlinie „Sicherheit prüfen“, „Szenario“ und „Begleitkarte“, die ein eigenes Fenster öffnen. Ein Klick auf ein Gerät, eine Verbindung oder eine Zone öffnet „Auswahl“ (in der 3D-Ansicht gilt R-8). Endet die Auswahl, schließt nur dieses Menü. |
-| M-3 | „Ansicht“ wechselt zwischen Plan und 3D (R-1), blendet unter „Einblenden“ ein und aus und stellt unter „Linien“ Führung und Beschriftung um. Die Minimap gibt es nur im Plan, die Kulisse nur in 3D (R-18). |
+| M-3 | „Ansicht“ wechselt zwischen Plan und 3D (R-1), blendet unter „Einblenden“ ein und aus und stellt unter „Linien“ Führung und Beschriftung um. Die Minimap gibt es nur im Plan, eingeschaltet erscheint sie nur, solange jemand verschiebt oder zoomt. Die Kulisse gibt es nur in 3D (R-18). |
 | M-4 | „Anordnen“ im Menü „Ansicht“ hat drei Knöpfe (M-5 bis M-7), nur im Modus Erweitert und nur im Plan. Während der Simulation sind sie gesperrt. Jeder Klick ist ein Rückgängig-Schritt, ohne Wirkung erscheint nur ein Hinweis. |
 | M-5 | „Stockwerke bündig“ gibt den übereinander liegenden Stockwerken eines Hauses dieselbe linke Kante und Breite. Sie werden nur breiter, Räume und Geräte bleiben stehen. Was danach in der Fläche liegt, gehört zum Stockwerk (B-3). Liegen in einem Stapel zwei Stockwerke auf einer Ebene, bleibt er unverändert. |
 | M-6 | „Leitungen begradigen“ führt Linien mit eigenen Gelenkpunkten waagerecht und senkrecht. Die Geräte bleiben stehen, automatische Linien (L-2) unverändert. |
@@ -1565,8 +1565,13 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 | M-10 | Bei Bedienung mit dem Finger sind Knöpfe mindestens 44 Pixel groß, Anschluss- und Gelenkpunkte haben größere Trefferflächen. Mit der Maus bleiben die Größen. |
 | M-11 | Auf dem Handy (bis 700 Pixel breit oder quer) passt die Kopfzeile in eine Zeile, Speichern, Modus, Lexikon, Farbschema und Hilfe liegen hinter „Weitere Einstellungen“. Die Menüs stehen unten, ihr Inhalt öffnet als Fläche von unten, quer an der Seite. Minimap und Zoomstufe entfallen. Während der Simulation bleiben nur Fläche und Ablauf. |
 | M-12 | Mit Touchscreen schaltet „Mehrere auswählen“ das Antippen um: Es wählt Geräte dazu oder ab, Zonen und Verbindungen bleiben außen vor. Ziehen verschiebt alle gewählten Geräte. Statt der Zoomleiste stehen „Kopieren“, „Einfügen“ und „Fertig“. Nur im Plan, der Start einer Simulation beendet sie. Umschalt+Ziehen bleibt, Strg+C und Strg+V gelten auch für mehrere Geräte. |
-| M-13 | Die Kopfzeile sitzt deckend am oberen Rand, in der installierten App auch hinter der Statuszeile. Eine Fußzeile gibt es nicht, Fläche und Leisten reichen bis zum unteren Rand. „Tastaturkürzel“ und „Impressum“ stehen in der Kopfzeile hinter „Hilfe“. |
+| M-13 | Die Kopfzeile sitzt auf Startseite, im Lexikon und unter 1100 Pixel Breite deckend am oberen Rand (sonst M-15), in der installierten App auch hinter der Statuszeile. Eine Fußzeile gibt es nicht, Fläche und Leisten reichen bis zum unteren Rand. „Tastaturkürzel“ und „Impressum“ stehen in der Kopfzeile hinter „Hilfe“. |
 | M-14 | Ein Gerät lässt sich mit der Maus oder dem Finger aus der Palette auf die Fläche ziehen und landet dort, wo es losgelassen wird. Mit dem Finger beginnt das Ziehen seitlich und schräg sofort, senkrecht nach kurzem Halten. Senkrechtes Wischen scrollt sonst eine lange Palette, Antippen fügt in der Mitte hinzu. Beim Ziehen gibt die Palette die Fläche frei und schließt nach dem Ablegen. Loslassen außerhalb der Fläche ändert nichts. |
+| M-15 | Über 1100 Pixel Breite füllen Plan und 3D-Ansicht das ganze Fenster. Kopfzeile, Leisten und die Symbole links und rechts schweben als Inseln darüber. Ein Menü öffnet als Karte neben seiner Insel, so hoch wie sein Inhalt, lange Listen rollen in der Karte. „Übersicht“ lässt Platz für Inseln und Leisten. Die Begleitkarte beginnt eingeklappt neben dem Logo. |
+| M-16 | Die Leisten oben rechts und unten links sehen gleich aus: eine Form, Knöpfe ohne eigenen Rahmen. Gewählte Felder tragen die Akzentfarbe. „Speichern“ zeigt nur das Symbol mit dem Stand, Name und Stand bleiben als Hinweis und für Vorlesehilfen. „Rückgängig“, „Wiederholen“ und „Mehrere auswählen“ (M-12) stehen über 1100 Pixel Breite unten links in der Leiste, darunter oben links. |
+
+Auslegung (2026-12-30, Issue #546): Eine angeheftete Karte zählt bei „Übersicht“ nicht als Rand,
+Geräte können unter ihr liegen. Sonst verkleinerte das Anheften den Plan.
 
 Auslegung (2026-12-27, Issue #525): Die Gebäude richten sich am Erdgeschoss aus, nicht an der
 Oberkante. In der 3D-Ansicht steht ein Haus dort, wo sein Erdgeschoss liegt (R-2), und stünde

@@ -3,9 +3,10 @@ import { expect, test, type Page } from "@playwright/test";
 const praxis = async (page: Page) => {
   await page.goto("./");
   await page.getByRole("button", { name: /^Arztpraxis Dr/ }).tap();
-  // Auf schmalen Bildschirmen ist sie schon eingeklappt
-  if ((page.viewportSize()?.width ?? 0) > 1100)
-    await page.getByRole("button", { name: "Begleitkarte schließen" }).tap();
+  // Auf dem Handy steht sie nur in der Menüleiste
+  if ((page.viewportSize()?.width ?? 0) <= 700) return;
+  await page.getByRole("button", { name: /^Begleitkarte ·/ }).tap();
+  await page.getByRole("button", { name: "Begleitkarte schließen" }).tap();
 };
 const pc = (page: Page) => page.locator('.react-flow__node[data-id="pc1"]');
 
@@ -56,6 +57,12 @@ test.describe("touch", { tag: "@touch" }, () => {
     await expect(
       page.getByRole("button", { name: "E-Rezept ausstellen" }),
     ).toBeVisible();
+    // Beim Einblenden ist die Karte noch verkleinert
+    await page
+      .locator(".tiv-detail")
+      .evaluate((el) =>
+        Promise.allSettled(el.getAnimations().map((x) => x.finished)),
+      );
     const klein = await page.locator("button:visible").evaluateAll((all) =>
       all
         .map((b) => ({
@@ -75,7 +82,7 @@ test.describe("touch", { tag: "@touch" }, () => {
     await praxis(page);
     const kopf = await page.locator(".tiv-header").boundingBox();
     expect(kopf?.y).toBe(0);
-    expect(kopf?.height).toBeLessThanOrEqual(53);
+    expect(kopf?.height).toBeLessThanOrEqual(68);
     const lagen = await page
       .locator(".tiv-header button:visible, .tiv-header a:visible")
       .evaluateAll((all) =>
@@ -110,6 +117,8 @@ test.describe("touch", { tag: "@touch" }, () => {
       const vorher = await geräte.count();
       const palette = page.getByRole("complementary", { name: "Palette" });
       const handy = width < 700;
+      // Neben der Insel rollt nur die Liste, der Kopf der Karte steht (M-15)
+      const liste = handy ? palette : palette.locator(".tiv-card__body");
       await page
         .getByRole("button", { name: handy ? "Palette" : "Alle", exact: true })
         .tap();
@@ -145,9 +154,9 @@ test.describe("touch", { tag: "@touch" }, () => {
       await ziehe(von, { x: von.x, y: von.y - 150 });
       await touch("touchEnd");
       await expect
-        .poll(() => palette.evaluate((el) => el.scrollTop))
+        .poll(() => liste.evaluate((el) => el.scrollTop))
         .toBeGreaterThan(50);
-      await palette.evaluate((el) => {
+      await liste.evaluate((el) => {
         el.scrollTop = 0;
       });
 

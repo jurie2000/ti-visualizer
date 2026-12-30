@@ -2,7 +2,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IDLE } from "../engine/simulation";
 import { emptyTopology, useSim, useTopology } from "../store";
 import { ToastProvider } from "../ui/Toast";
@@ -46,5 +46,19 @@ describe("#173 Rückgängig-Leiste", () => {
     expect(zurueck()).toBeDisabled();
     await user.click(vor());
     expect(s().topology.nodes).toHaveLength(1);
+  });
+
+  it.each([
+    [false, "bottom"],
+    [true, "top"],
+  ])("[M-16] schmal %s: einmal vorhanden, steht %s", (matches, side) => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    render(<Canvas />, { wrapper });
+    expect(zurueck().closest(".react-flow__panel")).toHaveClass(side);
+    vi.unstubAllGlobals();
   });
 });

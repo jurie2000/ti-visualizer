@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { categoryColor } from "../canvas/deviceStyle";
 import { useCatalog, useSettings } from "../store";
 import { PaletteGroup } from "./PaletteGroup";
 import { PaletteItem } from "./PaletteItem";
+import { SearchField } from "./SearchField";
 import "./palette.css";
 
 interface Props {
@@ -52,63 +52,60 @@ export function Palette({ onAdd, menu }: Props) {
       .map((c) => ({
         id: c.id,
         title: c.name,
-        color: categoryColor(c.id),
         devices: devices.filter((d) => d.category === c.id),
       }));
     const pins = devices.filter((d) => pinned.has(d.id));
     return [
       ...(pins.length
-        ? [{ id: PINNED, title: "Angepinnt", color: undefined, devices: pins }]
+        ? [{ id: PINNED, title: "Angepinnt", devices: pins }]
         : []),
       ...byCategory,
     ].filter((g) => g.devices.length > 0 && (!single || g.title === menu));
   }, [catalog, advanced, query, pinned, single, menu]);
 
   return (
-    <div className="tiv-palette__root">
-      <h2 className="tiv-palette__heading">Gerätepalette</h2>
-      <input
-        type="search"
-        className="tiv-palette__search"
-        aria-label="Geräte suchen"
-        placeholder="Gerät suchen"
+    <div className="tiv-sheet">
+      <h2 className="tiv-card__title">{single ? menu : "Alle Geräte"}</h2>
+      <SearchField
+        name="Geräte suchen"
         value={query}
-        onChange={(e) => {
-          setSearch({ menu, text: e.target.value });
+        onChange={(text) => {
+          setSearch({ menu, text });
         }}
       />
       <p className="tiv-palette__empty" role="status">
         {groups.length === 0 ? "Kein Gerät gefunden." : ""}
       </p>
-      {groups.map((g) => (
-        <PaletteGroup
-          key={g.id}
-          title={g.title}
-          count={g.devices.length}
-          color={g.color}
-          // Bei einer Suche sind alle Treffer sichtbar
-          open={searching || single || !closed.has(g.id)}
-          onToggle={
-            single
-              ? undefined
-              : () => {
-                  setClosed(toggled(closed, g.id));
-                }
-          }
-        >
-          {g.devices.map((d) => (
-            <PaletteItem
-              key={d.id}
-              device={d}
-              pinned={pinned.has(d.id)}
-              onAdd={onAdd}
-              onTogglePin={(id) => {
-                setPinned(toggled(pinned, id));
-              }}
-            />
-          ))}
-        </PaletteGroup>
-      ))}
+      <div className="tiv-card__body">
+        {groups.map((g) => (
+          <PaletteGroup
+            key={g.id}
+            title={g.title}
+            count={g.devices.length}
+            // Bei einer Suche sind alle Treffer sichtbar
+            open={searching || single || !closed.has(g.id)}
+            onToggle={
+              single
+                ? undefined
+                : () => {
+                    setClosed(toggled(closed, g.id));
+                  }
+            }
+          >
+            {g.devices.map((d) => (
+              <PaletteItem
+                key={d.id}
+                device={d}
+                pinned={pinned.has(d.id)}
+                onAdd={onAdd}
+                onTogglePin={(id) => {
+                  setPinned(toggled(pinned, id));
+                }}
+              />
+            ))}
+          </PaletteGroup>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,618 @@
+/* Leisten und Menüs als Inseln über der Fläche (M-15), darunter siehe app.css (T-703) */
+@media (min-width: 1101px) {
+  .tiv-shell[data-canvas="true"] .tiv-header {
+    position: fixed;
+    inset: 0 0 auto;
+    min-height: 0;
+    padding: calc(12px + env(safe-area-inset-top))
+      calc(12px + env(safe-area-inset-right)) 0
+      calc(12px + env(safe-area-inset-left));
+    border: 0;
+    /* Hinter der Statuszeile bleibt der Rand deckend (#536) */
+    background: linear-gradient(
+      var(--color-bg) env(safe-area-inset-top),
+      transparent 0
+    );
+    pointer-events: none;
+  }
+  .tiv-shell[data-canvas="true"] .tiv-header > * {
+    pointer-events: auto;
+  }
+  .tiv-shell[data-canvas="true"] .tiv-home {
+    height: 44px;
+    margin: 0;
+    padding: 0 16px 0 6px;
+    border: 1px solid var(--color-divider);
+    background: var(--color-neutral-100);
+    box-shadow: var(--shadow-sm);
+  }
+  .tiv-shell[data-canvas="true"] .tiv-home:hover {
+    background: var(--color-neutral-200);
+  }
+
+  /* Die Simulation steht unter der Fläche: Inseln und Karten richten sich nach der Zeile darüber */
+  .tiv-main:not(.tiv-main--start) {
+    position: relative;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+  .tiv-canvas {
+    display: grid;
+    grid-area: 1 / 1 / 3 / 2;
+    grid-template: subgrid / minmax(0, 1fr);
+  }
+  .tiv-canvas > .react-flow {
+    grid-area: 1 / 1;
+  }
+  .tiv-canvas > .tiv-sim {
+    grid-area: 2 / 1;
+  }
+  .tiv-side {
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    inset: calc(var(--tiv-bar-h) + env(safe-area-inset-top)) 12px
+      calc(var(--tiv-bar-h) + env(safe-area-inset-bottom));
+    z-index: 5;
+    display: grid;
+    grid-template: minmax(0, 1fr) fit-content(100%) minmax(0, 1fr) / 100%;
+    width: var(--tiv-rail-w);
+    pointer-events: none;
+  }
+  .tiv-side--left {
+    right: auto;
+  }
+  .tiv-side--right {
+    left: auto;
+  }
+  .tiv-side[data-open="true"] {
+    z-index: 20;
+  }
+  .tiv-rail,
+  .tiv-side > aside {
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 26px;
+    background: var(--tiv-island);
+    box-shadow: var(--shadow-island);
+    backdrop-filter: blur(28px) saturate(1.7);
+    pointer-events: auto;
+  }
+  .tiv-rail {
+    display: flex;
+    grid-row: 2;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 12px 6px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+
+  /* So hoch wie der Inhalt; links bündig mit der Insel, rechts mittig neben ihr */
+  .tiv-side > aside {
+    position: absolute;
+    grid-row: 2 / -1;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--tiv-card-w);
+    max-height: 100%;
+    padding: 0;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(var(--from)) scale(0.94);
+    transition:
+      transform 0.18s ease,
+      opacity 0.15s ease,
+      visibility 0s linear 0.18s;
+  }
+  .tiv-side--left > aside {
+    --from: -36px;
+    left: calc(100% + 10px);
+    transform-origin: left center;
+  }
+  .tiv-side[data-panel="palette"] > aside {
+    grid-row: 2 / 3;
+  }
+  .tiv-side--right > aside {
+    --from: 36px;
+    grid-row: 1 / -1;
+    right: calc(100% + 10px);
+    bottom: 0;
+    height: fit-content;
+    margin-block: auto;
+    transform-origin: right center;
+  }
+  .tiv-side[data-open="true"] > aside {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 0.38s cubic-bezier(0.2, 1.2, 0.3, 1),
+      opacity 0.15s ease;
+  }
+
+  /* Was sonst unter der offenen Karte läge, rückt daneben (T-722, #172, #434, #493) */
+  .tiv-canvas > :is(.tiv-tutorial, .tiv-tutorial-mini) {
+    grid-area: 1 / 1 / 2 / 2;
+  }
+  .tiv-canvas .tiv-tutorial {
+    top: calc(var(--tiv-bar-h) + env(safe-area-inset-top));
+    bottom: auto;
+    left: calc(var(--tiv-inset) + 4px);
+    max-height: calc(100% - 2 * var(--tiv-bar-h));
+  }
+  .tiv-side--left[data-open="true"] ~ .tiv-canvas .tiv-tutorial {
+    left: var(--tiv-card-edge);
+  }
+  .tiv-canvas .tiv-tutorial-mini {
+    top: calc(15px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 208px;
+  }
+  .tiv-canvas .react-flow__panel.top {
+    margin-top: calc(var(--tiv-bar-h) + env(safe-area-inset-top));
+  }
+  .tiv-canvas .react-flow__panel.right {
+    margin-right: 12px;
+  }
+  .tiv-canvas .react-flow__panel.left {
+    margin-left: 12px;
+  }
+  .tiv-canvas .react-flow__panel.top.tiv-security {
+    margin-top: calc(var(--tiv-bar-h) + 52px + env(safe-area-inset-top));
+  }
+  .tiv-main:has(.tiv-side--right[data-open="true"])
+    .tiv-canvas
+    :is(.tiv-drawbar, .tiv-security) {
+    margin-right: var(--tiv-card-edge);
+  }
+  .tiv-main:has(.tiv-side--right[data-open="true"]) .tiv-floorbar {
+    margin-left: calc(var(--tiv-card-w) / -2);
+  }
+  .tiv-main:has(.tiv-side--left[data-open="true"])
+    .tiv-canvas:has(.tiv-space)
+    .tiv-floorbar {
+    margin-left: calc(var(--tiv-card-w) / 2);
+  }
+  .tiv-main:has(.tiv-side--left[data-open="true"]):has(
+      .tiv-side--right[data-open="true"]
+    )
+    .tiv-canvas:has(.tiv-space)
+    .tiv-floorbar {
+    margin-left: 0;
+  }
+  .tiv-side--left[data-open="true"]
+    ~ .tiv-canvas
+    .tiv-space__bars:has(.tiv-space__move) {
+    margin-left: var(--tiv-card-edge);
+  }
+}
+@media (min-width: 1101px) and (pointer: coarse) {
+  .tiv-canvas .tiv-tutorial-mini {
+    top: calc(18px + env(safe-area-inset-top));
+  }
+  .tiv-canvas .react-flow__panel.top.tiv-security {
+    margin-top: calc(var(--tiv-bar-h) + 64px + env(safe-area-inset-top));
+  }
+}
+/* Niedrige Fenster: Inseln enger, die Ecken rechts gehören ihnen allein */
+@media (min-width: 1101px) and (max-height: 760px) {
+  .tiv-rail {
+    gap: 0;
+    padding: 8px 6px;
+  }
+  .tiv-rail .tiv-rail__btn {
+    min-height: 44px;
+    gap: 2px;
+    padding-block: 3px;
+  }
+  .tiv-rail hr {
+    margin-block: 3px;
+  }
+  .tiv-canvas
+    :is(.tiv-drawbar, .tiv-security, .react-flow__minimap).react-flow__panel {
+    margin-right: var(--tiv-inset);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tiv-side > aside,
+  .tiv-side[data-open="true"] > aside {
+    transform: none;
+    transition: none;
+  }
+}
+
+.tiv-rail__btn {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--cat, var(--color-neutral-800));
+  font: inherit;
+  cursor: pointer;
+}
+.tiv-rail__btn span {
+  max-width: 100%;
+  color: var(--color-text);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.tiv-rail__btn:hover {
+  background: var(--color-neutral-200);
+}
+.tiv-rail__btn[aria-expanded="true"],
+.tiv-rail__btn[aria-expanded="true"] span {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+.tiv-rail__btn:focus-visible {
+  outline-offset: -3px;
+}
+.tiv-rail hr {
+  flex: none;
+  width: 44px;
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--color-neutral-400);
+}
+.tiv-side__pin {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+}
+.tiv-side__pin,
+.tiv-dhead__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: var(--color-neutral-800);
+  cursor: pointer;
+}
+.tiv-side__pin[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+/* Inhalt der Karten: Kopf steht, der Rest rollt; Listen in Gruppen mit runden Ecken */
+.tiv-card__title.tiv-card__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.tiv-sheet {
+  font-size: 0.875rem;
+}
+.tiv-sheet section + section,
+.tiv-sheet .tiv-group + section,
+.tiv-palette__group + .tiv-palette__group {
+  margin-top: 14px;
+}
+.tiv-sheet h4 {
+  margin: 0;
+  padding: 0 8px 7px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text-muted);
+}
+.tiv-sheet h4 small {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.tiv-group,
+.tiv-dactions {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--tiv-group);
+}
+.tiv-group > * + *,
+.tiv-dactions > * + * {
+  position: relative;
+}
+.tiv-group > * + *::before,
+.tiv-dactions > * + *::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--tiv-line, 14px);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+.tiv-group + p {
+  margin: 0;
+  padding: 8px 14px 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.tiv-row,
+.tiv-switch,
+.tiv-arrange button,
+.tiv-dactions .tiv-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px 6px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.tiv-switch,
+.tiv-arrange button {
+  cursor: pointer;
+}
+:is(.tiv-switch, .tiv-arrange button, .tiv-dactions .tiv-btn):hover:not(
+    :disabled
+  ) {
+  background-color: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+:is(.tiv-arrange button, .tiv-dactions .tiv-btn):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Die Gruppe schneidet einen Rahmen außerhalb ab */
+.tiv-group :focus-visible,
+.tiv-dactions :focus-visible {
+  outline-offset: -3px;
+}
+.tiv-row > :first-child,
+.tiv-switch > :first-child {
+  flex: 1;
+}
+.tiv-switch__track {
+  width: 42px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--color-neutral-500);
+}
+.tiv-switch[aria-pressed="true"] .tiv-switch__track {
+  background: var(--color-accent);
+}
+.tiv-switch__knob {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: transform 0.15s;
+}
+.tiv-switch[aria-pressed="true"] .tiv-switch__knob {
+  transform: translateX(16px);
+}
+@media (forced-colors: active) {
+  .tiv-switch__track {
+    border: 1px solid ButtonText;
+  }
+  .tiv-switch[aria-pressed="true"] .tiv-switch__track {
+    background: Highlight;
+  }
+}
+.tiv-segmented {
+  display: flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 9%, transparent);
+}
+.tiv-segmented button {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tiv-arrange svg,
+.tiv-dactions svg {
+  flex: none;
+  color: var(--color-accent);
+}
+.tiv-arrange button {
+  font-weight: 600;
+}
+.tiv-arrange button small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+/* Abschnitte der Auswahl wie die Gruppen der anderen Menüs */
+.tiv-sheet .tiv-config > legend {
+  margin-bottom: 7px;
+  padding-left: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text-muted);
+}
+.tiv-sheet .tiv-cards {
+  padding: 0;
+  border: 0;
+}
+.tiv-sheet .tiv-dbody {
+  margin-top: 4px;
+  padding: 0 8px;
+}
+.tiv-sheet
+  :is(
+    .tiv-port,
+    .tiv-members__item,
+    .tiv-fold > summary,
+    .tiv-select__button,
+    .tiv-cards .tiv-btn,
+    .tiv-config__field :is(input:not([type="checkbox"]), textarea),
+    .tiv-config__field > label:has(> input[type="checkbox"])
+  ) {
+  border-color: transparent;
+  background: var(--tiv-group);
+}
+.tiv-sheet .tiv-config__field [aria-invalid="true"] {
+  border-color: var(--tiv-error-bd);
+}
+.tiv-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tiv-legend li {
+  display: flex;
+  gap: 11px;
+  padding: 9px 12px;
+  line-height: 1.4;
+}
+.tiv-legend svg {
+  flex: none;
+  margin-top: 4px;
+}
+.tiv-dactions {
+  margin-top: 12px;
+}
+.tiv-dactions a svg:last-child {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+.tiv-dactions .tiv-dactions__remove {
+  justify-content: center;
+  font-weight: 600;
+  color: var(--tiv-error-fg);
+}
+.tiv-dhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.tiv-dhead__tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--tile);
+  color: var(--color-bg);
+}
+.tiv-dhead__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  min-width: 0;
+}
+.tiv-dhead__kicker {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+.tiv-dhead h3 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.tiv-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--cat);
+  color: var(--color-bg);
+}
+
+@property --tiv-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes tiv-fade {
+  from,
+  92% {
+    --tiv-fade: 40px;
+  }
+}
+@media (min-width: 1101px) {
+  .tiv-sheet {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .tiv-sheet > * {
+    flex: none;
+    margin-inline: 12px;
+  }
+  .tiv-sheet > .tiv-card__title,
+  .tiv-sheet > .tiv-dhead {
+    margin: 0;
+    padding: 16px 52px 12px 20px;
+  }
+  .tiv-sheet > .tiv-dhead:has(.tiv-dhead__tile) {
+    padding: 12px 52px 12px 16px;
+  }
+  /* In einer Reihe mit „Anheften“ */
+  .tiv-dhead__close {
+    align-self: start;
+  }
+  .tiv-sheet > .tiv-card__body {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 12px 12px;
+    overflow-y: auto;
+    /* Unten läuft die Liste aus, solange darunter noch etwas kommt */
+    mask-image: linear-gradient(#000 calc(100% - var(--tiv-fade)), transparent);
+  }
+  @supports (animation-timeline: scroll()) {
+    .tiv-sheet > .tiv-card__body {
+      animation: tiv-fade linear;
+      animation-timeline: scroll(self);
+      scrollbar-width: none;
+    }
+  }
+}
+@media (max-width: 1100px) {
+  .tiv-rail,
+  .tiv-side__pin {
+    display: none;
+  }
+  .tiv-sheet > .tiv-card__title,
+  .tiv-sheet > .tiv-dhead {
+    margin-bottom: 12px;
+  }
+}

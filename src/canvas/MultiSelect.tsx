@@ -1,30 +1,9 @@
 import { Panel, useReactFlowStoreApi } from "@xyflow/react";
-import { SquareMousePointer } from "lucide-react";
 import { useEffect } from "react";
 import { useUi } from "../store";
 import { Button } from "../ui/Button";
+import { BarUndo } from "./UndoTools";
 import { useClip, useClipboard } from "./useClipboard";
-
-/** Schaltet das Antippen auf Mehrfachauswahl um; nur mit Touchscreen sichtbar (M-12). */
-export function MultiSelectButton({ disabled }: { disabled: boolean }) {
-  const multi = useUi((s) => s.multi);
-  return (
-    <div className="tiv-drawbar__bar is-open tiv-multi-toggle">
-      <button
-        type="button"
-        className="tiv-drawbar__btn"
-        disabled={disabled}
-        aria-pressed={multi}
-        onClick={() => {
-          useUi.getState().setMulti(!multi);
-        }}
-      >
-        <SquareMousePointer size={15} aria-hidden="true" />
-        <span>Mehrere auswählen</span>
-      </button>
-    </div>
-  );
-}
 
 /** Leiste der Mehrfachauswahl (M-12), steht an der Stelle der Zoomleiste. */
 export function MultiSelectBar() {
@@ -60,6 +39,7 @@ export function MultiSelectBar() {
         aria-label="Mehrfachauswahl"
         className="tiv-zoom__bar nodrag nopan"
       >
+        <BarUndo />
         <span role="status" className="tiv-multi__text">
           <strong>{count} ausgewählt.</strong> Tippe Geräte an, Ziehen
           verschiebt alle.

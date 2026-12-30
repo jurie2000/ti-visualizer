@@ -213,6 +213,32 @@ describe("Neue Version in der Ansicht (H-6)", () => {
     await screen.findByRole("heading", { name: "TI Visualizer" });
     expect(update).toHaveBeenCalledOnce();
   });
+
+  it("lädt neu, wenn ein anderer Tab sie aktiviert, nur ohne gezeigtes Projekt", async () => {
+    const serviceWorker = new EventTarget();
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: serviceWorker,
+    });
+    try {
+      await show("praxis", { ...REZEPT, space: false });
+      const reload = vi.fn();
+      const activate = () =>
+        serviceWorker.dispatchEvent(new Event("controllerchange"));
+      vi.stubGlobal("location", { hash: location.hash, reload });
+      activate();
+      expect(reload).not.toHaveBeenCalled();
+      vi.unstubAllGlobals();
+
+      await choose("Zur Startseite");
+      await screen.findByRole("heading", { name: "TI Visualizer" });
+      vi.stubGlobal("location", { hash: location.hash, reload });
+      activate();
+      expect(reload).toHaveBeenCalledOnce();
+    } finally {
+      Reflect.deleteProperty(navigator, "serviceWorker");
+    }
+  });
 });
 
 describe("Startseite auf dem Handy (H-8)", () => {

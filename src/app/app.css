@@ -226,6 +226,12 @@
 .tiv-help__menu .tiv-btn:hover {
   background: var(--color-neutral-200);
 }
+/* Handy und Tablet haben meist keine Tastatur, mit einer öffnet „?“ das Fenster */
+@media (pointer: coarse) {
+  .tiv-help__menu .tiv-btn[aria-keyshortcuts] {
+    display: none;
+  }
+}
 .tiv-help__menu[popover] {
   inset: calc(62px + env(safe-area-inset-top)) 12px auto auto;
   width: 220px;

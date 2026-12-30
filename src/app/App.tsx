@@ -8,7 +8,6 @@ import {
   Eye,
   Info,
   LayoutGrid,
-  Map as MapIcon,
   Network,
   Play,
   Share2,
@@ -34,12 +33,13 @@ import { UnsavedGuardDialog } from "../dialogs/UnsavedGuardDialog";
 import { ShortcutsDialog } from "../dialogs/ShortcutsDialog";
 import { PlugCardDialog } from "../dialogs/PlugCardDialog";
 import { ImpressumDialog } from "../dialogs/ImpressumDialog";
+import { LegendDialog } from "../dialogs/LegendDialog";
 import { availableActions } from "../engine/actions";
 import { DetailPanel } from "../panels/DetailPanel";
 import { PalettePanel, usePaletteRail } from "../panels/PalettePanel";
 import { ALL } from "../panels/Palette";
 import { SecurityPanel } from "../panels/SecurityPanel";
-import { LegendPanel, ViewPanel } from "../panels/ViewPanel";
+import { ViewPanel } from "../panels/ViewPanel";
 import {
   isPhone,
   leaveEditor,
@@ -75,12 +75,7 @@ import "./islands.css";
 const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));
 
 /** Menüs der rechten Leiste (M-2). */
-const DETAIL_MENUS = [
-  "Auswahl",
-  "Ansicht",
-  "Legende",
-  "Sicherheit prüfen",
-] as const;
+const DETAIL_MENUS = ["Auswahl", "Ansicht", "Sicherheit prüfen"] as const;
 
 const onHash = (cb: () => void) => {
   window.addEventListener("hashchange", cb);
@@ -90,7 +85,9 @@ const onHash = (cb: () => void) => {
 };
 
 export function App() {
-  const [help, setHelp] = useState<"keys" | "impressum" | null>(null);
+  const [help, setHelp] = useState<"legend" | "keys" | "impressum" | null>(
+    null,
+  );
   const hash = useSyncExternalStore(onHash, () => location.hash);
   const lexicon = hash === LEXICON_HASH || hash.startsWith(`${LEXICON_HASH}/`);
   const library = hash === PRESETS_HASH;
@@ -247,7 +244,6 @@ export function App() {
   const detailRail: ComponentProps<typeof SidePanel>["rail"] = [
     { label: "Auswahl", icon: Info },
     { label: "Ansicht", icon: Eye },
-    { label: "Legende", icon: MapIcon },
     { label: "Sicherheit prüfen", icon: ShieldCheck },
     ...(advanced && !space
       ? [
@@ -450,8 +446,6 @@ export function App() {
                   {(menu) =>
                     menu === "Ansicht" ? (
                       <ViewPanel />
-                    ) : menu === "Legende" ? (
-                      <LegendPanel />
                     ) : menu === "Sicherheit prüfen" ? (
                       <SecurityPanel onShow={closeOverlay} />
                     ) : (
@@ -472,6 +466,12 @@ export function App() {
         <AutosaveDialog
           onRestored={() => {
             setStarted(true);
+          }}
+        />
+        <LegendDialog
+          open={help === "legend"}
+          onClose={() => {
+            setHelp(null);
           }}
         />
         <ShortcutsDialog

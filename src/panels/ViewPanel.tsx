@@ -255,36 +255,3 @@ export function ViewPanel() {
     </div>
   );
 }
-
-/** Menü „Legende“ (M-2): die Verbindungsarten. */
-export function LegendPanel() {
-  const kinds = useCatalog((s) => s.catalog.protocols.connectionKinds);
-  return (
-    <div className="tiv-sheet">
-      <h3 className="tiv-card__title">Legende</h3>
-      <section aria-label="Verbindungsarten" className="tiv-card__body">
-        <ul className="tiv-legend tiv-group">
-          {kinds.map((k) => (
-            <li key={k.id}>
-              <svg width="52" height="12" aria-hidden="true">
-                <path
-                  d="M2 6h48"
-                  fill="none"
-                  strokeLinecap="round"
-                  style={{
-                    stroke: `var(--tiv-edge-${k.id})`,
-                    strokeWidth: `var(--tiv-edge-${k.id}-width)`,
-                    strokeDasharray: `var(--tiv-edge-${k.id}-dash, none)`,
-                  }}
-                />
-              </svg>
-              <span>
-                <strong>{k.name}</strong> {k.meaning}, {k.lineStyle}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
-  );
-}

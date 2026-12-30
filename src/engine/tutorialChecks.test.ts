@@ -87,29 +87,22 @@ describe("FR-20 Erledigt-Prüfung der Tutorial-Schritte", () => {
     );
   });
 
-  it("Apotheken-Konnektor: Verbindungen, Pairing des Terminals und Gateway des PCs (P-25)", () => {
+  it("Apotheken-Konnektor: Verbindungen und Pairing des Terminals", () => {
     const kt = (pairedWith?: string) =>
       node("t", "kt", { config: pairedWith ? { pairedWith } : {} });
-    const avs = (gateway?: string) =>
-      node("a", "pc", { config: gateway ? { gateway } : {} });
-    const base = [
-      node("s", "switch"),
-      node("k", "kon", { config: { ip: "192.168.10.16" } }),
-      node("v", "vpn"),
-    ];
+    const base = [node("s", "switch"), node("k", "kon"), node("v", "vpn")];
     const edges = [edge("s", "k"), edge("k", "v")];
-    const apo = ["s", "k", "t", "a"];
+    const apo = ["s", "k", "t"];
     const done = (...extra: Node[]) =>
       stepDone("apotheken-konnektor", ctx([...base, ...extra], edges, apo));
     expect(done()).toBe(false);
-    expect(done(kt("k"), avs("192.168.10.2"))).toBe(false); // Gateway ist der Konnektor der Praxis
-    expect(done(kt(), avs("192.168.10.16"))).toBe(false); // Terminal ohne Pairing
-    expect(done(kt("k"), avs("192.168.10.16"))).toBe(true);
+    expect(done(kt())).toBe(false); // Terminal ohne Pairing
+    expect(done(kt("k"))).toBe(true);
     // Pairing mit einem Konnektor außerhalb des Bereichs
     expect(
       stepDone(
         "apotheken-konnektor",
-        ctx([...base, kt("k"), avs("192.168.10.16")], edges, ["s", "t", "a"]),
+        ctx([...base, kt("k")], edges, ["s", "t"]),
       ),
     ).toBe(false);
   });

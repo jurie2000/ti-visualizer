@@ -99,7 +99,7 @@ test.describe("edit Sortieren", { tag: "@edit" }, () => {
   }
 });
 
-test("Issue #437: Zone nach dem Aufziehen und per Doppelklick benennen", async ({
+test("Issue #554, #437: Zone nach dem Aufziehen und per Klick im Plan benennen", async ({
   page,
 }) => {
   await page.goto("#/start");
@@ -110,20 +110,58 @@ test("Issue #437: Zone nach dem Aufziehen und per Doppelklick benennen", async (
   await page.mouse.down();
   await page.mouse.move(550, 450, { steps: 4 });
   await page.mouse.up();
-  const feld = page.getByLabel("Name", { exact: true });
+  const feld = page.getByLabel("Name der Zone");
   await expect(feld).toBeFocused();
-  // Nicht schneller als das Aufklappen des Panels (150 ms)
-  await page.keyboard.type("Praxis", { delay: 50 });
+  await page.keyboard.type("Praxis");
   await page.keyboard.press("Enter");
   const name = page.locator(".tiv-zone__name");
   await expect(name).toHaveText("Praxis");
-  await page.keyboard.press("Escape");
-  await expect(feld).toBeHidden();
-  await name.dblclick();
+  // Auch ohne vorherige Auswahl reicht ein Klick
+  await page.mouse.click(300, 600);
+  await name.click();
   await expect(feld).toBeFocused();
   await page.keyboard.type("Empfang");
   await page.keyboard.press("Tab");
   await expect(name).toHaveText("Empfang");
+});
+
+test("Issue #555: das Schloss bestimmt, ob Geräte mitziehen, und bleibt gleich groß", async ({
+  page,
+}) => {
+  await page.goto("#/presets");
+  await page.getByRole("button", { name: /^MVZ Stadtmitte/ }).click();
+  const raum = page.locator(".react-flow__node-zone", {
+    has: page.locator(".is-raum"),
+  });
+  const gerät = page.locator(".react-flow__node-device").first();
+  const x = async (l: typeof raum) => (await l.first().boundingBox())?.x ?? 0;
+  const schloss = page.getByRole("switch", { name: "Inhalt mitverschieben" });
+  await raum.first().locator(".tiv-zone__name").click();
+  await page.keyboard.press("Enter");
+  await expect(schloss).toBeChecked();
+  const groß = (await schloss.boundingBox())?.width;
+  const ziehe = async () => {
+    const b = await raum.first().boundingBox();
+    if (!b) throw new Error("Raum fehlt");
+    await page.mouse.move(b.x + 7, b.y + b.height * 0.6);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 57, b.y + b.height * 0.6, { steps: 5 });
+    await page.mouse.up();
+  };
+  const start = await x(gerät);
+  await ziehe();
+  await expect.poll(() => x(gerät)).toBeGreaterThan(start + 20);
+  const danach = await x(gerät);
+  const vorher = await x(raum);
+  await schloss.click();
+  await expect(schloss).not.toBeChecked();
+  await ziehe();
+  await expect.poll(() => x(raum)).toBeGreaterThan(vorher + 20);
+  expect(await x(gerät)).toBeCloseTo(danach, 0);
+  await page.getByRole("button", { name: "Vergrößern" }).click();
+  await expect
+    .poll(async () => (await schloss.boundingBox())?.width)
+    .toBeCloseTo(groß ?? 0, 0);
 });
 
 test("Issue #419: das erste Element auf leerer Fläche bleibt, wo es aufgezogen wurde", async ({

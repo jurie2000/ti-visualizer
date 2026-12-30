@@ -38,7 +38,7 @@ function Befunde({ onClose }: { onClose: () => void }) {
   const imported = useOpen((s) => s.imported);
   const select = useUi((s) => s.select);
 
-  const findings = runChecks(topology, mode, catalog);
+  const findings = runChecks(topology, catalog);
   // Regelwerk 11: Kabel zwischen Endgeräten und Tunnel ohne Netzgeräte dazwischen
   const direct =
     mode === "advanced"

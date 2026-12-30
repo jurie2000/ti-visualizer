@@ -10,7 +10,7 @@ const feindlich = (p: string) =>
     nodes: [
       knoten("kt1", "kt", {
         label: p,
-        config: { workplace: p, ip: p.slice(0, 45) },
+        config: { workplace: p, vlan: p.slice(0, 32) },
         [p]: 1,
       }),
       knoten("sw1", "switch", { label: p }),

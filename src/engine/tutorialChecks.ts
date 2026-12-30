@@ -78,15 +78,7 @@ export function stepDone(stepId: string, ctx: TutorialCtx): boolean {
         devices("kt", inApo).some((n) => {
           const kon = n.config?.pairedWith;
           return kon !== undefined && typeOf.get(kon) === "kon" && inApo(kon);
-        }) &&
-        // Reihenbetrieb: Gateway des Clients ist der Zugang (P-25)
-        devices("pc", inApo).some((a) =>
-          devices("kon", inApo).some(
-            (k) =>
-              a.config?.gateway !== undefined &&
-              a.config.gateway === k.config?.ip,
-          ),
-        )
+        })
       );
     case "rezept-einloesen":
       return played.has("erezept-einloesen-egk");

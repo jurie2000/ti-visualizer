@@ -1,10 +1,17 @@
-import { NodeResizer, type NodeProps } from "@xyflow/react";
-import { CircleCheck } from "lucide-react";
+import {
+  NodeResizer,
+  NodeToolbar,
+  Position,
+  useViewport,
+  type NodeProps,
+} from "@xyflow/react";
+import { CircleCheck, Lock as LockIcon, LockOpen } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTopology, useUi } from "../store";
 import { DEFAULT_DOOR, DOOR, doorAt, nextFloor } from "../engine/zones";
-import type { Access, Door, Zone } from "../schema";
+import { LIMITS, type Access, type Door, type Zone } from "../schema";
 import { MIN_ZONE } from "./ZoneTools";
-import { ACCESS_SIZE } from "./deviceStyle";
+import { ACCESS_SIZE, zoneColor } from "./deviceStyle";
 import { showFloor } from "./Floors";
 import { ACCESS_NAME, zoneName, type ZoneFlowNode } from "./toFlow";
 import "./zone.css";
@@ -63,6 +70,98 @@ function AccessTower({ floor, access }: { floor: Zone; access: Access }) {
   );
 }
 
+/** Name im Plan bearbeiten (#554): Enter und Verlassen übernehmen, Esc verwirft. */
+function NameInput({ zone, fresh }: { zone: Zone; fresh: boolean }) {
+  const stored = zone.label ?? "";
+  const [draft, setDraft] = useState(stored);
+  const input = useRef<HTMLInputElement>(null);
+  const discard = useRef(false);
+  const { zoom } = useViewport();
+  useEffect(() => {
+    // Ohne preventScroll verschiebt der Browser die Fläche
+    input.current?.focus({ preventScroll: true });
+    input.current?.select();
+  }, []);
+  /** Zurück auf die Zone: der Fokuswechsel beendet das Bearbeiten. */
+  const leave = (el: HTMLElement) => {
+    el.closest<HTMLElement>(".react-flow__node")?.focus({
+      preventScroll: true,
+    });
+    el.blur();
+  };
+  return (
+    <input
+      ref={input}
+      type="text"
+      className="tiv-zone__name nodrag nopan nokey"
+      aria-label="Name der Zone"
+      placeholder="Name"
+      maxLength={LIMITS.name}
+      size={Math.max(8, draft.length + 1)}
+      style={{ "--zoom": zoom } as CSSProperties}
+      value={draft}
+      onChange={(e) => {
+        setDraft(e.target.value);
+      }}
+      onBlur={() => {
+        if (!discard.current && draft !== stored)
+          useTopology.getState().setZone(zone.id, { label: draft });
+        useUi.getState().stopNaming();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          discard.current = e.key === "Escape";
+          leave(e.currentTarget);
+        }
+        // Entf löscht eine eben aufgezogene Zone, solange nichts getippt wurde (#437)
+        if (e.key === "Delete" && fresh && draft === stored) {
+          e.preventDefault();
+          discard.current = true;
+          useTopology.getState().removeZone(zone.id);
+          useUi.getState().select(undefined);
+        }
+      }}
+    />
+  );
+}
+
+/** Schloss an der Zone (B-3): geschlossen zieht der Inhalt mit, offen bewegt sich nur die Zone. */
+function Lock({ zone, visible }: { zone: Zone; visible: boolean }) {
+  const closed = zone.withContents ?? false;
+  const Icon = closed ? LockIcon : LockOpen;
+  return (
+    <NodeToolbar
+      isVisible={visible}
+      position={Position.Top}
+      align="end"
+      offset={0}
+      className="tiv-lockbar"
+      // Die Ebene der Zone läge unter dem Plan
+      style={{ zIndex: 5 }}
+    >
+      <button
+        type="button"
+        role="switch"
+        className="tiv-lock"
+        aria-label="Inhalt mitverschieben"
+        aria-checked={closed}
+        onClick={() => {
+          useTopology.getState().setZone(zone.id, { withContents: !closed });
+        }}
+      >
+        <Icon size={18} strokeWidth={2.4} aria-hidden="true" />
+        <span aria-hidden="true">
+          {closed
+            ? "Inhalt wird mitverschoben"
+            : "Nur die Zone wird verschoben"}
+        </span>
+      </button>
+    </NodeToolbar>
+  );
+}
+
 /** Zone auf der Canvas (FR-15): Rahmen, Name; Auswahl zeigt Häkchen und dickeren Rahmen, nicht nur Farbe. Name als Text, nie als HTML (D10). */
 export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
   const { zone } = data;
@@ -73,6 +172,10 @@ export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
     s.zoneResize?.id === zone.id ? s.zoneResize : zone.area,
   );
   const setZone = useTopology((s) => s.setZone);
+  const naming = useUi((s) =>
+    s.naming?.id === zone.id ? s.naming : undefined,
+  );
+  const [hover, setHover] = useState(false);
   const live = (p: {
     x: number;
     y: number;
@@ -87,8 +190,16 @@ export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
   });
   return (
     <div
-      className={`tiv-zone tiv-zone--${zone.tone}${zone.shape === "ellipse" ? " is-ellipse" : ""}${zone.kind ? ` is-${zone.kind}` : ""}${selected ? " is-selected" : ""}`}
+      className={`tiv-zone${zone.shape === "ellipse" ? " is-ellipse" : ""}${zone.kind ? ` is-${zone.kind}` : ""}${selected ? " is-selected" : ""}`}
+      style={{ "--zone": zoneColor(zone.tone) } as CSSProperties}
+      onMouseEnter={() => {
+        setHover(true);
+      }}
+      onMouseLeave={() => {
+        setHover(false);
+      }}
     >
+      <Lock zone={zone} visible={(selected || hover) && !locked} />
       {/* Anfasser an Ecken und Kanten nur bei gewählter Zone, per Maus; Form bleibt (T-716) */}
       <NodeResizer
         isVisible={selected && !locked}
@@ -112,18 +223,32 @@ export function ZoneNode({ data, selected }: NodeProps<ZoneFlowNode>) {
           setZone(zone.id, { x: r.x, y: r.y, w: r.w, h: r.h });
         }}
       />
-      {/* Tastaturweg: Zone wählen, dann „Zone bearbeiten“ im Detailpanel */}
-      <span
-        className="tiv-zone__name"
-        onDoubleClick={() => {
-          if (!locked) useUi.getState().nameZone(zone.id);
-        }}
-      >
-        {zoneName(zone)}
-        {selected && (
-          <CircleCheck size={14} aria-hidden="true" className="tiv-zone__sel" />
-        )}
-      </span>
+      {naming && !locked ? (
+        <NameInput zone={zone} fresh={naming.fresh} />
+      ) : (
+        <button
+          type="button"
+          className="tiv-zone__name nokey"
+          tabIndex={selected && !locked ? 0 : -1}
+          title={locked ? undefined : "Namen bearbeiten"}
+          onClick={(e) => {
+            const ui = useUi.getState();
+            if (locked || ui.multi) return;
+            // React Flow wählte die Zone danach noch einmal und beendete das Bearbeiten
+            e.stopPropagation();
+            ui.nameZone(zone.id);
+          }}
+        >
+          {zoneName(zone)}
+          {selected && (
+            <CircleCheck
+              size={14}
+              aria-hidden="true"
+              className="tiv-zone__sel"
+            />
+          )}
+        </button>
+      )}
       {zone.kind === "raum" && (
         <span
           className="tiv-zone__door"

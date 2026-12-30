@@ -1,9 +1,10 @@
 import { Panel, useReactFlow } from "@xyflow/react";
-import { Building2, Circle, DoorOpen, Layers, Square } from "lucide-react";
+import { Circle, Square } from "lucide-react";
 import { useEffect, useState, type PointerEvent } from "react";
 import { useSettings, useTopology, useUi } from "../store";
 import type { ZoneTool } from "../store/uiStore";
 import { useToast } from "../ui/Toast";
+import { KIND_ICON } from "./deviceStyle";
 import { useEditLocked } from "./fit";
 import { KIND_NAME } from "./toFlow";
 
@@ -13,9 +14,9 @@ export const MIN_ZONE = { w: 40, h: 30 };
 const TOOLS: { shape: ZoneTool; label: string; Icon: typeof Square }[] = [
   { shape: "rect", label: "Rechteck", Icon: Square },
   { shape: "ellipse", label: "Ellipse", Icon: Circle },
-  { shape: "raum", label: "Raum", Icon: DoorOpen },
-  { shape: "stockwerk", label: "Stockwerk", Icon: Layers },
-  { shape: "gebaeude", label: "Gebäude", Icon: Building2 },
+  { shape: "raum", label: "Raum", Icon: KIND_ICON.raum },
+  { shape: "stockwerk", label: "Stockwerk", Icon: KIND_ICON.stockwerk },
+  { shape: "gebaeude", label: "Gebäude", Icon: KIND_ICON.gebaeude },
 ];
 
 const hint = (tool: ZoneTool, label: string) =>

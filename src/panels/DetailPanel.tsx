@@ -2,7 +2,7 @@ import {
   BookOpen,
   Cable,
   ChevronRight,
-  Layers,
+  Square,
   TriangleAlert,
   X,
   type LucideIcon,
@@ -11,8 +11,10 @@ import type { CSSProperties, ReactNode } from "react";
 import {
   FALLBACK_ICON,
   ICONS,
+  KIND_ICON,
   NODE_SIZE,
   categoryColor,
+  zoneColor,
 } from "../canvas/deviceStyle";
 import { describeEdge } from "../canvas/edgeKind";
 import { KIND_NAME, zoneName } from "../canvas/toFlow";
@@ -20,22 +22,8 @@ import { containedNodes } from "../engine/zones";
 import { availableActions } from "../engine/actions";
 import { runChecks } from "../engine/checks";
 import { matches } from "../engine/rules";
-import type {
-  Catalog,
-  Edge,
-  Node,
-  SourceRef,
-  Topology,
-  Zone,
-  ZoneKind,
-} from "../schema";
-import {
-  useCatalog,
-  useSettings,
-  useTopology,
-  useUi,
-  type Selection,
-} from "../store";
+import type { Catalog, Edge, Node, SourceRef, Topology, Zone } from "../schema";
+import { useCatalog, useTopology, useUi, type Selection } from "../store";
 import { LEXICON_HASH } from "../app/lexiconHash";
 import { Actions, ZoneActions } from "./Actions";
 import { CardSlots } from "./CardSlots";
@@ -162,7 +150,6 @@ function DeviceDetail({
   topology: Topology;
 }) {
   const type = catalog.deviceTypes.find((d) => d.id === node.type);
-  const advanced = useSettings((s) => s.mode) === "advanced";
   return (
     <>
       {type?.description && <p className="tiv-dbody">{type.description}</p>}
@@ -178,9 +165,7 @@ function DeviceDetail({
           </a>
         </div>
       )}
-      {advanced && (
-        <PortList node={node} topology={topology} catalog={catalog} />
-      )}
+      <PortList node={node} topology={topology} catalog={catalog} />
       <CardSlots node={node} catalog={catalog} />
       <ConfigForm node={node} />
       {type && <Sources entry={type} catalog={catalog} />}
@@ -246,23 +231,6 @@ function EdgeDetail({
   );
 }
 
-const ZONE_TEXT =
-  "Zonen gliedern die Fläche, etwa nach Abteilung oder Raum. Sie sind nur Beschriftung und ändern nichts an den Verbindungen.";
-
-const KIND_TEXT: Record<ZoneKind, string> = {
-  raum: "Ein Raum gehört zu dem Stockwerk, auf dem er liegt. Geräte darin ziehen beim Verschieben mit. Die Tür stellst du unter „Zone bearbeiten“ ein.",
-  stockwerk:
-    "Zeichne Räume hinein und setze Geräte ein. Kabel laufen durch den Flur und den Steigschacht zu den anderen Stockwerken des Gebäudes.",
-  gebaeude:
-    "Zeichne Stockwerke hinein. Jedes Gebäude zählt seine Stockwerke selbst. Kabel nach draußen laufen durch den Hausanschluss im Erdgeschoss.",
-};
-
-const ZONE_COLOR: Record<Zone["tone"], string> = {
-  sage: "var(--color-accent-2)",
-  accent: "var(--color-accent)",
-  neutral: "var(--color-neutral-600)",
-};
-
 /** Geräte in der Zone (Mockup „Geräte darin“): Klick wählt das Gerät. In einer Ellipse zählt das Rechteck. */
 function ZoneMembers({
   zone,
@@ -274,28 +242,37 @@ function ZoneMembers({
   catalog: Catalog;
 }) {
   const inside = containedNodes(zone, topology.nodes, NODE_SIZE);
+  // Ein Gebäude nennt stattdessen seine Stockwerke
+  if (inside.length === 0 || zone.kind === "gebaeude") return null;
   return (
-    <section className="tiv-members" aria-label="Geräte in der Zone">
-      <h4>Geräte in der Zone</h4>
-      {inside.length === 0 ? (
-        <p>keine</p>
-      ) : (
-        <ul>
-          {inside.map((n) => (
-            <li key={n.id}>
-              <button
-                type="button"
-                className="tiv-members__item"
-                onClick={() => {
-                  useUi.getState().select({ kind: "node", id: n.id });
-                }}
-              >
+    <section aria-label="Geräte darin">
+      <h4>Geräte darin</h4>
+      <div className="tiv-group">
+        {inside.map((n) => {
+          const type = catalog.deviceTypes.find((d) => d.id === n.type);
+          const Icon = ICONS[type?.icon ?? ""] ?? FALLBACK_ICON;
+          return (
+            <button
+              key={n.id}
+              type="button"
+              className="tiv-row"
+              onClick={() => {
+                useUi.getState().select({ kind: "node", id: n.id });
+              }}
+            >
+              <span>
+                <Icon
+                  size={18}
+                  aria-hidden="true"
+                  color={categoryColor(type?.category ?? "")}
+                />
                 {nameOf(n, catalog)}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+              </span>
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
     </section>
   );
 }
@@ -303,7 +280,6 @@ function ZoneMembers({
 function Body({ sel }: { sel: Selection }) {
   const topology = useTopology((s) => s.topology);
   const catalog = useCatalog((s) => s.catalog);
-  const mode = useSettings((s) => s.mode);
   const space = useUi((s) => s.view.space);
   let title = "Auswahl";
   let head: Head | undefined;
@@ -320,7 +296,7 @@ function Body({ sel }: { sel: Selection }) {
   const violated = (
     pick: (f: { nodes: string[]; edges: string[] }) => boolean,
   ) =>
-    runChecks(topology, mode, catalog)
+    runChecks(topology, catalog)
       .filter((f) => f.severity !== "Hinweis" && pick(f))
       .map((f) => f.name);
   if (sel?.kind === "node") {
@@ -342,9 +318,7 @@ function Body({ sel }: { sel: Selection }) {
         <DeviceDetail node={node} catalog={catalog} topology={topology} />
       );
       // In 3D stehen die Aktionen in der linken Leiste (R-20)
-      const offered = space
-        ? []
-        : availableActions(node, topology, catalog, mode);
+      const offered = space ? [] : availableActions(node, topology, catalog);
       if (offered.length > 0)
         content = (
           // key: ein anderes Gerät beginnt wieder bei „Aktionen“
@@ -384,17 +358,14 @@ function Body({ sel }: { sel: Selection }) {
       found = true;
       title = zoneName(zone);
       head = {
-        Icon: Layers,
-        color: ZONE_COLOR[zone.tone],
+        Icon: zone.kind ? KIND_ICON[zone.kind] : Square,
+        color: zoneColor(zone.tone),
         kicker: zone.kind ? KIND_NAME[zone.kind] : "Zone",
       };
       actions = <ZoneActions zone={zone} />;
       content = (
         <>
-          <p className="tiv-dbody tiv-dbody--text">
-            {zone.description ?? (zone.kind ? KIND_TEXT[zone.kind] : ZONE_TEXT)}
-          </p>
-          {/* key: eine andere Zone startet wieder eingeklappt */}
+          {/* key: eine andere Zone beginnt mit frischen Eingaben */}
           <ZoneForm key={zone.id} zone={zone} />
           <ZoneMembers zone={zone} topology={topology} catalog={catalog} />
         </>

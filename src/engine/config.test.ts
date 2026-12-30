@@ -50,23 +50,11 @@ describe("Geräteeinstellungen: Katalog und Standardwerte (T-502a, Regelwerk 8)"
     const inSchema = Object.values(configVariants).flatMap((v) =>
       Object.keys(v.shape),
     );
-    expect(regelwerkFields.length).toBeGreaterThan(15);
+    expect(regelwerkFields.length).toBeGreaterThan(8);
     for (const f of regelwerkFields) {
       expect(inCatalog, f).toContain(f);
       expect(inSchema, f).toContain(f);
     }
-  });
-
-  it("[Regelwerk 8] Router .1, Konnektor .2, sonst ab .10 ohne Doppelvergabe", () => {
-    const ip = (t: T, type: string) => defaultConfig(type, t, catalog)?.ip;
-    expect(ip(empty, "router")).toBe("192.168.10.1");
-    expect(ip(empty, "kon")).toBe("192.168.10.2");
-    expect(ip(empty, "pc")).toBe("192.168.10.10");
-    const t = withNodes(node("a", "pc", { ip: "192.168.10.10" }));
-    expect(ip(t, "pc")).toBe("192.168.10.11");
-    expect(ip(withNodes(node("k", "kon", { ip: "192.168.10.2" })), "kon")).toBe(
-      "192.168.10.10",
-    );
   });
 
   it("[Regelwerk 8] Standardwerte je Variante, SIS nur beim Konnektor", () => {
@@ -79,39 +67,20 @@ describe("Geräteeinstellungen: Katalog und Standardwerte (T-502a, Regelwerk 8)"
       timeOffset: 0,
       lastTimeSync: "2026-11-01",
       vlan: "TI",
-      mask: "255.255.255.0",
     });
     expect(defaultConfig("gateway", empty, catalog)).not.toHaveProperty("sis");
     expect(defaultConfig("switch", empty, catalog)).not.toHaveProperty("mode");
     expect(defaultConfig("erp", empty, catalog)).toBeUndefined();
   });
 
-  it("[Regelwerk 8] Gateway Reihe: Zugang, Parallel: Router; DNS: Zugang; Pairing nur bei genau einem Zugang", () => {
-    const reihe = withNodes(
-      node("k", "kon", { ip: "192.168.10.2", mode: "reihe" }),
-      node("r", "router", { ip: "192.168.10.1" }),
-    );
-    expect(defaultConfig("kt", reihe, catalog)).toMatchObject({
-      gateway: "192.168.10.2",
-      dns: "192.168.10.2",
+  it("[Regelwerk 8] Pairing nur bei genau einem Zugang", () => {
+    const einer = withNodes(node("k", "kon"));
+    expect(defaultConfig("kt", einer, catalog)).toMatchObject({
       pairedWith: "k",
       paired: true,
     });
-    const parallel = withNodes(
-      node("k", "kon", { ip: "192.168.10.2", mode: "parallel" }),
-      node("r", "router", { ip: "192.168.10.1" }),
-    );
-    expect(defaultConfig("pc", parallel, catalog)).toMatchObject({
-      gateway: "192.168.10.1",
-      dns: "192.168.10.2",
-      routeTI: true,
-    });
-    const zwei = withNodes(
-      node("k", "kon", { ip: "192.168.10.2" }),
-      node("g", "gateway", { ip: "192.168.10.3" }),
-    );
+    const zwei = withNodes(node("k", "kon"), node("g", "gateway"));
     expect(defaultConfig("kt", zwei, catalog)).not.toHaveProperty("pairedWith");
-    expect(defaultConfig("kt", empty, catalog)).not.toHaveProperty("gateway");
   });
 
   it("[Regelwerk 8] Standardwerte erfüllen das Schema jeder Variante", () => {

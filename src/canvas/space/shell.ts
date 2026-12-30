@@ -4,8 +4,8 @@ import { STOREY, type House } from "../../engine/houses";
 import { rotate, type Spot } from "../../engine/space";
 import { SIDES } from "../../engine/street";
 import type { Facility, Point, Zone } from "../../schema";
-import { ACCESS_SIZE } from "../deviceStyle";
-import { SLAB, WALL } from "./build";
+import { ACCESS_SIZE, zoneColor } from "../deviceStyle";
+import { colorOf, SLAB, WALL } from "./build";
 import { box } from "./devices";
 import { isDark } from "./palette";
 
@@ -217,8 +217,11 @@ export function buildShell({
     const shut = closed.has(house.id);
     const high = wallOf(house.id) + SLAB;
     const [skin, frame] = SKIN[facility][dark ? 1 : 0] ?? [0, 0];
+    const plaster = lambert(skin);
+    const tone = house.zone?.tone ?? "neutral";
+    if (tone !== "neutral") plaster.color.lerp(colorOf(zoneColor(tone)), 0.35);
     const paint = [
-      lambert(skin),
+      plaster,
       lambert(frame),
       dark
         ? lambert(0xffcf80, { emissive: 0xe09a3c, emissiveIntensity: 0.8 })

@@ -63,7 +63,7 @@ describe("FR-15 Zonen im Store", () => {
     expect(zones()[0]?.area).toEqual(area);
   });
 
-  it("färbt nur mit festen Tönen und macht es rückgängig", () => {
+  it("färbt und macht es rückgängig", () => {
     const id = zone();
     s().setZone(id, { tone: "accent" });
     expect(zones()[0]?.tone).toBe("accent");
@@ -107,8 +107,8 @@ describe("FR-15 Zonen im Store", () => {
   });
 
   it("[B-12] samt Inhalt gehen Geräte und Räume mit, Äußeres bleibt, ein Schritt", () => {
-    const floor = zone();
-    s().setZone(floor, { kind: "stockwerk", w: 400, h: 400 });
+    s().addZone({ ...area, h: 400 }, undefined, "stockwerk");
+    const floor = "zone-1";
     s().addZone({ x: 10, y: 10, w: 200, h: 200 }, undefined, "raum");
     device(50, 50);
     const outside = device(900, 50);
@@ -152,9 +152,16 @@ describe("[B-17] Gebäude im Store", () => {
     return r.id;
   };
   const get = (id: string) => zones().find((z) => z.id === id);
+  /** Gebäude ohne Erdgeschoss, wie es ältere Dateien enthalten. */
+  const shell = (x: number) => {
+    const id = add("gebaeude", x);
+    const eg = zones().at(-1)?.id ?? "";
+    s().removeZone(eg);
+    return id;
+  };
 
   it("jedes Gebäude hat einen Namen, eigene Ebenen und ein eigenes Treppenhaus", () => {
-    const [a, b] = [add("gebaeude", 0), add("gebaeude", 2000)];
+    const [a, b] = [shell(0), shell(2000)];
     expect([get(a)?.label, get(b)?.label]).toEqual(["Gebäude 1", "Gebäude 2"]);
     const aEg = add("stockwerk", 10);
     const aUg = add("stockwerk", 10, 500);
@@ -168,6 +175,28 @@ describe("[B-17] Gebäude im Store", () => {
     expect(get(aUg)?.access).toBe("fahrstuhl");
     expect(get(bEg)?.access).toBeUndefined();
     expect(get(add("stockwerk", 2010, 500))?.access).toBeUndefined();
+  });
+
+  it("#556: eigene Farbe und neue Standardfarben bleiben in der Datei, Ungültiges fällt weg", () => {
+    const catalog = loadCatalog();
+    const load = (tone: string) => {
+      const file = parse(
+        serialize(s().topology, catalog).replace('"sage"', `"${tone}"`),
+        catalog,
+      );
+      return file.ok ? file.topology.zones[0]?.tone : undefined;
+    };
+    zone();
+    expect(["#3a7ca5", "sky", "accent"].map(load)).toEqual([
+      "#3a7ca5",
+      "sky",
+      "accent",
+    ]);
+    expect(["#12", "red;x", "url(x)"].map(load)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
   });
 
   it("[R-10] Platz im Raum: ein Schritt, der Plan bleibt, die Datei behält ihn", () => {
@@ -189,7 +218,7 @@ describe("[B-17] Gebäude im Store", () => {
   });
 
   it("nimmt Stockwerke, Räume und Geräte beim Verschieben und Entfernen mit", () => {
-    const a = add("gebaeude", 0);
+    const a = shell(0);
     const eg = add("stockwerk", 10);
     const raum = add("raum", 20);
     const pc = device(30, 30);
@@ -210,13 +239,65 @@ describe("[B-17] Gebäude im Store", () => {
     expect(get(unten)?.door).toEqual({ side: "top", at: "end" });
   });
 
-  it("macht aus einer Zone ein Gebäude und behält ihren Namen", () => {
-    s().addZone({ x: 0, y: 0, w: 900, h: 900 }, "Standort A");
-    s().setZone("zone-1", { kind: "gebaeude" });
-    expect(get("zone-1")).toMatchObject({
-      kind: "gebaeude",
-      label: "Standort A",
-      withContents: true,
+  it("[B-22] #557: ein neues Gebäude hat ein Erdgeschoss, beides in einem Schritt", () => {
+    const steps = s().past.length;
+    const id = add("gebaeude", 0);
+    expect(zones()).toHaveLength(2);
+    expect(zones()[1]).toMatchObject({
+      kind: "stockwerk",
+      level: 0,
+      label: "EG",
+      area: { x: 110, y: 30, w: 730, h: 940 },
     });
+    expect(s().past).toHaveLength(steps + 1);
+    s().undo();
+    expect(get(id)).toBeUndefined();
+    expect(zones()).toEqual([]);
+  });
+
+  it("[B-22] #557: Obergeschoss und Keller: das Gebäude wächst, Inhalt und Darunterliegendes rücken nach", () => {
+    const a = add("gebaeude", 0);
+    const eg = zones()[1]?.id ?? "";
+    s().setZone(eg, { access: "fahrstuhl" });
+    const pc = device(200, 100);
+    const unten = device(200, 1100);
+    // Beginnt neben dem Gebäude und reicht tiefer: bleibt samt Gerät stehen
+    s().addZone({ x: 2000, y: 0, w: 400, h: 2000 });
+    const daneben = device(2100, 1500);
+    const steps = s().past.length;
+    s().addFloor(a, 1);
+    expect(s().past).toHaveLength(steps + 1);
+    expect(zones().at(-1)).toMatchObject({
+      label: "1. OG",
+      level: 1,
+      access: "fahrstuhl",
+      area: { x: 110, y: 30, w: 730, h: 940 },
+    });
+    expect(get(eg)?.area.y).toBe(1020);
+    expect(get(a)?.area.h).toBe(1990);
+    expect([pc, unten, daneben].map((id) => pos(id)?.y)).toEqual([
+      1090, 2090, 1500,
+    ]);
+    s().addFloor(a, -1);
+    expect(zones().at(-1)).toMatchObject({
+      label: "UG",
+      level: -1,
+      area: { x: 110, y: 2010, w: 730, h: 940 },
+    });
+    expect(get(a)?.area.h).toBe(2980);
+    expect([pc, unten, daneben].map((id) => pos(id)?.y)).toEqual([
+      1090, 3080, 1500,
+    ]);
+  });
+
+  it("[B-22] ein leeres Gebäude beginnt mit dem Erdgeschoss, vorhandener Platz wird genutzt", () => {
+    const a = shell(0);
+    s().addFloor(a, -1);
+    expect(zones().at(-1)?.label).toBe("EG");
+    const eg = zones().at(-1)?.id ?? "";
+    s().setZone(eg, { h: 300 });
+    s().addFloor(a, -1);
+    expect(zones().at(-1)?.area.y).toBe(380);
+    expect(get(a)?.area.h).toBe(1000);
   });
 });

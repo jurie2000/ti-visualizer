@@ -11,7 +11,7 @@ export type KatalogRegel = { id: string; status?: string; source?: string[] };
 /**
  * Vergleicht je Regel-Familie (Buchstabe), die im Katalog vorkommt. Familien
  * ohne Katalogeinträge (K …) liegen noch in der Engine und werden nicht
- * verlangt. P-8 bis P-15 dürfen bis dahin im Katalog fehlen.
+ * verlangt.
  */
 export function pruefeRegelwerkKatalog(
   regelwerk: string,

@@ -13,12 +13,8 @@ const preset = catalog.presets.find((p) => p.id === "hebamme-mobil")
   ?.topology as Topology;
 const node = (t: Topology, id: string) =>
   t.nodes.find((n) => n.id === id) as Node;
-const run = (
-  t: Topology,
-  id: string,
-  mode: "simple" | "advanced" = "simple",
-) => {
-  const a = availableActions(node(t, "mobil-1"), t, catalog, mode).find(
+const run = (t: Topology, id: string) => {
+  const a = availableActions(node(t, "mobil-1"), t, catalog).find(
     (x) => x.id === id,
   );
   if (!a) throw new Error(`Aktion ${id} fehlt`);
@@ -47,7 +43,7 @@ const hsmbCard = (t: Topology, f: (c: AnyCard | undefined) => AnyCard[]) => ({
 describe("Dienst-Smartphone (#254)", () => {
   it("Preset lädt ohne Fehler und ohne Token", () => {
     expect(preset.tokens).toBeUndefined();
-    const fehler = runChecks(preset, "advanced", catalog).filter(
+    const fehler = runChecks(preset, catalog).filter(
       (f) => f.severity === "Fehler",
     );
     expect(fehler.map((f) => f.id)).toEqual([]);
@@ -59,39 +55,34 @@ describe("Dienst-Smartphone (#254)", () => {
     expect(run(preset, "vsdm2-pruefen").enabled).toBe(false);
   });
 
-  it.each(["simple", "advanced"] as const)(
-    "Aktionsfolge im Modus %s: HSM-B, Access Token, PoPP-Token und ePA, wie der Player sie ausführt",
-    (mode) => {
-      let t = preset;
-      const folge = [
-        "zeta-anmelden-hsmb",
-        "popp-token-beantragen",
-        "epa-gateway",
-      ];
-      // Die Token bauen aufeinander auf: erst ZETA, dann PoPP, dann ePA
-      expect(run(t, "popp-token-beantragen", mode).disabledReason).toContain(
-        "ZETA-Token",
-      );
-      expect(run(t, "epa-gateway", mode).disabledReason).toContain(
-        "PoPP-Token",
-      );
-      for (const id of folge) {
-        const mobil = node(t, "mobil-1");
-        const a = run(t, id, mode);
-        expect(a.enabled, `${id}: ${a.disabledReason ?? ""}`).toBe(true);
-        // Der Player stellt das Token nur aus, wenn kein Schritt ein Problem hat
-        const steps = bindFlow(flowOf(actionOf(id).flow), mobil, t, catalog);
-        expect(
-          steps.map((x) => x.problem),
-          id,
-        ).toEqual(steps.map(() => undefined));
-        const issues = actionOf(id).issues;
-        if (issues) t = issueToken(issues, mobil, t, catalog);
-      }
-      expect(t.tokens?.zeta).toBe(t.simDate);
-      expect(t.tokens?.popp).toHaveLength(1);
-    },
-  );
+  it("Aktionsfolge: HSM-B, Access Token, PoPP-Token und ePA, wie der Player sie ausführt", () => {
+    let t = preset;
+    const folge = [
+      "zeta-anmelden-hsmb",
+      "popp-token-beantragen",
+      "epa-gateway",
+    ];
+    // Die Token bauen aufeinander auf: erst ZETA, dann PoPP, dann ePA
+    expect(run(t, "popp-token-beantragen").disabledReason).toContain(
+      "ZETA-Token",
+    );
+    expect(run(t, "epa-gateway").disabledReason).toContain("PoPP-Token");
+    for (const id of folge) {
+      const mobil = node(t, "mobil-1");
+      const a = run(t, id);
+      expect(a.enabled, `${id}: ${a.disabledReason ?? ""}`).toBe(true);
+      // Der Player stellt das Token nur aus, wenn kein Schritt ein Problem hat
+      const steps = bindFlow(flowOf(actionOf(id).flow), mobil, t, catalog);
+      expect(
+        steps.map((x) => x.problem),
+        id,
+      ).toEqual(steps.map(() => undefined));
+      const issues = actionOf(id).issues;
+      if (issues) t = issueToken(issues, mobil, t, catalog);
+    }
+    expect(t.tokens?.zeta).toBe(t.simDate);
+    expect(t.tokens?.popp).toHaveLength(1);
+  });
 
   it("das klassische VSDM 1.0 bleibt am Smartphone gesperrt (SMC-B oder HBA fehlen)", () => {
     expect(run(preset, "vsdm-pruefen").disabledReason).toBe(
@@ -578,32 +569,29 @@ describe("Ambulante Pflege mobil (#362)", () => {
   const pflege = catalog.presets.find((p) => p.id === "pflege-mobil")
     ?.topology as Topology;
 
-  it.each(["simple", "advanced"] as const)(
-    "im Modus %s laufen KIM, ZETA-Anmeldung, PoPP-Token und ePA nacheinander durch",
-    (mode) => {
-      expect(
-        runChecks(pflege, mode, catalog)
-          .filter((f) => f.severity !== "Hinweis")
-          .map((f) => f.id),
-      ).toEqual([]);
-      let t = pflege;
-      expect(run(t, "epa-gateway", mode).enabled).toBe(false);
-      for (const id of [
-        "kim-senden",
-        "zeta-anmelden-hsmb",
-        "popp-token-beantragen",
-        "epa-gateway",
-      ]) {
-        const mobil = node(t, "mobil-1");
-        const a = run(t, id, mode);
-        expect(a.enabled, `${id}: ${a.disabledReason ?? ""}`).toBe(true);
-        const steps = bindFlow(flowOf(actionOf(id).flow), mobil, t, catalog);
-        expect(steps.filter((s) => s.problem).map((s) => s.label)).toEqual([]);
-        const { issues } = actionOf(id);
-        if (issues) t = issueToken(issues, mobil, t, catalog);
-      }
-    },
-  );
+  it("KIM, ZETA-Anmeldung, PoPP-Token und ePA laufen nacheinander durch", () => {
+    expect(
+      runChecks(pflege, catalog)
+        .filter((f) => f.severity !== "Hinweis")
+        .map((f) => f.id),
+    ).toEqual([]);
+    let t = pflege;
+    expect(run(t, "epa-gateway").enabled).toBe(false);
+    for (const id of [
+      "kim-senden",
+      "zeta-anmelden-hsmb",
+      "popp-token-beantragen",
+      "epa-gateway",
+    ]) {
+      const mobil = node(t, "mobil-1");
+      const a = run(t, id);
+      expect(a.enabled, `${id}: ${a.disabledReason ?? ""}`).toBe(true);
+      const steps = bindFlow(flowOf(actionOf(id).flow), mobil, t, catalog);
+      expect(steps.filter((s) => s.problem).map((s) => s.label)).toEqual([]);
+      const { issues } = actionOf(id);
+      if (issues) t = issueToken(issues, mobil, t, catalog);
+    }
+  });
 
   // gemSpec_VSDM_2 A_26743: Pflege steht nicht in der Liste der erlaubten Einrichtungen
   it("die Pflege-Software bietet keine VSDM-2.0-Prüfung an", () => {

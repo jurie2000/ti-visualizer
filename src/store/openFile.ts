@@ -112,13 +112,12 @@ export function openTopology(topology: Topology, preset?: string) {
 }
 
 /**
- * Tutorial von vorn (FR-20): leere Fläche im Modus Erweitert (die IP-Konfiguration
- * des Konnektor-Schritts gibt es nur dort), Fortschritt auf Schritt 1.
+ * Tutorial von vorn (FR-20): leere Fläche im aktuellen Modus, Fortschritt auf Schritt 1.
  */
 export function startTutorial() {
   guardReplace(() => {
     install(emptyTopology(), null, null);
-    useSettings.getState().set({ mode: "advanced", tutorialProgress: 0 });
+    useSettings.getState().set({ tutorialProgress: 0 });
     useUi.getState().setTutorial(true);
   });
 }

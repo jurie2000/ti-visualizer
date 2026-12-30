@@ -239,7 +239,7 @@ classDiagram
         id: string
         label?: string
         area: x, y, w, h
-        tone: Tone
+        tone: Tone | #rrggbb
         kind?: raum | stockwerk | gebaeude
         level?: int
         door?: side, at

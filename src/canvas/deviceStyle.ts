@@ -1,4 +1,5 @@
 import {
+  Building2,
   Calculator,
   Cloud,
   CreditCard,
@@ -22,6 +23,7 @@ import {
   Wifi,
   type LucideIcon,
 } from "lucide-react";
+import type { OwnColor, Tone, Zone, ZoneKind } from "../schema";
 
 /** Größe eines Geräteknotens in Flusskoordinaten (auch Anfangswert vor dem Messen). */
 export const NODE_SIZE = { width: 148, height: 64 } as const;
@@ -71,6 +73,33 @@ const CAT_TOKEN: Record<string, string> = {
 
 export const categoryColor = (id: string) =>
   `var(--tiv-cat-${CAT_TOKEN[id] ?? id})`;
+
+/** Farbtoken je Standardfarbe einer Zone (#556). */
+export const TONE_TOKEN: Record<Tone, string> = {
+  sage: "--color-accent-2",
+  accent: "--color-accent",
+  neutral: "--color-neutral-600",
+  blue: "--tiv-cat-primary",
+  teal: "--tiv-cat-network",
+  olive: "--tiv-cat-lan",
+  gold: "--tiv-cat-card",
+  rust: "--tiv-cat-central",
+  pink: "--tiv-cat-terminal",
+  violet: "--tiv-cat-ti2",
+  slate: "--tiv-cat-computer",
+  red: "--tiv-zone-red",
+  sky: "--tiv-cat-service",
+};
+export const KIND_ICON: Record<ZoneKind, LucideIcon> = {
+  raum: DoorOpen,
+  stockwerk: Layers,
+  gebaeude: Building2,
+};
+export const isOwn = (tone: Zone["tone"]): tone is OwnColor =>
+  tone.startsWith("#");
+/** Farbe einer Zone als CSS-Wert: Standardfarbe oder eigene. */
+export const zoneColor = (tone: Zone["tone"]) =>
+  isOwn(tone) ? tone : `var(${TONE_TOKEN[tone]})`;
 
 /** MIME-Typ, mit dem die Palette den Gerätetyp beim Ziehen an die Canvas übergibt. */
 export const DRAG_TYPE = "application/x-tiv-device";

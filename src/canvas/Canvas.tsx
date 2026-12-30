@@ -287,6 +287,7 @@ export function Canvas() {
     [flow.edges, lit, hop, view.edges, off],
   );
   const resize = useUi((s) => s.zoneResize);
+  const namedId = useUi((u) => u.naming?.id);
   const nodes = useMemo(
     () =>
       flow.nodes.map((n) => {
@@ -301,10 +302,17 @@ export function Canvas() {
           };
         if ((n.type === "zone" && !view.zones) || off(n.id))
           return { ...n, hidden: true };
+        // Der Name, der gerade bearbeitet wird, liegt sonst unter den Geräten (B-24)
+        if (n.id === namedId)
+          return {
+            ...n,
+            zIndex: 2000,
+            style: { pointerEvents: "none" as const },
+          };
         const measured = n.type === "zone" ? undefined : sizes[n.id];
         return measured ? { ...n, measured } : n;
       }),
-    [flow.nodes, sizes, resize, view.zones, off],
+    [flow.nodes, sizes, resize, view.zones, off, namedId],
   );
 
   const onNodesChange: OnNodesChange<DeviceFlowNode | ZoneFlowNode> = (

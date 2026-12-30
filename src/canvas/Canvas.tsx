@@ -43,6 +43,7 @@ import { UndoTools } from "./UndoTools";
 import { ZoneTools } from "./ZoneTools";
 import { ZoneNode } from "./ZoneNode";
 import { FloorBar, FloorLinks } from "./Floors";
+import { TutorialCard } from "../panels/TutorialCard";
 import { GuideCard } from "./GuideCard";
 import { ScenarioCard } from "./ScenarioCard";
 import { SecurityBadge } from "./SecurityBadge";
@@ -159,6 +160,7 @@ export function Canvas() {
   const view = useUi((s) => s.view);
   const { space } = view;
   const multi = useUi((s) => s.multi);
+  const tutorial = useUi((s) => s.tutorial);
   // Beides sperrt das Verschieben, die Leiste hätte keinen Sinn
   useEffect(() => {
     if (multi && (locked || space)) useUi.getState().setMulti(false);
@@ -544,6 +546,7 @@ export function Canvas() {
           />
         )}
         <SecurityBadge />
+        {tutorial && <TutorialCard />}
         <GuideCard />
         <ScenarioCard />
         {view.minimap && !space && <Overview />}

@@ -12,6 +12,21 @@ const keinSeitenScroll = (page: Page) =>
       document.documentElement.clientWidth,
   );
 
+/** Lage zweier Elemente nach dem Einblenden: `true`, wenn sie sich nicht überschneiden. */
+const frei = async (page: Page, a: string, b: string) => {
+  const [x, y] = await Promise.all(
+    [a, b].map((s) => page.locator(s).boundingBox()),
+  );
+  return (
+    !!x &&
+    !!y &&
+    (x.x + x.width <= y.x ||
+      y.x + y.width <= x.x ||
+      x.y + x.height <= y.y ||
+      y.y + y.height <= x.y)
+  );
+};
+
 test.describe("responsive", { tag: "@responsive" }, () => {
   test("Tablet 1024 px: Palette und Details als Überlagerung", async ({
     page,
@@ -231,4 +246,55 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await page.mouse.up();
     await expect(karte).toBeHidden({ timeout: 4000 });
   });
+
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 768],
+    [820, 1180],
+    [844, 390],
+    [390, 844],
+  ] as const)
+    test(`Tutorial-Karte weicht Palette und Player aus, ${String(width)}×${String(height)} (#552)`, async ({
+      page,
+    }) => {
+      const start = page.locator(".tiv-home");
+      await page.setViewportSize({ width, height });
+      await page.goto("./");
+      await page.getByRole("button", { name: /Tutorial · Einsteiger/ }).click();
+      const karte = page.getByRole("region", { name: "Tutorial" });
+      await karte.getByRole("button", { name: "Weiter" }).click();
+      await start.click();
+      await preset(page);
+      await start.click();
+      await page.getByRole("button", { name: /Tutorial fortsetzen/ }).click();
+      await expect(karte).toBeVisible();
+
+      // Auf dem Handy öffnet die Palette von unten über der Karte (M-11)
+      if (width > 700) {
+        const palette = page.getByRole("complementary", { name: "Palette" });
+        await page
+          .getByRole("button", {
+            name: width > 1100 ? "Alle" : "Palette",
+            exact: true,
+          })
+          .click();
+        await expect(palette).toBeVisible();
+        await expect
+          .poll(() => frei(page, ".tiv-tutorial", ".tiv-palette"))
+          .toBe(true);
+        await page.keyboard.press("Escape");
+        await expect(palette).toBeHidden();
+      }
+
+      await page.locator('.react-flow__node[data-id="pc1"]').press("Shift+F10");
+      await page
+        .getByRole("menuitem", { name: /^E-Rezept ausstellen/ })
+        .click();
+      await expect(page.locator(".tiv-sim")).toBeVisible();
+      await expect
+        .poll(() => frei(page, ".tiv-tutorial", ".tiv-sim"))
+        .toBe(true);
+      const box = await karte.boundingBox();
+      expect(box?.height).toBeGreaterThan(80);
+    });
 });

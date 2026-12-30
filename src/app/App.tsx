@@ -38,7 +38,6 @@ import { availableActions } from "../engine/actions";
 import { DetailPanel } from "../panels/DetailPanel";
 import { PalettePanel, usePaletteRail } from "../panels/PalettePanel";
 import { ALL } from "../panels/Palette";
-import { TutorialCard } from "../panels/TutorialCard";
 import { LegendPanel, ViewPanel } from "../panels/ViewPanel";
 import {
   simLocked,
@@ -109,7 +108,6 @@ export function App() {
       document.removeEventListener("keydown", onKey);
     };
   }, [more]);
-  const tutorial = useUi((s) => s.tutorial);
   const advanced = useSettings((x) => x.mode === "advanced");
   const multi = useUi((s) => s.multi);
   const guide = useUi((s) => s.guide !== undefined);
@@ -415,7 +413,6 @@ export function App() {
                       );
                     })}
                   </div>
-                  {tutorial && <TutorialCard />}
                   <Canvas />
                 </section>
                 <SidePanel

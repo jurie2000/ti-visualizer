@@ -133,9 +133,6 @@
   }
 
   /* Was sonst unter der offenen Karte läge, rückt daneben (T-722, #172, #434, #493) */
-  .tiv-canvas > :is(.tiv-tutorial, .tiv-tutorial-mini) {
-    grid-area: 1 / 1 / 2 / 2;
-  }
   .tiv-canvas .tiv-tutorial {
     top: calc(var(--tiv-bar-h) + env(safe-area-inset-top));
     bottom: auto;

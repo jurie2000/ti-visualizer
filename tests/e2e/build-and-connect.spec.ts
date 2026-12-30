@@ -54,9 +54,9 @@ test.describe("build-and-connect", { tag: "@build-and-connect" }, () => {
       await page.mouse.down();
       await page.mouse.move(von.x + 60, von.y + 20, { steps: 3 });
       await expect(seite).toHaveAttribute("data-open", "true");
-      await page.mouse.move(600, 420, { steps: 5 });
+      await page.mouse.move(700, 420, { steps: 5 });
       // `dragover` meldet erst die zweite Bewegung über demselben Element
-      await page.mouse.move(601, 420);
+      await page.mouse.move(701, 420);
       await expect(seite).toHaveAttribute("data-open", "false");
     };
     await ziehe();

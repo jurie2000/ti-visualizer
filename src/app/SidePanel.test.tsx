@@ -236,3 +236,99 @@ describe("T-711 Seitenleiste (FR-22)", () => {
     expect(wrap()).toHaveAttribute("data-open", "true");
   });
 });
+
+describe("[M-20] Palette als Insel", () => {
+  const palette = () =>
+    render(
+      <>
+        <SidePanel
+          side="left"
+          id="palette"
+          label="Palette"
+          overlay={undefined}
+          rail={[
+            { label: "Alle", icon: Info },
+            { label: "Netzwerk", icon: Eye },
+          ]}
+        >
+          {(menu) => <button type="button">Inhalt {menu}</button>}
+        </SidePanel>
+        <button type="button" className="react-flow__pane">
+          Fläche
+        </button>
+      </>,
+    );
+  const expanded = () => wrap().dataset["expanded"];
+  const mouse = { pointerType: "mouse" };
+  const touch = { pointerType: "touch" };
+  const tap = (name: string) => {
+    fireEvent.pointerEnter(wrap(), touch);
+    fireEvent.pointerDown(symbol(name), touch);
+    fireEvent.pointerUp(symbol(name), touch);
+    fireEvent.pointerLeave(wrap(), touch);
+    fireEvent.click(symbol(name));
+  };
+
+  it("der Mauszeiger klappt sie aus und ein, mit gedrückter Taste nicht", () => {
+    palette();
+    fireEvent.pointerDown(document.body);
+    fireEvent.pointerEnter(wrap(), mouse);
+    wait(500);
+    expect(expanded()).toBe("false");
+    fireEvent.pointerUp(document.body);
+    fireEvent.pointerLeave(wrap(), mouse);
+    fireEvent.pointerEnter(wrap(), mouse);
+    wait(150);
+    expect(expanded()).toBe("true");
+    expect(wrap()).toHaveAttribute("data-open", "false");
+    wait(5000);
+    expect(expanded()).toBe("true");
+    fireEvent.pointerLeave(wrap(), mouse);
+    wait(280);
+    expect(expanded()).toBe("false");
+  });
+
+  it("Antippen klappt sie aus, 3 Sekunden ohne Berührung ein", () => {
+    palette();
+    tap("Komponenten");
+    wait(2900);
+    expect(expanded()).toBe("true");
+    fireEvent.pointerDown(symbol("Netzwerk"), touch);
+    fireEvent.pointerUp(symbol("Netzwerk"), touch);
+    wait(2900);
+    expect(expanded()).toBe("true");
+    wait(100);
+    expect(expanded()).toBe("false");
+  });
+
+  it("bleibt mit offenem Menü ausgeklappt, ein Klick auf die Fläche klappt alles ein", () => {
+    palette();
+    tap("Komponenten");
+    tap("Netzwerk");
+    wait(5000);
+    expect(expanded()).toBe("true");
+    expect(symbol("Inhalt Netzwerk")).toBeInTheDocument();
+    fireEvent.pointerDown(symbol("Fläche"));
+    expect(wrap()).toHaveAttribute("data-open", "false");
+    expect(expanded()).toBe("false");
+  });
+
+  it("Tastatur: Enter klappt aus, Escape schließt erst das Menü, dann die Leiste", () => {
+    palette();
+    fireEvent.click(symbol("Komponenten"));
+    expect(symbol("Alle")).toHaveFocus();
+    fireEvent.click(symbol("Alle"));
+    fireEvent.keyDown(symbol("Inhalt Alle"), { key: "Escape" });
+    expect(symbol("Alle")).toHaveFocus();
+    expect(expanded()).toBe("true");
+    fireEvent.keyDown(symbol("Alle"), { key: "Escape" });
+    expect(symbol("Komponenten")).toHaveFocus();
+    expect(expanded()).toBe("false");
+    fireEvent.click(symbol("Komponenten"));
+    act(() => {
+      symbol("Fläche").focus();
+    });
+    wait(280);
+    expect(expanded()).toBe("false");
+  });
+});

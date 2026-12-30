@@ -154,6 +154,8 @@ test.describe("space", { tag: "@space" }, () => {
   test("[R-15, R-18] Haus öffnen per Klick, Aktion mit Kulisse abspielen (#472, #476)", async ({
     page,
   }) => {
+    // Wie bei R-9: ohne Grafikkarte fast die üblichen 30 s
+    test.slow();
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("#/presets");

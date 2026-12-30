@@ -1,20 +1,19 @@
 import * as THREE from "three";
 import { DEFAULT_DOOR, DOOR, doorAt, nextFloor } from "../../engine/zones";
 import { rotate, type Spot } from "../../engine/space";
-import type { Point, Tone, Topology, Zone } from "../../schema";
+import type { Point, Topology, Zone } from "../../schema";
 import { deviceShape, serviceShape, shapeOf, type Service } from "./devices";
 import { furnish } from "./furniture";
-import { ACCESS_SIZE, categoryColor, NODE_SIZE } from "../deviceStyle";
+import {
+  ACCESS_SIZE,
+  categoryColor,
+  NODE_SIZE,
+  zoneColor,
+} from "../deviceStyle";
 
 /** Maße im Raum, in Plankoordinaten. */
 export const WALL = 96;
 export const SLAB = 18;
-
-const TONE: Record<Tone, string> = {
-  sage: "var(--color-accent-2)",
-  accent: "var(--color-accent)",
-  neutral: "var(--color-neutral-600)",
-};
 
 /** Löst eine CSS-Farbe im aktuellen Farbschema auf. */
 export function colorOf(css: string) {
@@ -93,7 +92,10 @@ export function buildSpace({
 
   const floor = (z: Zone, opacity: number) => {
     const { w, h } = z.area;
-    const top = paint(color("var(--color-neutral-300)"), opacity);
+    const ground = color("var(--color-neutral-300)");
+    // Neutral ist die Vorgabe, damit bestehende Szenen gleich aussehen
+    if (z.tone !== "neutral") ground.lerp(color(zoneColor(z.tone)), 0.3);
+    const top = paint(ground, opacity);
     const side = paint(color("var(--color-neutral-500)"), opacity);
     // Oberseite hell, Stirnseiten dunkel
     add(
@@ -154,7 +156,7 @@ export function buildSpace({
   const room = (z: Zone, opacity: number) => {
     const { w, h } = z.area;
     const by = middle(z);
-    const tone = color(TONE[z.tone]);
+    const tone = color(zoneColor(z.tone));
     const ground = color("var(--color-neutral-100)").lerp(tone, 0.3);
     add(z.id, box(w, 3, h), paint(ground, opacity), by, 1.5);
     const wallColor = color("var(--color-neutral-400)").lerp(tone, 0.4);
@@ -232,7 +234,7 @@ export function buildSpace({
       const plate = add(
         z.id,
         round ? new THREE.CylinderGeometry(0.5, 0.5, 2, 48) : box(1, 2, 1),
-        paint(color(TONE[z.tone]), 0.22 * opacity),
+        paint(color(zoneColor(z.tone)), 0.22 * opacity),
         middle(z),
         4,
       );

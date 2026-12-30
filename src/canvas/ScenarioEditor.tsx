@@ -108,7 +108,6 @@ export function ScenarioEditor({
           id="scenario-name"
           label="Name"
           stored={scenario.name}
-          hint=""
           onCommit={(name) => save({ name })}
         />
         <ol className="tiv-scenario__list">

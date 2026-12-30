@@ -90,9 +90,9 @@ export const useUi = create<{
   /** Zone, deren Anfasser gerade gezogen wird (T-716), samt vorläufiger Lage und Größe bis zum Loslassen. */
   zoneResize:
     { id: string; x: number; y: number; w: number; h: number } | undefined;
-  /** Zone, deren Namensfeld im Detailpanel den Fokus bekommt (#437); `fresh` direkt nach dem Aufziehen. */
+  /** Zone, deren Name im Plan gerade bearbeitet wird (#554); `fresh` direkt nach dem Aufziehen (#437). */
   naming: { id: string; fresh: boolean } | undefined;
-  /** Wählt die Zone und öffnet ihr Namensfeld. */
+  /** Wählt die Zone und macht ihren Namen im Plan bearbeitbar. */
   nameZone: (id: string, fresh?: boolean) => void;
   stopNaming: () => void;
   setZoneResize: (

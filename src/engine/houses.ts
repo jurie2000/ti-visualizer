@@ -1,5 +1,5 @@
-import type { Facility, Point, Rect, Topology, Zone } from "../schema";
-import { buildingOf, floorsWith, groundOf, holds } from "./zones";
+import type { Catalog, Facility, Node, Point, Topology, Zone } from "../schema";
+import { buildingOf, floorsWith, groundOf, holds, middleOf } from "./zones";
 
 /** Ein Haus der 3D-Ansicht: ein Gebäude oder alle Stockwerke außerhalb eines Gebäudes (B-17). */
 export interface House {
@@ -10,11 +10,6 @@ export interface House {
   floors: Zone[];
   ground: Zone;
 }
-
-const middleOf = ({ x, y, w, h }: Rect): Point => ({
-  x: x + w / 2,
-  y: y + h / 2,
-});
 
 /** Häuser in der Reihenfolge ihrer Zonen. */
 export function housesOf(zones: readonly Zone[]): House[] {
@@ -49,26 +44,83 @@ export function centreOf(
   return zone && middleOf(zone.area);
 }
 
+const WORDS: [RegExp, Facility][] = [
+  [/rechenzentrum|datacenter/gi, "rechenzentrum"],
+  [
+    /krankenhaus|klinik|spital|hospital|pflegeheim|seniorenheim|hospiz/gi,
+    "klinik",
+  ],
+  [
+    /praxis|mvz|versorgungszentrum|apotheke|sanitätshaus|physio|hebamme|geburtshaus/gi,
+    "praxis",
+  ],
+];
+
+/** Erstes Wort mit einem Hinweis; im zusammengesetzten Wort zählt der hintere Teil (Krankenhausapotheke). */
+function hintIn(text = "") {
+  for (const word of text.split(/[^\p{L}\d-]+/u)) {
+    const hits = WORDS.flatMap(([words, facility]) =>
+      [...word.matchAll(words)].map((m) => ({
+        end: m.index + m[0].length,
+        facility,
+      })),
+    );
+    const last = hits.sort((a, b) => b.end - a.end)[0];
+    if (last) return { facility: last.facility, word };
+  }
+  return undefined;
+}
+
+/** Einrichtungen mit Betten (K-14), alle übrigen sehen aus wie eine Praxis. */
+const WARDS: readonly (string | undefined)[] = [
+  "oid_krankenhaus",
+  "oid_institution-vorsorge-reha",
+  "oid_institution-pflege",
+];
+
 /**
- * Art eines Hauses (B-21): die gewählte, sonst nach dem Namen, nach den Geräten
- * (Server ohne Arbeitsplatz) und der Zahl der Stockwerke. `kinds` nennt je Gerät
- * im Haus, ob es ein Arbeitsplatz ist.
+ * Vorschlag für die Art eines Hauses (B-21) und woran er zu erkennen ist: Name,
+ * Beschreibung, Einrichtungsart der SMC-B, Geräte ohne Arbeitsplatz, Zahl der Stockwerke.
  */
-export function facilityOf(
-  { zone, floors }: House,
-  workplaces: readonly boolean[],
-): Facility {
-  if (zone?.facility) return zone.facility;
-  const name = zone?.label ?? "";
-  if (
-    /rechenzentrum/i.test(name) ||
-    (workplaces.length > 0 && !workplaces.includes(true))
-  )
-    return "rechenzentrum";
-  return /klinik|krankenhaus/i.test(name) ||
-    new Set(floors.map((f) => f.level)).size >= 3
-    ? "klinik"
-    : "praxis";
+export function guessFacility(
+  { zone, floors }: Pick<House, "zone" | "floors">,
+  nodes: readonly Node[],
+  catalog: Pick<Catalog, "deviceTypes" | "institutions">,
+): { facility: Facility; why: string } {
+  const name = hintIn(zone?.label);
+  if (name)
+    return {
+      facility: name.facility,
+      why: `Erkannt am Namen: „${name.word}“`,
+    };
+  const text = hintIn(zone?.description);
+  if (text)
+    return {
+      facility: text.facility,
+      why: `Erkannt an der Beschreibung: „${text.word}“`,
+    };
+  // Eine HSM-B im Rechenzentrum gehört der Einrichtung, die es nutzt (K-10)
+  const owner = nodes
+    .flatMap((n) => n.cards ?? [])
+    .flatMap((c) => (c.kind === "smcb" ? (c.institution ?? []) : []))[0];
+  if (owner)
+    return {
+      facility: WARDS.includes(owner) ? "klinik" : "praxis",
+      why: `Erkannt an der SMC-B: ${catalog.institutions.types.find((t) => t.id === owner)?.name ?? owner}`,
+    };
+  const workplace = (n: Node) =>
+    catalog.deviceTypes
+      .find((d) => d.id === n.type)
+      ?.capabilities.includes("workplace");
+  if (nodes.length > 0 && !nodes.some(workplace))
+    return {
+      facility: "rechenzentrum",
+      why: "Erkannt an Geräten ohne Arbeitsplatz",
+    };
+  const levels = new Set(floors.map((f) => f.level)).size;
+  return levels >= 3
+    ? { facility: "klinik", why: `Erkannt an ${String(levels)} Stockwerken` }
+    : { facility: "praxis", why: "Noch kein Hinweis, daher Praxis" };
 }
 
 /** Höhe eines Stockwerks am geschlossenen Haus, in Plankoordinaten: höher als die Innenwände, so lassen sich Stockwerke zählen. */

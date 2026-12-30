@@ -133,7 +133,6 @@ export function App() {
       ? selection
       : undefined;
   const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
-  const naming = useUi((s) => s.naming !== undefined);
   const paletteRail = usePaletteRail();
   // Unter 1100 px sind Palette und Detailpanel Überlagerungen (T-703)
   const [overlay, setOverlay] = useState<
@@ -424,7 +423,7 @@ export function App() {
                   label="Detailpanel"
                   overlay={overlayDetail ?? undefined}
                   autoOpen={detail}
-                  hold={plugging || naming}
+                  hold={plugging}
                   rail={detailRail}
                 >
                   {(menu) =>

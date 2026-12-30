@@ -58,6 +58,76 @@ describe("FR-15 Zonen auf der Canvas", () => {
     expect(nodes[0]?.position.x).toBe(40 + (zones[0]?.area.x ?? 0));
   });
 
+  describe("#554 Name im Plan", () => {
+    const edit = async () => {
+      const user = userEvent.setup();
+      render(<Canvas />, { wrapper });
+      await user.click(screen.getByRole("button", { name: "<i>Empfang</i>" }));
+      const input = screen.getByRole("textbox", { name: "Name der Zone" });
+      expect(input).toHaveFocus();
+      return user;
+    };
+    const label = () => s().topology.zones[0]?.label;
+
+    it("ein Klick macht ihn bearbeitbar, Enter übernimmt, Esc verwirft", async () => {
+      const user = await edit();
+      expect(useUi.getState().selection).toEqual({
+        kind: "zone",
+        id: "zone-1",
+      });
+      await user.keyboard("Labor{Enter}");
+      expect(label()).toBe("Labor");
+      expect(screen.queryByRole("textbox")).toBeNull();
+      await user.click(screen.getByRole("button", { name: "Labor" }));
+      await user.keyboard("Anders{Escape}");
+      expect(label()).toBe("Labor");
+      expect(screen.queryByRole("textbox")).toBeNull();
+    });
+
+    it("Entf löscht nur eine eben aufgezogene Zone ohne Eingabe (#437)", async () => {
+      const user = await edit();
+      await user.keyboard("{Delete}{Enter}");
+      expect(s().topology.zones).toHaveLength(1);
+      act(() => {
+        useUi.getState().nameZone("zone-1", true);
+      });
+      await user.keyboard("{Delete}");
+      expect(s().topology.zones).toHaveLength(0);
+    });
+
+    it("ist während der Simulation gesperrt", async () => {
+      const user = userEvent.setup();
+      useSim.setState({ sim: { ...IDLE, status: "running" } });
+      render(<Canvas />, { wrapper });
+      await user.click(screen.getByRole("button", { name: "<i>Empfang</i>" }));
+      expect(screen.queryByRole("textbox")).toBeNull();
+      expect(screen.queryByRole("switch")).toBeNull();
+    });
+  });
+
+  it("[B-3] #555: das Schloss steht an der gewählten und der überfahrenen Zone und schaltet per Tastatur", async () => {
+    const user = userEvent.setup();
+    render(<Canvas />, { wrapper });
+    const lock = () =>
+      screen.queryByRole("switch", { name: "Inhalt mitverschieben" });
+    expect(lock()).toBeNull();
+    const zone = document.querySelector(".tiv-zone");
+    if (!zone) throw new Error("Zone fehlt");
+    fireEvent.mouseEnter(zone);
+    expect(lock()).toBeChecked();
+    fireEvent.mouseLeave(zone);
+    expect(lock()).toBeNull();
+    act(() => {
+      useUi.getState().select({ kind: "zone", id: "zone-1" });
+    });
+    expect(lock()).toHaveTextContent("Inhalt wird mitverschoben");
+    lock()?.focus();
+    await user.keyboard(" ");
+    expect(s().topology.zones[0]?.withContents).toBe(false);
+    expect(lock()).not.toBeChecked();
+    expect(lock()).toHaveTextContent("Nur die Zone wird verschoben");
+  });
+
   it("T-715: es gibt keinen zweiten Weg „Zone anlegen“, nur die Zeichenleiste", () => {
     render(<Canvas />, { wrapper });
     expect(screen.queryByRole("button", { name: "Zone anlegen" })).toBeNull();

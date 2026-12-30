@@ -1,6 +1,5 @@
-/* Zone (FR-15): nur feste Töne aus den Tokens, Auswahl über Rahmen und Häkchen. */
+/* Zone (FR-15): `--zone` setzt ZoneNode, Auswahl über Rahmen und Häkchen. */
 .tiv-zone {
-  --zone: var(--color-neutral-600);
   width: 100%;
   height: 100%;
   box-sizing: border-box;
@@ -11,12 +10,6 @@
   font-size: 0.8125rem;
   font-weight: 600;
 }
-.tiv-zone--sage {
-  --zone: var(--color-accent-2);
-}
-.tiv-zone--accent {
-  --zone: var(--color-accent);
-}
 .tiv-zone.is-selected {
   border-style: solid;
   border-width: 4px;
@@ -25,8 +18,34 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
   overflow-wrap: anywhere;
+  cursor: text;
+}
+.tiv-zone__name:not(input):hover {
+  background: var(--color-neutral-100);
+  box-shadow: 0 0 0 1.5px var(--color-accent);
+}
+/* Beim Bearbeiten auch im kleinen Plan lesbar; iOS zoomt unter 16 px von selbst */
+.tiv-zone > input.tiv-zone__name.tiv-zone__name {
+  z-index: 1;
+  max-width: none;
+  border: 0;
+  outline: 0;
+  background: var(--color-neutral-100);
+  box-shadow: 0 0 0 calc(2px / var(--zoom)) var(--color-accent);
+  color: inherit;
+  font: inherit;
+  font-size: max(var(--name, 1em), calc(16px / var(--zoom)));
 }
 .tiv-zone__sel {
   flex: none;
@@ -40,8 +59,7 @@
   border-radius: 50%;
 }
 .tiv-zone.is-ellipse .tiv-zone__name {
-  justify-content: center;
-  padding-top: 8%;
+  margin: 8% auto 0;
 }
 /* Räume und Stockwerke (B-1): Wände, Tür zum Flur, Flur und Steigschacht. Maße wie CORRIDOR und SHAFT in engine/zones.ts */
 .tiv-zone.is-raum,
@@ -50,11 +68,12 @@
   border-radius: 2px;
 }
 .tiv-zone.is-raum {
-  background: color-mix(in srgb, var(--zone) 7%, var(--color-neutral-100));
+  background: color-mix(in srgb, var(--zone) 14%, var(--color-neutral-100));
 }
 .tiv-zone.is-stockwerk {
   border-width: 8px;
-  background: var(--color-neutral-200);
+  border-color: color-mix(in srgb, var(--zone) 45%, var(--color-neutral-700));
+  background: color-mix(in srgb, var(--zone) 8%, var(--color-neutral-200));
 }
 .tiv-zone.is-gebaeude {
   border: 6px double var(--zone);
@@ -72,7 +91,8 @@
   left: 0;
   width: max-content;
   max-width: 100%;
-  font-size: 2.75rem;
+  --name: 2.75rem;
+  font-size: var(--name);
   font-weight: 700;
 }
 .tiv-zone.is-stockwerk > .tiv-zone__name {
@@ -81,7 +101,8 @@
   right: 100%;
   width: max-content;
   max-width: 260px;
-  font-size: 2.25rem;
+  --name: 2.25rem;
+  font-size: var(--name);
   font-weight: 700;
 }
 .tiv-zone__door {
@@ -375,5 +396,43 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+/* Schloss über der rechten oberen Ecke (B-3), im Bildschirmmaß. Der Abstand zählt zur Fläche, damit die Maus es erreicht. */
+.tiv-lockbar {
+  padding-bottom: 8px;
+}
+.tiv-lock {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  background: #1f7a4d;
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 28%);
+}
+.tiv-lock[aria-checked="true"] {
+  background: #b3261e;
+}
+.tiv-lock span {
+  position: absolute;
+  right: calc(100% + 8px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--color-neutral-900);
+  color: var(--color-neutral-100);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.tiv-lock:is(:hover, :focus-visible) span {
+  visibility: visible;
+}
+@media (pointer: coarse) {
+  .tiv-lock {
+    width: 44px;
+    height: 44px;
   }
 }

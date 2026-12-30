@@ -492,8 +492,6 @@
 .tiv-sheet
   :is(
     .tiv-port,
-    .tiv-members__item,
-    .tiv-fold > summary,
     .tiv-select__button,
     .tiv-cards .tiv-btn,
     .tiv-config__field :is(input:not([type="checkbox"]), textarea),
@@ -504,6 +502,368 @@
 }
 .tiv-sheet .tiv-config__field [aria-invalid="true"] {
   border-color: var(--tiv-error-bd);
+}
+/* Karte einer Zone (#554) */
+.tiv-zoneform {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tiv-zoneform > * {
+  margin: 0 !important;
+}
+.tiv-zoneform:disabled .tiv-group {
+  opacity: 0.6;
+}
+.tiv-zoneform + section {
+  margin-top: 14px;
+}
+.tiv-zoneform .tiv-config__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tiv-zoneform .tiv-config__field > label {
+  margin: 0;
+  padding: 0 2px 0 14px;
+}
+.tiv-zoneform .tiv-config__field input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+}
+/* Der Platzhalter nennt das Feld, der Name bleibt für Vorlesehilfen */
+.tiv-zoneform .tiv-config__field > label:has(+ textarea) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tiv-zoneform textarea {
+  min-height: 60px;
+  max-height: 220px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 0;
+  field-sizing: content;
+  resize: none;
+}
+.tiv-zoneform .tiv-config__error {
+  margin: 0;
+  padding: 0 14px 10px;
+}
+.tiv-zoneform ::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+button.tiv-row {
+  cursor: pointer;
+}
+button.tiv-row:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+button.tiv-row:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.tiv-row > span:has(> svg) {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tiv-row svg {
+  flex: none;
+}
+.tiv-row small,
+.tiv-switch small {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.tiv-switch small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.tiv-switch__track {
+  flex: none;
+}
+.tiv-zoneform__add {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.tiv-zoneform__level button,
+.tiv-lock {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.tiv-zoneform__level button {
+  width: 32px;
+  height: 32px;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  color: inherit;
+}
+.tiv-zoneform__level button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* Auswahl als Kacheln: die gewählte trägt die Akzentfarbe (M-16) */
+.tiv-tiles {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+}
+.tiv-tiles > * + *::before {
+  content: none;
+}
+.tiv-tiles label {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 68px;
+  border-radius: 12px;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.tiv-tiles label:hover {
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+.tiv-tiles label:has(:checked) {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+.tiv-tiles input,
+.tiv-swatches input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.tiv-tiles label:has(:focus-visible),
+.tiv-swatches label:has(:focus-visible) {
+  outline: var(--tiv-focus-width) solid var(--tiv-focus);
+  outline-offset: 2px;
+}
+.tiv-tiles label:has(:checked:focus-visible) {
+  outline-color: var(--color-text);
+  outline-offset: -3px;
+}
+@media (forced-colors: active) {
+  .tiv-tiles label:has(:checked) {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .tiv-swatches > *,
+  .tiv-mixer__preview,
+  .tiv-lock {
+    forced-color-adjust: none;
+  }
+}
+/* Tür am Grundriss (B-14) */
+.tiv-doorplan {
+  padding: 16px 0;
+}
+.tiv-doorplan > div {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 236px;
+  height: 156px;
+  margin: 0 auto;
+  border: 5px solid var(--color-neutral-700);
+  border-radius: 3px;
+  color: var(--color-text-muted);
+}
+.tiv-doorplan input {
+  --at: 18%;
+  position: absolute;
+  width: 50px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tiv-doorplan input[data-at="middle"] {
+  --at: 50%;
+}
+.tiv-doorplan input[data-at="end"] {
+  --at: 82%;
+}
+.tiv-doorplan input:is([data-side="top"], [data-side="bottom"]) {
+  left: var(--at);
+  translate: -50%;
+}
+.tiv-doorplan input:is([data-side="left"], [data-side="right"]) {
+  top: var(--at);
+  width: 24px;
+  height: 38px;
+  translate: 0 -50%;
+}
+.tiv-doorplan input[data-side="top"] {
+  top: -14.5px;
+}
+.tiv-doorplan input[data-side="bottom"] {
+  bottom: -14.5px;
+}
+.tiv-doorplan input[data-side="left"] {
+  left: -14.5px;
+}
+.tiv-doorplan input[data-side="right"] {
+  right: -14.5px;
+}
+.tiv-doorplan input::before {
+  content: "";
+  position: absolute;
+  inset: 7px 6px;
+  border: 2px solid var(--color-neutral-700);
+  border-radius: 5px;
+  background: var(--tiv-group);
+}
+.tiv-doorplan input:is([data-side="left"], [data-side="right"])::before {
+  inset: 5px 7px;
+}
+.tiv-doorplan input:hover::before {
+  border-color: var(--color-accent);
+}
+.tiv-doorplan input:checked::before {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+/* Farbe einer Zone (#556) */
+.tiv-swatches {
+  display: grid;
+  grid-template-columns: repeat(7, 32px);
+  gap: 12px 0;
+  justify-content: space-between;
+  padding: 14px;
+}
+.tiv-swatches > * {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-bg);
+  cursor: pointer;
+}
+.tiv-swatches > *::before {
+  content: none !important;
+}
+.tiv-swatches > :is(label:has(:checked), .is-own) {
+  box-shadow:
+    0 0 0 2.5px var(--tiv-group),
+    0 0 0 5px var(--color-accent);
+}
+.tiv-swatches button {
+  color: #fff;
+  background:
+    radial-gradient(rgb(0 0 0 / 55%) 45%, transparent 47%),
+    conic-gradient(#d33, #db3, #3b5, #3bd, #53d, #d3b, #d33);
+}
+.tiv-swatches button:focus-visible {
+  outline-offset: 2px;
+}
+.tiv-mixer {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+.tiv-mixer > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tiv-mixer label {
+  width: 34px;
+  font-weight: 600;
+}
+.tiv-mixer > :first-child label {
+  flex: 1;
+}
+.tiv-mixer__preview {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.tiv-mixer input:not([type="range"]) {
+  box-sizing: border-box;
+  width: 92px;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--color-divider);
+  border-radius: 9px;
+  background: var(--color-bg);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.tiv-mixer input[type="number"] {
+  width: 52px;
+  appearance: textfield;
+}
+.tiv-mixer input::-webkit-inner-spin-button {
+  display: none;
+}
+.tiv-mixer input[aria-invalid="true"] {
+  border-color: var(--tiv-error-bd);
+}
+.tiv-mixer input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 12px;
+  margin: 6px 0;
+  appearance: none;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--from), var(--to));
+  cursor: pointer;
+  touch-action: none;
+}
+.tiv-mixer input[type="range"]::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  appearance: none;
+  border: 1px solid rgb(0 0 0 / 25%);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+}
+.tiv-mixer input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgb(0 0 0 / 25%);
+  border-radius: 50%;
+  background: #fff;
 }
 .tiv-legend {
   margin: 0;
@@ -531,6 +891,12 @@
   justify-content: center;
   font-weight: 600;
   color: var(--tiv-error-fg);
+}
+.tiv-dactions .tiv-dactions__remove:has(svg) {
+  justify-content: flex-start;
+}
+.tiv-dactions__remove svg {
+  color: inherit;
 }
 .tiv-dhead {
   display: flex;

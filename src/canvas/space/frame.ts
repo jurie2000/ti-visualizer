@@ -1,22 +1,21 @@
 import * as THREE from "three";
-import { cardOpen, GUIDE_MIN_WIDTH } from "../../store";
+import { isNarrow } from "../../app/narrow";
+import { margins } from "../fit";
 
-/** Freie Fläche neben Begleitkarte (#363), nicht angeheftetem Detailpanel und den Leisten, `x` und `y` ihre Mitte neben der Bildmitte. */
+/** Freie Fläche neben Begleitkarte (#363), Inseln, offenen Menüs (M-15) und den Leisten, `x` und `y` ihre Mitte neben der Bildmitte. */
 export function freeArea(canvas: HTMLElement) {
   const { clientWidth, clientHeight } = canvas;
   const at = canvas.getBoundingClientRect();
   const find = (selector: string) =>
     document.querySelector<HTMLElement>(selector);
-  const card = cardOpen() && window.innerWidth > GUIDE_MIN_WIDTH;
   const panel = (side: string) =>
-    find(
-      `.tiv-side--${side}[data-open="true"]:not([data-pinned="true"]) > aside`,
-    )?.offsetWidth ?? 0;
-  const left = (card ? 384 : 0) + panel("left");
-  const right = panel("right");
+    find(`.tiv-side--${side}[data-open="true"] > aside`)?.offsetWidth ?? 0;
+  const free = margins();
+  const left = free.left + panel("left");
+  const right = free.right + panel("right");
   const over = find(".tiv-floorbar")?.getBoundingClientRect();
   const under = find(".tiv-space__bars")?.getBoundingClientRect();
-  const top = over?.height ? over.bottom - at.top : 0;
+  const top = over?.height ? over.bottom - at.top : isNarrow() ? 0 : free.top;
   const bottom = under?.height ? at.bottom - under.top : 0;
   return {
     w: clientWidth - left - right,

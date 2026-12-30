@@ -7,34 +7,16 @@ import {
 } from "@xyflow/react";
 import { useEffect, useRef } from "react";
 import type { BoundStep } from "../engine/simulation";
-import { cardOpen, GUIDE_MIN_WIDTH, useUi } from "../store";
-import { useFit } from "./fit";
+import { useUi } from "../store";
+import { margins, useFit } from "./fit";
 import type { ConnectionFlowEdge, DeviceFlowNode } from "./toFlow";
-
-/** Freie Ränder der Fläche: Leisten oben und unten, Übersichtskarte rechts, Karte links. */
-export interface Margins {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
-}
-
-const margins = (width: number, minimap: boolean): Margins => {
-  const wide = width > GUIDE_MIN_WIDTH;
-  return {
-    top: 64,
-    bottom: 64,
-    left: wide && cardOpen() ? 384 : 24,
-    right: wide && minimap ? 224 : 24,
-  };
-};
 
 /** Ausschnitt, der `area` frei von den Rändern zeigt; `undefined`, wenn `now` das schon tut. */
 export function viewportFor(
   area: Rect,
   now: Viewport,
   { width, height }: { width: number; height: number },
-  m: Margins,
+  m: ReturnType<typeof margins>,
 ): Viewport | undefined {
   const x = area.x * now.zoom + now.x;
   const y = area.y * now.zoom + now.y;
@@ -69,7 +51,7 @@ export function useFollow(
   >();
   const width = useViewportStore((s) => s.width);
   const height = useViewportStore((s) => s.height);
-  const { space, minimap } = useUi((s) => s.view);
+  const space = useUi((s) => s.view.space);
   const fit = useFit();
   const moved = useRef(false);
   const live = step !== undefined;
@@ -103,7 +85,7 @@ export function useFollow(
       { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y },
       getViewport(),
       { width, height },
-      margins(width, minimap),
+      margins(),
     );
     if (!next) return;
     moved.current = true;
@@ -112,7 +94,6 @@ export function useFollow(
     step,
     floor,
     space,
-    minimap,
     width,
     height,
     fit,

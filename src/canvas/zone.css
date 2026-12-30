@@ -352,12 +352,8 @@
 }
 
 /* Mehrfachauswahl per Finger (M-12); mit der Maus gibt es Umschalt+Ziehen */
-.tiv-undobar {
-  display: flex;
-  gap: 8px;
-}
 @media not (any-pointer: coarse) {
-  .tiv-multi-toggle {
+  .tiv-zoom__bar .tiv-multi-toggle {
     display: none;
   }
 }

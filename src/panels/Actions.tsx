@@ -1,3 +1,4 @@
+import { Cable, Zap } from "lucide-react";
 import { KIND_NAME } from "../canvas/toFlow";
 import type { Zone } from "../schema";
 import { simLocked, useSim, useTopology, useUi } from "../store";
@@ -35,6 +36,7 @@ export function Actions({
             useUi.getState().setConnectPort({ node: id });
           }}
         >
+          <Cable size={18} aria-hidden="true" />
           Verbinden
         </Button>
       )}
@@ -43,6 +45,7 @@ export function Actions({
           toggleFault(id);
         }}
       >
+        <Zap size={18} aria-hidden="true" />
         {node
           ? fault
             ? "Wieder in Betrieb nehmen"
@@ -61,6 +64,7 @@ export function Actions({
         </Button>
       )}
       <Button
+        className="tiv-dactions__remove"
         disabled={locked}
         onClick={() => {
           (node ? removeNode : removeEdge)(id);
@@ -104,6 +108,7 @@ export function ZoneActions({ zone }: { zone: Zone }) {
         </Button>
       ))}
       <Button
+        className="tiv-dactions__remove"
         disabled={locked}
         onClick={() => {
           remove(false);
@@ -113,6 +118,7 @@ export function ZoneActions({ zone }: { zone: Zone }) {
       </Button>
       {zone.kind && (
         <Button
+          className="tiv-dactions__remove"
           disabled={locked}
           onClick={() => {
             remove(true);

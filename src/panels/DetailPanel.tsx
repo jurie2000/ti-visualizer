@@ -1,4 +1,12 @@
-import { Cable, Layers, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  Cable,
+  ChevronRight,
+  Layers,
+  TriangleAlert,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import {
   FALLBACK_ICON,
@@ -87,7 +95,7 @@ function Titled({
             className="tiv-dhead__tile"
             style={{ "--tile": head.color } as CSSProperties}
           >
-            <head.Icon size={19} aria-hidden="true" />
+            <head.Icon size={24} aria-hidden="true" />
           </span>
         )}
         <div className="tiv-dhead__text">
@@ -107,7 +115,7 @@ function Titled({
           </button>
         )}
       </div>
-      {children}
+      <div className="tiv-card__body">{children}</div>
     </>
   );
 }
@@ -157,7 +165,9 @@ function DeviceDetail({
             className="tiv-btn tiv-btn--ghost"
             href={`${LEXICON_HASH}/${type.id}`}
           >
+            <BookOpen size={18} aria-hidden="true" />
             Im Lexikon nachlesen
+            <ChevronRight size={16} aria-hidden="true" />
           </a>
         </div>
       )}
@@ -400,7 +410,7 @@ function Body({ sel }: { sel: Selection }) {
 export function DetailPanel() {
   const selection = useUi((s) => s.selection);
   return (
-    <div id="tiv-detail-body">
+    <div id="tiv-detail-body" className="tiv-sheet">
       <Body sel={selection} />
     </div>
   );

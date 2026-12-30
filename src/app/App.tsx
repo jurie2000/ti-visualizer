@@ -59,18 +59,17 @@ import { LexiconPage } from "./LexiconPage";
 import { LEXICON_HASH } from "./lexiconHash";
 import { PRESETS_HASH, PresetLibrary } from "./PresetLibrary";
 import { ModeSwitch } from "./ModeSwitch";
+import { isNarrow } from "./narrow";
 import { OPEN_MS, SidePanel, usePressed } from "./SidePanel";
 import { UpdateHint } from "./PwaHints";
 import { SaveControls } from "./SaveControls";
 import { StartScreen } from "./StartScreen";
 import { ThemeToggle } from "./ThemeToggle";
 import "./app.css";
+import "./islands.css";
 
 /** Lädt wie die 3D-Bibliothek erst beim Öffnen der Ansicht (R-1). */
 const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));
-
-/** Wie in app.css: darunter gibt es keine Schienen (T-703). */
-const NARROW = "(max-width: 1100px)";
 
 /** Menüs der rechten Leiste (M-2). */
 const DETAIL_MENUS = ["Auswahl", "Ansicht", "Legende"] as const;
@@ -151,7 +150,7 @@ export function App() {
   useEffect(() => {
     if (!selection || !target) return;
     const t = window.setTimeout(() => {
-      if (pressed.current || !matchMedia(NARROW).matches) return;
+      if (pressed.current || !isNarrow()) return;
       if (target === "palette" && simLocked(useSim.getState().sim)) return;
       setOverlay(target);
     }, OPEN_MS);
@@ -267,7 +266,7 @@ export function App() {
 
   return (
     <ToastProvider>
-      <div className="tiv-shell">
+      <div className="tiv-shell" data-canvas={started && !lexicon}>
         <header className="tiv-header">
           <h1>
             <button

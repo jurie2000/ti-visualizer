@@ -65,7 +65,9 @@ export function useTouchDrag(
           return;
         }
         // Schräg ist schon Ziehen, und ohne Bildlauf gibt es nichts zu scrollen
-        const scrolls = !!panel && panel.scrollHeight > panel.clientHeight;
+        const scrolls = [panel, el.closest(".tiv-card__body")].some(
+          (box) => box && box.scrollHeight > box.clientHeight,
+        );
         if (!held && scrolls && dy > 2 * dx) {
           end();
           return;

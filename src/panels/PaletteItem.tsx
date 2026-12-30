@@ -1,4 +1,4 @@
-import { Pin, PinOff } from "lucide-react";
+import { Pin, PinOff, Plus } from "lucide-react";
 import { useRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -29,9 +29,12 @@ export function PaletteItem({ device, pinned, onAdd, onTogglePin }: Props) {
   });
   const content = (
     <>
-      <Icon size={18} aria-hidden="true" />
+      <span className="tiv-tile">
+        <Icon size={17} aria-hidden="true" />
+      </span>
       <span className="tiv-palette__text">
-        <strong>{device.abbr}</strong> <span>{device.name}</span>
+        <strong>{device.abbr}</strong>
+        {device.name !== device.abbr && <span>{device.name}</span>}
       </span>
     </>
   );
@@ -55,6 +58,7 @@ export function PaletteItem({ device, pinned, onAdd, onTogglePin }: Props) {
         }}
       >
         {content}
+        <Plus size={17} aria-hidden="true" className="tiv-palette__plus" />
       </button>
       {at &&
         createPortal(

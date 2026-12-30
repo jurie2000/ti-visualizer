@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ImageDown,
   Clapperboard,
+  Maximize,
   Minus,
   Move3d,
   Play,
@@ -54,6 +55,7 @@ import { Button } from "../../ui/Button";
 import { useToast } from "../../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
 import type { MenuEntry } from "../ContextMenu";
+import { BarUndo } from "../UndoTools";
 import { AT_PLAN, BuildingBar } from "./BuildingBar";
 import { buildSpace, WALL } from "./build";
 import { buildCables, cableRoutes } from "./cables";
@@ -1317,6 +1319,7 @@ export default function SpaceView({
           />
         )}
         <div role="group" aria-label="3D-Ansicht" className="tiv-zoom__bar">
+          <BarUndo />
           <Button
             className="tiv-zoom__fit"
             title="Drehen und zoomen"
@@ -1372,6 +1375,7 @@ export default function SpaceView({
               overview(VIEW);
             }}
           >
+            <Maximize size={16} aria-hidden="true" />
             Übersicht
           </Button>
           <Button

@@ -194,13 +194,15 @@ describe("[R-1] Blick der 3D-Ansicht", () => {
           );
         }
       });
-      const free = W - 344;
-      expect(all.min.x).toBeGreaterThan(0);
-      expect(all.max.x).toBeLessThan(free);
-      expect(all.min.y).toBeGreaterThan(0);
-      expect(all.max.y).toBeLessThan(H);
+      // Neben Panel und Inseln, unter der Kopfzeile (M-15)
+      const free = new THREE.Box2(
+        new THREE.Vector2(120, 72),
+        new THREE.Vector2(W - 344 - 120, H),
+      );
+      expect(free.containsBox(all)).toBe(true);
       const size = all.getSize(new THREE.Vector2());
-      expect(Math.max(size.x / free, size.y / H)).toBeGreaterThanOrEqual(0.8);
+      const room = free.getSize(new THREE.Vector2());
+      expect(Math.max(size.x / room.x, size.y / room.y)).toBeGreaterThan(0.79);
     }
     side.remove();
   });
@@ -506,7 +508,7 @@ describe("[R-8] Auswahl in der 3D-Ansicht", () => {
       });
     });
     await frames();
-    expect(onScreen(node.x, node.y).clientX - before).toBeCloseTo(192);
+    expect(onScreen(node.x, node.y).clientX - before).toBeCloseTo(184);
     act(() => {
       useUi.setState({ guide: undefined });
     });

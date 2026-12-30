@@ -13,6 +13,7 @@ import {
   byTopic,
 } from "./ActionList";
 import { ALL } from "./Palette";
+import { SearchField } from "./SearchField";
 
 /** Eine Aktion und je Gerät, an dem sie möglich ist, ihr Zustand dort. */
 type Offer = ActionState & { at: Map<string, ActionState> };
@@ -145,8 +146,8 @@ export default function ActionsPanel({
         );
         return (
           <>
-            <div className="tiv-actions">
-              <h2>Aktionen</h2>
+            <div className="tiv-actions tiv-sheet">
+              <h2 className="tiv-card__title">Aktionen</h2>
               {pickedId ? (
                 <div className="tiv-actions__device">
                   <div>
@@ -165,14 +166,11 @@ export default function ActionsPanel({
                   </button>
                 </div>
               ) : (
-                <input
-                  type="search"
-                  className="tiv-palette__search"
-                  aria-label="Aktionen suchen"
-                  placeholder="Aktion suchen"
+                <SearchField
+                  name="Aktionen suchen"
                   value={query}
-                  onChange={(e) => {
-                    setSearch({ menu, text: e.target.value });
+                  onChange={(text) => {
+                    setSearch({ menu, text });
                   }}
                 />
               )}
@@ -185,40 +183,42 @@ export default function ActionsPanel({
                       : "Hier ist gerade keine Aktion möglich."
                     : ""}
               </p>
-              <ActionTopics heading="h3" actions={shown}>
-                {(a) => {
-                  const now = aim?.action === a.id;
-                  const count = offers.get(a.id)?.at.size ?? 0;
-                  return (
-                    <>
-                      <button
-                        type="button"
-                        className="tiv-actions__item"
-                        disabled={locked}
-                        aria-pressed={now && aim.waiting}
-                        onPointerEnter={() => {
-                          if (!aim?.waiting) point(a.id, false);
-                        }}
-                        onPointerLeave={() => {
-                          if (!aim?.waiting) setAim(undefined);
-                        }}
-                        onClick={() => {
-                          click(a);
-                        }}
-                      >
-                        <Play size={12} aria-hidden="true" />
-                        {a.name}
-                      </button>
-                      {now && aim.waiting && (
-                        <p role="status">
-                          {`An ${String(count)} Geräten möglich. Klicke eines in der Szene an.`}
-                        </p>
-                      )}
-                    </>
-                  );
-                }}
-              </ActionTopics>
-              <BlockedActions actions={blocked} />
+              <div className="tiv-card__body">
+                <ActionTopics heading="h3" actions={shown}>
+                  {(a) => {
+                    const now = aim?.action === a.id;
+                    const count = offers.get(a.id)?.at.size ?? 0;
+                    return (
+                      <>
+                        <button
+                          type="button"
+                          className="tiv-actions__item"
+                          disabled={locked}
+                          aria-pressed={now && aim.waiting}
+                          onPointerEnter={() => {
+                            if (!aim?.waiting) point(a.id, false);
+                          }}
+                          onPointerLeave={() => {
+                            if (!aim?.waiting) setAim(undefined);
+                          }}
+                          onClick={() => {
+                            click(a);
+                          }}
+                        >
+                          <Play size={12} aria-hidden="true" />
+                          {a.name}
+                        </button>
+                        {now && aim.waiting && (
+                          <p role="status">
+                            {`An ${String(count)} Geräten möglich. Klicke eines in der Szene an.`}
+                          </p>
+                        )}
+                      </>
+                    );
+                  }}
+                </ActionTopics>
+                <BlockedActions actions={blocked} />
+              </div>
             </div>
             {dialog}
           </>

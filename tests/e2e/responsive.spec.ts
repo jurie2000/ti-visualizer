@@ -134,7 +134,7 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     expect(await keinSeitenScroll(page)).toBe(true);
   });
 
-  test("Ablauf der Simulation endet neben dem Detailpanel (#446)", async ({
+  test("Ablauf der Simulation steht frei unter dem Detailpanel (#446)", async ({
     page,
   }) => {
     await page.goto("./");
@@ -163,10 +163,41 @@ test.describe("responsive", { tag: "@responsive" }, () => {
       .boundingBox();
     const panel = await page.locator(".tiv-detail").boundingBox();
     if (!schritte || !panel) throw new Error("Ablauf oder Panel fehlt");
-    expect(schritte.x + schritte.width).toBeLessThanOrEqual(panel.x);
+    expect(panel.y + panel.height).toBeLessThanOrEqual(schritte.y);
   });
 
-  test("Breite 1280 px: feste Spalten, kein Hinweis", async ({ page }) => {
+  test("[M-15] Leiste und Karte laufen nur aus, wenn noch Inhalt folgt", async ({
+    page,
+  }) => {
+    const leiste = page.locator(".tiv-side--left .tiv-rail");
+    const leisteAus = () =>
+      leiste.evaluate((el) => getComputedStyle(el, "::after").opacity);
+    const karte = page.locator(".tiv-side--left .tiv-card__body");
+    const auslauf = () =>
+      karte.evaluate((el) =>
+        getComputedStyle(el).getPropertyValue("--tiv-fade"),
+      );
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("./");
+    await preset(page);
+    await expect.poll(leisteAus).toBe("0");
+    await leiste.getByRole("button", { name: "Software", exact: true }).click();
+    await expect.poll(auslauf).toBe("0px");
+    await leiste.getByRole("button", { name: "Alle", exact: true }).click();
+    await expect.poll(auslauf).toBe("64px");
+    await karte.evaluate((el) => {
+      el.scrollTo(0, el.scrollHeight);
+    });
+    await expect.poll(auslauf).toBe("0px");
+
+    await page.setViewportSize({ width: 1280, height: 560 });
+    await expect.poll(leisteAus).toBe("1");
+  });
+
+  test("[M-15] Breite 1280 px: Inseln über der ganzen Fläche, kein Hinweis", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("./");
     await preset(page);
@@ -180,13 +211,53 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     ).toBeHidden();
     await öffnePalette(page);
     await expect(hinweis(page)).toBeHidden();
-    // Die Arbeitsfläche füllt die Resthöhe unter der Kopfleiste bis zum Rand (M-13)
-    const [kopf, fläche] = await Promise.all([
-      page.locator(".tiv-header").boundingBox(),
-      page.locator(".tiv-main .react-flow").boundingBox(),
-    ]);
-    expect(fläche?.y).toBeCloseTo((kopf?.y ?? 0) + (kopf?.height ?? 0), 0);
-    expect((fläche?.y ?? 0) + (fläche?.height ?? 0)).toBeCloseTo(800, 0);
-    expect(fläche?.height).toBeGreaterThan(500);
+    const box = async (sel: string) => {
+      const b = await page.locator(sel).first().boundingBox();
+      if (!b) throw new Error(`${sel} fehlt`);
+      return b;
+    };
+    const fläche = () => box(".tiv-main .react-flow");
+    expect(await fläche()).toEqual({ x: 0, y: 0, width: 1280, height: 800 });
+    // Angeheftet bleibt die Karte offen und schiebt nichts zur Seite
+    await page.getByRole("button", { name: "Palette anheften" }).click();
+    await page
+      .locator(".react-flow__pane")
+      .click({ position: { x: 700, y: 640 } });
+    await expect(page.locator(".tiv-palette")).toBeVisible();
+    expect(await fläche()).toEqual({ x: 0, y: 0, width: 1280, height: 800 });
+    // „Übersicht“ lässt kein Gerät unter den Inseln
+    await page.getByRole("button", { name: "Übersicht" }).click();
+    const [links, rechts, kopf, fuß] = await Promise.all(
+      [
+        ".tiv-side--left .tiv-rail",
+        ".tiv-side--right .tiv-rail",
+        ".tiv-header__actions",
+        ".tiv-zoom__bar",
+      ].map(box),
+    );
+    if (!links || !rechts || !kopf || !fuß) throw new Error("Insel fehlt");
+    await expect(async () => {
+      for (const g of await page.locator(".react-flow__node-device").all()) {
+        const b = await g.boundingBox();
+        if (!b) throw new Error("Gerät fehlt");
+        expect(b.x).toBeGreaterThan(links.x + links.width);
+        expect(b.x + b.width).toBeLessThan(rechts.x);
+        expect(b.y).toBeGreaterThan(kopf.y + kopf.height);
+        expect(b.y + b.height).toBeLessThan(fuß.y);
+      }
+    }).toPass({ timeout: 5000 });
+  });
+
+  test("[M-3] Minimap nur beim Verschieben und Zoomen", async ({ page }) => {
+    await page.goto("./");
+    await preset(page);
+    const karte = page.locator(".react-flow__minimap");
+    await expect(karte).toBeHidden();
+    await page.mouse.move(700, 640);
+    await page.mouse.down();
+    await page.mouse.move(740, 600, { steps: 4 });
+    await expect(karte).toBeVisible();
+    await page.mouse.up();
+    await expect(karte).toBeHidden({ timeout: 4000 });
   });
 });

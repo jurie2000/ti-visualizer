@@ -82,191 +82,6 @@
 .tiv-detail:focus {
   outline: none;
 }
-/* Seitenleisten (T-711): Schiene mit Symbol und Name, das Panel klappt als Überlagerung aus */
-@media (min-width: 1101px) {
-  /* Das ausgeblendete rechte Panel steht außerhalb des Fensters und darf keine Bildlaufleiste erzeugen */
-  .tiv-main {
-    overflow-x: clip;
-  }
-  /* Die Leiste „Aktionen“ der 3D-Ansicht lädt nach (R-20) */
-  .tiv-canvas {
-    grid-column: 2;
-  }
-  .tiv-side {
-    position: relative;
-    flex: none;
-    width: var(--tiv-rail-w);
-    z-index: 5;
-    transition: width 0.18s ease;
-  }
-  .tiv-side--left {
-    --tiv-side-w: 268px;
-  }
-  .tiv-side--right {
-    --tiv-side-w: 344px;
-  }
-  .tiv-side[data-open="true"] {
-    z-index: 20;
-  }
-  .tiv-side[data-pinned="true"] {
-    width: calc(var(--tiv-side-w) + var(--tiv-rail-w));
-  }
-  .tiv-rail {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: var(--tiv-rail-w);
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-    overflow: hidden auto;
-    scrollbar-width: none;
-    background: var(--color-neutral-100);
-    z-index: 1;
-  }
-  .tiv-side--left .tiv-rail {
-    left: 0;
-    border-right: 1px solid var(--color-divider);
-  }
-  .tiv-side--right .tiv-rail {
-    right: 0;
-    border-left: 1px solid var(--color-divider);
-  }
-  .tiv-side > aside {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: var(--tiv-side-w);
-    box-sizing: border-box;
-    box-shadow: var(--shadow-lg);
-    visibility: hidden;
-    opacity: 0;
-    transition:
-      transform 0.2s ease,
-      opacity 0.15s ease,
-      visibility 0s linear 0.2s;
-  }
-  /* Das Panel liegt neben der Schiene, nicht darüber: Symbole bleiben sichtbar und erreichbar (D10) */
-  .tiv-side--left > aside {
-    left: var(--tiv-rail-w);
-    transform: translateX(-100%);
-  }
-  /* Das aufgeklappte, nicht angeheftete Panel überdeckt die Fläche: Tutorial-Karte rückt daneben (T-722) */
-  .tiv-side--left[data-open="true"]:not([data-pinned="true"])
-    ~ .tiv-canvas
-    :is(.tiv-tutorial, .tiv-tutorial-mini) {
-    left: 282px;
-  }
-  /* Das aufgeklappte, nicht angeheftete Detail-Panel überdeckt die Fläche: Zonenleiste und Sicherheits-Knopf rücken daneben (#172) */
-  .tiv-main:has(.tiv-side--right[data-open="true"]:not([data-pinned="true"]))
-    :is(.tiv-drawbar, .tiv-security) {
-    margin-right: calc(344px + 15px);
-  }
-  /* Die Auswahl der Gebäude und Stockwerke bleibt in der Mitte der freien Fläche, sonst liegt die Zonenleiste darauf (#434) */
-  .tiv-main:has(.tiv-side--right[data-open="true"]:not([data-pinned="true"]))
-    .tiv-floorbar {
-    margin-left: calc((344px + 15px) / -2);
-  }
-  /* Ebenso neben der offenen Leiste „Aktionen“ (#493) */
-  .tiv-main:has(.tiv-side--left[data-open="true"]:not([data-pinned="true"]))
-    .tiv-canvas:has(.tiv-space)
-    .tiv-floorbar {
-    margin-left: 134px;
-  }
-  .tiv-main:has(
-      .tiv-side--left[data-open="true"]:not([data-pinned="true"])
-    ):has(.tiv-side--right[data-open="true"]:not([data-pinned="true"]))
-    .tiv-canvas:has(.tiv-space)
-    .tiv-floorbar {
-    margin-left: -38px;
-  }
-  /* Das aufgeklappte, nicht angeheftete linke Panel überdeckt die Fläche: Rückgängig-Leiste rückt daneben (#173) */
-  .tiv-side--left[data-open="true"]:not([data-pinned="true"])
-    ~ .tiv-canvas
-    :is(.tiv-undobar, .tiv-space__bars) {
-    margin-left: 282px;
-  }
-  .tiv-side--right > aside {
-    right: var(--tiv-rail-w);
-    transform: translateX(100%);
-  }
-  .tiv-side[data-open="true"] > aside {
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-    transition-delay: 0s;
-  }
-  .tiv-side[data-pinned="true"] > aside {
-    box-shadow: none;
-  }
-}
-.tiv-rail__btn {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 100%;
-  min-height: 52px;
-  padding: 6px 2px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--cat, var(--color-neutral-800));
-  font: inherit;
-  cursor: pointer;
-}
-.tiv-rail__btn span {
-  max-width: 100%;
-  color: var(--color-text);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1.15;
-  hyphens: auto;
-  overflow-wrap: break-word;
-}
-.tiv-rail__btn:hover {
-  background: var(--color-neutral-200);
-}
-.tiv-rail__btn[aria-expanded="true"] {
-  background: color-mix(in srgb, var(--color-accent) 26%, transparent);
-}
-.tiv-rail hr {
-  flex: none;
-  width: 56px;
-  margin: 8px 0;
-  border: 0;
-  border-top: 1px solid var(--color-neutral-500);
-}
-.tiv-side__pin {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 12px auto;
-  padding: 4px 10px;
-  font: inherit;
-  font-size: 0.85em;
-  color: var(--color-neutral-800);
-  background: var(--color-bg);
-  border: 1px solid var(--color-divider);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.tiv-side__pin[aria-pressed="true"] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-bg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .tiv-side,
-  .tiv-side > aside {
-    transition: none;
-  }
-}
 @media (max-width: 1100px) {
   .tiv-main {
     grid-template-columns: 1fr;
@@ -275,10 +90,6 @@
   /* Unter 1100 px gibt es keine Schiene; die Seiten sind Überlagerungen */
   .tiv-side {
     display: contents;
-  }
-  .tiv-rail,
-  .tiv-side__pin {
-    display: none;
   }
   /* Überlagerungen statt Spalten (T-703); geschlossen aus dem Baum genommen */
   .tiv-palette,
@@ -314,14 +125,15 @@
     align-items: center;
     gap: 6px;
   }
+  .tiv-overlaybar .tiv-btn[aria-expanded="true"] {
+    border-color: transparent;
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
   .tiv-header {
     flex-wrap: wrap;
     gap: 4px 12px;
     padding: calc(4px + env(safe-area-inset-top)) 14px 4px;
-  }
-  .tiv-header__actions {
-    flex-wrap: wrap;
-    gap: 8px;
   }
 }
 @media (max-width: 700px) {
@@ -348,12 +160,11 @@
   color: var(--color-bg);
   border-color: transparent;
 }
-/* Umschalter wie im Mockup: Pille mit gleichwertigen Optionen, die gewählte steht erhaben */
+/* Umschalter: Pille mit gleichwertigen Optionen, die gewählte trägt die Akzentfarbe (M-16) */
 .tiv-theme {
   display: flex;
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid var(--tiv-btn-bd);
+  gap: 2px;
+  padding: 2px;
   border-radius: 999px;
   background: var(--tiv-seg-bg);
 }
@@ -364,40 +175,36 @@
   flex: 1;
 }
 .tiv-theme .tiv-btn {
-  height: 30px;
+  height: 28px;
   padding: 0 13px;
   border: 0;
   border-radius: 999px;
   font-weight: 700;
   color: var(--color-neutral-800);
 }
-.tiv-theme .tiv-btn[aria-pressed="true"] {
-  background: var(--tiv-seg-on);
-  color: var(--color-text);
-  box-shadow: var(--shadow-sm);
+:is(.tiv-theme .tiv-btn, .tiv-segmented button)[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+@media (forced-colors: active) {
+  :is(.tiv-theme .tiv-btn, .tiv-segmented button)[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 /* Mit dem Finger 44 px Trefferfläche (M-10), der Umschalter bleibt so hoch wie die Knöpfe daneben */
 @media (pointer: coarse) {
   .tiv-header .tiv-theme {
     padding: 0;
-    border: 0;
-    box-shadow: inset 0 0 0 1px var(--tiv-btn-bd);
   }
   .tiv-header .tiv-theme .tiv-btn {
     border: 4px solid transparent;
     background-clip: padding-box;
   }
-  .tiv-header .tiv-theme .tiv-btn[aria-pressed="true"] {
-    box-shadow: none;
-  }
 }
 .tiv-help {
   display: grid;
   place-items: center;
-}
-.tiv-header__actions > .tiv-help {
-  width: 38px;
-  padding: 0;
 }
 .tiv-help__menu .tiv-btn {
   display: flex;
@@ -411,7 +218,7 @@
   background: var(--color-neutral-200);
 }
 .tiv-help__menu[popover] {
-  inset: calc(56px + env(safe-area-inset-top)) 14px auto auto;
+  inset: calc(62px + env(safe-area-inset-top)) 12px auto auto;
   width: 220px;
   margin: 0;
   padding: 8px;
@@ -528,20 +335,44 @@ a {
   color: var(--color-accent);
   text-decoration: underline;
 }
+/* Eine Leiste wie unten auf der Fläche (.tiv-zoom__bar), die Knöpfe ohne eigenen Rahmen (M-16) */
 .tiv-header__actions {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   align-items: center;
+  padding: 5px;
+  border: 1px solid var(--color-divider);
+  border-radius: 999px;
+  background: var(--color-neutral-100);
+  box-shadow: var(--shadow-sm);
 }
-/* Kopfleiste (Mockup): jeder Knopf ein eigener Ovalkasten */
 .tiv-header__actions > .tiv-btn,
 .tiv-save > .tiv-btn {
-  height: 38px;
-  padding: 0 16px;
-  border-color: var(--tiv-btn-bd);
-  border-radius: 999px;
-  background: var(--tiv-btn-bg);
+  height: 32px;
+  padding: 0 14px;
+  border-color: transparent;
   white-space: nowrap;
+}
+.tiv-header__actions > .tiv-btn--ghost:hover,
+.tiv-save > .tiv-btn:hover {
+  background: var(--color-neutral-200);
+}
+/* Die Handyansicht zeigt beide im Menü „Weitere Einstellungen“ anders */
+@media (min-width: 701px) and (min-height: 501px), (min-width: 1101px) {
+  .tiv-header__actions > .tiv-help,
+  .tiv-save > .tiv-btn {
+    justify-content: center;
+    width: 32px;
+    padding: 0;
+  }
+  .tiv-save__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 .tiv-header__actions > .tiv-btn--primary {
   border-color: transparent;
@@ -770,7 +601,7 @@ a.tiv-btn {
   bottom: -3px;
   padding: 1px;
   border-radius: 999px;
-  background: var(--tiv-btn-bg);
+  background: var(--color-neutral-100);
 }
 .tiv-save__btn.is-saved .tiv-save__icon {
   color: var(--tiv-ok-bd);
@@ -812,56 +643,6 @@ a.tiv-btn {
   overflow-wrap: anywhere;
 }
 /* Kopf (Mockup: Kachel 36 px, Kicker, Titel in Überschriftenschrift) */
-.tiv-dhead {
-  display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  margin-bottom: 4px;
-}
-.tiv-dhead__tile {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  color: var(--tile);
-  background: color-mix(in srgb, var(--tile) 15%, transparent);
-}
-.tiv-dhead__text {
-  flex: 1;
-  min-width: 0;
-}
-.tiv-dhead__kicker {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--color-neutral-700);
-}
-.tiv-dhead h3 {
-  margin: 2px 0 0;
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.tiv-dhead__close {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--color-divider);
-  border-radius: 999px;
-  background: var(--color-bg);
-  color: var(--color-neutral-800);
-  cursor: pointer;
-}
 .tiv-dwarn {
   display: flex;
   gap: 9px;
@@ -1098,12 +879,10 @@ a.tiv-btn {
   opacity: 0;
   cursor: pointer;
 }
-/* Gewählt: Hintergrund, Rahmen und Häkchen, nie nur Farbe (D10) */
+/* Gewählt: Akzentfarbe und Häkchen, nie nur Farbe (D10) */
 .tiv-seg label:has(input:checked) {
-  background: var(--tiv-seg-on);
-  border-color: var(--color-accent);
-  color: var(--color-text);
-  box-shadow: var(--shadow-sm);
+  background: var(--color-accent);
+  color: var(--color-bg);
 }
 .tiv-seg label:has(input:checked)::before {
   content: "✓ " / "";
@@ -1352,25 +1131,10 @@ a.tiv-btn {
 .tiv-cards .tiv-chip--locked {
   border-color: var(--tiv-error-fg);
 }
-.tiv-cards .tiv-btn,
-.tiv-dactions .tiv-btn {
+.tiv-cards .tiv-btn {
   border-radius: 999px;
   border-color: var(--color-divider);
   background: var(--color-bg);
-}
-.tiv-dactions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 15px;
-}
-.tiv-dactions .tiv-btn {
-  height: 34px;
-  white-space: nowrap;
-}
-.tiv-dactions .tiv-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 /* Farbfeld der Zone: Punkt im Ton, Name bleibt sichtbar (nie nur Farbe) */
 .tiv-dot {
@@ -1470,153 +1234,6 @@ a.tiv-btn {
   margin-top: 12px;
 }
 
-/* Menüs „Ansicht“ und „Legende“ (M-2, M-3) */
-.tiv-view h3 {
-  margin: 0 0 12px;
-  font-size: 1.25rem;
-}
-.tiv-view h4 {
-  margin: 0 0 8px;
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  font-weight: 700;
-}
-/* Die Klasse trägt auch die ganze Ansicht (App.tsx), die Fläche beginnt direkt unter der Kopfzeile (M-13) */
-.tiv-view section:not(.tiv-canvas) {
-  margin-top: 16px;
-}
-.tiv-view section p {
-  margin: 8px 0 5px;
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-}
-.tiv-view h4 small {
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--color-text-muted);
-}
-.tiv-arrange button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
-  margin-bottom: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-  color: inherit;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-align: start;
-  cursor: pointer;
-}
-.tiv-arrange button:hover:enabled {
-  background: var(--color-neutral-200);
-}
-.tiv-arrange button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.tiv-arrange svg {
-  flex: none;
-}
-.tiv-arrange button small {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--color-text-muted);
-}
-.tiv-legend {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tiv-legend li {
-  display: flex;
-  gap: 11px;
-  margin-bottom: 11px;
-  line-height: 1.45;
-}
-.tiv-legend svg {
-  flex: none;
-  margin-top: 4px;
-}
-.tiv-switches {
-  overflow: hidden;
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-}
-.tiv-switch {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.tiv-switch + .tiv-switch {
-  border-top: 1px solid var(--color-divider);
-}
-.tiv-switch:focus-visible {
-  outline-offset: -3px;
-}
-.tiv-switch span:first-child {
-  flex: 1;
-}
-.tiv-switch__track {
-  width: 34px;
-  height: 20px;
-  padding: 2px;
-  border-radius: 999px;
-  background: var(--color-neutral-400);
-}
-.tiv-switch[aria-pressed="true"] .tiv-switch__track {
-  background: var(--color-accent);
-}
-.tiv-switch__knob {
-  display: block;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--color-neutral-100);
-  transition: transform 0.15s;
-}
-.tiv-switch[aria-pressed="true"] .tiv-switch__knob {
-  transform: translateX(14px);
-}
-.tiv-segmented {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--color-divider);
-  border-radius: 999px;
-  background: var(--color-neutral-200);
-}
-.tiv-segmented button {
-  flex: 1;
-  height: 32px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-neutral-800);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.tiv-segmented button[aria-pressed="true"] {
-  background: var(--color-neutral-100);
-  color: var(--color-text);
-  box-shadow: var(--shadow-sm);
-}
 /* Dialoge „Karte stecken“ (T-723) und Sicherheitsprüfung (#246): Mockup-Optik, rechtes Detailpanel bleibt sichtbar */
 .tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) {
   width: min(460px, calc(100% - 32px));
@@ -1646,7 +1263,7 @@ a.tiv-btn {
 @media (min-width: 1101px) {
   /* Rechts Schiene und Detailpanel: Dialog daneben mittig */
   .tiv-dialog:has(:is(.tiv-plug, .tiv-secdlg)) {
-    inset-inline-end: calc(var(--tiv-rail-w) + 344px);
+    inset-inline-end: var(--tiv-card-edge);
   }
 }
 /* Auch das Panel abdunkeln, es ist hinter dem Dialog nicht bedienbar (#436) */
@@ -1663,8 +1280,8 @@ a.tiv-btn {
 @media (min-width: 1101px) {
   /* mittig im Arbeitsbereich: links die Schiene, rechts Schiene und Detailpanel */
   .tiv-dialog:has(.tiv-secdlg) {
-    inset-inline-start: var(--tiv-rail-w);
-    width: calc(100% - 2 * var(--tiv-rail-w) - 344px - 32px);
+    inset-inline-start: var(--tiv-inset);
+    width: calc(100% - var(--tiv-inset) - var(--tiv-card-edge) - 32px);
   }
 }
 .tiv-plug {
@@ -1906,9 +1523,6 @@ a.tiv-btn {
   .tiv-overlaybar .tiv-btn svg {
     flex: none;
   }
-  .tiv-overlaybar .tiv-btn[aria-expanded="true"] {
-    background: color-mix(in srgb, var(--color-accent) 26%, transparent);
-  }
   .tiv-palette,
   .tiv-detail {
     top: auto;
@@ -1924,7 +1538,7 @@ a.tiv-btn {
   /* „Begleitkarte“ steht in der Leiste, die Übersichtskarte läge auf der Zoomleiste */
   .tiv-guide-mini,
   .tiv-canvas .react-flow__minimap,
-  .tiv-switches [data-switch="minimap"],
+  .tiv-group [data-switch="minimap"],
   .tiv-zoom__level {
     display: none;
   }
@@ -1934,6 +1548,20 @@ a.tiv-btn {
   }
   .tiv-zoom__bar .tiv-btn {
     white-space: nowrap;
+  }
+  /* Rechts daneben steht „Zone zeichnen“ */
+  .tiv-undobar {
+    max-width: calc(100% - 160px);
+  }
+  .tiv-undobar .tiv-zoom__bar {
+    flex-wrap: nowrap;
+  }
+  .tiv-undobar .tiv-zoom__bar .tiv-multi-toggle {
+    padding-inline: 8px;
+    font-size: 0.875rem;
+    line-height: 1.15;
+    text-align: start;
+    white-space: normal;
   }
   /* Zwischen „Rückgängig“ und Zoomleiste; das Tutorial misst ab der Menüleiste */
   .tiv-tutorial {

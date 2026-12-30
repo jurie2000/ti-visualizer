@@ -1,10 +1,11 @@
 import { Panel, useReactFlow, useViewportStore } from "@xyflow/react";
-import { Box, LayoutGrid, Minus, Plus } from "lucide-react";
+import { Box, LayoutGrid, Maximize, Minus, Plus } from "lucide-react";
 import { arrange } from "../engine/layout";
 import { useCatalog, useSettings, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { NODE_SIZE } from "./deviceStyle";
 import { measuredSizes, useEditLocked, useFit } from "./fit";
+import { BarUndo } from "./UndoTools";
 
 /** Zoomleiste wie im Mockup: Verkleinern, Prozent, Vergrößern, Übersicht, dazu Sortieren im Modus Einfach. */
 export function ZoomBar() {
@@ -20,6 +21,7 @@ export function ZoomBar() {
   return (
     <Panel position="bottom-left" className="tiv-zoom">
       <div role="group" aria-label="Ansicht" className="tiv-zoom__bar">
+        <BarUndo />
         <Button
           className="tiv-zoom__round"
           aria-label="Verkleinern"
@@ -50,6 +52,7 @@ export function ZoomBar() {
             fit();
           }}
         >
+          <Maximize size={15} aria-hidden="true" />
           Übersicht
         </Button>
         {!advanced && (

@@ -67,7 +67,7 @@ describe("SecurityDialog", () => {
 
   it("[P-1] jede simulierte Geräte-Störung wird gefunden", () => {
     for (const n of praxis.nodes) {
-      const hit = runChecks(withNodeFault(n.id), "advanced", catalog).find(
+      const hit = runChecks(withNodeFault(n.id), catalog).find(
         (f) => f.id === "P-1" && f.nodes.includes(n.id),
       );
       expect(hit, n.id).toBeDefined();
@@ -76,7 +76,7 @@ describe("SecurityDialog", () => {
 
   it("[P-2] jede simulierte Verbindungs-Störung wird gefunden", () => {
     for (const e of praxis.edges) {
-      const hit = runChecks(withEdgeFault(e.id), "advanced", catalog).find(
+      const hit = runChecks(withEdgeFault(e.id), catalog).find(
         (f) => f.id === "P-2" && f.edges.includes(e.id),
       );
       expect(hit, e.id).toBeDefined();

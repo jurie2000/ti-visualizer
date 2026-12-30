@@ -1,6 +1,6 @@
 import type { Catalog, Expr, Node, Topology } from "../schema";
 import { CARD_NAMES, cardState, type CardKind } from "./cards";
-import { gatewayGrund, routeGrund, tunnelGrund } from "./checksBetrieb";
+import { tunnelGrund } from "./checksBetrieb";
 import {
   hsmbGateways,
   isHostEdge,
@@ -43,8 +43,6 @@ interface Ctx {
   fits: string[][];
   /** Geräte mit der eGK, wenn auch ein Kartenleser zählt: nur sie bestimmen T, nicht die SMC-B. */
   egk?: string[];
-  /** Modus Erweitert: Prüfregeln, die den Pfad unterbrechen, gelten mit. */
-  advanced: boolean;
   /** Nicht gepairte Terminals des Zugangs: ihre Karten sind unsichtbar (P-30). */
   unpaired: Node[];
   /** „Gerät vorhanden“ hat gegriffen: seine Verbindung zeigt erst der Ablauf (#500). */
@@ -92,16 +90,11 @@ function needZugang(ctx: Ctx): string | undefined {
     )
       ? "Konnektor oder TI-Gateway ist nicht erreichbar."
       : "Im Netz fehlt ein Konnektor oder TI-Gateway.";
-  return (
-    reach(
-      ctx,
-      ctx.trigger.id,
-      [ctx.zugang],
-      "Konnektor oder TI-Gateway ist nicht erreichbar.",
-    ) ??
-    (ctx.advanced
-      ? gatewayGrund(ctx.trigger, ctx.topology, ctx.catalog)
-      : undefined)
+  return reach(
+    ctx,
+    ctx.trigger.id,
+    [ctx.zugang],
+    "Konnektor oder TI-Gateway ist nicht erreichbar.",
   );
 }
 
@@ -239,11 +232,7 @@ function unmet(ctx: Ctx, e: Expr): string | undefined {
                   "Der Konnektor hat keinen Weg zum VPN-Zugangsdienst.",
                 );
         return (
-          weg ??
-          (ctx.advanced && zugang
-            ? (tunnelGrund(zugang, ctx.topology, ctx.catalog) ??
-              routeGrund(ctx.trigger, ctx.topology, ctx.catalog))
-            : undefined)
+          weg ?? (zugang && tunnelGrund(zugang, ctx.topology, ctx.catalog))
         );
       }
       case "zetaToken":
@@ -353,9 +342,7 @@ export function availableActions(
   node: Node,
   topology: Topology,
   catalog: ActionCat,
-  mode: "simple" | "advanced" = "simple",
 ): ActionState[] {
-  const advanced = mode === "advanced";
   const category = catalog.deviceTypes.find(
     (d) => d.id === node.type,
   )?.category;
@@ -397,7 +384,7 @@ export function availableActions(
   const unpairedIds = new Set<string>();
   for (const t of topology.nodes.filter((n) => ids.includes(n.id))) {
     const z = zugangOf(topology, t.id, catalog);
-    if (advanced && t.config?.paired === false) unpairedIds.add(t.id);
+    if (t.config?.paired === false) unpairedIds.add(t.id);
     else groups.set(z, [...(groups.get(z) ?? []), t]);
   }
   const unpaired = topology.nodes.filter((n) => unpairedIds.has(n.id));
@@ -423,7 +410,6 @@ export function availableActions(
           zugang,
           terminals,
           fits: [],
-          advanced,
           unpaired,
         };
         // Die Einrichtungsart zuerst: Diesen Grund behebt kein anderer Schritt.

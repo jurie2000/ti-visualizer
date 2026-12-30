@@ -53,7 +53,7 @@ describe("Palette", () => {
     ).toHaveLength(placeable);
   });
 
-  it("bietet den KSR nur in Erweitert an, platziert bleibt er in Einfach sichtbar (#279)", () => {
+  it("bietet den KSR in beiden Modi an (#551)", () => {
     const ksr = () =>
       screen.queryByRole("button", { name: /^KSR .* hinzufügen$/ });
     render(
@@ -66,13 +66,9 @@ describe("Palette", () => {
     );
     expect(ksr()).toBeVisible();
     act(() => {
-      useTopology.getState().addNode("ksr", { x: 0, y: 0 });
       useSettings.setState({ mode: "simple" });
     });
-    expect(ksr()).toBeNull();
-    expect(document.querySelectorAll(".react-flow__node-device")).toHaveLength(
-      1,
-    );
+    expect(ksr()).toBeVisible();
   });
 
   it("sucht nach Name und Kürzel und meldet keine Treffer", async () => {

@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { create } from "zustand";
 import { NODE_SIZE } from "../canvas/deviceStyle";
 import { defaultConfig, workplaceLabel } from "../engine/config";
@@ -622,12 +621,6 @@ export const useTopology = create<TopologyState>((set, get) => {
       if (!parsed.success) {
         const field = String(parsed.error.issues[0]?.path[0] ?? "");
         return fail(`${label(field)}: ungültiger Wert.`);
-      }
-      // Nur das Formular (Eingabe) verlangt IPv4; geöffnete Dateien prüfen P-8 und P-12.
-      for (const field of ["ip", "mask", "gateway", "dns"] as const) {
-        const v = config[field];
-        if (v !== undefined && !z.ipv4().safeParse(v).success)
-          return fail(`${label(field)}: ungültiger Wert.`);
       }
       const partner = config["pairedWith"];
       if (

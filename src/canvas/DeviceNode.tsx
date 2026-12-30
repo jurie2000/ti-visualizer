@@ -9,7 +9,7 @@ import { AlertTriangle, CircleCheck } from "lucide-react";
 import type { CSSProperties } from "react";
 import { FALLBACK_ICON, ICONS, categoryColor } from "./deviceStyle";
 import { isFree } from "../engine/rules";
-import { useSettings, useTopology } from "../store";
+import { useTopology } from "../store";
 import { CardMark } from "./CardChip";
 import type { DeviceFlowNode } from "./toFlow";
 
@@ -71,7 +71,6 @@ function NodeBody({
   selected?: boolean;
 }) {
   const { node, device } = data;
-  const advanced = useSettings((s) => s.mode === "advanced");
   const topology = useTopology((s) => s.topology);
   return (
     <div className="tiv-node__body">
@@ -96,23 +95,21 @@ function NodeBody({
           )}
         </span>
         <span className="tiv-node__name">{node.label ?? device.name}</span>
-        {advanced && (
-          <ul className="tiv-ports-row" aria-label="Anschlüsse">
-            {device.ports.map((p) => {
-              const free = isFree(topology, node.id, p);
-              return (
-                <li
-                  key={p.id}
-                  className={free ? "is-free" : "is-used"}
-                  aria-label={`${p.name}: ${free ? "frei" : "belegt"}`}
-                >
-                  <span aria-hidden="true">{free ? "○" : "●"}</span>
-                  <span aria-hidden="true">{p.name}</span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <ul className="tiv-ports-row" aria-label="Anschlüsse">
+          {device.ports.map((p) => {
+            const free = isFree(topology, node.id, p);
+            return (
+              <li
+                key={p.id}
+                className={free ? "is-free" : "is-used"}
+                aria-label={`${p.name}: ${free ? "frei" : "belegt"}`}
+              >
+                <span aria-hidden="true">{free ? "○" : "●"}</span>
+                <span aria-hidden="true">{p.name}</span>
+              </li>
+            );
+          })}
+        </ul>
         <div className="tiv-node__slot">
           {node.cards?.map((c) => (
             <CardMark key={c.kind} nodeId={node.id} card={c} />

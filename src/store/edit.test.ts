@@ -109,14 +109,15 @@ describe("Editor-Hilfen: Einfügen (FR-16, T-508)", () => {
     ]);
   });
 
-  it("FR-16 Kopie ohne IP und Kopplung, mit Arbeitsplatz und frischer ID", () => {
+  it("FR-16 Kopie ohne Kopplung, mit Arbeitsplatz und frischer ID", () => {
+    const kon = add("kon");
     const kt = add("kt");
-    s().setConfig(kt, { ip: "192.168.10.50", workplace: "Empfang" });
+    s().setConfig(kt, { pairedWith: kon, workplace: "Empfang" });
     const r = paste(s().topology, [kt]);
     const copy = r.topology.nodes.find((n) => n.id === r.ids[0]);
     expect(copy?.id).not.toBe(kt);
     expect(copy?.config?.workplace).toBe("Empfang");
-    expect(copy?.config).not.toHaveProperty("ip");
+    expect(copy?.config).not.toHaveProperty("pairedWith");
     expect(copy?.cards).toBeUndefined();
   });
 

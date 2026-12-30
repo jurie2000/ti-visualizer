@@ -12,8 +12,6 @@ const kt = {
     { kind: "egk", expires: "2029-12-31", pinActive: true },
   ],
   config: {
-    ip: "192.168.10.13",
-    mask: "255.255.255.0",
     paired: true,
     workplace: "AP-1",
   },
@@ -221,10 +219,10 @@ describe("Topology", () => {
       type: "gateway",
       fault: false,
       position: { x: 0, y: 0 },
-      config: { ip: "192.168.10.2", hsmb: true },
+      config: { mode: "reihe", hsmb: true },
     };
     const r = Topology.parse({ ...topology, nodes: [gw], edges: [] });
-    expect(r.nodes[0]?.config).toEqual({ ip: "192.168.10.2" });
+    expect(r.nodes[0]?.config).toEqual({ mode: "reihe" });
   });
 
   it("prüft Karten", () => {
@@ -257,18 +255,15 @@ describe("Topology", () => {
 describe("NetConfig-Varianten", () => {
   it("prüfen ihre Zusatzfelder", () => {
     const { konnektor, terminal, client, router, infra } = configVariants;
-    expect(
-      konnektor.safeParse({ ip: "10.0.0.1", mode: "parallel", sis: false })
-        .success,
-    ).toBe(true);
+    expect(konnektor.safeParse({ mode: "parallel", sis: false }).success).toBe(
+      true,
+    );
     expect(konnektor.safeParse({ mode: "seriell" }).success).toBe(false);
     expect(
       terminal.safeParse({ paired: true, pairedWith: "kon1" }).success,
     ).toBe(true);
-    expect(client.safeParse({ routeTI: true, workplace: "AP-1" }).success).toBe(
-      true,
-    );
+    expect(client.safeParse({ workplace: "AP-1" }).success).toBe(true);
     expect(router.safeParse({ ipsecAllowed: "ja" }).success).toBe(false);
-    expect(infra.safeParse({ ip: "10.0.0.2", dhcp: false }).success).toBe(true);
+    expect(infra.safeParse({ vlan: "TI" }).success).toBe(true);
   });
 });

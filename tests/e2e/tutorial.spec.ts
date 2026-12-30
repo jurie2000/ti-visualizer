@@ -168,16 +168,6 @@ test.describe("tutorial", { tag: "@tutorial" }, () => {
         .getByRole("group", { name: "Pairing mit" })
         .getByLabel("kon-2")
         .check();
-      // Reihenbetrieb: das Gateway des PCs ist die IP-Adresse des Konnektors (P-25)
-      await gerät(page, "kon-2").focus();
-      await page.keyboard.press("Enter");
-      const ip = await page.getByLabel("IP-Adresse").inputValue();
-      await gerät(page, "pc-2").focus();
-      await page.keyboard.press("Enter");
-      // Der PC hat Aktionen, seine Einstellungen stehen im zweiten Bereich (M-8)
-      await page.getByRole("button", { name: "Details", exact: true }).click();
-      await page.getByLabel(/^Gateway/).fill(ip);
-      await page.keyboard.press("Tab");
     });
     await prüfe("Rezept einlösen", () =>
       spiele(page, "pc-2", "E-Rezept einlösen \\(eGK einlesen\\)"),

@@ -133,7 +133,7 @@ in einem Dienst des Anbieters zusammen und bietet die Schnittstellen der TI 1.0
 | `ntp` | Zeitdienst | bestätigt | gemSpec_Net |
 | `vzd` | Verzeichnisdienst (FHIR-Directory) | bestätigt | gemSpec_VZD, gemSpec_VZD_FHIR_Directory |
 | `tsl` | TSL-Dienst mit OCSP-Responder | bestätigt | gemSpec_TSL, gemSpec_PKI |
-| `ksr` | Konfigurationsdienst (KSR), liefert Updates für Konnektor und Kartenterminals. Palette nur Erweitert (Abschnitt 11) | bestätigt | gemSpec_Kon (TIP1-A_4834-02, TIP1-A_5153, TIP1-A_6025), gemSpec_KT (TIP1-A_6481) |
+| `ksr` | Konfigurationsdienst (KSR), liefert Updates für Konnektor und Kartenterminals. | bestätigt | gemSpec_Kon (TIP1-A_4834-02, TIP1-A_5153, TIP1-A_6025), gemSpec_KT (TIP1-A_6481) |
 | `idp` | Identity Provider (IDP, Anmeldedienst der TI, Issue #338) | bestätigt | gemSpec_IDP_FD, gemILF_PS_eRp (Kap. 4.2), gemILF_PS_ePA (Kap. 3.2) |
 | `idpsek` | Sektoraler IDP (GesundheitsID) | bestätigt | gemSpec_IDP_Sek |
 
@@ -259,10 +259,9 @@ Abschnitt 5.
   Kurzweg der Software ohne Rechner (der Rechner ist auch in Einfach sichtbar)
   (Software ↔ Konnektor, Software ↔ KIM-Clientmodul, Software ↔ mobiles KT,
   RIS/LIS ↔ KIS). (Vereinfachung)
-- **A-3** Modus Einfach: Das System wählt das erste freie, verträgliche
-  Anschlusspaar. Modus Erweitert: Der Nutzer wählt. Passt auf beiden Seiten
-  nur ein freier Anschluss, entsteht die Verbindung ohne Nachfrage. (Mockup,
-  Issue #438)
+- **A-3** Der Nutzer wählt das Anschlusspaar, vorbelegt ist das erste freie,
+  verträgliche. Passt auf beiden Seiten nur ein freier Anschluss, entsteht die
+  Verbindung ohne Nachfrage. (Mockup, Issues #438 und #551)
 - **A-4** Läuft eine Verbindung über `wifi`, ist sie eine
   WLAN-Verbindung. (Mockup)
 - **A-5** Jede erlaubte Verbindung aus 4.2 und jede Kante der Presets
@@ -664,7 +663,6 @@ unverändert.
   der sie nutzt) es über das Internet, sofern ihr System keinen eigenen
   Zugang hat (#229). Dasselbe gilt für den Weg des Kartenterminals. Ein
   Gateway am Cloud-Server behält den Weg über den Cloud-Server (#221).
-  Das Pairing des Kartenterminals ist auch im Modus Einfach wählbar.
 - Ein eHealth-KT erreicht seinen Zugang über das Internet nur über einen
   Cloud-Server (#221). Ein Auslöser mit eigenem Zugang im System nutzt
   keinen Cloud-Server hinter dem Internet (#229).
@@ -929,7 +927,7 @@ nur Karte stecken / ziehen. Mobiles KT und CardLink sind nicht betroffen.
 - Details anzeigen (FR-11)
 - Gerät: Ausfall simulieren / wieder in Betrieb nehmen (FR-18, P-1)
 - Verbindung: trennen / wiederherstellen (FR-18, P-2)
-- Einstellungen öffnen, nur Modus Erweitert (FR-17)
+- Einstellungen öffnen (FR-17)
 
 ## 7. Abläufe
 
@@ -1071,19 +1069,12 @@ Ausnahmen sind die Token (6.1) und die KIM-Nachricht (Issue #256).
   direkte Kante (4.2, A-6). Die Bevorzugung der direkten Kante gilt für alle
   Rollen. Status: Vereinfachung.
 
-## 8. Konfiguration im Modus Erweitert
+## 8. Konfiguration
 
 | Einstellung | Feld | Standard | Regel | Status | Quelle |
 |---|---|---|---|---|---|
-| IP-Adresse | `ip` | Router .1, Konnektor .2, sonst ab .10 im Netz 192.168.10.0/24 | Beispielwerte | Vereinfachung | DVO |
-| Netzmaske | `mask` | 255.255.255.0 | keine | Vereinfachung | DVO |
 | Betriebsart | `mode` (KonnektorConfig) | Reihe | Reihe: Zugang zwischen LAN und Router, der Router führt ins Internet. Parallel: Zugang als Gerät im LAN, Router führt ins Internet. In beiden Fällen braucht der Zugang einen Weg ins Internet (P-33) | bestätigt | Betriebsarten, gemSpec_Kon (ANLW_ANBINDUNGS_MODUS) |
-| Gateway der Clients | `gateway` | Reihe: Zugang. Parallel: Router | Parallel: der Zugang ist auch erlaubt (P-26) | bestätigt | Betriebsarten, DVO, gemSpec_Kon |
-| Route in die TI (Parallel) | `routeTI` (ClientConfig) | gesetzt | 100.102.0.0/15 über den Zugang, für offene Fachdienste und WANDA | bestätigt | gemILF_PS (Abschnitt 3.2.3), gemSpec_Net |
-| DNS der Clients | `dns` | Zugang | TI-Namen löst der Zugang auf, ein eigener DNS-Server leitet *.telematik an ihn weiter | plausibel, wegen Rückbau von Split-DNS (C_12389) neu zu prüfen | gemILF_PS |
 | SIS | `sis` (KonnektorConfig) | aus | Reihe: Internet über SIS möglich. Parallel: SIS optional (ANLW_INTERNET_MODUS) | bestätigt | gemSpec_Kon |
-| DHCP-Client | `dhcp` | aus | bezieht die Adresse von einem DHCP-Server im Segment | Vereinfachung | gemSpec_Kon |
-| DHCP-Server | `dhcpServer` (KonnektorConfig, RouterConfig) | aus | Zugang oder Router kann DHCP-Server sein | plausibel | gemSpec_Kon |
 | VLAN | `vlan` | „TI“ | Geräte liegen im selben Segment wie der Zugang, sonst brauchen sie eine Route | Vereinfachung | DVO, gemSpec_Kon |
 | Arbeitsplatz | `workplace` (Client, Terminal) | PC und Tablet: nächste freie ID (höchste vergebene AP-Nummer + 1). Kartenterminal: kleinster Arbeitsplatz ohne Terminal, sonst ungesetzt | jedem Arbeitsplatz ist im Normalfall ein Kartenterminal zugeordnet, mehrere dürfen sich eines teilen. Das Terminal wählt seine Arbeitsplätze aus der Liste, sein Name trägt die IDs | bestätigt | gemILF_PS, gemSpec_Kon |
 | Pairing | `paired`, `pairedWith` (TerminalConfig) | ja, mit dem verbundenen Zugang | ohne Pairing führt der Konnektor nur eingeschränkte Kommandos aus | bestätigt | gemSpec_KT, gemSpec_Kon |
@@ -1120,6 +1111,12 @@ die fehlende Trennung ist eine Vereinfachung.
 Das TI-Gateway nutzt die KonnektorConfig. Felder,
 die für sie nicht gelten (z. B. `sis`), bleiben leer.
 
+Entschieden (2026-12-30, Issue #550): IP-Einstellungen gibt es nicht mehr. Entfallen
+sind IP-Adresse, Netzmaske, Gateway, DNS, DHCP-Client, DHCP-Server und die Route in
+die TI, dazu die Prüfregeln P-8 bis P-15, P-23, P-25 bis P-28 und P-35. Ihre Nummern
+werden nicht neu vergeben. Ältere Dateien öffnen weiter, ein Hinweis nennt die Zahl
+der Geräte, deren IP-Einstellungen entfallen.
+
 Hostnamen der Dienste aus dem Mockup (`*.splitdns.ti-dienste.de` u. a.)
 werden **nicht** übernommen: Split-DNS wird laut gematik zurückgebaut
 (C_12389). Anzeigenamen kommen ohne konkrete Hostnamen aus. Quelle:
@@ -1127,11 +1124,10 @@ gemILF_PS (Änderung C_12389).
 
 ## 9. Prüfregeln für die Sicherheitsprüfung
 
-Schwere: **Fehler**, **Warnung**, **Hinweis**. Regeln unter „nur
-Erweitert“ werden nur im Modus Erweitert geprüft, weil ihre Felder nur
-dort einstellbar sind. Alle anderen gelten in beiden Modi.
+Schwere: **Fehler**, **Warnung**, **Hinweis**. Alle Regeln gelten in beiden
+Modi.
 
-**Zustand (beide Modi)**
+**Zustand**
 
 | ID | Regel | Feld | Schwere | Status | Quelle |
 |---|---|---|---|---|---|
@@ -1180,42 +1176,7 @@ Standardwert (Regelwerk 8), nicht als Verstoß.
   VPN-Zugangsdienst (oder Internet). Primärsysteme und Terminals leiten
   nicht weiter. Je Zugang ein Befund.
 
-**Adressierung (nur Erweitert)**
-
-| ID | Regel | Feld | Schwere | Status | Quelle |
-|---|---|---|---|---|---|
-| P-8 | Ungültige IP-Adresse | `ip` | Fehler | Vereinfachung | keine |
-| P-9 | IP-Konflikt | `ip` | Fehler | Vereinfachung | keine |
-| P-10 | Ungültige Subnetzmaske | `mask` | Fehler | Vereinfachung | keine |
-| P-11 | Netz- oder Broadcast-Adresse als Geräteadresse | `ip`, `mask` | Fehler | Vereinfachung | keine |
-| P-12 | Ungültiges Gateway | `gateway` | Fehler | Vereinfachung | keine |
-| P-13 | Gateway nicht im eigenen Subnetz | `gateway`, `ip`, `mask` | Fehler | Vereinfachung | keine |
-| P-14 | Gateway gibt es im Netz nicht | `gateway` | Fehler | Vereinfachung | keine |
-| P-15 | Gerät in anderem Subnetz als sein Zugang (braucht eine Route) | `ip`, `mask` | Hinweis | plausibel | DVO, gemSpec_Kon |
-| P-35 | Lokales Netz überschneidet sich mit der TI | `ip`, `mask` | Fehler | bestätigt | gemSpec_Kon, gemSpec_Net |
-
-P-8 bis P-14 sind allgemeine Netzwerkregeln ohne TI-Bezug. Sie brauchen
-keinen gematik-Beleg.
-
-Auslegung (2026-11-11): nur IPv4. Ungesetzte Felder melden nichts,
-nur die Maske gilt ungesetzt als Standardwert (Regelwerk 8). Jedes Gerät
-mit Konfiguration wird geprüft.
-
-- P-8, P-12: vier Zahlen 0 bis 255 ohne führende Nullen.
-- P-9: ein Befund je Adresse mit allen Geräten, die sie führen. Ungültige
-  Adressen zählen nicht (P-8).
-- P-10: zusammenhängende Einsen, Präfix /1 bis /30. /0, /31 und /32 gelten
-  als ungültig, weil kein Hostbereich bleibt.
-- P-11, P-13, P-14, P-15 setzen gültige Werte voraus, sonst melden P-8,
-  P-10 und P-12.
-- P-13: Gateway liegt im Netz aus eigener IP und eigener Maske.
-- P-14: kein anderes Gerät trägt die Gateway-Adresse.
-- P-15: gilt für Clients und stationäre Kartenterminals. Die IP des Geräts
-  muss im Netz des Zugangs (dessen IP und Maske) liegen. Zugang nach
-  `zugangOf`; ohne bestimmbaren Zugang keine Aussage. Eine weitere Maske
-  am Gerät (z. B. /16) ist kein Verstoß.
-
-**Betrieb (nur Erweitert)**
+**Betrieb**
 
 | ID | Regel | Feld | Schwere | Status | Quelle |
 |---|---|---|---|---|---|
@@ -1225,12 +1186,7 @@ mit Konfiguration wird geprüft.
 | P-19 | Parallelbetrieb ohne Firewall. Der Zugang schützt das LAN dann nicht vor dem Internet | `mode`, Firewall-Knoten | Warnung | bestätigt | Betriebsarten |
 | P-20 | Parallelbetrieb ohne Router | `mode`, Router-Knoten | Fehler | bestätigt | Betriebsarten |
 | P-21 | Router-Firewall blockiert IPsec (UDP 500, UDP 4500, ESP), deshalb kein VPN-Tunnel (nicht für das TI-Gateway, Auslegung 2026-11-23, #241) | `ipsecAllowed` | Fehler | bestätigt | gemSpec_VPN_ZugD |
-| P-23 | DHCP aktiv, aber kein DHCP-Server im Segment | `dhcp`, `dhcpServer` | Fehler | Vereinfachung | gemSpec_Kon |
 | P-24 | Gerät in anderem VLAN als der Zugang (braucht eine Route) | `vlan` | Hinweis | Vereinfachung | DVO, gemSpec_Kon |
-| P-25 | Reihenbetrieb: Gateway eines Clients ist nicht der Zugang | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten, gemSpec_Kon |
-| P-26 | Parallelbetrieb: Gateway eines Clients ist weder Router noch Zugang | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten, gemSpec_Kon |
-| P-27 | Parallelbetrieb: Client ohne Route 100.102.0.0/15 über den Zugang | `routeTI` | Fehler | bestätigt | gemILF_PS |
-| P-28 | DNS eines Clients ist nicht der Zugang | `dns` | Warnung | plausibel, wegen C_12389 neu zu prüfen | gemILF_PS |
 | P-29 | Arbeitsplatz eines Rechners (Fähigkeit `workplace`) keinem Kartenterminal zugeordnet | `workplace` | Warnung | bestätigt | gemILF_PS |
 | P-30 | Kartenterminal nicht gepairt, Karten darin sind unsichtbar | `paired` | Fehler | bestätigt | gemSpec_KT, gemSpec_Kon |
 | P-34 | Kartenterminal keinem Arbeitsplatz-Rechner (Fähigkeit `workplace`) zugeordnet | `workplace` | Hinweis | plausibel | gemILF_PS |
@@ -1242,32 +1198,26 @@ Kartenterminal, dessen Arbeitsplatz (ungesetzt = keinem zugeordnet) kein
 Rechner mit Fähigkeit `workplace` führt. Ohne einen solchen Rechner in der
 Topologie gibt es keinen Befund (sonst fehlt nur das Gerät), egal welcher
 Wert gesetzt ist. P-29 meldet entsprechend jeden Rechner mit ungesetztem
-Arbeitsplatz, sobald es ein Kartenterminal gibt. Nur im Modus Erweitert.
+Arbeitsplatz, sobald es ein Kartenterminal gibt.
 Status: plausibel.
 
 Auslegung (2026-12-23, Issue #276): Die Spezifikationen kennen keine
 Schweregrade. Ein zulässiger Aufbau ist kein Fehler: Der Konnektor kennt Routen
-in andere Netze (P-15, P-24: gemSpec_Kon TIP1-A_4761), er darf auch im
-Parallelbetrieb das Gateway sein (P-26: gemSpec_Kon Kap. 2.7.2), ein
-Arbeitsplatz kann ohne Kartenterminal arbeiten (P-29: gemILF_PS Kap. 3.2.1), und
-gemeinsam genutzte Terminals sind vorgesehen (P-34: gemILF_PS Kap. 4.4.2.2). Ist
-der Zugang das Gateway des Clients, verlangt P-27 keine eigene Route. P-17 und
-P-17a gelten nur für einen Zugang, der online arbeitet (gemSpec_Kon
-TIP1-A_4789), die Tage zählen ab der ersten erfolglosen Synchronisierung.
+in andere Netze (P-24: gemSpec_Kon TIP1-A_4761), ein Arbeitsplatz kann ohne
+Kartenterminal arbeiten (P-29: gemILF_PS Kap. 3.2.1), und gemeinsam genutzte
+Terminals sind vorgesehen (P-34: gemILF_PS Kap. 4.4.2.2). P-17 und P-17a gelten nur
+für einen Zugang, der online arbeitet (gemSpec_Kon TIP1-A_4789), die Tage zählen ab
+der ersten erfolglosen Synchronisierung.
 
-Auslegung (2026-12-23, Issue #284): P-35 vergleicht das Netz jedes Geräts mit
-100.64.0.0/10, dem Adressbereich der TI-Produktivumgebung (gemSpec_Net,
-Tab_Adrkonzept_Produktiv). Die Testumgebung (172.16.0.0/12) ist ein üblicher
-privater Bereich und meldet nichts. P-36 gilt wie P-18 nur für den Konnektor und
+Auslegung (2026-12-23, Issue #284): P-36 gilt wie P-18 nur für den Konnektor und
 schweigt nach dem Ablauf. P-37 gilt für Konnektor und TI-Gateway und sperrt keine
-Aktion. Dateien ohne `tlsClients` gelten als verschlüsselt. Belege: P-35
-gemSpec_Kon TIP1-A_4759 und gemSpec_Net GS-A_4029-09, P-36 gemSpec_Kon Anhang F,
-P-37 gemILF_PS Kap. 4.1.1.1 und gemSpec_Kon Kap. 2.7.1.
+Aktion. Dateien ohne `tlsClients` gelten als verschlüsselt. Belege: P-36
+gemSpec_Kon Anhang F, P-37 gemILF_PS Kap. 4.1.1.1 und gemSpec_Kon Kap. 2.7.1.
 
 **Geändert gegenüber dem Mockup:** P-16 (statt „Firmware älter als 5“),
 P-17 (3600 s statt 5 Minuten), P-19 (SIS im Parallelbetrieb ist erlaubt,
 die Regel prüft jetzt die fehlende Firewall). Neu: P-17a, P-31, P-32,
-P-33. In beiden Modi geprüft: P-18, P-22. P-28 ist nur noch eine Warnung.
+P-33.
 
 ## 10. Herausforderungen (entfernt)
 
@@ -1278,35 +1228,19 @@ Alte Dateien mit `solvedChallenges` laden weiter, das Feld wird ignoriert.
 
 ## 11. Modus Einfach und Erweitert
 
-Entschieden 2026-11-04, geändert 2026-11-13 (siehe unten).
+Entschieden 2026-11-04, geändert 2026-11-13 und 2026-12-30 (Issue #551).
 
 | | Einfach | Erweitert |
 |---|---|---|
-| **Topologie** | dieselbe | dieselbe |
-| **Geräte** | alle | alle |
-| **Verbindungen** | alle einzeln | alle einzeln |
-| **Räume und Stockwerke** | ausgeblendet (B-16) | sichtbar und bearbeitbar (Abschnitt 17) |
-| **Palette** | alle Gerätetypen außer dem KSR | alle Gerätetypen |
-| **Anschlüsse und Einstellungen** | Anschlüsse wählt das System (A-3), von den Geräteeinstellungen nur der Arbeitsplatz (PC, Tablet: ID lesen; Kartenterminal: wählen) | Anschlussauswahl beim Verbinden und Geräteeinstellungen (IP-Konfiguration, Abschnitt 8) |
-| **Prüfregeln** | Abschnitt 9 ohne „nur Erweitert“ | alle, auch die Prüfregeln „nur Erweitert“ (Adressierung P-8 bis P-15 und P-35, Betrieb P-16 bis P-30, P-34, P-36 und P-37), die die Geräteeinstellungen auswerten |
-| **Vereinfachte Direktverbindungen** | erlaubt | erlaubt, die Sicherheitsprüfung weist mit einem Hinweis auf den realen Weg hin |
+| **Räume, Stockwerke und Gebäude** | ausgeblendet (B-16) | sichtbar und bearbeitbar (Abschnitt 17), samt „Anordnen“ (M-4) |
+| **3D-Ansicht und Szenarien** | nein | ja (R-1, S-5) |
+| **„Sortieren“** | ja (B-6) | nein |
 
-Entschieden 2026-11-13 (ersetzt die Entscheidung vom 2026-11-04): Beide Modi zeigen alle Geräte
-und Verbindungen. Erweitert ergänzt nur die Geräteeinstellungen (IP-Konfiguration, Zeit,
-Zertifikat, Firewall, VLAN, Pairing, Arbeitsplatz) samt ihren Prüfregeln und
-die Anschlussauswahl. Das Ausblenden von Geräten, die Sammelkanten und das
-Katalogfeld „In Einfach sichtbar“ sind entfallen. Der Modus
-gehört zu den Einstellungen, nicht zur Topologie; eine Datei lässt sich in
-jedem Modus öffnen.
-
-Auslegung (2026-11-19, #213): Das Feld Arbeitsplatz zeigt auch Einfach, weil
-sonst der Weg PC → Arbeitsplatz → Kartenterminal nicht erklärbar ist. Die
-Prüfregeln P-29 und P-34 bleiben nur Erweitert.
-
-Auslegung (2026-12-23, Issue #279): Der Konfigurationsdienst (KSR) ist die
-einzige Ausnahme bei den Geräten. Die Palette bietet ihn nur in Erweitert an,
-weil er nur für die Prüfregel P-16 (kritisches Update) eine Rolle spielt. Ein
-platzierter KSR bleibt in Einfach sichtbar, der Modus ändert die Topologie nicht.
+Alles andere ist in beiden Modi gleich: Topologie, Palette, Geräte,
+Verbindungen, Anschlussauswahl (A-3), Geräteeinstellungen (Abschnitt 8),
+Prüfregeln (Abschnitt 9) und Aktionen (Abschnitt 6). Der Modus gehört zu den
+Einstellungen, nicht zur Topologie. Eine Datei lässt sich in jedem Modus öffnen.
+Das Tutorial läuft in beiden Modi und ändert den Modus nicht.
 
 ## 12. Offene Fragen
 
@@ -1317,14 +1251,13 @@ platzierter KSR bleibt in Einfach sichtbar, der Modus ändert die Topologie nich
   Fachdienst (gemSpec_FM_NFDM, gemSysL_AMTS_A).
 - [x] Mobiles KT arbeitet offline, Übergabe per USB (gemSpec_MobKT).
 - [x] SIS im Parallelbetrieb ist erlaubt (gemSpec_Kon), P-19 ist umgebaut.
-- [x] TI-Route 100.102.0.0/15 ist korrekt (gemILF_PS).
 - [x] Zeitgrenzwert 3600 s statt 5 Minuten (gemSpec_Kon).
 - [x] eMP braucht eGK und HBA oder SMC-B (gemSysL_AMTS_A).
 - [x] VSDM braucht neben der eGK die SMC-B oder den HBA (gemSysL_VSDM).
 - [x] IDP über die TI (Issue #338), TI-Messenger über das Internet (2026-11-03).
 - [x] Karten sind Zustand des Terminals, ihre Regeln stehen in
   Abschnitt 5.
-- [x] PoPP und VSDM 2.0 nur als Komponente im Modus Erweitert.
+- [x] PoPP und VSDM 2.0 sind Komponenten.
 - [x] Rolle des Konnektors bei E-Rezept und ePA: er signiert, liefert die
   SMC-B-Authentisierung und leitet weiter. Mit dem Fachdienst spricht das
   Primärsystem (gemILF_PS_eRp, Prüfbericht 2026-11-04).
@@ -1383,9 +1316,8 @@ Presets. Neue Presets werden hinten angehängt und erscheinen nur dort.
 Auslegung (2026-12-24, #405), Modus: Jedes Preset gehört zu einem Modus
 (`mode` in `presets.json`). Die Bibliothek ordnet danach, beim Öffnen gilt
 dieser Modus, danach lässt er sich frei wechseln. Erweitert ist ein Preset mit
-Stockwerken oder Räumen (B-16), mit mehreren Standorten oder mit Parallelbetrieb
-von TI 1.0 und TI 2.0: Krankenhaus, Klinikum, Uniklinik, MVZ und Praxis TI 2.0.
-Alle anderen sind Einfach.
+Stockwerken, Räumen oder Gebäuden (B-16): Krankenhaus, Klinikum, Uniklinik und
+MVZ. Alle anderen sind Einfach (Issue #551).
 
 Auslegung (2026-12-24, #363), Begleitkarte: Beim Öffnen eines Presets mit
 Eintrag in `guides.json` erscheint eine Karte mit Mittelpunkt, Aufgaben und
@@ -1473,9 +1405,9 @@ Neu 2026-12-24. Eine Zone kann ein Raum, ein Stockwerk oder ein Gebäude sein. A
 
 | ID | Regel |
 |---|---|
-| B-1 | Eine Zone hat optional die Art `raum` oder `stockwerk`. Die Leiste „Zone zeichnen“ bietet beide an, im Detailpanel lässt sich die Art ändern. Räume haben Wände und eine Tür, Stockwerke tragen ihren Namen links neben der Fläche. Beide sind rechteckig. |
-| B-2 | Ein Stockwerk hat eine Ebene von -9 bis 99, 0 ist das Erdgeschoss. Ein neues Stockwerk kommt über das höchste seines Gebäudes (B-17), unterhalb des untersten gezeichnet bekommt es die nächsttiefere Ebene. Das erste ist das Erdgeschoss. Ohne eigenen Namen heißt es nach seiner Ebene (EG, 1. OG, UG). |
-| B-3 | Ein Raum gehört zu dem Stockwerk, in dem seine Mitte liegt, ein Gerät ebenso (wie FR-15). Neue Räume und Stockwerke nehmen ihren Inhalt beim Verschieben mit. |
+| B-1 | Eine Zone hat optional die Art `raum` oder `stockwerk`. Die Leiste „Zone zeichnen“ bietet beide an, danach steht die Art fest (Issue #554). Räume haben Wände und eine Tür, Stockwerke tragen ihren Namen links neben der Fläche. Beide sind rechteckig. |
+| B-2 | Ein Stockwerk hat eine Ebene von -9 bis 99, 0 ist das Erdgeschoss. Ein neues Stockwerk kommt über das höchste seines Gebäudes (B-17), unterhalb des untersten gezeichnet bekommt es die nächsttiefere Ebene. Das erste ist das Erdgeschoss. Ohne eigenen Namen heißt es nach seiner Ebene (EG, 1. OG, UG). Im Detailpanel steigt und fällt die Ebene in Schritten, eine Ebene mit einem Stockwerk darüber oder darunter ist gesperrt. |
+| B-3 | Ein Raum gehört zu dem Stockwerk, in dem seine Mitte liegt, ein Gerät ebenso (wie FR-15). Ob der Inhalt beim Verschieben mitzieht, zeigt und schaltet ein Schloss über der rechten oberen Ecke der gewählten oder überfahrenen Zone (Issue #555): geschlossen und rot zieht er mit, offen und grün bewegt sich nur die Zone. Es ist bei jedem Zoom gleich groß. Neue Räume, Stockwerke und Gebäude beginnen geschlossen, einfache Zonen offen. |
 | B-4 | Am unteren Rand eines Stockwerks liegt der Flur (zwischen zwei Raumreihen nach B-20), am rechten der Steigschacht. Verbindungen zwischen Räumen laufen durch den Flur, Verbindungen zwischen Stockwerken zusätzlich senkrecht durch den Schacht, bei verschieden breiten Stockwerken dort, wo beide einen haben. Eigene Gelenkpunkte (L-3) haben Vorrang, Funk läuft direkt, ebenso Verbindungen aus Stockwerken hinaus, die zu keinem gezeichneten Gebäude gehören (sonst B-19). |
 | B-5 | `kind` und `level` sind optionale Felder, `schemaVersion` bleibt 1. Ältere Dateien sehen unverändert aus. |
 | B-6 | „Sortieren“ gibt es nur im Modus Einfach (Issue #523). Es ist gesperrt, sobald es einen Raum oder ein Stockwerk gibt, weil es die Räume auflösen würde. |
@@ -1486,14 +1418,19 @@ Neu 2026-12-24. Eine Zone kann ein Raum, ein Stockwerk oder ein Gebäude sein. A
 | B-11 | Läuft im Grundriss eine Simulation, zeigt die Ansicht das Stockwerk des Geräts, das das Paket zuletzt erreicht hat. Im Einzelschritt, am Ende und bei reduzierter Bewegung zählt das Ziel des Schritts. Außerhalb des Gebäudes bleibt das letzte Stockwerk stehen, kommt das Paket von außen, zählt das nächste Gerät im Haus. Geräte des Schritts außerhalb, die direkt an das Stockwerk anschließen, sind im Plan mit ihrer Leitung zu sehen und ersetzen die Verweise (B-8). Läuft das Paket zwischen zwei Stockwerken, zeigt der Plan so lange das ganze Haus. Mit „Alle“ wechselt kein Stockwerk. In der 3D-Ansicht gilt dasselbe (R-9). |
 | B-12 | Entf oder Rücktaste, das Detailpanel und das Kontextmenü entfernen eine gewählte Zone, einen Raum oder ein Stockwerk. Die Geräte bleiben stehen. Raum und Stockwerk lassen sich auch „Samt Inhalt“ entfernen: mit ihren Geräten, deren Verbindungen und beim Stockwerk mit seinen Räumen. Jede Aktion ist ein Rückgängig-Schritt, während der Simulation ist sie gesperrt. |
 | B-13 | Entfällt mit der isometrischen Ansicht (#414). In der 3D-Ansicht gilt R-7. |
-| B-14 | Die Tür eines Raums liegt auf einer der vier Wände, dort am Anfang, in der Mitte oder am Ende. Ohne Angabe liegt sie unten rechts. Ein Raum lässt sich waagerecht und senkrecht spiegeln, Tür, Geräte und Gelenkpunkte zwischen ihnen spiegeln mit. Ein Stockwerk lässt sich nur waagerecht spiegeln: Räume und Geräte tauschen die Seiten, Flur und Steigschacht bleiben. Spiegeln ist ein Rückgängig-Schritt und auch in der 3D-Ansicht möglich. `door` ist ein optionales Feld, `schemaVersion` bleibt 1 (B-5). |
+| B-14 | Die Tür eines Raums liegt auf einer der vier Wände, dort am Anfang, in der Mitte oder am Ende. Im Detailpanel wählt man sie an einem kleinen Grundriss. Ohne Angabe liegt sie unten rechts. Ein Raum lässt sich waagerecht und senkrecht spiegeln, Tür, Geräte und Gelenkpunkte zwischen ihnen spiegeln mit. Ein Stockwerk lässt sich nur waagerecht spiegeln: Räume und Geräte tauschen die Seiten, Flur und Steigschacht bleiben. Spiegeln ist ein Rückgängig-Schritt und auch in der 3D-Ansicht möglich. `door` ist ein optionales Feld, `schemaVersion` bleibt 1 (B-5). |
 | B-15 | Ein Gebäude hat optional ein Treppenhaus oder einen Fahrstuhl. Die Wahl steht im Detailpanel eines Stockwerks, gilt für alle Stockwerke des Gebäudes und für neue. Der Weg liegt rechts oben am Stockwerk neben dem Steigschacht, in der 3D-Ansicht als Turm bis zum nächsten Stockwerk. Die Knöpfe ▲ und ▼ zeigen das nächste Stockwerk darüber oder darunter, wie die Stockwerkleiste (B-7). Kabel laufen nur durch den Steigschacht (B-4). `access` ist ein optionales Feld, `schemaVersion` bleibt 1 (B-5). |
-| B-16 | Räume, Stockwerke, Gebäude und alles, was zu ihnen gehört (B-1 bis B-21), gibt es nur im Modus Erweitert. Einfach zeigt Geräte, Verbindungen und einfache Zonen ohne Gebäude. Die Topologie behält Räume und Stockwerke in beiden Modi (Abschnitt 11), „Sortieren“ bleibt deshalb in Einfach gesperrt (B-6). Wer in Einfach eine Datei mit Gebäude öffnet, bekommt einen Hinweis auf den Modus Erweitert. |
+| B-16 | Räume, Stockwerke, Gebäude und alles, was zu ihnen gehört (B-1 bis B-22), gibt es nur im Modus Erweitert. Einfach zeigt Geräte, Verbindungen und einfache Zonen ohne Gebäude. Die Topologie behält Räume und Stockwerke in beiden Modi (Abschnitt 11), „Sortieren“ bleibt deshalb in Einfach gesperrt (B-6). Wer in Einfach eine Datei mit Gebäude öffnet, bekommt einen Hinweis auf den Modus Erweitert. |
 | B-17 | Eine Topologie kann mehrere Gebäude enthalten: eine Zone der Art `gebaeude` mit eigenem Namen. Ein Stockwerk gehört zu dem Gebäude, in dem seine Mitte liegt. Stockwerke außerhalb gelten zusammen als ein Gebäude. Jedes Gebäude zählt seine Ebenen selbst (B-2) und hat ein eigenes Treppenhaus oder einen eigenen Fahrstuhl (B-15). Verschieben und „Samt Inhalt entfernen“ nehmen Stockwerke, Räume und Geräte mit. In der 3D-Ansicht steht jedes Gebäude für sich (R-2). |
 | B-18 | Bei mehreren Gebäuden zeigt die Stockwerkleiste (B-7) darüber eine Zeile für die Gebäude. Ein gewähltes Gebäude erscheint allein und füllt die Fläche, erst dann stehen seine Stockwerke in der Leiste. Stockwerke ohne Gebäude stehen bei „Alle“. Wechselt die Ansicht wegen einer Auswahl oder der Simulation (B-7, B-11), bleibt es bei einem gewählten Gebäude bei ganzen Gebäuden. |
 | B-19 | Eine Verbindung aus einem gezeichneten Gebäude hinaus läuft durch Flur und Steigschacht in das Erdgeschoss und verlässt das Gebäude dort am Hausanschluss, auf der Seite des Ziels. Zwei Gebäude haben keinen gemeinsamen Steigschacht. Die Verweise (B-8) nennen bei einem Ziel in einem anderen Gebäude dessen Namen. |
 | B-20 | Räume können sich gegenüberliegen. Liegt zwischen zwei Raumreihen eines Stockwerks ein freier Streifen von mehr als 48 px Höhe, ist er der Flur, bei mehreren der breiteste. Kabel laufen aus beiden Reihen dorthin und weiter zum Steigschacht. Ein neuer Raum unterhalb des Flurs bekommt seine Tür oben, jeder andere unten (B-14). |
-| B-21 | Ein Gebäude hat eine Art: Praxis, Klinik oder Rechenzentrum. Sie bestimmt Fassade, Dach und Symbol in der 3D-Ansicht (R-15), nicht die Regeln. Ohne Angabe schlägt die App sie vor: nach dem Namen, Rechenzentrum bei Geräten ohne Arbeitsplatz, Klinik ab drei Stockwerken, sonst Praxis. Im Detailpanel lässt sie sich festlegen, „Automatisch“ nimmt die Wahl zurück. Nur die gewählte Art steht in der Datei. |
+| B-21 | Ein Gebäude hat eine Art: Praxis, Klinik oder Rechenzentrum. Sie bestimmt Fassade, Dach und Symbol in der 3D-Ansicht (R-15), nicht die Regeln. Ohne Wahl erkennt die App sie, der erste Hinweis zählt: Name, Beschreibung, Einrichtungsart einer SMC-B im Gebäude (K-14), nur Geräte ohne Arbeitsplatz (Rechenzentrum), mindestens drei Stockwerke (Klinik), sonst Praxis. In Name und Beschreibung zählt das erste Wort mit einem Hinweis, in einem zusammengesetzten Wort sein hinterer Teil: Eine Krankenhausapotheke ist keine Klinik. Das Detailpanel nennt den Grund. Eine Wahl von Hand schaltet das Erkennen aus, der Schalter „Automatisch erkennen“ nimmt sie zurück. Nur die gewählte Art steht in der Datei. |
+| B-22 | Ein neu gezeichnetes Gebäude enthält ein Erdgeschoss, beides ist ein Rückgängig-Schritt (Issue #557). Das Detailpanel des Gebäudes nennt seine Stockwerke. „Obergeschoss hinzufügen“ und „Keller hinzufügen“ setzen das nächste Stockwerk über das oberste oder unter das unterste, so groß wie dieses. Fehlt der Platz, wächst das Gebäude nach unten. Was unter ihm liegt, rückt nach, Flächen daneben bleiben mit ihrem Inhalt stehen. |
+| B-23 | Eine Zone hat eine von 13 Standardfarben oder eine eigene Farbe als `#rrggbb` (Issue #556). Standardfarben passen sich dem hellen und dunklen Design an, eine eigene bleibt gleich. Plan, Detailpanel und 3D-Ansicht zeigen sie, bei Stockwerken und Gebäuden als Tönung. Neutral lässt sie, wie sie sind. `tone` nimmt beides auf, `schemaVersion` bleibt 1 (B-5). |
+| B-24 | Ein Klick auf den Namen einer Zone im Plan macht ihn bearbeitbar, nach dem Aufziehen ist er es sofort (Issue #554). Enter und Verlassen übernehmen, Esc verwirft. Mit der Tastatur geht es über Tab an der gewählten Zone oder das Feld „Name“ im Detailpanel. |
+
+Auslegung (2026-12-30, Issue #558): Es gibt nur drei Fassaden. Krankenhaus, Vorsorge und Reha sowie Pflege zählen als Klinik, Apotheke, Hebamme und alle übrigen Einrichtungen als Praxis. Eine HSM-B zählt nicht, weil sie im Rechenzentrum steckt und einer anderen Einrichtung gehört.
 
 Auslegung (2026-12-24, Issue #385): `quellen.md` enthält keine Vorgabe zur Gebäudedarstellung. Orientierung ist Issue #385.
 
@@ -1505,7 +1442,7 @@ Neu 2026-12-25. Die 3D-Ansicht zeigt dieselbe Topologie als Szene, die sich dreh
 |---|---|
 | R-1 | Die 3D-Ansicht gibt es nur im Modus Erweitert, der Wechsel nach Einfach führt zurück zum Plan. „3D-Ansicht“ in der Zoomleiste oder „3D“ im Menü „Ansicht“ (M-3) öffnet die Szene, „Zum Plan“ führt zurück. Dort sind Verschieben und Verbinden, Zonen zeichnen und ihre Größe, Gelenkpunkte, Ablegen und Einfügen gesperrt, nur ganze Gebäude lassen sich bewegen (R-10). Detailpanel, Löschen, Rückgängig und die Simulation bleiben bedienbar. Minimap, „Zone zeichnen“ und der Hinweis auf Befunde entfallen, Rückgängig (U-1) erscheint nur mit gewähltem Gebäude (Auslegung 2026-12-26). Statt der Palette steht links die Leiste „Aktionen“ (R-20). Die Ansicht steht nicht in der Datei. Drehen und Zoomen gehen mit Maus, Finger und den Knöpfen hinter „Drehen und zoomen“, „Übersicht“ und „Von oben“ stellen den Blick ein, der Inhalt füllt dann mindestens 80 Prozent der Breite oder Höhe neben Begleitkarte, Detailpanel und Leisten. Die 3D-Bibliothek lädt erst beim Öffnen. Ohne WebGL erscheint ein Hinweis. |
 | R-2 | Jedes Gebäude steht dort, wo sein Erdgeschoss im Plan liegt. Die Stockwerke eines offenen Hauses (R-15) liegen übereinander, das unterste steht auf dem Boden, damit auch das Untergeschoss zu sehen ist. Der Regler „Abstand“ unten stellt den Abstand ein, solange ein Haus mit mehreren Stockwerken offen ist, er steht nicht in der Datei. Mit ihm wachsen Raum- und Außenwände (Auslegung 2026-12-26). Alles außerhalb eines Gebäudes steht auf dem Boden. |
-| R-3 | Ein Raum hat eine Bodenfarbe nach seinem Farbton, Wände und eine offene Tür an der eingestellten Stelle (B-14). Ein Gerät hat die Farbe seiner Kategorie und eine einfache Form nach seinem Symbol im Katalog: Bildschirm, Serverschrank, flaches Gerät mit Anschlüssen, Gerät mit Antennen, Terminal mit Karte, Tablet, Wolke, für alles Übrige ein flacher Block. Zentrale Dienste außerhalb der Häuser sind Betriebsgebäude (R-17). Die Formen sind sinnbildlich, nicht maßstäblich. Eine einfache Zone ist eine flache Markierung am Boden. |
+| R-3 | Ein Raum hat eine Bodenfarbe nach seiner Farbe (B-23), Wände und eine offene Tür an der eingestellten Stelle (B-14). Ein Gerät hat die Farbe seiner Kategorie und eine einfache Form nach seinem Symbol im Katalog: Bildschirm, Serverschrank, flaches Gerät mit Anschlüssen, Gerät mit Antennen, Terminal mit Karte, Tablet, Wolke, für alles Übrige ein flacher Block. Zentrale Dienste außerhalb der Häuser sind Betriebsgebäude (R-17). Die Formen sind sinnbildlich, nicht maßstäblich. Eine einfache Zone ist eine flache Markierung am Boden. |
 | R-4 | Wände sind nur von innen sichtbar. Die Wand zwischen Kamera und Raum verdeckt deshalb aus keiner Richtung den Blick. |
 | R-5 | Ein gewähltes Gebäude oder Stockwerk (B-7, B-18) bleibt kräftig, alles andere wird blass. Die Stockwerke darüber sind ausgeblendet. Blasse Häuser und ein einzelnes Stockwerk haben keine Außenwände. Beim Wechsel passt sich die Kamera ein und behält ihre Blickrichtung. |
 | R-6 | Verbindungen behalten Farbe, Breite und Strichart aus dem Plan, gestörte sind rot. Sie laufen am Boden durch Flur, Steigschacht und Hausanschluss (B-4, B-19), eigene Gelenkpunkte gelten nur im Plan. WLAN läuft direkt. Ein Kabel aus dem gewählten Stockwerk oder Gebäude hinaus bleibt kräftig. |

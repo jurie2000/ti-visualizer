@@ -23,13 +23,7 @@ import { availableActions } from "../engine/actions";
 import { runChecks } from "../engine/checks";
 import { matches } from "../engine/rules";
 import type { Catalog, Edge, Node, SourceRef, Topology, Zone } from "../schema";
-import {
-  useCatalog,
-  useSettings,
-  useTopology,
-  useUi,
-  type Selection,
-} from "../store";
+import { useCatalog, useTopology, useUi, type Selection } from "../store";
 import { LEXICON_HASH } from "../app/lexiconHash";
 import { Actions, ZoneActions } from "./Actions";
 import { CardSlots } from "./CardSlots";
@@ -156,7 +150,6 @@ function DeviceDetail({
   topology: Topology;
 }) {
   const type = catalog.deviceTypes.find((d) => d.id === node.type);
-  const advanced = useSettings((s) => s.mode) === "advanced";
   return (
     <>
       {type?.description && <p className="tiv-dbody">{type.description}</p>}
@@ -172,9 +165,7 @@ function DeviceDetail({
           </a>
         </div>
       )}
-      {advanced && (
-        <PortList node={node} topology={topology} catalog={catalog} />
-      )}
+      <PortList node={node} topology={topology} catalog={catalog} />
       <CardSlots node={node} catalog={catalog} />
       <ConfigForm node={node} />
       {type && <Sources entry={type} catalog={catalog} />}
@@ -289,7 +280,6 @@ function ZoneMembers({
 function Body({ sel }: { sel: Selection }) {
   const topology = useTopology((s) => s.topology);
   const catalog = useCatalog((s) => s.catalog);
-  const mode = useSettings((s) => s.mode);
   const space = useUi((s) => s.view.space);
   let title = "Auswahl";
   let head: Head | undefined;
@@ -306,7 +296,7 @@ function Body({ sel }: { sel: Selection }) {
   const violated = (
     pick: (f: { nodes: string[]; edges: string[] }) => boolean,
   ) =>
-    runChecks(topology, mode, catalog)
+    runChecks(topology, catalog)
       .filter((f) => f.severity !== "Hinweis" && pick(f))
       .map((f) => f.name);
   if (sel?.kind === "node") {
@@ -328,9 +318,7 @@ function Body({ sel }: { sel: Selection }) {
         <DeviceDetail node={node} catalog={catalog} topology={topology} />
       );
       // In 3D stehen die Aktionen in der linken Leiste (R-20)
-      const offered = space
-        ? []
-        : availableActions(node, topology, catalog, mode);
+      const offered = space ? [] : availableActions(node, topology, catalog);
       if (offered.length > 0)
         content = (
           // key: ein anderes Gerät beginnt wieder bei „Aktionen“

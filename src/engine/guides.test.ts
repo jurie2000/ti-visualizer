@@ -8,11 +8,10 @@ import {
 } from "../schema";
 import { availableActions, issueToken } from "./actions";
 import { plugCard, unplugCard } from "./cards";
-import { taskDone, type GuideCtx, type GuideTask } from "./guideChecks";
+import { taskDone, type GuideTask } from "./guideChecks";
 import { bindFlow } from "./simulation";
 
 const catalog = loadCatalog();
-type Mode = GuideCtx["mode"];
 
 const topologyOf = (preset: string): Topology => {
   const t = catalog.presets.find((p) => p.id === preset)?.topology;
@@ -77,12 +76,12 @@ const FAULTS: Record<string, ((t: Topology) => Topology)[]> = {
 };
 
 /** Spielt die Aktion am ersten Gerät, das sie ohne Problem ausführt. */
-function play(t: Topology, id: string, mode: Mode): Topology {
+function play(t: Topology, id: string): Topology {
   const action = catalog.actions.find((a) => a.id === id);
   const flow = catalog.flows.find((f) => f.id === action?.flow);
   if (!action || !flow) throw new Error(`Aktion ${id} fehlt`);
   for (const n of t.nodes) {
-    const a = availableActions(n, t, catalog, mode).find((x) => x.id === id);
+    const a = availableActions(n, t, catalog).find((x) => x.id === id);
     if (!a?.enabled) continue;
     if (bindFlow(flow, n, t, catalog, a.terminal).some((s) => s.problem))
       continue;
@@ -103,37 +102,34 @@ describe("Begleitkarten (#363)", () => {
   it.each(catalog.guides.map((g) => [g.preset, g] as const))(
     "%s: beim Öffnen ist nichts erledigt, danach ist alles der Reihe nach lösbar",
     (preset, guide) => {
-      for (const mode of ["simple", "advanced"] as const) {
-        const tasks = [...guide.tasks, ...guide.faults];
-        let topology = topologyOf(preset);
-        const played: string[] = [];
-        const done = (t: GuideTask) =>
-          taskDone(t, { topology, catalog, mode, played });
-        expect(tasks.filter(done)).toEqual([]);
+      const tasks = [...guide.tasks, ...guide.faults];
+      let topology = topologyOf(preset);
+      const played: string[] = [];
+      const done = (t: GuideTask) => taskDone(t, { topology, catalog, played });
+      expect(tasks.filter(done)).toEqual([]);
 
-        for (const t of guide.tasks) {
-          if (!("played" in t.done)) throw new Error("Handgriff fehlt");
-          topology = play(topology, t.done.played, mode);
-          played.push(t.done.played);
-          expect(done(t), t.text).toBe(true);
-        }
-        expect(FAULTS[preset]).toHaveLength(guide.faults.length);
-        guide.faults.forEach((t, i) => {
-          expect(done(t), `vorher: ${t.text}`).toBe(false);
-          topology = FAULTS[preset]?.[i]?.(topology) ?? topology;
-          expect(done(t), t.text).toBe(true);
-        });
+      for (const t of guide.tasks) {
+        if (!("played" in t.done)) throw new Error("Handgriff fehlt");
+        topology = play(topology, t.done.played);
+        played.push(t.done.played);
+        expect(done(t), t.text).toBe(true);
       }
+      expect(FAULTS[preset]).toHaveLength(guide.faults.length);
+      guide.faults.forEach((t, i) => {
+        expect(done(t), `vorher: ${t.text}`).toBe(false);
+        topology = FAULTS[preset]?.[i]?.(topology) ?? topology;
+        expect(done(t), t.text).toBe(true);
+      });
     },
   );
 
-  it("„behoben“ zählt eine Erweitert-Regel auch im Modus Einfach, solange sie anschlägt", () => {
-    const topology = patch(topologyOf("praxis"), "pc1", {
-      config: { ip: "999.1.1.1" },
+  it("„behoben“ zählt erst, wenn die Regel nicht mehr anschlägt", () => {
+    const topology = patch(topologyOf("praxis"), "kon1", {
+      config: { updateOk: false },
     });
-    const ctx = { topology, catalog, mode: "simple", played: [] } as const;
-    expect(taskDone({ text: "x", done: { fixed: "P-8" } }, ctx)).toBe(false);
-    expect(taskDone({ text: "x", done: { reported: "P-8" } }, ctx)).toBe(false);
+    const ctx = { topology, catalog, played: [] } as const;
+    expect(taskDone({ text: "x", done: { fixed: "P-16" } }, ctx)).toBe(false);
+    expect(taskDone({ text: "x", done: { reported: "P-16" } }, ctx)).toBe(true);
   });
 
   it("ein gelöschtes Gerät gilt nicht als gesperrt", () => {
@@ -142,7 +138,7 @@ describe("Begleitkarten (#363)", () => {
     expect(
       taskDone(
         { text: "x", done: { locked: "erezept-ausstellen", node: "pc1" } },
-        { topology, catalog, mode: "simple", played: [] },
+        { topology, catalog, played: [] },
       ),
     ).toBe(false);
   });

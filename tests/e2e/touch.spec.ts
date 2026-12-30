@@ -47,6 +47,11 @@ test.describe("touch", { tag: "@touch" }, () => {
       page.getByRole("complementary", { name: "Detailpanel" }),
     ).toBeHidden();
     await page.locator('.react-flow__node[data-id="sw1"]').tap();
+    // Am Switch sind mehrere Anschlüsse frei, der Nutzer wählt (A-3)
+    await page
+      .getByRole("dialog", { name: "Anschlüsse wählen" })
+      .getByRole("button", { name: "Verbinden" })
+      .tap();
     await expect(kanten).toHaveCount(vorher + 1);
   });
 

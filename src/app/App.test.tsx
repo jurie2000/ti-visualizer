@@ -158,17 +158,13 @@ describe("App-Shell", () => {
     expect(screen.getByLabelText("Canvas")).toBeInTheDocument();
   });
 
-  it("Issue #151: Startfelder in der Reihenfolge Öffnen, Tutorial, Fortgeschritten; Öffnen-Feld öffnet den Dialog; keine Herausforderungen", async () => {
+  it("Issue #151: Startfelder in der Reihenfolge Öffnen, Tutorial; Öffnen-Feld öffnet den Dialog; keine Herausforderungen", async () => {
     const user = userEvent.setup();
     render(<App />);
     const modes = [...document.querySelectorAll(".tiv-mode__kicker")].map(
       (e) => e.textContent,
     );
-    expect(modes).toEqual([
-      "Datei · Öffnen",
-      "Tutorial · Einsteiger",
-      "Tutorial · Fortgeschritten",
-    ]);
+    expect(modes).toEqual(["Datei · Öffnen", "Tutorial · Einsteiger"]);
     expect(screen.queryByText(/Herausforderungen/)).not.toBeInTheDocument();
     await user.click(
       screen.getByRole("button", { name: /Topologie aus Datei öffnen/ }),

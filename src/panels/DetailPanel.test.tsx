@@ -242,14 +242,10 @@ describe("T-406 Detailpanel (FR-11)", () => {
     expect(container.querySelector("img")).toBeNull();
   });
 
-  it("T-712b: Anschlüsse nur im Modus Erweitert, mit Zusammenfassung und Gegenstelle", () => {
+  it("T-712b: Anschlüsse in beiden Modi (#551), mit Zusammenfassung und Gegenstelle", () => {
     useSettings.getState().set({ mode: "simple" });
     render(<DetailPanel />);
     select("node", "kon1");
-    expect(screen.queryByRole("region", { name: "Anschlüsse" })).toBeNull();
-    act(() => {
-      useSettings.getState().set({ mode: "advanced" });
-    });
     const list = within(screen.getByRole("region", { name: "Anschlüsse" }));
     // LAN (mehrfach, eine Verbindung) zählt frei, WAN und VPN sind frei
     expect(list.getByText("3 von 3 frei")).toBeInTheDocument();
@@ -259,7 +255,6 @@ describe("T-406 Detailpanel (FR-11)", () => {
 
   it("T-712b: Klick auf einen belegten Anschluss wählt die Kante", async () => {
     const user = userEvent.setup();
-    useSettings.getState().set({ mode: "advanced" });
     useTopology.getState().reset({ ...topo, edges: topo.edges.slice(0, 1) });
     render(<DetailPanel />);
     select("node", "kt1");
@@ -268,7 +263,6 @@ describe("T-406 Detailpanel (FR-11)", () => {
   });
 
   it("T-712b: Gegenstellen eines Mehrfachanschlusses stehen im Namen des Knopfs", () => {
-    useSettings.getState().set({ mode: "advanced" });
     render(<DetailPanel />);
     select("node", "kon1");
     expect(
@@ -280,7 +274,6 @@ describe("T-406 Detailpanel (FR-11)", () => {
 
   it("T-712b: Klick auf einen freien Anschluss merkt den Anschluss und startet das Verbinden", async () => {
     const user = userEvent.setup();
-    useSettings.getState().set({ mode: "advanced" });
     useUi.setState({ connectPort: undefined });
     render(<DetailPanel />);
     select("node", "kon1");

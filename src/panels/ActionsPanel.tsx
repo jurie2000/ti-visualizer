@@ -5,14 +5,7 @@ import { NODE_SIZE } from "../canvas/deviceStyle";
 import { useStartAction } from "../canvas/useStartAction";
 import { availableActions, type ActionState } from "../engine/actions";
 import { containedNodes } from "../engine/zones";
-import {
-  simLocked,
-  useCatalog,
-  useSettings,
-  useSim,
-  useTopology,
-  useUi,
-} from "../store";
+import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import {
   ActionTopics,
   BlockedActions,
@@ -34,7 +27,6 @@ export default function ActionsPanel({
 }) {
   const topology = useTopology((s) => s.topology);
   const catalog = useCatalog((s) => s.catalog);
-  const mode = useSettings((s) => s.mode);
   const locked = useSim((s) => simLocked(s.sim));
   const selection = useUi((s) => s.selection);
   const aim = useUi((s) => s.aim);
@@ -47,10 +39,10 @@ export default function ActionsPanel({
       new Map(
         topology.nodes.map((n) => [
           n.id,
-          availableActions(n, topology, catalog, mode),
+          availableActions(n, topology, catalog),
         ]),
       ),
-    [topology, catalog, mode],
+    [topology, catalog],
   );
   const offers = useMemo(() => {
     const all = new Map<string, Offer>();

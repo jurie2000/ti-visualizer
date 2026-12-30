@@ -41,8 +41,7 @@ const breakEdge = (t: Topology, id: string) => {
   t.edges = t.edges.map((e) => (e.id === id ? { ...e, fault: true } : e));
 };
 const ids = (fs: Finding[]) => fs.map((f) => f.id);
-const run = (t: Topology, mode: "simple" | "advanced" = "advanced") =>
-  runChecks(t, mode, catalog);
+const run = (t: Topology) => runChecks(t, catalog);
 
 /** Gesunde Praxis: PVS, KT und Konnektor am Switch, Router mit Weg zum VPN. */
 const healthy = () =>
@@ -65,9 +64,8 @@ const healthy = () =>
   );
 
 describe("runChecks Grundlagen", () => {
-  it("meldet bei gesunder Topologie nichts, in beiden Modi", () => {
+  it("meldet bei gesunder Topologie nichts", () => {
     expect(run(healthy())).toEqual([]);
-    expect(run(healthy(), "simple")).toEqual([]);
   });
 
   it("leere Topologie meldet nichts (auch kein P-4)", () => {
@@ -96,18 +94,6 @@ describe("runChecks Grundlagen", () => {
     ];
     const have = catalog.checks.map((c) => c.id);
     for (const id of wanted) expect(have).toContain(id);
-  });
-
-  it("onlyAdvanced-Regeln melden im Modus Einfach nicht", () => {
-    const c = {
-      ...catalog,
-      checks: catalog.checks.map((k) =>
-        k.id === "P-7" ? { ...k, onlyAdvanced: true } : k,
-      ),
-    };
-    const t = topo([node("kon", "kon"), node("lose", "pvs")]);
-    expect(ids(runChecks(t, "advanced", c))).toContain("P-7");
-    expect(ids(runChecks(t, "simple", c))).not.toContain("P-7");
   });
 
   it("sortiert nach Schwere, dann Katalogreihenfolge, dann Gerät", () => {
@@ -174,7 +160,7 @@ describe("runChecks Grundlagen", () => {
     );
   });
 
-  it("alle Presets haben im Modus Erweitert keinen Fehler aus dem Teil Zustand", () => {
+  it("alle Presets haben keinen Fehler aus dem Teil Zustand", () => {
     for (const p of catalog.presets)
       expect(
         run(p.topology).filter((f) => f.severity === "Fehler"),
@@ -373,11 +359,10 @@ describe("P-18 gSMC-K-Zertifikat abgelaufen", () => {
     );
     return t;
   };
-  it("[P-18] positiv: Ablauf vor simDate, auch im Modus Einfach", () => {
-    for (const mode of ["advanced", "simple"] as const)
-      expect(
-        run(cert("kon", "2026-10-31"), mode).filter((x) => x.id === "P-18"),
-      ).toHaveLength(1);
+  it("[P-18] positiv: Ablauf vor simDate", () => {
+    expect(
+      run(cert("kon", "2026-10-31")).filter((x) => x.id === "P-18"),
+    ).toHaveLength(1);
   });
   it("[P-18] negativ: gültig, am simDate oder ungesetzt (Standard)", () => {
     expect(ids(run(cert("kon", "2026-11-01")))).not.toContain("P-18");

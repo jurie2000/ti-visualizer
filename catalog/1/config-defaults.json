@@ -1,21 +1,5 @@
 [
   {
-    "field": "ip",
-    "name": "IP-Adresse",
-    "default": null,
-    "rule": "Router .1, Konnektor .2, sonst ab .10 im Netz 192.168.10.0/24",
-    "source": ["DVO"],
-    "status": "Vereinfachung"
-  },
-  {
-    "field": "mask",
-    "name": "Netzmaske",
-    "default": "255.255.255.0",
-    "rule": "keine",
-    "source": ["DVO"],
-    "status": "Vereinfachung"
-  },
-  {
     "field": "mode",
     "name": "Betriebsart",
     "default": "reihe",
@@ -30,76 +14,12 @@
     ]
   },
   {
-    "field": "gateway",
-    "name": "Gateway der Clients",
-    "default": null,
-    "rule": "Reihe: Zugang. Parallel: Router oder Zugang",
-    "source": ["Betriebsarten", "DVO", "gemSpec_Kon"],
-    "status": "bestätigt",
-    "refs": [
-      {
-        "source": "gemSpec_Kon",
-        "at": "Kap. 2.7.2"
-      }
-    ]
-  },
-  {
-    "field": "routeTI",
-    "name": "Route in die TI (Parallel)",
-    "default": true,
-    "rule": "100.102.0.0/15 über den Zugang, für offene Fachdienste und WANDA",
-    "source": ["gemILF_PS", "gemSpec_Net"],
-    "status": "bestätigt",
-    "refs": [
-      {
-        "source": "gemILF_PS",
-        "at": "Kap. 3.2.3"
-      }
-    ]
-  },
-  {
-    "field": "dns",
-    "name": "DNS der Clients",
-    "default": null,
-    "rule": "Zugang. Ein eigener DNS-Server muss *.telematik an ihn weiterleiten",
-    "source": ["gemILF_PS"],
-    "status": "plausibel",
-    "refs": [
-      {
-        "source": "gemILF_PS",
-        "at": "Kap. 3.2.3"
-      }
-    ]
-  },
-  {
     "field": "sis",
     "name": "SIS",
     "default": false,
     "rule": "SIS ist der sichere Internetzugang der TI. In Reihe und parallel möglich",
     "source": ["gemSpec_Kon"],
     "status": "bestätigt"
-  },
-  {
-    "field": "dhcp",
-    "name": "DHCP-Client",
-    "default": false,
-    "rule": "bezieht die Adresse von einem DHCP-Server im Segment",
-    "source": ["gemSpec_Kon"],
-    "status": "Vereinfachung"
-  },
-  {
-    "field": "dhcpServer",
-    "name": "DHCP-Server",
-    "default": false,
-    "rule": "Zugang oder Router kann DHCP-Server sein",
-    "source": ["gemSpec_Kon"],
-    "status": "plausibel",
-    "refs": [
-      {
-        "source": "gemSpec_Kon",
-        "at": "TIP1-A_4765, TIP1-A_4766, TIP1-A_4767"
-      }
-    ]
   },
   {
     "field": "vlan",

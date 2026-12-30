@@ -1,5 +1,4 @@
 import type { Catalog, Node, Topology } from "../schema";
-import { ADDRESSING } from "./addressing";
 import { cardState } from "./cards";
 import { resolvePath, systemOf, zugangOf } from "./paths";
 import { BETRIEB } from "./checksBetrieb";
@@ -65,7 +64,6 @@ function neighbours(t: Topology) {
 }
 
 const RULES: Record<string, Rule> = {
-  ...ADDRESSING,
   ...BETRIEB,
 
   "P-1": ({ t }) =>
@@ -233,16 +231,11 @@ const RULES: Record<string, Rule> = {
 const RANK: Record<Severity, number> = { Fehler: 0, Warnung: 1, Hinweis: 2 };
 
 /**
- * Prüft die Topologie gegen die Prüfregeln des Katalogs (FR-19). Regeln mit
- * `onlyAdvanced` melden nur im Modus Erweitert. Sortiert nach Schwere, dann
- * Katalogreihenfolge, dann Gegenstand. Regeln ohne Umsetzung hier (Teile
- * Adressierung und Betrieb) werden übersprungen.
+ * Prüft die Topologie gegen die Prüfregeln des Katalogs (FR-19), in
+ * beiden Modi gleich. Sortiert nach Schwere, dann Katalogreihenfolge, dann
+ * Gegenstand. Regeln ohne Umsetzung hier werden übersprungen.
  */
-export function runChecks(
-  topology: Topology,
-  mode: "simple" | "advanced",
-  catalog: Catalog,
-): Finding[] {
+export function runChecks(topology: Topology, catalog: Catalog): Finding[] {
   const has = (n: Node, capability: string) =>
     catalog.deviceTypes
       .find((d) => d.id === n.type)
@@ -259,10 +252,7 @@ export function runChecks(
   };
   return catalog.checks
     .map((check, order) => ({ check, order }))
-    .filter(
-      ({ check }) =>
-        (mode === "advanced" || !check.onlyAdvanced) && check.id in RULES,
-    )
+    .filter(({ check }) => check.id in RULES)
     .flatMap(({ check, order }) =>
       (RULES[check.id] as Rule)(ctx).map((hit) => ({
         order,

@@ -51,14 +51,6 @@ beforeEach(() => {
       ADD("switch", "switch-1"),
     ],
   });
-  for (const [i, id] of [
-    "kon-1",
-    "kt-1",
-    "pc-1",
-    "router-1",
-    "switch-1",
-  ].entries())
-    useTopology.getState().setConfig(id, { ip: `192.168.10.${String(i + 1)}` });
 });
 
 describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
@@ -71,41 +63,36 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
         if (document.querySelector(`[id^="cfg-${id}-${e.field}"]`))
           found.add(e.field);
     }
-    expect(regelwerkFields.length).toBeGreaterThan(15);
+    expect(regelwerkFields.length).toBeGreaterThan(8);
     for (const f of regelwerkFields) expect([...found], f).toContain(f);
   });
 
   it("[Regelwerk 8] zeigt bei abgeleiteten Feldern die Standard-Beschreibung", () => {
     render(<DetailPanel />);
-    open("pc-1");
+    open("kt-1");
     expect(
-      screen.getByText("Standard: Reihe: Zugang. Parallel: Router oder Zugang"),
+      screen.getByText("Standard: der verbundene Zugang"),
     ).toBeInTheDocument();
   });
 
-  it("[Regelwerk 8] im Modus Einfach zeigt nur der Arbeitsplatz ein Formular: Server nichts", () => {
+  it("[Regelwerk 8] zeigt im Modus Einfach dieselben Felder (#551)", () => {
     useSettings.setState({ mode: "simple" });
     render(<DetailPanel />);
     open("kon-1");
-    expect(screen.queryByText("Geräteeinstellungen")).toBeNull();
-    open("switch-1");
-    expect(screen.queryByText("Geräteeinstellungen")).toBeNull();
-    useTopology.getState().addNode("server", { x: 0, y: 0 });
-    open("server-1");
-    expect(screen.queryByText("Geräteeinstellungen")).toBeNull();
+    expect(screen.getByRole("group", { name: "Betriebsart" })).toBeVisible();
+    expect(screen.getByLabelText("VLAN")).toBeVisible();
   });
 
-  it("[#213] Einfach: PC zeigt seine feste Arbeitsplatz-ID ohne weitere Felder", () => {
+  it("[#213] PC zeigt seine feste Arbeitsplatz-ID", () => {
     useSettings.setState({ mode: "simple" });
     useTopology.getState().setConfig("pc-1", { workplace: "AP-3" });
     render(<DetailPanel />);
     open("pc-1");
     expect(screen.getByText("AP-3")).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).toBeNull();
-    expect(screen.queryByLabelText("IP-Adresse")).toBeNull();
   });
 
-  it("[#213] Einfach: Kartenterminal wählt den Arbeitsplatz, der Name folgt, leer entfernt ihn", async () => {
+  it("[#213] Kartenterminal wählt den Arbeitsplatz, der Name folgt, leer entfernt ihn", async () => {
     const user = userEvent.setup();
     useSettings.setState({ mode: "simple" });
     useTopology.getState().setConfig("pc-1", { workplace: "AP-2" });
@@ -150,17 +137,16 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
     ).toBeInTheDocument();
   });
 
-  it("[#229] Einfach: Kartenterminal zeigt das Pairing mit einem Zugang, ohne weitere Felder", async () => {
+  it("[#229] Kartenterminal zeigt das Pairing mit einem Zugang", async () => {
     const user = userEvent.setup();
     useSettings.setState({ mode: "simple" });
     render(<DetailPanel />);
     open("kt-1");
-    expect(screen.queryByLabelText("IP-Adresse")).toBeNull();
     await user.click(screen.getByRole("radio", { name: "<i>Zugang</i>" }));
     expect(nodeOf("kt-1")?.config?.pairedWith).toBe("kon-1");
   });
 
-  it("[#213] Einfach: Tablet zeigt seine ID, die Auswahl sortiert nach Nummer und führt Altwerte mit", () => {
+  it("[#213] Tablet zeigt seine ID, die Auswahl sortiert nach Nummer und führt Altwerte mit", () => {
     useSettings.setState({ mode: "simple" });
     const st = useTopology.getState();
     st.setConfig("pc-1", { workplace: "AP-10" });
@@ -184,30 +170,15 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
     ]);
   });
 
-  it("[Regelwerk 8] gültige IP wird beim Verlassen übernommen", async () => {
+  it("[Regelwerk 8] gültiger Text wird beim Verlassen übernommen", async () => {
     const user = userEvent.setup();
     render(<DetailPanel />);
     open("pc-1");
-    const f = screen.getByLabelText("IP-Adresse");
+    const f = screen.getByLabelText("VLAN");
     await user.clear(f);
-    await user.type(f, "192.168.10.50");
+    await user.type(f, "Praxis");
     await user.tab();
-    expect(nodeOf("pc-1")?.config?.ip).toBe("192.168.10.50");
-  });
-
-  it("[Regelwerk 8] ungültige IP wird abgelehnt, Meldung nicht nur über Farbe, Eingabe bleibt", async () => {
-    const user = userEvent.setup();
-    render(<DetailPanel />);
-    open("pc-1");
-    const before = nodeOf("pc-1")?.config?.ip;
-    const f = screen.getByLabelText("IP-Adresse");
-    await user.clear(f);
-    await user.type(f, "999.1.1.1");
-    await user.tab();
-    expect(nodeOf("pc-1")?.config?.ip).toBe(before);
-    expect(screen.getByRole("alert")).toHaveTextContent(/^Fehler: IP-Adresse/);
-    expect(f).toHaveAttribute("aria-invalid", "true");
-    expect(f).toHaveValue("999.1.1.1");
+    expect(nodeOf("pc-1")?.config?.vlan).toBe("Praxis");
   });
 
   it("[Regelwerk 8] ungültige Zahl und ungültiges Datum werden abgelehnt", async () => {
@@ -288,8 +259,8 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
   it("[Regelwerk 8] setConfig lehnt fremde Felder und Geräte ohne Einstellungen ab", () => {
     const s = useTopology.getState();
     expect(s.setConfig("pc-1", { sis: true }).ok).toBe(false);
-    expect(s.setConfig("gibt-es-nicht", { ip: "10.0.0.1" }).ok).toBe(false);
-    expect(nodeOf("pc-1")?.config).not.toHaveProperty("sis");
+    expect(s.setConfig("gibt-es-nicht", { vlan: "Praxis" }).ok).toBe(false);
+    expect(nodeOf("pc-1")?.config ?? {}).not.toHaveProperty("sis");
   });
 
   it("[Regelwerk 8] ein Rückgängig-Schritt je Änderung, Formular folgt Rückgängig", async () => {
@@ -314,7 +285,7 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
     useSim.setState({ sim: { ...IDLE, status: "running" } });
     render(<DetailPanel />);
     open("pc-1");
-    expect(screen.getByLabelText("IP-Adresse")).toBeDisabled();
+    expect(screen.getByLabelText("VLAN")).toBeDisabled();
     expect(screen.getByText(/Simulation gesperrt/)).toBeInTheDocument();
   });
 

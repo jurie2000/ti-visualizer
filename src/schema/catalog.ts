@@ -140,8 +140,6 @@ export const deviceTypes = z.array(
     description: Text.optional(),
     // false für Smartcards: Karten sind keine Knoten (D12), nicht in der Palette
     placeable: z.boolean().default(true),
-    // Palette bietet den Typ nur im Modus Erweitert an (Regelwerk 11)
-    onlyAdvanced: z.boolean().optional(),
     icon: Id,
     capabilities: z.array(Id),
     ports: z.array(Port),
@@ -303,7 +301,6 @@ export const checks = z.array(
     id: Id,
     name: Text,
     severity: z.enum(["Fehler", "Warnung", "Hinweis"]),
-    onlyAdvanced: z.boolean(),
     /** Lerntext: warum die Regel zählt. Die Logik steht in `engine/checks.ts`. */
     explanation: Text,
     ...sourced,

@@ -60,12 +60,11 @@ describe("PresetLibrary (#378)", () => {
       within(screen.getByRole("region", { name: group }))
         .getAllByRole("button")
         .map((b) => b.querySelector(".tiv-preset__title")?.textContent);
-    expect(names("Einfach")).toHaveLength(8);
+    expect(names("Einfach")).toHaveLength(9);
     expect(names("Einfach")).toContain("Arztpraxis Dr. Behrens");
     expect(names("Erweitert")).toEqual([
       "Kreiskrankenhaus Nord mit TI-Gateway",
       "Klinikum St. Anna",
-      "Praxis, TI 2.0 im Parallelbetrieb",
       "MVZ Stadtmitte, Cloud-PVS",
       "Universitätsklinikum, On-Premises",
     ]);

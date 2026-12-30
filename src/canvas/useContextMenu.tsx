@@ -2,14 +2,7 @@ import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
 import { useState, type KeyboardEvent, type MouseEvent } from "react";
 import { ACTION_HASH } from "../app/lexiconHash";
 import { availableActions } from "../engine/actions";
-import {
-  simLocked,
-  useCatalog,
-  useSettings,
-  useSim,
-  useTopology,
-  useUi,
-} from "../store";
+import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import { useToast } from "../ui/Toast";
 import { KIND_NAME } from "./toFlow";
 import { ContextMenu, type MenuEntry } from "./ContextMenu";
@@ -34,7 +27,6 @@ export function useContextMenu() {
   const removeZone = useTopology((s) => s.removeZone);
   const locked = simLocked(useSim((s) => s.sim));
   const catalog = useCatalog((s) => s.catalog);
-  const mode = useSettings((s) => s.mode);
   const toast = useToast();
   const [target, setTarget] = useState<Target>();
   const { nameOf, start, dialog } = useStartAction();
@@ -85,7 +77,7 @@ export function useContextMenu() {
     }
     const node = topology.nodes.find((x) => x.id === t.id);
     if (!node) return [];
-    const actions = availableActions(node, topology, catalog, mode).map(
+    const actions = availableActions(node, topology, catalog).map(
       (a): MenuEntry => ({
         id: `action-${a.id}`,
         label: a.name,

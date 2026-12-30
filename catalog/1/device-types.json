@@ -1016,7 +1016,6 @@
     "description": "Beim Konfigurationsdienst liegen Updates für Konnektor und Kartenterminals. Der Konnektor holt sie über die TI ab.",
     "category": "zentral",
     "icon": "layers",
-    "onlyAdvanced": true,
     "placeable": true,
     "capabilities": [],
     "ports": [

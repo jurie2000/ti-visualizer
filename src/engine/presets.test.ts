@@ -20,12 +20,12 @@ const expand = (s: Selector): string[] =>
 const SIZE = { width: 148, height: 64 };
 
 describe("Presets (Regelwerk 13)", () => {
-  it("[B-16] Presets mit Räumen oder Stockwerken öffnen im Modus Erweitert (#405)", () => {
+  it("[B-16] genau die Presets mit Räumen oder Stockwerken öffnen im Modus Erweitert (#405, #551)", () => {
     const built = catalog.presets.filter((p) =>
       p.topology.zones.some((z) => z.kind),
     );
     expect(built.length).toBeGreaterThan(0);
-    expect(built.filter((p) => p.mode !== "advanced")).toEqual([]);
+    expect(catalog.presets.filter((p) => p.mode === "advanced")).toEqual(built);
   });
 
   it.each(["krankenhaus", "klinikum", "uniklinik"])(
@@ -155,9 +155,7 @@ describe("Presets (Regelwerk 13)", () => {
     const t = catalog.presets.find((p) => p.id === "praxis-parallel")?.topology;
     if (!t) throw new Error("Preset praxis-parallel fehlt");
     expect(t.tokens?.zeta).toBe(t.simDate);
-    const found = runChecks(t, "advanced", catalog).filter(
-      (f) => f.severity === "Fehler",
-    );
+    const found = runChecks(t, catalog).filter((f) => f.severity === "Fehler");
     expect(found.map((f) => f.id)).toEqual([]);
   });
 
@@ -188,7 +186,7 @@ describe("Presets (Regelwerk 13)", () => {
       const preset = catalog.presets.find((p) => p.id === id)?.topology;
       if (!preset) throw new Error(`Preset ${id} fehlt`);
       expect(
-        runChecks(preset, "advanced", catalog)
+        runChecks(preset, catalog)
           .filter((f) => f.severity !== "Hinweis")
           .map((f) => f.id),
       ).toEqual([]);
@@ -199,7 +197,7 @@ describe("Presets (Regelwerk 13)", () => {
           const def = catalog.actions.find((a) => a.id === aktion);
           const flow = catalog.flows.find((f) => f.id === def?.flow);
           if (!pc || !flow) throw new Error(`${ap} oder ${aktion} fehlt`);
-          const a = availableActions(pc, t, catalog, "advanced").find(
+          const a = availableActions(pc, t, catalog).find(
             (x) => x.id === aktion,
           );
           expect(a?.disabledReason, `${ap} ${aktion}`).toBeUndefined();
@@ -287,7 +285,7 @@ describe("Presets (Regelwerk 13)", () => {
 
   it("[P-34] kein Preset löst P-34 aus", () => {
     for (const { id, topology } of catalog.presets) {
-      const found = runChecks(topology, "advanced", catalog).map((f) => f.id);
+      const found = runChecks(topology, catalog).map((f) => f.id);
       expect(found, id).not.toContain("P-34");
     }
   });
@@ -299,7 +297,7 @@ describe("Presets (Regelwerk 13)", () => {
         .map((n) => n.config?.workplace);
       expect(ids.every(Boolean), id).toBe(true);
       expect(new Set(ids).size, id).toBe(ids.length);
-      const found = runChecks(topology, "advanced", catalog).map((f) => f.id);
+      const found = runChecks(topology, catalog).map((f) => f.id);
       expect(found, id).not.toContain("P-29");
     }
   });

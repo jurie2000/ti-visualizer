@@ -23,11 +23,11 @@ export const copyNodes = (t: Topology, ids: string[]): Clip => ({
   edges: t.edges.filter((e) => e.ends.every((end) => ids.includes(end.node))),
 });
 
-// Auslegung (2026-11-11): Eine Karte steckt in genau einem Gerät (K-9), die IP-Adresse
-// ist eindeutig (P-9) und die Kopplung gehört zu einem bestimmten Zugang. Die Kopie
-// übernimmt daher weder Karten noch `ip`, `paired` und `pairedWith`. Rechner mit
+// Auslegung (2026-11-11): Eine Karte steckt in genau einem Gerät (K-9) und die Kopplung
+// gehört zu einem bestimmten Zugang. Die Kopie übernimmt daher weder Karten noch
+// `paired` und `pairedWith`. Rechner mit
 // Arbeitsplatz bekommen eine neue ID (Regelwerk 8, #213), das Kartenterminal behält seine.
-const NOT_COPIED = ["ip", "paired", "pairedWith"];
+const NOT_COPIED = ["paired", "pairedWith"];
 
 export type PasteResult =
   | { ok: true; topology: Topology; ids: string[]; skippedEdges: number }

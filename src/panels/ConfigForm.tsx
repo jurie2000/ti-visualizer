@@ -11,31 +11,18 @@ import {
   isTerminal,
   workplacesOf,
 } from "../engine/config";
-import {
-  simLocked,
-  useCatalog,
-  useSettings,
-  useSim,
-  useTopology,
-} from "../store";
+import { simLocked, useCatalog, useSim, useTopology } from "../store";
 
 type Kind = "text" | "number" | "date" | "bool" | "radio";
 type Entry = Catalog["configDefaults"][number];
 
 const KIND: Record<string, Kind> = {
-  ip: "text",
-  mask: "text",
-  gateway: "text",
-  dns: "text",
   vlan: "text",
   workplace: "radio",
   timeOffset: "number",
   certExpires: "date",
   lastTimeSync: "date",
-  dhcp: "bool",
-  dhcpServer: "bool",
   sis: "bool",
-  routeTI: "bool",
   paired: "bool",
   updateOk: "bool",
   tlsClients: "bool",
@@ -45,10 +32,6 @@ const KIND: Record<string, Kind> = {
 };
 
 const FORMAT: Record<string, string> = {
-  ip: "IPv4-Adresse, zum Beispiel 192.168.10.2",
-  mask: "IPv4-Adresse, zum Beispiel 255.255.255.0",
-  gateway: "IPv4-Adresse, zum Beispiel 192.168.10.2",
-  dns: "IPv4-Adresse, zum Beispiel 192.168.10.2",
   vlan: "höchstens 32 Zeichen",
   timeOffset: "ganze Zahl in Sekunden",
   certExpires: "Datum, JJJJ-MM-TT",
@@ -283,11 +266,10 @@ function WorkplaceField({
   );
 }
 
-/** Formular Geräteeinstellungen (Regelwerk 8). Im Modus Einfach nur der Arbeitsplatz (FR-17, #213), sonst alle Felder. */
+/** Formular Geräteeinstellungen (Regelwerk 8). */
 export function ConfigForm({ node }: { node: Node }) {
   const catalog = useCatalog((s) => s.catalog);
   const topology = useTopology((s) => s.topology);
-  const advanced = useSettings((s) => s.mode) === "advanced";
   const locked = simLocked(useSim((s) => s.sim));
   const type = catalog.deviceTypes.find((d) => d.id === node.type);
   const variant = type && configVariantOf(type.capabilities);
@@ -295,11 +277,8 @@ export function ConfigForm({ node }: { node: Node }) {
   const terminal = isTerminal(node.type, catalog);
   const hasWorkplace = hasCapability(node.type, catalog, "workplace");
   const fields = Object.keys(configVariants[variant].shape).filter(
-    (f) =>
-      (advanced || f === "workplace" || f === "pairedWith") &&
-      (f !== "workplace" || terminal || hasWorkplace),
+    (f) => f !== "workplace" || terminal || hasWorkplace,
   );
-  if (fields.length === 0) return null;
   const zugaenge = topology.nodes.filter((n) =>
     catalog.deviceTypes
       .find((d) => d.id === n.type)

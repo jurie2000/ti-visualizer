@@ -189,10 +189,10 @@
       "id": "apotheken-konnektor",
       "part": "apotheke",
       "title": "Eigener Konnektor",
-      "text": "Die Apotheke bekommt einen eigenen Konnektor. Sein Tunnel führt zum selben VPN-Zugangsdienst, dort treffen sich beide Einrichtungen. Bei zwei Konnektoren muss jedes Kartenterminal wissen, zu welchem es gehört. Das nennt man Pairing. Der PC schickt alles, was in die TI soll, an seinen Konnektor. Dessen IP-Adresse ist deshalb sein Gateway.",
+      "text": "Die Apotheke bekommt einen eigenen Konnektor. Sein Tunnel führt zum selben VPN-Zugangsdienst, dort treffen sich beide Einrichtungen. Bei zwei Konnektoren muss jedes Kartenterminal wissen, zu welchem es gehört. Das nennt man Pairing.",
       "story": "Auch wir haben einen Türsteher im Hinterzimmer. Sein Tunnel führt zur selben TI wie der der Praxis. Man trifft sich also, aber nur auf neutralem Boden.",
       "persona": "aydin",
-      "task": "Setze einen Konnektor in den Bereich „Apotheke am Markt“. Verbinde ihn mit dem Apotheken-Switch und mit dem vorhandenen VPN-Zugang. Wähle dann beim Apotheken-Terminal im Detailpanel unter „Pairing mit“ diesen Konnektor und trage beim PC unter „Details“ dessen IP-Adresse als Gateway ein.",
+      "task": "Setze einen Konnektor in den Bereich „Apotheke am Markt“. Verbinde ihn mit dem Apotheken-Switch und mit dem vorhandenen VPN-Zugang. Wähle dann beim Apotheken-Terminal im Detailpanel unter „Pairing mit“ diesen Konnektor.",
       "devices": ["kon", "vpn", "kt", "pc"],
       "source": ["gemSpec_Kon", "gemSpec_VPN_ZugD", "gemSpec_KT"],
       "status": "Vereinfachung"

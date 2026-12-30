@@ -133,7 +133,7 @@ in einem Dienst des Anbieters zusammen und bietet die Schnittstellen der TI 1.0
 | `ntp` | Zeitdienst | bestätigt | gemSpec_Net |
 | `vzd` | Verzeichnisdienst (FHIR-Directory) | bestätigt | gemSpec_VZD, gemSpec_VZD_FHIR_Directory |
 | `tsl` | TSL-Dienst mit OCSP-Responder | bestätigt | gemSpec_TSL, gemSpec_PKI |
-| `ksr` | Konfigurationsdienst (KSR), liefert Updates für Konnektor und Kartenterminals. Palette nur Erweitert (Abschnitt 11) | bestätigt | gemSpec_Kon (TIP1-A_4834-02, TIP1-A_5153, TIP1-A_6025), gemSpec_KT (TIP1-A_6481) |
+| `ksr` | Konfigurationsdienst (KSR), liefert Updates für Konnektor und Kartenterminals. | bestätigt | gemSpec_Kon (TIP1-A_4834-02, TIP1-A_5153, TIP1-A_6025), gemSpec_KT (TIP1-A_6481) |
 | `idp` | Identity Provider (IDP, Anmeldedienst der TI, Issue #338) | bestätigt | gemSpec_IDP_FD, gemILF_PS_eRp (Kap. 4.2), gemILF_PS_ePA (Kap. 3.2) |
 | `idpsek` | Sektoraler IDP (GesundheitsID) | bestätigt | gemSpec_IDP_Sek |
 
@@ -259,10 +259,9 @@ Abschnitt 5.
   Kurzweg der Software ohne Rechner (der Rechner ist auch in Einfach sichtbar)
   (Software ↔ Konnektor, Software ↔ KIM-Clientmodul, Software ↔ mobiles KT,
   RIS/LIS ↔ KIS). (Vereinfachung)
-- **A-3** Modus Einfach: Das System wählt das erste freie, verträgliche
-  Anschlusspaar. Modus Erweitert: Der Nutzer wählt. Passt auf beiden Seiten
-  nur ein freier Anschluss, entsteht die Verbindung ohne Nachfrage. (Mockup,
-  Issue #438)
+- **A-3** Der Nutzer wählt das Anschlusspaar, vorbelegt ist das erste freie,
+  verträgliche. Passt auf beiden Seiten nur ein freier Anschluss, entsteht die
+  Verbindung ohne Nachfrage. (Mockup, Issues #438 und #551)
 - **A-4** Läuft eine Verbindung über `wifi`, ist sie eine
   WLAN-Verbindung. (Mockup)
 - **A-5** Jede erlaubte Verbindung aus 4.2 und jede Kante der Presets
@@ -664,7 +663,6 @@ unverändert.
   der sie nutzt) es über das Internet, sofern ihr System keinen eigenen
   Zugang hat (#229). Dasselbe gilt für den Weg des Kartenterminals. Ein
   Gateway am Cloud-Server behält den Weg über den Cloud-Server (#221).
-  Das Pairing des Kartenterminals ist auch im Modus Einfach wählbar.
 - Ein eHealth-KT erreicht seinen Zugang über das Internet nur über einen
   Cloud-Server (#221). Ein Auslöser mit eigenem Zugang im System nutzt
   keinen Cloud-Server hinter dem Internet (#229).
@@ -929,7 +927,7 @@ nur Karte stecken / ziehen. Mobiles KT und CardLink sind nicht betroffen.
 - Details anzeigen (FR-11)
 - Gerät: Ausfall simulieren / wieder in Betrieb nehmen (FR-18, P-1)
 - Verbindung: trennen / wiederherstellen (FR-18, P-2)
-- Einstellungen öffnen, nur Modus Erweitert (FR-17)
+- Einstellungen öffnen (FR-17)
 
 ## 7. Abläufe
 
@@ -1071,19 +1069,12 @@ Ausnahmen sind die Token (6.1) und die KIM-Nachricht (Issue #256).
   direkte Kante (4.2, A-6). Die Bevorzugung der direkten Kante gilt für alle
   Rollen. Status: Vereinfachung.
 
-## 8. Konfiguration im Modus Erweitert
+## 8. Konfiguration
 
 | Einstellung | Feld | Standard | Regel | Status | Quelle |
 |---|---|---|---|---|---|
-| IP-Adresse | `ip` | Router .1, Konnektor .2, sonst ab .10 im Netz 192.168.10.0/24 | Beispielwerte | Vereinfachung | DVO |
-| Netzmaske | `mask` | 255.255.255.0 | keine | Vereinfachung | DVO |
 | Betriebsart | `mode` (KonnektorConfig) | Reihe | Reihe: Zugang zwischen LAN und Router, der Router führt ins Internet. Parallel: Zugang als Gerät im LAN, Router führt ins Internet. In beiden Fällen braucht der Zugang einen Weg ins Internet (P-33) | bestätigt | Betriebsarten, gemSpec_Kon (ANLW_ANBINDUNGS_MODUS) |
-| Gateway der Clients | `gateway` | Reihe: Zugang. Parallel: Router | Parallel: der Zugang ist auch erlaubt (P-26) | bestätigt | Betriebsarten, DVO, gemSpec_Kon |
-| Route in die TI (Parallel) | `routeTI` (ClientConfig) | gesetzt | 100.102.0.0/15 über den Zugang, für offene Fachdienste und WANDA | bestätigt | gemILF_PS (Abschnitt 3.2.3), gemSpec_Net |
-| DNS der Clients | `dns` | Zugang | TI-Namen löst der Zugang auf, ein eigener DNS-Server leitet *.telematik an ihn weiter | plausibel, wegen Rückbau von Split-DNS (C_12389) neu zu prüfen | gemILF_PS |
 | SIS | `sis` (KonnektorConfig) | aus | Reihe: Internet über SIS möglich. Parallel: SIS optional (ANLW_INTERNET_MODUS) | bestätigt | gemSpec_Kon |
-| DHCP-Client | `dhcp` | aus | bezieht die Adresse von einem DHCP-Server im Segment | Vereinfachung | gemSpec_Kon |
-| DHCP-Server | `dhcpServer` (KonnektorConfig, RouterConfig) | aus | Zugang oder Router kann DHCP-Server sein | plausibel | gemSpec_Kon |
 | VLAN | `vlan` | „TI“ | Geräte liegen im selben Segment wie der Zugang, sonst brauchen sie eine Route | Vereinfachung | DVO, gemSpec_Kon |
 | Arbeitsplatz | `workplace` (Client, Terminal) | PC und Tablet: nächste freie ID (höchste vergebene AP-Nummer + 1). Kartenterminal: kleinster Arbeitsplatz ohne Terminal, sonst ungesetzt | jedem Arbeitsplatz ist im Normalfall ein Kartenterminal zugeordnet, mehrere dürfen sich eines teilen. Das Terminal wählt seine Arbeitsplätze aus der Liste, sein Name trägt die IDs | bestätigt | gemILF_PS, gemSpec_Kon |
 | Pairing | `paired`, `pairedWith` (TerminalConfig) | ja, mit dem verbundenen Zugang | ohne Pairing führt der Konnektor nur eingeschränkte Kommandos aus | bestätigt | gemSpec_KT, gemSpec_Kon |
@@ -1120,6 +1111,12 @@ die fehlende Trennung ist eine Vereinfachung.
 Das TI-Gateway nutzt die KonnektorConfig. Felder,
 die für sie nicht gelten (z. B. `sis`), bleiben leer.
 
+Entschieden (2026-12-30, Issue #550): IP-Einstellungen gibt es nicht mehr. Entfallen
+sind IP-Adresse, Netzmaske, Gateway, DNS, DHCP-Client, DHCP-Server und die Route in
+die TI, dazu die Prüfregeln P-8 bis P-15, P-23, P-25 bis P-28 und P-35. Ihre Nummern
+werden nicht neu vergeben. Ältere Dateien öffnen weiter, ein Hinweis nennt die Zahl
+der Geräte, deren IP-Einstellungen entfallen.
+
 Hostnamen der Dienste aus dem Mockup (`*.splitdns.ti-dienste.de` u. a.)
 werden **nicht** übernommen: Split-DNS wird laut gematik zurückgebaut
 (C_12389). Anzeigenamen kommen ohne konkrete Hostnamen aus. Quelle:
@@ -1127,11 +1124,10 @@ gemILF_PS (Änderung C_12389).
 
 ## 9. Prüfregeln für die Sicherheitsprüfung
 
-Schwere: **Fehler**, **Warnung**, **Hinweis**. Regeln unter „nur
-Erweitert“ werden nur im Modus Erweitert geprüft, weil ihre Felder nur
-dort einstellbar sind. Alle anderen gelten in beiden Modi.
+Schwere: **Fehler**, **Warnung**, **Hinweis**. Alle Regeln gelten in beiden
+Modi.
 
-**Zustand (beide Modi)**
+**Zustand**
 
 | ID | Regel | Feld | Schwere | Status | Quelle |
 |---|---|---|---|---|---|
@@ -1180,42 +1176,7 @@ Standardwert (Regelwerk 8), nicht als Verstoß.
   VPN-Zugangsdienst (oder Internet). Primärsysteme und Terminals leiten
   nicht weiter. Je Zugang ein Befund.
 
-**Adressierung (nur Erweitert)**
-
-| ID | Regel | Feld | Schwere | Status | Quelle |
-|---|---|---|---|---|---|
-| P-8 | Ungültige IP-Adresse | `ip` | Fehler | Vereinfachung | keine |
-| P-9 | IP-Konflikt | `ip` | Fehler | Vereinfachung | keine |
-| P-10 | Ungültige Subnetzmaske | `mask` | Fehler | Vereinfachung | keine |
-| P-11 | Netz- oder Broadcast-Adresse als Geräteadresse | `ip`, `mask` | Fehler | Vereinfachung | keine |
-| P-12 | Ungültiges Gateway | `gateway` | Fehler | Vereinfachung | keine |
-| P-13 | Gateway nicht im eigenen Subnetz | `gateway`, `ip`, `mask` | Fehler | Vereinfachung | keine |
-| P-14 | Gateway gibt es im Netz nicht | `gateway` | Fehler | Vereinfachung | keine |
-| P-15 | Gerät in anderem Subnetz als sein Zugang (braucht eine Route) | `ip`, `mask` | Hinweis | plausibel | DVO, gemSpec_Kon |
-| P-35 | Lokales Netz überschneidet sich mit der TI | `ip`, `mask` | Fehler | bestätigt | gemSpec_Kon, gemSpec_Net |
-
-P-8 bis P-14 sind allgemeine Netzwerkregeln ohne TI-Bezug. Sie brauchen
-keinen gematik-Beleg.
-
-Auslegung (2026-11-11): nur IPv4. Ungesetzte Felder melden nichts,
-nur die Maske gilt ungesetzt als Standardwert (Regelwerk 8). Jedes Gerät
-mit Konfiguration wird geprüft.
-
-- P-8, P-12: vier Zahlen 0 bis 255 ohne führende Nullen.
-- P-9: ein Befund je Adresse mit allen Geräten, die sie führen. Ungültige
-  Adressen zählen nicht (P-8).
-- P-10: zusammenhängende Einsen, Präfix /1 bis /30. /0, /31 und /32 gelten
-  als ungültig, weil kein Hostbereich bleibt.
-- P-11, P-13, P-14, P-15 setzen gültige Werte voraus, sonst melden P-8,
-  P-10 und P-12.
-- P-13: Gateway liegt im Netz aus eigener IP und eigener Maske.
-- P-14: kein anderes Gerät trägt die Gateway-Adresse.
-- P-15: gilt für Clients und stationäre Kartenterminals. Die IP des Geräts
-  muss im Netz des Zugangs (dessen IP und Maske) liegen. Zugang nach
-  `zugangOf`; ohne bestimmbaren Zugang keine Aussage. Eine weitere Maske
-  am Gerät (z. B. /16) ist kein Verstoß.
-
-**Betrieb (nur Erweitert)**
+**Betrieb**
 
 | ID | Regel | Feld | Schwere | Status | Quelle |
 |---|---|---|---|---|---|
@@ -1225,12 +1186,7 @@ mit Konfiguration wird geprüft.
 | P-19 | Parallelbetrieb ohne Firewall. Der Zugang schützt das LAN dann nicht vor dem Internet | `mode`, Firewall-Knoten | Warnung | bestätigt | Betriebsarten |
 | P-20 | Parallelbetrieb ohne Router | `mode`, Router-Knoten | Fehler | bestätigt | Betriebsarten |
 | P-21 | Router-Firewall blockiert IPsec (UDP 500, UDP 4500, ESP), deshalb kein VPN-Tunnel (nicht für das TI-Gateway, Auslegung 2026-11-23, #241) | `ipsecAllowed` | Fehler | bestätigt | gemSpec_VPN_ZugD |
-| P-23 | DHCP aktiv, aber kein DHCP-Server im Segment | `dhcp`, `dhcpServer` | Fehler | Vereinfachung | gemSpec_Kon |
 | P-24 | Gerät in anderem VLAN als der Zugang (braucht eine Route) | `vlan` | Hinweis | Vereinfachung | DVO, gemSpec_Kon |
-| P-25 | Reihenbetrieb: Gateway eines Clients ist nicht der Zugang | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten, gemSpec_Kon |
-| P-26 | Parallelbetrieb: Gateway eines Clients ist weder Router noch Zugang | `mode`, `gateway` | Fehler | bestätigt | Betriebsarten, gemSpec_Kon |
-| P-27 | Parallelbetrieb: Client ohne Route 100.102.0.0/15 über den Zugang | `routeTI` | Fehler | bestätigt | gemILF_PS |
-| P-28 | DNS eines Clients ist nicht der Zugang | `dns` | Warnung | plausibel, wegen C_12389 neu zu prüfen | gemILF_PS |
 | P-29 | Arbeitsplatz eines Rechners (Fähigkeit `workplace`) keinem Kartenterminal zugeordnet | `workplace` | Warnung | bestätigt | gemILF_PS |
 | P-30 | Kartenterminal nicht gepairt, Karten darin sind unsichtbar | `paired` | Fehler | bestätigt | gemSpec_KT, gemSpec_Kon |
 | P-34 | Kartenterminal keinem Arbeitsplatz-Rechner (Fähigkeit `workplace`) zugeordnet | `workplace` | Hinweis | plausibel | gemILF_PS |
@@ -1242,32 +1198,26 @@ Kartenterminal, dessen Arbeitsplatz (ungesetzt = keinem zugeordnet) kein
 Rechner mit Fähigkeit `workplace` führt. Ohne einen solchen Rechner in der
 Topologie gibt es keinen Befund (sonst fehlt nur das Gerät), egal welcher
 Wert gesetzt ist. P-29 meldet entsprechend jeden Rechner mit ungesetztem
-Arbeitsplatz, sobald es ein Kartenterminal gibt. Nur im Modus Erweitert.
+Arbeitsplatz, sobald es ein Kartenterminal gibt.
 Status: plausibel.
 
 Auslegung (2026-12-23, Issue #276): Die Spezifikationen kennen keine
 Schweregrade. Ein zulässiger Aufbau ist kein Fehler: Der Konnektor kennt Routen
-in andere Netze (P-15, P-24: gemSpec_Kon TIP1-A_4761), er darf auch im
-Parallelbetrieb das Gateway sein (P-26: gemSpec_Kon Kap. 2.7.2), ein
-Arbeitsplatz kann ohne Kartenterminal arbeiten (P-29: gemILF_PS Kap. 3.2.1), und
-gemeinsam genutzte Terminals sind vorgesehen (P-34: gemILF_PS Kap. 4.4.2.2). Ist
-der Zugang das Gateway des Clients, verlangt P-27 keine eigene Route. P-17 und
-P-17a gelten nur für einen Zugang, der online arbeitet (gemSpec_Kon
-TIP1-A_4789), die Tage zählen ab der ersten erfolglosen Synchronisierung.
+in andere Netze (P-24: gemSpec_Kon TIP1-A_4761), ein Arbeitsplatz kann ohne
+Kartenterminal arbeiten (P-29: gemILF_PS Kap. 3.2.1), und gemeinsam genutzte
+Terminals sind vorgesehen (P-34: gemILF_PS Kap. 4.4.2.2). P-17 und P-17a gelten nur
+für einen Zugang, der online arbeitet (gemSpec_Kon TIP1-A_4789), die Tage zählen ab
+der ersten erfolglosen Synchronisierung.
 
-Auslegung (2026-12-23, Issue #284): P-35 vergleicht das Netz jedes Geräts mit
-100.64.0.0/10, dem Adressbereich der TI-Produktivumgebung (gemSpec_Net,
-Tab_Adrkonzept_Produktiv). Die Testumgebung (172.16.0.0/12) ist ein üblicher
-privater Bereich und meldet nichts. P-36 gilt wie P-18 nur für den Konnektor und
+Auslegung (2026-12-23, Issue #284): P-36 gilt wie P-18 nur für den Konnektor und
 schweigt nach dem Ablauf. P-37 gilt für Konnektor und TI-Gateway und sperrt keine
-Aktion. Dateien ohne `tlsClients` gelten als verschlüsselt. Belege: P-35
-gemSpec_Kon TIP1-A_4759 und gemSpec_Net GS-A_4029-09, P-36 gemSpec_Kon Anhang F,
-P-37 gemILF_PS Kap. 4.1.1.1 und gemSpec_Kon Kap. 2.7.1.
+Aktion. Dateien ohne `tlsClients` gelten als verschlüsselt. Belege: P-36
+gemSpec_Kon Anhang F, P-37 gemILF_PS Kap. 4.1.1.1 und gemSpec_Kon Kap. 2.7.1.
 
 **Geändert gegenüber dem Mockup:** P-16 (statt „Firmware älter als 5“),
 P-17 (3600 s statt 5 Minuten), P-19 (SIS im Parallelbetrieb ist erlaubt,
 die Regel prüft jetzt die fehlende Firewall). Neu: P-17a, P-31, P-32,
-P-33. In beiden Modi geprüft: P-18, P-22. P-28 ist nur noch eine Warnung.
+P-33.
 
 ## 10. Herausforderungen (entfernt)
 
@@ -1278,35 +1228,19 @@ Alte Dateien mit `solvedChallenges` laden weiter, das Feld wird ignoriert.
 
 ## 11. Modus Einfach und Erweitert
 
-Entschieden 2026-11-04, geändert 2026-11-13 (siehe unten).
+Entschieden 2026-11-04, geändert 2026-11-13 und 2026-12-30 (Issue #551).
 
 | | Einfach | Erweitert |
 |---|---|---|
-| **Topologie** | dieselbe | dieselbe |
-| **Geräte** | alle | alle |
-| **Verbindungen** | alle einzeln | alle einzeln |
-| **Räume und Stockwerke** | ausgeblendet (B-16) | sichtbar und bearbeitbar (Abschnitt 17) |
-| **Palette** | alle Gerätetypen außer dem KSR | alle Gerätetypen |
-| **Anschlüsse und Einstellungen** | Anschlüsse wählt das System (A-3), von den Geräteeinstellungen nur der Arbeitsplatz (PC, Tablet: ID lesen; Kartenterminal: wählen) | Anschlussauswahl beim Verbinden und Geräteeinstellungen (IP-Konfiguration, Abschnitt 8) |
-| **Prüfregeln** | Abschnitt 9 ohne „nur Erweitert“ | alle, auch die Prüfregeln „nur Erweitert“ (Adressierung P-8 bis P-15 und P-35, Betrieb P-16 bis P-30, P-34, P-36 und P-37), die die Geräteeinstellungen auswerten |
-| **Vereinfachte Direktverbindungen** | erlaubt | erlaubt, die Sicherheitsprüfung weist mit einem Hinweis auf den realen Weg hin |
+| **Räume, Stockwerke und Gebäude** | ausgeblendet (B-16) | sichtbar und bearbeitbar (Abschnitt 17), samt „Anordnen“ (M-4) |
+| **3D-Ansicht und Szenarien** | nein | ja (R-1, S-5) |
+| **„Sortieren“** | ja (B-6) | nein |
 
-Entschieden 2026-11-13 (ersetzt die Entscheidung vom 2026-11-04): Beide Modi zeigen alle Geräte
-und Verbindungen. Erweitert ergänzt nur die Geräteeinstellungen (IP-Konfiguration, Zeit,
-Zertifikat, Firewall, VLAN, Pairing, Arbeitsplatz) samt ihren Prüfregeln und
-die Anschlussauswahl. Das Ausblenden von Geräten, die Sammelkanten und das
-Katalogfeld „In Einfach sichtbar“ sind entfallen. Der Modus
-gehört zu den Einstellungen, nicht zur Topologie; eine Datei lässt sich in
-jedem Modus öffnen.
-
-Auslegung (2026-11-19, #213): Das Feld Arbeitsplatz zeigt auch Einfach, weil
-sonst der Weg PC → Arbeitsplatz → Kartenterminal nicht erklärbar ist. Die
-Prüfregeln P-29 und P-34 bleiben nur Erweitert.
-
-Auslegung (2026-12-23, Issue #279): Der Konfigurationsdienst (KSR) ist die
-einzige Ausnahme bei den Geräten. Die Palette bietet ihn nur in Erweitert an,
-weil er nur für die Prüfregel P-16 (kritisches Update) eine Rolle spielt. Ein
-platzierter KSR bleibt in Einfach sichtbar, der Modus ändert die Topologie nicht.
+Alles andere ist in beiden Modi gleich: Topologie, Palette, Geräte,
+Verbindungen, Anschlussauswahl (A-3), Geräteeinstellungen (Abschnitt 8),
+Prüfregeln (Abschnitt 9) und Aktionen (Abschnitt 6). Der Modus gehört zu den
+Einstellungen, nicht zur Topologie. Eine Datei lässt sich in jedem Modus öffnen.
+Das Tutorial läuft in beiden Modi und ändert den Modus nicht.
 
 ## 12. Offene Fragen
 
@@ -1317,14 +1251,13 @@ platzierter KSR bleibt in Einfach sichtbar, der Modus ändert die Topologie nich
   Fachdienst (gemSpec_FM_NFDM, gemSysL_AMTS_A).
 - [x] Mobiles KT arbeitet offline, Übergabe per USB (gemSpec_MobKT).
 - [x] SIS im Parallelbetrieb ist erlaubt (gemSpec_Kon), P-19 ist umgebaut.
-- [x] TI-Route 100.102.0.0/15 ist korrekt (gemILF_PS).
 - [x] Zeitgrenzwert 3600 s statt 5 Minuten (gemSpec_Kon).
 - [x] eMP braucht eGK und HBA oder SMC-B (gemSysL_AMTS_A).
 - [x] VSDM braucht neben der eGK die SMC-B oder den HBA (gemSysL_VSDM).
 - [x] IDP über die TI (Issue #338), TI-Messenger über das Internet (2026-11-03).
 - [x] Karten sind Zustand des Terminals, ihre Regeln stehen in
   Abschnitt 5.
-- [x] PoPP und VSDM 2.0 nur als Komponente im Modus Erweitert.
+- [x] PoPP und VSDM 2.0 sind Komponenten.
 - [x] Rolle des Konnektors bei E-Rezept und ePA: er signiert, liefert die
   SMC-B-Authentisierung und leitet weiter. Mit dem Fachdienst spricht das
   Primärsystem (gemILF_PS_eRp, Prüfbericht 2026-11-04).
@@ -1383,9 +1316,8 @@ Presets. Neue Presets werden hinten angehängt und erscheinen nur dort.
 Auslegung (2026-12-24, #405), Modus: Jedes Preset gehört zu einem Modus
 (`mode` in `presets.json`). Die Bibliothek ordnet danach, beim Öffnen gilt
 dieser Modus, danach lässt er sich frei wechseln. Erweitert ist ein Preset mit
-Stockwerken oder Räumen (B-16), mit mehreren Standorten oder mit Parallelbetrieb
-von TI 1.0 und TI 2.0: Krankenhaus, Klinikum, Uniklinik, MVZ und Praxis TI 2.0.
-Alle anderen sind Einfach.
+Stockwerken, Räumen oder Gebäuden (B-16): Krankenhaus, Klinikum, Uniklinik und
+MVZ. Alle anderen sind Einfach (Issue #551).
 
 Auslegung (2026-12-24, #363), Begleitkarte: Beim Öffnen eines Presets mit
 Eintrag in `guides.json` erscheint eine Karte mit Mittelpunkt, Aufgaben und

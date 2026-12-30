@@ -83,10 +83,10 @@ function Share({
   useEffect(() => {
     let gone = false;
     const make = async () => {
-      const { link, code } = await shareProject(topology, view);
+      const { link, code } = shareProject(topology, view);
       // Die Bibliothek lädt erst mit dem Fenster
       const qr =
-        code && (await import("./qrCode")).qrCode(code.text, code.digits);
+        code && (await import("./qrCode")).qrCode(code.text, code.groups);
       if (!gone) setReady({ link, qr });
     };
     make().catch(() => {

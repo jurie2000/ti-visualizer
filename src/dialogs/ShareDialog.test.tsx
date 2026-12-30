@@ -123,7 +123,7 @@ describe("Teilen-Fenster (H-5)", () => {
 
 describe("QR-Code (H-6)", () => {
   it("ist zu groß, wenn die Ziffern nicht mehr passen", () => {
-    expect(qrCode("https://x/#", "1".repeat(8000))).toBeUndefined();
+    expect(qrCode("https://x/#", ["1".repeat(8000)])).toBeUndefined();
   });
 
   it("wird als Bild mit acht Pixeln je Modul gezeichnet", async () => {

@@ -10,11 +10,14 @@ export interface QrCode {
   path: string;
 }
 
-/** Adresse als Text, das Projekt als Ziffern. `undefined`, wenn beides zusammen nicht passt. */
-export function qrCode(text: string, digits: string): QrCode | undefined {
+/** Adresse als Text, das Projekt als Zifferngruppen mit „-“ dazwischen. `undefined`, wenn beides zusammen nicht passt. */
+export function qrCode(text: string, groups: string[]): QrCode | undefined {
   const qr = qrcode(0, "L");
   qr.addData(text, "Byte");
-  qr.addData(digits, "Numeric");
+  groups.forEach((digits, i) => {
+    if (i > 0) qr.addData("-", "Alphanumeric");
+    qr.addData(digits, "Numeric");
+  });
   try {
     qr.make();
   } catch {

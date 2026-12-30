@@ -475,8 +475,13 @@ Ein geteiltes Projekt steckt vollständig in der Adresse: `#/ansehen/<Fassung>.<
 
 | Fassung | Inhalt | Verwendung |
 |---|---|---|
-| `1.` | Datei samt gewähltem Ablauf (`view`), gepackt mit `deflate-raw`, als base64url | Link |
-| `1n.` | dieselben Bytes als eine Dezimalzahl mit führender 1 | QR-Code, der Ziffern dichter speichert als Text |
+| `2.` | Datei samt gewähltem Ablauf (`view`), gepackt mit `deflate-raw` und Wörterbuch, als base64url | Link |
+| `2n.` | dieselben Bytes als eine Dezimalzahl mit führender 1, nach je 250 Ziffern ein `-` | QR-Code, der Ziffern dichter speichert als Text |
+| `1.`, `1n.` | wie Fassung 2, ohne Wörterbuch und ohne `-` | wird nur noch geöffnet |
+
+Das Wörterbuch `persistence/dictionary2.txt` enthält Bausteine der Beispiele und ist Teil der Fassung 2. Es darf sich nicht ändern, sonst
+öffnen sich geteilte Links nicht mehr. Ein anderes Wörterbuch braucht eine neue Fassung. Die Bindestriche sind nötig, weil die Kamera am
+iPhone Adressen mit langen Ziffernfolgen abschneidet.
 
 `persistence/pack.ts` packt und entpackt, danach prüft derselbe Weg wie bei einer Datei. `store/share.ts` wählt beim Start die Oberfläche:
 Editor (`App`) oder Ansicht (`Viewer`). Beide nutzen dieselben Stores, Engines und dieselbe Canvas (`viewOnly`), laufen aber nie zugleich. Der

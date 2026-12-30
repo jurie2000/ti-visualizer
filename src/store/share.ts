@@ -61,20 +61,20 @@ const packed = (topology: Topology, view: SharedView) => {
 };
 
 /** Link und Inhalt des QR-Codes zum Projekt (H-6). */
-export async function shareProject(topology: Topology, view: SharedView) {
-  const { link, code } = await packed(topology, view);
+export function shareProject(topology: Topology, view: SharedView) {
+  const { link, code } = packed(topology, view);
   const url = PUBLIC_URL + VIEW_HASH;
   return {
     link: url + link,
-    code: code && { text: url + code.head, digits: code.digits },
+    code: code && { text: url + code.head, groups: code.groups },
   };
 }
 
 /** Zeigt ein Projekt in der Ansicht; es steht danach in der Adresse, auch „Zurück“ geht. */
-export async function viewTopology(topology: Topology) {
+export function viewTopology(topology: Topology) {
   const { catalog } = useCatalog.getState();
   const view = defaultView(topology, showcases(topology, catalog));
-  location.hash = VIEW_HASH + (await packed(topology, view)).link;
+  location.hash = VIEW_HASH + packed(topology, view).link;
 }
 
 /** Datei in der Ansicht öffnen. Gibt den Grund zurück, wenn es nicht geht. */
@@ -83,7 +83,7 @@ export async function viewFile(file: File): Promise<string | undefined> {
   try {
     const r = parse(await file.text(), useCatalog.getState().catalog);
     if (!r.ok) return r.reason;
-    await viewTopology(r.topology);
+    viewTopology(r.topology);
   } catch {
     return "Die Datei konnte nicht gelesen werden.";
   }
@@ -184,7 +184,7 @@ export function leaveEditor() {
   sessionStorage.removeItem(KEY_EDIT);
   const { topology } = useTopology.getState();
   if (topology.nodes.length > 0) {
-    void viewTopology(topology);
+    viewTopology(topology);
     return;
   }
   // Der Eintrag im Verlauf führt nicht noch einmal in den Editor

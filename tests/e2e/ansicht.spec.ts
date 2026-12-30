@@ -170,7 +170,7 @@ test.describe("teilen", { tag: "@ansicht" }, () => {
     await page.getByRole("button", { name: "Link", exact: true }).click();
     const link = await page.getByLabel("Link zum Projekt").inputValue();
     expect(link).toMatch(
-      /^https:\/\/jurie2000\.github\.io\/ti-visualizer\/#\/ansehen\/1\./,
+      /^https:\/\/jurie2000\.github\.io\/ti-visualizer\/#\/ansehen\/2\./,
     );
     await page.getByRole("button", { name: "Dialog schließen" }).click();
 
@@ -188,7 +188,7 @@ test.describe("teilen", { tag: "@ansicht" }, () => {
   });
 
   test("[H-7] kaputter Link zeigt eine Meldung (#579)", async ({ page }) => {
-    await page.goto("./#/ansehen/1.kaputt");
+    await page.goto("./#/ansehen/2.kaputt");
     await expect(page.getByRole("alert")).toContainText("beschädigt");
     await page.getByRole("link", { name: "Zur Startseite" }).click();
     await expect(

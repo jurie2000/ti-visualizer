@@ -185,6 +185,9 @@ importers:
       '@xyflow/react':
         specifier: ^13.1.0
         version: 13.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       idb-keyval:
         specifier: ^6.3.0
         version: 6.3.0

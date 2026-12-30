@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   shareProject,
   useCatalog,
+  usePwa,
   useScenario,
   useSim,
   useUi,
@@ -42,6 +43,7 @@ afterEach(() => {
   act(() => {
     useScenario.getState().stop();
     useUi.getState().openDialog(undefined);
+    usePwa.setState({ update: undefined });
   });
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -184,6 +186,32 @@ describe("Ansicht (H-1, H-3)", () => {
       /unvollständig oder beschädigt/,
     );
     expect(screen.getByRole("link", { name: "Zur Startseite" })).toBeVisible();
+  });
+});
+
+describe("Neue Version in der Ansicht (H-6)", () => {
+  const ready = () => {
+    const update = vi.fn();
+    act(() => {
+      usePwa.setState({ update });
+    });
+    return update;
+  };
+
+  it("lädt sie selbst, wenn der Link nicht lesbar ist", async () => {
+    location.hash = `${VIEW_HASH}9.neu`;
+    render(<Viewer />);
+    await screen.findByRole("alert");
+    expect(ready()).toHaveBeenCalledOnce();
+  });
+
+  it("wartet, solange ein Projekt zu sehen ist, und lädt sie auf der Startseite", async () => {
+    await show("praxis", { ...REZEPT, space: false });
+    const update = ready();
+    expect(update).not.toHaveBeenCalled();
+    await choose("Zur Startseite");
+    await screen.findByRole("heading", { name: "TI Visualizer" });
+    expect(update).toHaveBeenCalledOnce();
   });
 });
 

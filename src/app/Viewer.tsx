@@ -8,6 +8,7 @@ import {
   isPhone,
   openShared,
   startEditor,
+  usePwa,
   useTopology,
   useUi,
   VIEW_HASH,
@@ -28,12 +29,36 @@ const onHash = (cb: () => void) => {
   };
 };
 
+/**
+ * Lädt eine bereitliegende neue Version ohne Rückfrage, die Ansicht hat nichts zu
+ * sichern. Die alte liest neuere Links nicht, und Neuladen allein holt sie nicht (#592).
+ */
+function useNewVersion(idle: boolean) {
+  const update = usePwa((s) => s.update);
+  useEffect(() => {
+    if (idle) update?.();
+  }, [idle, update]);
+  useEffect(() => {
+    // Hat ein anderer Tab die neue Version schon aktiviert, meldet sie sich hier nur so
+    if (!idle || !("serviceWorker" in navigator)) return;
+    const { serviceWorker } = navigator;
+    const reload = () => {
+      location.reload();
+    };
+    serviceWorker.addEventListener("controllerchange", reload);
+    return () => {
+      serviceWorker.removeEventListener("controllerchange", reload);
+    };
+  }, [idle]);
+}
+
 /** Ansicht (H-1): geteilte Projekte überall, auf dem Handy auch die Startseite. */
 export function Viewer() {
   const hash = useSyncExternalStore(onHash, () => location.hash);
   const content = hash.startsWith(VIEW_HASH)
     ? hash.slice(VIEW_HASH.length)
     : undefined;
+  useNewVersion(content === undefined);
   return (
     <ToastProvider>
       <div className="tiv-viewer">
@@ -49,6 +74,7 @@ export function Viewer() {
 
 function Shared({ content }: { content: string }) {
   const [opened, setOpened] = useState<Opened>();
+  useNewVersion(opened?.ok === false);
   useEffect(() => {
     let gone = false;
     void openShared(content).then((r) => {

@@ -109,3 +109,27 @@ test("lädt eine neue Version erst nach Zustimmung, der Aufbau bleibt (#529)", a
   await expect(page.getByRole("dialog")).toBeHidden();
   expect(dialogs).toEqual([]);
 });
+
+for (const other of [false, true])
+  test(`[H-6] ein nicht lesbarer Link holt die neue Version von selbst${other ? ", auch neben einem offenen Tab" : ""} (#592)`, async ({
+    page,
+    context,
+    site,
+  }) => {
+    const link = `${site.url}#/ansehen/9.neu`;
+    await install(page, site.url);
+    if (other) await (await context.newPage()).goto(link);
+    const scan = await context.newPage();
+    if (!other) await page.close();
+    site.version = 2;
+    let loads = 0;
+    scan.on("load", () => loads++);
+    await scan.goto(link);
+    await expect.poll(() => loads).toBeGreaterThan(1);
+    await expect(scan.getByRole("alert")).toBeVisible();
+    const waiting = await scan.evaluate(async () => {
+      const r = await navigator.serviceWorker.getRegistration();
+      return !!r?.waiting;
+    });
+    expect(waiting).toBe(false);
+  });

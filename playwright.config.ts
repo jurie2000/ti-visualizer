@@ -75,6 +75,12 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], hasTouch: true, isMobile: true },
     },
     {
+      // Ansicht für geteilte Projekte auf dem Handy, den Editor am Computer stellt die Suite selbst ein
+      name: "ansicht",
+      testMatch: "ansicht.spec.ts",
+      use: { ...devices["Pixel 7"] },
+    },
+    {
       name: "touch-webkit",
       testMatch: "touch.spec.ts",
       use: { ...devices["iPad Pro 11 landscape"] },

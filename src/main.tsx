@@ -1,14 +1,16 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
+import { Viewer } from "./app/Viewer";
 import { registerSW } from "virtual:pwa-register";
-import { usePwa, watchInstall } from "./store";
+import { surface, usePwa, watchInstall, watchSurface } from "./store";
 import { inTauri, installTauriFilePickers } from "./store/tauriFiles";
 import "./styles/global.css";
 
 if (inTauri()) installTauriFilePickers();
 
 watchInstall();
+watchSurface();
 // Im Tauri-Build ist der Service Worker abgeschaltet (vite.config.ts)
 const update = registerSW({
   onNeedRefresh: () => {
@@ -23,7 +25,5 @@ const root = document.getElementById("root");
 if (!root) throw new Error("Wurzelelement #root fehlt");
 
 createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+  <StrictMode>{surface() === "viewer" ? <Viewer /> : <App />}</StrictMode>,
 );

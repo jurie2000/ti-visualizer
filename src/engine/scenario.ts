@@ -70,3 +70,34 @@ export function chapterReady(
   const terminal = state.terminal ?? state.chooseTerminal?.[0];
   return { ok: true, ...(terminal && { terminal }) };
 }
+
+/** Ein Ablauf, den die Ansicht anbietet (H-3). */
+export interface Showcase {
+  node: string;
+  action: string;
+  name: string;
+  category: string;
+  /** Passen mehrere Terminals, gilt wie in S-3 das erste. */
+  terminal?: string;
+}
+
+/** Alle jetzt möglichen Abläufe in der Reihenfolge des Katalogs, je Aktion einmal am ersten passenden Gerät. */
+export function showcases(
+  topology: Topology,
+  catalog: Parameters<typeof availableActions>[2],
+): Showcase[] {
+  const found = new Map<string, Showcase>();
+  for (const node of topology.nodes)
+    for (const a of availableActions(node, topology, catalog)) {
+      if (!a.enabled || found.has(a.id)) continue;
+      const terminal = a.terminal ?? a.chooseTerminal?.[0];
+      found.set(a.id, {
+        node: node.id,
+        action: a.id,
+        name: a.name,
+        category: a.category,
+        ...(terminal && { terminal }),
+      });
+    }
+  return catalog.actions.flatMap(({ id }) => found.get(id) ?? []);
+}

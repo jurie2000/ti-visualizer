@@ -77,7 +77,7 @@ export async function resolveGuard(choice: "save" | "discard" | "cancel") {
 }
 
 /** Ersetzt die Topologie als ein Rückgängig-Schritt und setzt den Dateibezug. */
-function install(
+export function install(
   topology: Topology,
   fileName: string | null,
   handle: OpenHandle | null,

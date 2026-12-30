@@ -13,8 +13,10 @@ export function freeArea(canvas: HTMLElement) {
   const free = margins();
   const left = free.left + panel("left");
   const right = free.right + panel("right");
-  const over = find(".tiv-floorbar")?.getBoundingClientRect();
-  const under = find(".tiv-space__bars")?.getBoundingClientRect();
+  const over = find(".tiv-floorbar, .tiv-viewer__top")?.getBoundingClientRect();
+  const under = find(
+    ".tiv-space__bars, .tiv-viewer__bar",
+  )?.getBoundingClientRect();
   const top = over?.height ? over.bottom - at.top : isNarrow() ? 0 : free.top;
   const bottom = under?.height ? at.bottom - under.top : 0;
   return {

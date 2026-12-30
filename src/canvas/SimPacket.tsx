@@ -2,6 +2,7 @@ import { ViewportPortal, useReactFlow } from "@xyflow/react";
 import { Package, PackageX } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { travelTimes } from "../engine/simulation";
+import type { Point } from "../schema";
 import { useSim, useTopology, useUi } from "../store";
 import { boxOf } from "./ConnectionEdge";
 import { lineLength, pointOn, routePath, tracePath } from "./route";
@@ -18,9 +19,12 @@ import type { ConnectionFlowEdge, DeviceFlowNode } from "./toFlow";
 export function SimPacket({
   hop,
   onHop,
+  onMove,
 }: {
   hop: number;
   onHop: (hop: number) => void;
+  /** Lage des Pakets je Bild, in Flusskoordinaten (H-4). */
+  onMove: ((at: Point) => void) | undefined;
 }) {
   const { getInternalNode, getEdge } = useReactFlow<
     DeviceFlowNode,
@@ -106,6 +110,7 @@ export function SimPacket({
       const at = pointOn(line, (1 - Math.cos(p * Math.PI)) / 2);
       if (ref.current && at)
         ref.current.style.transform = `translate(${String(at.x)}px, ${String(at.y)}px) translate(-50%, -50%)`;
+      if (at) onMove?.(at);
       if (p < 1) frame = requestAnimationFrame(move);
       else if (running && !last) onHop(hop + 1);
     };
@@ -113,7 +118,7 @@ export function SimPacket({
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [shown, running, key, d, ms, hop, last, onHop]);
+  }, [shown, running, key, d, ms, hop, last, onHop, onMove]);
 
   if (!shown) return null;
   const failed = step.problem?.kind === "ausgefallen";

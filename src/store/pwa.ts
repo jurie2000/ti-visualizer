@@ -67,20 +67,25 @@ export async function dismissInstall(): Promise<void> {
   await set(KEY_INSTALL, true).catch(() => undefined);
 }
 
+/** Sichert vor dem Neuladen, damit der Stand ohne Rückfrage zurückkommt. `false`, wenn das scheitert. */
+export async function keepStand(): Promise<boolean> {
+  // Eine offene Rückfrage hält den gesicherten Stand, sie kommt nach dem Laden wieder
+  if (useAutosave.getState().start?.kind === "wiederherstellen") return true;
+  useAutosave.setState({ failed: false });
+  await saveNow();
+  if (useAutosave.getState().failed) return false;
+  sessionStorage.setItem(KEY_UPDATE, "1");
+  usePwa.setState({ reloading: true });
+  return true;
+}
+
 /**
  * Lädt die neue Version nach Zustimmung. Der Stand wird vorher gesichert und
  * danach ohne Rückfrage geholt. Schlägt das Sichern fehl, bleibt die alte Version.
  */
 export async function applyUpdate(): Promise<void> {
   const { update } = usePwa.getState();
-  // Eine offene Rückfrage hält den gesicherten Stand, sie kommt nach dem Laden wieder
-  if (useAutosave.getState().start?.kind !== "wiederherstellen") {
-    useAutosave.setState({ failed: false });
-    await saveNow();
-    if (useAutosave.getState().failed) return;
-    sessionStorage.setItem(KEY_UPDATE, "1");
-    usePwa.setState({ reloading: true });
-  }
+  if (!(await keepStand())) return;
   usePwa.setState({ update: undefined });
   update?.();
 }

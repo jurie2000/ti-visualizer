@@ -38,6 +38,17 @@ const CARD = 368;
 
 /** Freie Ränder der Fläche: Leisten oben und unten, links und rechts die Inseln, dazu links die Karte. */
 export const margins = () => {
+  // Die Leiste der Ansicht wächst beim Abspielen, deshalb gemessen (H-2)
+  const bar = document.querySelector(".tiv-viewer__bar");
+  if (bar) {
+    const top = document.querySelector(".tiv-viewer__top");
+    return {
+      top: (top?.getBoundingClientRect().bottom ?? 0) + 12,
+      right: 16,
+      bottom: window.innerHeight - bar.getBoundingClientRect().top + 12,
+      left: 16,
+    };
+  }
   const side = isNarrow() ? 24 : ISLAND;
   const card = cardOpen() && window.innerWidth > GUIDE_MIN_WIDTH ? CARD : 0;
   return { top: BAR, right: side, bottom: BAR, left: side + card };
@@ -48,14 +59,15 @@ type Px = `${number}px`;
 /** Rand beim Einpassen; Inseln und die offene Begleitkarte bleiben frei, sonst liegen sie auf den Geräten (#363, M-15). */
 export const fitPadding = (): NonNullable<FitViewOptions["padding"]> => {
   const { top, right, bottom, left } = margins();
-  if (isNarrow())
+  const viewer = document.querySelector(".tiv-viewer") !== null;
+  if (isNarrow() && !viewer)
     return left > right
       ? { x: FIT_PADDING, y: FIT_PADDING, left: `${String(left)}px` as Px }
       : FIT_PADDING;
   // Neben den Stockwerken stehen ihre Namen, darüber ihre Auswahl (B-7, B-8)
   const floors = shownTopology().zones.some((z) => z.kind === "stockwerk");
   return {
-    top: `${String(top + (floors ? 52 : 0))}px` as Px,
+    top: `${String(top + (floors && !viewer ? 52 : 0))}px` as Px,
     right: `${String(right)}px` as Px,
     bottom: `${String(bottom)}px` as Px,
     left: `${String(left + (floors ? 56 : 0))}px` as Px,

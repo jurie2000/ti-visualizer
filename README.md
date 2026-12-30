@@ -15,6 +15,7 @@ Der TI Visualizer ist ein Baukasten im Browser, mit dem du die deutsche **Telema
 - **Nachschlagen:** Das Lexikon erklärt jede Komponente mit ihren typischen Störungen und zeigt, was jede Aktion an Komponenten und Verbindungen braucht.
 - **Prüfen:** Die Sicherheitsprüfung zeigt Fehler im Aufbau und wie du sie behebst.
 - **Speichern:** Sichere deinen Aufbau als Datei und öffne ihn in jedem Browser wieder.
+- **Teilen und vorführen:** Gib ein Projekt als QR-Code, Link oder Datei weiter. Auf dem Handy lässt es sich in 2D und 3D ansehen und abspielen.
 - **Unterwegs nutzen:** Bediene die App per Touch auf Tablet und Handy, installiert auch ohne Internet.
 
 ### Szenarien

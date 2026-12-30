@@ -43,7 +43,10 @@ async function inflate(bytes: Uint8Array<ArrayBuffer>) {
 const toBase64 = (bytes: Uint8Array) => {
   let raw = "";
   for (const b of bytes) raw += String.fromCharCode(b);
-  return btoa(raw).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  return btoa(raw)
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "");
 };
 const fromBase64 = (text: string) =>
   Uint8Array.from(
@@ -58,7 +61,7 @@ const toDigits = (bytes: Uint8Array) =>
   ).toString();
 const fromDigits = (digits: string) => {
   const hex = BigInt(digits).toString(16).slice(1);
-  return Uint8Array.from(hex.match(/../g) ?? [], (h) => parseInt(h, 16));
+  return Uint8Array.from(hex.match(/../g) ?? [], (h) => Number.parseInt(h, 16));
 };
 
 export interface Packed {

@@ -141,10 +141,18 @@ test.describe("space", { tag: "@space" }, () => {
     await page.getByRole("menuitem", { name: /^E-Rezept ausstellen/ }).click();
     const packet = page.locator(".tiv-space__packet");
     await expect(packet).toBeVisible();
-    const from = await packet.boundingBox();
+    const from = await packet.evaluate((el) => el.getBoundingClientRect().x);
+    // Schritte ohne Weg haben kein Paket, `boundingBox` wartete dort vergeblich
     await expect
-      .poll(async () => (await packet.boundingBox())?.x)
-      .not.toBe(from?.x);
+      .poll(
+        () =>
+          packet.evaluateAll(
+            (all, x) => all.some((el) => el.getBoundingClientRect().x !== x),
+            from,
+          ),
+        { timeout: 15_000 },
+      )
+      .toBe(true);
     await expect(
       names.getByRole("button", { name: /aktueller Schritt$/ }).first(),
     ).toBeVisible();

@@ -53,11 +53,14 @@ test.describe("Begleitkarte (#363)", { tag: "@guide" }, () => {
     await page.getByRole("button", { name: "Begleitkarte schließen" }).focus();
     await page.keyboard.press("Enter");
     await expect(karte(page)).toBeHidden();
-    const leiste = page.getByRole("button", {
-      name: "Begleitkarte",
-      exact: true,
-    });
-    await expect(leiste).toBeFocused();
+    // Das Symbol liegt in der eingeklappten Leiste (M-20)
+    await expect(
+      page.getByRole("button", { name: "Auswahl und Ansicht" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page
+      .getByRole("button", { name: "Begleitkarte", exact: true })
+      .focus();
     await page.keyboard.press("Enter");
     await expect(
       page.getByRole("button", { name: "Begleitkarte einklappen" }),

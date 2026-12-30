@@ -102,7 +102,7 @@ function Card() {
             setOpen(false);
             document
               .querySelector<HTMLElement>(
-                '.tiv-rail [aria-label="Szenario"], .tiv-space__scenario',
+                ".tiv-side--right .tiv-island, .tiv-space__scenario",
               )
               ?.focus();
           }}

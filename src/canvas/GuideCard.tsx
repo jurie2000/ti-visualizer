@@ -17,7 +17,7 @@ import "./guide.css";
 const FOCUS = {
   open: ".tiv-guide .tiv-tutorial__icon",
   mini: ".tiv-guide-mini",
-  closed: '.tiv-rail [aria-label="Begleitkarte"]',
+  closed: ".tiv-side--right .tiv-island",
 };
 
 /**

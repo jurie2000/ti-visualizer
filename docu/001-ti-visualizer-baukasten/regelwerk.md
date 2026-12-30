@@ -1509,7 +1509,7 @@ ihren eigenen Regeln und Quellen.
 
 ## 20. Menüs und Anordnen (Issues #524, #525)
 
-Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Namen, die Palette klappt aus einer Insel aus (M-20).
+Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Namen, sie klappen aus einer Insel aus (M-20).
 
 | ID | Regel |
 |---|---|
@@ -1532,7 +1532,7 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 | M-17 | Die Karten für Tutorial, Begleitkarte und Szenario weichen den Leisten aus: Neben der offenen linken Leiste stehen sie rechts, beim Abspielen enden sie über dem Ablauf. Auf dem Handy öffnet die Palette von unten über der Karte. Ist der Text länger als die Karte, rollt nur er: Kopf und Knöpfe bleiben stehen, Scrollbalken und Auslauf wie in M-15. Quer auf dem Handy rollt die ganze Karte. |
 | M-18 | „Sicherheit prüfen“ öffnet als Menü, der Plan bleibt sichtbar und bedienbar. Oben steht die Anzahl der Fehler, Warnungen und Hinweise. Ein Befund klappt für Erklärung und Quelle auf, dann sind seine Geräte im Plan umrandet, bei einer Verbindung ihre beiden Enden. „Im Plan zeigen“ rückt sie ins Bild, in der 3D-Ansicht wählt es das erste Gerät. Unter 1100 Pixel Breite schließt das Menü dabei. Der Knopf mit der Anzahl der Befunde auf der Fläche öffnet dasselbe Menü. |
 | M-19 | Über 1100 Pixel Breite bleiben „Zone zeichnen“, der Knopf mit den Befunden und die Stockwerkleiste stehen, wenn eine Karte öffnet. Sie weichen nur aus, wenn die Karte bis zu ihnen hinaufreicht, die Stockwerkleiste nur so weit wie nötig. „Zone zeichnen“ klappt per Klick auf und wie jedes Menü mit einem zweiten Klick, Escape oder einem Klick auf die Fläche zu. Rechts schließt dabei eine nicht angeheftete Karte. |
-| M-20 | Über 1100 Pixel Breite ist die Palette im Plan eingeklappt eine kleine runde Insel mit einem Symbol. Mauszeiger, Antippen, Enter oder Leertaste klappen sie nach oben und unten zur Leiste aus, der Name steht rechts neben dem Symbol. Sie klappt ein, sobald der Mauszeiger oder der Fokus sie verlässt, nach dem Antippen nach 3 Sekunden ohne Berührung, außerdem mit Escape oder einem Klick auf die Fläche. Solange ihr Menü offen oder angeheftet ist, bleibt sie ausgeklappt. Beim Ziehen eines Geräts gibt sie mit der Karte die Fläche frei. |
+| M-20 | Über 1100 Pixel Breite sind die Palette im Plan und die rechte Leiste eingeklappt je eine kleine runde Insel mit einem Symbol. Mauszeiger, Antippen, Enter oder Leertaste klappen die Insel nach oben und unten zur Leiste aus, der Name steht rechts neben dem Symbol. Sie klappt ein, sobald der Mauszeiger oder der Fokus sie verlässt, nach dem Antippen nach 3 Sekunden ohne Berührung, außerdem mit Escape oder einem Klick auf die Fläche. Solange ein über sie geöffnetes Menü offen ist, bleibt sie ausgeklappt, die Palette auch mit angeheftetem Menü. Öffnet rechts eine Auswahl oder der Knopf mit den Befunden das Menü oder ist es angeheftet, steht es neben der eingeklappten Insel. Beim Ziehen eines Geräts gibt sie mit der Karte die Fläche frei. |
 | M-21 | Im Lexikon stehen Komponenten und Aktionen als Kacheln im Raster, unter „Alle“ nach Kategorie in einklappbaren Gruppen. Über 1100 Pixel Breite bleibt die Erklärung beim Scrollen im Bild und rollt in sich. Steht sie unter der Liste, führt ein Klick auf eine Kachel zu ihr. |
 
 Auslegung (2026-12-30, Issue #596): Die 3 Sekunden gelten nur für den Finger. Die Maus kann die Leiste

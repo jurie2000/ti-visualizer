@@ -24,7 +24,10 @@
   width: 390px;
   max-width: calc(100% - 28px);
   max-height: calc(100% - 140px);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
   cursor: auto;
   padding: 15px 17px 16px;
   background: var(--color-neutral-100);
@@ -84,6 +87,17 @@
   background: var(--color-accent);
   border-radius: 999px;
   transition: width 0.25s ease;
+}
+.tiv-tutorial > * {
+  flex: none;
+}
+/* Nur der Text rollt, Kopf und Knöpfe bleiben stehen (M-17) */
+.tiv-tutorial > .tiv-tutorial__body {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0 -17px;
+  padding: 2px 17px;
+  overflow-y: auto;
 }
 .tiv-tutorial__body h2,
 .tiv-tutorial__body p {

@@ -1,27 +1,10 @@
 /* Ergänzt die Karte (tutorial.css, guide.css) um Kapitel und Eingaben */
-.tiv-scenario {
-  scroll-padding: 48px 0 68px;
-}
 .tiv-scenario:focus {
   outline: none;
 }
-.tiv-scenario .tiv-tutorial__head {
-  position: sticky;
-  top: -15px;
-  z-index: 1;
-  margin: -15px -17px 0;
-  padding: 11px 17px 5px;
-  background: var(--color-neutral-100);
-}
 .tiv-scenario .tiv-tutorial__nav {
-  position: sticky;
-  bottom: -16px;
-  z-index: 1;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 14px -17px -16px;
-  padding: 10px 17px 14px;
-  background: var(--color-neutral-100);
 }
 .tiv-scenario .tiv-btn {
   display: inline-flex;

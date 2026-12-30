@@ -1505,6 +1505,11 @@ a.tiv-btn {
 }
 /* Quer reicht die Höhe nur für eine Fläche neben den Geräten */
 @media (max-width: 1100px) and (max-height: 500px) {
+  /* und die Karte rollt als Ganzes, neben Kopf und Knöpfen bliebe kein Platz für Text */
+  .tiv-tutorial {
+    display: block;
+    overflow-y: auto;
+  }
   .tiv-palette,
   .tiv-detail {
     top: 0;

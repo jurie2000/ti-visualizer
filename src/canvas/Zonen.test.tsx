@@ -59,10 +59,11 @@ describe("FR-15 Zonen auf der Canvas", () => {
   });
 
   describe("#554 Name im Plan", () => {
-    const edit = async () => {
+    // `fireEvent`: am `mousedown` ohne `view` scheitert d3-drag in jsdom
+    const edit = () => {
       const user = userEvent.setup();
       render(<Canvas />, { wrapper });
-      await user.click(screen.getByRole("button", { name: "<i>Empfang</i>" }));
+      fireEvent.click(screen.getByRole("button", { name: "<i>Empfang</i>" }));
       const input = screen.getByRole("textbox", { name: "Name der Zone" });
       expect(input).toHaveFocus();
       return user;
@@ -70,7 +71,7 @@ describe("FR-15 Zonen auf der Canvas", () => {
     const label = () => s().topology.zones[0]?.label;
 
     it("ein Klick macht ihn bearbeitbar, Enter übernimmt, Esc verwirft", async () => {
-      const user = await edit();
+      const user = edit();
       expect(useUi.getState().selection).toEqual({
         kind: "zone",
         id: "zone-1",
@@ -78,14 +79,14 @@ describe("FR-15 Zonen auf der Canvas", () => {
       await user.keyboard("Labor{Enter}");
       expect(label()).toBe("Labor");
       expect(screen.queryByRole("textbox")).toBeNull();
-      await user.click(screen.getByRole("button", { name: "Labor" }));
+      fireEvent.click(screen.getByRole("button", { name: "Labor" }));
       await user.keyboard("Anders{Escape}");
       expect(label()).toBe("Labor");
       expect(screen.queryByRole("textbox")).toBeNull();
     });
 
     it("Entf löscht nur eine eben aufgezogene Zone ohne Eingabe (#437)", async () => {
-      const user = await edit();
+      const user = edit();
       await user.keyboard("{Delete}{Enter}");
       expect(s().topology.zones).toHaveLength(1);
       act(() => {
@@ -95,11 +96,10 @@ describe("FR-15 Zonen auf der Canvas", () => {
       expect(s().topology.zones).toHaveLength(0);
     });
 
-    it("ist während der Simulation gesperrt", async () => {
-      const user = userEvent.setup();
+    it("ist während der Simulation gesperrt", () => {
       useSim.setState({ sim: { ...IDLE, status: "running" } });
       render(<Canvas />, { wrapper });
-      await user.click(screen.getByRole("button", { name: "<i>Empfang</i>" }));
+      fireEvent.click(screen.getByRole("button", { name: "<i>Empfang</i>" }));
       expect(screen.queryByRole("textbox")).toBeNull();
       expect(screen.queryByRole("switch")).toBeNull();
     });

@@ -56,7 +56,7 @@ describe("Aktionen im Lexikon (#502)", () => {
     expect(wires[0]).toHaveTextContent("KIM-Clientmodul – PVS");
   });
 
-  it("[M-20] „Alle Aktionen“ zeigt Gruppen je Kategorie", async () => {
+  it("[M-21] „Alle Aktionen“ zeigt Gruppen je Kategorie", async () => {
     await open("#/lexikon/aktion");
     expect(
       within(region("Aktionen"))

@@ -1,42 +1,43 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { label, OWN_KEYS, REDO } from "../app/keys";
 import { Dialog } from "../ui/Dialog";
-import "./shortcuts.css";
+import "./window.css";
 
-const GROUPS: { title: string; rows: [string, string][] }[] = [
+/** Je Zeile: Tasten, Wirkung und das Wort zwischen den Tasten. */
+const GROUPS: { title: string; rows: [string[], string, string?][] }[] = [
   {
     title: "Allgemein",
     rows: [
-      [label("S"), "Speichern"],
-      ["?", "Diese Übersicht öffnen"],
-      ["Esc", "Dialog, Menü oder Verbinden abbrechen"],
+      [[label("S")], "Speichern"],
+      [["?"], "Diese Übersicht öffnen"],
+      [["Esc"], "Dialog, Menü oder Verbinden abbrechen"],
     ],
   },
   {
     title: "Bearbeiten",
     rows: [
-      [label("Z"), "Einen Schritt zurück"],
-      [REDO, "Einen Schritt vor"],
-      [label("C"), "Gerät kopieren"],
-      [label("V"), "Kopie einfügen"],
-      ["Entf oder Rücktaste", "Gerät, Verbindung oder Zone löschen"],
+      [[label("Z")], "Einen Schritt zurück"],
+      [[REDO], "Einen Schritt vor"],
+      [[label("C")], "Gerät kopieren"],
+      [[label("V")], "Kopie einfügen"],
+      [["Entf", "Rücktaste"], "Gerät, Verbindung oder Zone löschen", "oder"],
     ],
   },
   {
     title: "Canvas",
     rows: [
-      ["Tab", "Zum nächsten Gerät oder zur nächsten Verbindung"],
-      ["Enter, dann Pfeiltasten", "Gerät wählen und verschieben"],
-      ["V", "Verbinden: Quelle wählen, mit Tab zum Ziel, erneut V"],
-      ["Menütaste oder Umschalt+F10", "Menü des gewählten Elements"],
+      [["Tab"], "Zum nächsten Gerät oder zur nächsten Verbindung"],
+      [["Enter", "Pfeiltasten"], "Gerät wählen und verschieben", "dann"],
+      [["V"], "Verbinden: Quelle wählen, mit Tab zum Ziel, erneut V"],
+      [["Menütaste", "Umschalt+F10"], "Menü des gewählten Elements", "oder"],
     ],
   },
   {
     title: "Simulation",
     rows: [
-      ["Leertaste", "Wiedergabe oder Pause"],
-      ["Pfeil rechts, Pfeil links", "Schritt vor, Schritt zurück"],
-      ["Esc", "Simulation abbrechen"],
+      [["Leertaste"], "Wiedergabe oder Pause"],
+      [["Pfeil rechts", "Pfeil links"], "Schritt vor, Schritt zurück"],
+      [["Esc"], "Simulation abbrechen"],
     ],
   },
 ];
@@ -71,21 +72,28 @@ export function ShortcutsDialog({
         onChange(false);
       }}
     >
-      {GROUPS.map((g) => (
-        <section key={g.title}>
-          <h3>{g.title}</h3>
-          <dl className="tiv-keys">
-            {g.rows.map(([keys, what]) => (
-              <div key={keys}>
-                <dt>
-                  <kbd>{keys}</kbd>
-                </dt>
-                <dd>{what}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
+      <div className="tiv-info tiv-info--keys">
+        {GROUPS.map((g) => (
+          <section key={g.title}>
+            <h3>{g.title}</h3>
+            <dl className="tiv-keys tiv-group">
+              {g.rows.map(([keys, what, between = ""]) => (
+                <div key={what}>
+                  <dt>
+                    {keys.map((key, i) => (
+                      <Fragment key={key}>
+                        {i > 0 && ` ${between} `}
+                        <kbd>{key}</kbd>
+                      </Fragment>
+                    ))}
+                  </dt>
+                  <dd>{what}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
     </Dialog>
   );
 }

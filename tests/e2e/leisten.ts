@@ -1,5 +1,11 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+/** Die Palette ist eingeklappt nur eine Insel (M-20), die anderen Leisten stehen offen. */
+export async function klappeAus(page: Page, seite: "left" | "right" = "left") {
+  const insel = page.locator(`.tiv-side--${seite} .tiv-island`);
+  if (await insel.isVisible()) await insel.click();
+}
+
 /** Menü einer Leiste öffnen (M-1). Eine neue Auswahl kann es gleichzeitig selbst öffnen, deshalb der zweite Versuch. */
 export async function öffneMenü(
   page: Page,
@@ -9,6 +15,7 @@ export async function öffneMenü(
   const symbol = page
     .locator(`.tiv-side--${seite} .tiv-rail`)
     .getByRole("button", { name, exact: true });
+  await klappeAus(page, seite);
   await expect(async () => {
     if ((await symbol.getAttribute("aria-expanded")) !== "true")
       await symbol.click();

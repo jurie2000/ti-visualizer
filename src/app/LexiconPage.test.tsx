@@ -60,7 +60,7 @@ describe("Lexikon-Seite (#188)", () => {
     expect(location.hash).toBe("#/lexikon/pvs");
   });
 
-  it("[M-20] „Alle Komponenten“ zeigt einklappbare Gruppen je Kategorie", async () => {
+  it("[M-21] „Alle Komponenten“ zeigt einklappbare Gruppen je Kategorie", async () => {
     await open();
     const list = screen.getByRole("region", { name: "Begriffe" });
     const titles = within(list)

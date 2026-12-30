@@ -1,4 +1,10 @@
-import { Cable, Zap } from "lucide-react";
+import {
+  Cable,
+  FlipHorizontal2,
+  FlipVertical2,
+  Trash2,
+  Zap,
+} from "lucide-react";
 import { KIND_NAME } from "../canvas/toFlow";
 import type { Zone } from "../schema";
 import { simLocked, useSim, useTopology, useUi } from "../store";
@@ -78,8 +84,8 @@ export function Actions({
 }
 
 const AXES = [
-  ["x", "Waagerecht spiegeln"],
-  ["y", "Senkrecht spiegeln"],
+  ["x", "Waagerecht spiegeln", FlipHorizontal2],
+  ["y", "Senkrecht spiegeln", FlipVertical2],
 ] as const;
 
 /** Aktionen unter dem Detail einer Zone: Raum und Stockwerk lassen sich spiegeln (B-14) und samt Inhalt entfernen (B-12). */
@@ -96,7 +102,7 @@ export function ZoneActions({ zone }: { zone: Zone }) {
   );
   return (
     <div className="tiv-dactions">
-      {axes.map(([axis, name]) => (
+      {axes.map(([axis, name, Icon]) => (
         <Button
           key={axis}
           disabled={locked}
@@ -104,6 +110,7 @@ export function ZoneActions({ zone }: { zone: Zone }) {
             useTopology.getState().mirrorZone(zone.id, axis);
           }}
         >
+          <Icon size={18} aria-hidden="true" />
           {name}
         </Button>
       ))}
@@ -114,6 +121,7 @@ export function ZoneActions({ zone }: { zone: Zone }) {
           remove(false);
         }}
       >
+        <Trash2 size={18} aria-hidden="true" />
         {zone.kind ? KIND_NAME[zone.kind] : "Zone"} entfernen
       </Button>
       {zone.kind && (
@@ -124,6 +132,7 @@ export function ZoneActions({ zone }: { zone: Zone }) {
             remove(true);
           }}
         >
+          <Trash2 size={18} aria-hidden="true" />
           Samt Inhalt entfernen
         </Button>
       )}

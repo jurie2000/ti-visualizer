@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Zone } from "../schema";
-import { facilityOf, houseAt, housesOf } from "./houses";
+import { loadCatalog, type Node, type Zone } from "../schema";
+import { guessFacility, houseAt, housesOf } from "./houses";
 import { spaceOf } from "./space";
 import { printOf, streetOf, wayOf } from "./street";
 
@@ -24,22 +24,55 @@ const only = (...zones: Zone[]) => {
   return house;
 };
 
-describe("[B-21] Gebäudeart", () => {
-  it("folgt Name, Geräten und Stockwerken, die gewählte Art geht vor", () => {
-    const eg = floor("eg", 0, 0);
-    expect(facilityOf(only(eg), [true, false])).toBe("praxis");
-    expect(facilityOf(only(eg), [])).toBe("praxis");
-    expect(facilityOf(only(eg), [false])).toBe("rechenzentrum");
-    expect(
-      facilityOf(only(eg, floor("og", 0, 450, 1), floor("ug", 0, 900, -1)), [
-        true,
-      ]),
-    ).toBe("klinik");
-    const named = (more: Partial<Zone>) =>
-      facilityOf(only(building("a", 0, more), eg), [true]);
-    expect(named({ label: "Rechenzentrum Süd" })).toBe("rechenzentrum");
-    expect(named({ label: "Krankenhaus" })).toBe("klinik");
-    expect(named({ label: "Krankenhaus", facility: "praxis" })).toBe("praxis");
+describe("[B-21] Gebäudeart erkennen (#558)", () => {
+  const catalog = loadCatalog();
+  const pc: Node = {
+    id: "pc",
+    type: "pc",
+    position: { x: 0, y: 0 },
+    fault: false,
+  };
+  const server: Node = { ...pc, id: "srv", type: "server" };
+  const eg = floor("eg", 0, 0);
+  const guess = (more: Partial<Zone>, nodes: Node[] = [pc], ...up: Zone[]) =>
+    guessFacility(only(building("a", 0, more), eg, ...up), nodes, catalog);
+
+  it.each([
+    ["Krankenhaus", "klinik"],
+    ["Klinikum St. Anna", "klinik"],
+    ["Krankenhausapotheke", "praxis"],
+    ["Klinikrechenzentrum", "rechenzentrum"],
+    ["MVZ Stadtmitte", "praxis"],
+    ["Pflegeheim Lindenhof", "klinik"],
+    ["Haus A", "praxis"],
+  ])("Name %s ergibt %s", (label, facility) => {
+    expect(guess({ label }).facility).toBe(facility);
+  });
+
+  it("folgt Name, Beschreibung, SMC-B, Geräten und Stockwerken in dieser Reihenfolge", () => {
+    const levels = [floor("og", 0, 450, 1), floor("ug", 0, 900, -1)];
+    const card: Node = {
+      ...server,
+      cards: [
+        { kind: "smcb", expires: "2030-01-01", institution: "oid_krankenhaus" },
+      ],
+    };
+    const description = "Unser Rechenzentrum im Keller";
+    expect(guess({ label: "Praxis", description }, [card]).why).toBe(
+      "Erkannt am Namen: „Praxis“",
+    );
+    expect(guess({ description }, [card])).toEqual({
+      facility: "rechenzentrum",
+      why: "Erkannt an der Beschreibung: „Rechenzentrum“",
+    });
+    expect(guess({}, [card]).facility).toBe("klinik");
+    expect(guess({}, [card]).why).toMatch(/^Erkannt an der SMC-B: Krankenhaus/);
+    expect(guess({}, [server], ...levels).facility).toBe("rechenzentrum");
+    expect(guess({}, [pc], ...levels)).toEqual({
+      facility: "klinik",
+      why: "Erkannt an 3 Stockwerken",
+    });
+    expect(guess({}, []).why).toBe("Noch kein Hinweis, daher Praxis");
   });
 });
 

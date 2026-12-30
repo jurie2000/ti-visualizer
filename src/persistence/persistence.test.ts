@@ -616,14 +616,48 @@ describe("Importbefunde", () => {
       file({
         ...base(),
         nodes: [
-          { ...node("a", withCfg.id), config: { ip: "10.0.0.1" } },
-          { ...node("b", without.id), config: { ip: "10.0.0.2" } },
+          { ...node("a", withCfg.id), config: { vlan: "Praxis" } },
+          { ...node("b", without.id), config: { vlan: "Praxis" } },
         ],
       }),
     );
-    expect(r.topology.nodes[0]?.config).toEqual({ ip: "10.0.0.1" });
+    expect(r.topology.nodes[0]?.config).toEqual({ vlan: "Praxis" });
     expect(r.topology.nodes[1]?.config).toBeUndefined();
     expect(r.findings.map((f) => f.code)).toEqual(["konfiguration"]);
+  });
+
+  it("[#550] IP-Einstellungen älterer Dateien entfallen mit einem einzigen Hinweis", () => {
+    const alt = {
+      ip: "192.168.10.10",
+      mask: "255.255.255.0",
+      gateway: "x",
+      dns: 1,
+      dhcp: false,
+      dhcpServer: false,
+      routeTI: true,
+    };
+    const r = ok(
+      file({
+        ...base(),
+        nodes: [
+          { ...node("pc-1", "pc"), config: { ...alt, workplace: "AP-1" } },
+          { ...node("kon-1", "kon"), config: { ...alt, mode: "parallel" } },
+          node("pvs-1", "pvs"),
+        ],
+      }),
+    );
+    expect(r.topology.nodes.map((n) => n.config)).toEqual([
+      { workplace: "AP-1" },
+      { mode: "parallel" },
+      undefined,
+    ]);
+    expect(r.findings).toEqual([
+      expect.objectContaining({
+        severity: "Hinweis",
+        code: "ipEntfallen",
+        message: expect.stringContaining("2 Geräten") as string,
+      }),
+    ]);
   });
 
   it("abweichende catalogVersion: Hinweis und Regelprüfung der Verbindungen", () => {

@@ -12,13 +12,8 @@ const preset = catalog.presets.find((p) => p.id === "kim-hebamme-krankenhaus")
   ?.topology as Topology;
 const node = (t: Topology, id: string) =>
   t.nodes.find((n) => n.id === id) as Node;
-const run = (
-  t: Topology,
-  trigger: string,
-  id: string,
-  mode: "simple" | "advanced" = "simple",
-) => {
-  const a = availableActions(node(t, trigger), t, catalog, mode).find(
+const run = (t: Topology, trigger: string, id: string) => {
+  const a = availableActions(node(t, trigger), t, catalog).find(
     (x) => x.id === id,
   );
   if (!a) throw new Error(`Aktion ${id} fehlt`);
@@ -44,54 +39,49 @@ const issue = (t: Topology, trigger: string, id: string) =>
 describe("KIM-Nachricht senden und abholen (#256)", () => {
   it("Preset lädt ohne Fehler und ohne Token", () => {
     expect(preset.tokens).toBeUndefined();
-    const fehler = runChecks(preset, "advanced", catalog).filter(
+    const fehler = runChecks(preset, catalog).filter(
       (f) => f.severity === "Fehler",
     );
     expect(fehler.map((f) => f.id)).toEqual([]);
   });
 
-  it.each(["simple", "advanced"] as const)(
-    "Hebamme legt ab, Krankenhaus holt ab, im Modus %s",
-    (mode) => {
-      let t = preset;
-      expect(run(t, "pc-1", "kim-abholen", mode)).toMatchObject({
-        enabled: false,
-        disabledReason:
-          "Keine KIM-Nachricht für dieses System auf dem KIM-Fachdienst.",
-      });
-      const senden = run(t, "mobil-1", "kim-senden", mode);
-      expect(senden.enabled, senden.disabledReason).toBe(true);
-      const versand = steps(t, "mobil-1", "kim-senden");
-      expect(versand.map((s) => s.problem)).toEqual(
-        versand.map(() => undefined),
-      );
-      // Hebamme: VPN des Clientmoduls über das Internet zum Gateway, nicht am Gateway-LAN
-      expect(versand.at(-1)?.nodes).toEqual(
-        expect.arrayContaining(["kimcm-1", "internet-1", "gateway-1", "kim-1"]),
-      );
+  it("Hebamme legt ab, Krankenhaus holt ab", () => {
+    let t = preset;
+    expect(run(t, "pc-1", "kim-abholen")).toMatchObject({
+      enabled: false,
+      disabledReason:
+        "Keine KIM-Nachricht für dieses System auf dem KIM-Fachdienst.",
+    });
+    const senden = run(t, "mobil-1", "kim-senden");
+    expect(senden.enabled, senden.disabledReason).toBe(true);
+    const versand = steps(t, "mobil-1", "kim-senden");
+    expect(versand.map((s) => s.problem)).toEqual(versand.map(() => undefined));
+    // Hebamme: VPN des Clientmoduls über das Internet zum Gateway, nicht am Gateway-LAN
+    expect(versand.at(-1)?.nodes).toEqual(
+      expect.arrayContaining(["kimcm-1", "internet-1", "gateway-1", "kim-1"]),
+    );
 
-      t = issue(t, "mobil-1", "kim-senden");
-      expect(t.tokens?.kim).toEqual(["pvs-1"]);
-      // die eigene Nachricht holt das Smartphone nicht ab
-      expect(run(t, "mobil-1", "kim-abholen", mode).enabled).toBe(false);
-      const abholen = run(t, "pc-1", "kim-abholen", mode);
-      expect(abholen.enabled, abholen.disabledReason).toBe(true);
-      const weg = steps(t, "pc-1", "kim-abholen");
-      expect(weg.map((s) => s.problem)).toEqual(weg.map(() => undefined));
-      expect(weg[0]?.nodes[0]).toBe("kis-1");
-      expect(weg[1]?.nodes).toEqual(
-        expect.arrayContaining(["kim-1", "gateway-1", "kimcm-2"]),
-      );
-      // Krankenhaus: Clientmodul → Router → Internet → Gateway
-      expect(weg[1]?.nodes).toEqual(
-        expect.arrayContaining(["router-1", "internet-1"]),
-      );
+    t = issue(t, "mobil-1", "kim-senden");
+    expect(t.tokens?.kim).toEqual(["pvs-1"]);
+    // die eigene Nachricht holt das Smartphone nicht ab
+    expect(run(t, "mobil-1", "kim-abholen").enabled).toBe(false);
+    const abholen = run(t, "pc-1", "kim-abholen");
+    expect(abholen.enabled, abholen.disabledReason).toBe(true);
+    const weg = steps(t, "pc-1", "kim-abholen");
+    expect(weg.map((s) => s.problem)).toEqual(weg.map(() => undefined));
+    expect(weg[0]?.nodes[0]).toBe("kis-1");
+    expect(weg[1]?.nodes).toEqual(
+      expect.arrayContaining(["kim-1", "gateway-1", "kimcm-2"]),
+    );
+    // Krankenhaus: Clientmodul → Router → Internet → Gateway
+    expect(weg[1]?.nodes).toEqual(
+      expect.arrayContaining(["router-1", "internet-1"]),
+    );
 
-      t = issue(t, "pc-1", "kim-abholen");
-      expect(t.tokens?.kim).toEqual([]);
-      expect(run(t, "pc-1", "kim-abholen", mode).enabled).toBe(false);
-    },
-  );
+    t = issue(t, "pc-1", "kim-abholen");
+    expect(t.tokens?.kim).toEqual([]);
+    expect(run(t, "pc-1", "kim-abholen").enabled).toBe(false);
+  });
 
   it("Gegenrichtung: Krankenhaus sendet, Smartphone holt ab", () => {
     const t = issue(preset, "pc-1", "kim-senden");

@@ -9,15 +9,11 @@ const preset = (id: string): Topology => {
   if (!p) throw new Error(id);
   return p.topology;
 };
-const compare = (
-  id: string,
-  t: Topology,
-  mode: "simple" | "advanced" = "simple",
-) => {
+const compare = (id: string, t: Topology) => {
   const action = catalog.actions.find((a) => a.id === id);
   const example = catalog.examples.find((x) => x.actions.includes(id));
   if (!action || !example) throw new Error(id);
-  const c = compareAction(action, example, t, catalog, mode);
+  const c = compareAction(action, example, t, catalog);
   return {
     ...c,
     types: [...c.missingTypes],

@@ -1,5 +1,12 @@
-import { act, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render as rtlRender,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { IDLE } from "../engine/simulation";
 import {
@@ -9,8 +16,17 @@ import {
   useTopology,
   useUi,
 } from "../store";
+import type { ZoneTool } from "../store/uiStore";
+import { ToastProvider } from "../ui/Toast";
 import { DetailPanel } from "./DetailPanel";
 
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: ToastProvider });
+/** Ersetzt die Zone durch eine mit baulicher Art und wählt sie. */
+const draw = (tool: ZoneTool, label?: string) => {
+  useTopology.getState().reset(emptyTopology());
+  useTopology.getState().addZone({ x: 0, y: 0, w: 300, h: 200 }, label, tool);
+  useUi.getState().select({ kind: "zone", id: "zone-1" });
+};
 const zones = () => useTopology.getState().topology.zones;
 
 beforeEach(() => {
@@ -24,71 +40,53 @@ beforeEach(() => {
 });
 
 describe("FR-15 Zone bearbeiten im Detailpanel", () => {
-  it("T-715: „Zone bearbeiten“ ist standardmäßig eingeklappt, Klick öffnet, eine andere Zone startet wieder zu", async () => {
-    const user = userEvent.setup();
-    useTopology.getState().addZone({ x: 400, y: 0, w: 100, h: 100 });
+  it("#554: Einstellungen stehen ohne Untermenü da, die Art lässt sich nicht ändern", () => {
     const { container } = render(<DetailPanel />);
-    const fold = () => container.querySelector("details.tiv-fold");
-    expect(fold()).not.toHaveAttribute("open");
-    await user.click(
-      screen.getByText("Zone bearbeiten", { selector: "summary" }),
-    );
-    expect(fold()).toHaveAttribute("open");
-    act(() => {
-      useUi.getState().select({ kind: "zone", id: "zone-2" });
-    });
-    expect(fold()).not.toHaveAttribute("open");
+    expect(screen.getByLabelText("Name")).toBeVisible();
+    expect(screen.getByRole("radiogroup", { name: "Form" })).toBeVisible();
+    expect(container.querySelector("details")).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Stockwerk" })).toBeNull();
+    expect(screen.queryByText("Beim Verschieben")).toBeNull();
   });
 
-  it("#437: nach dem Aufziehen ist das Namensfeld offen, Entf löscht die Zone nur ohne Eingabe", async () => {
+  it("[B-21] #558: nennt, woran die Gebäudeart erkannt ist, eine Wahl schaltet das Erkennen aus", async () => {
     const user = userEvent.setup();
+    draw("gebaeude", "Klinik am See");
     render(<DetailPanel />);
-    const id = zones()[0]?.id ?? "";
-    act(() => {
-      useUi.getState().nameZone(id, true);
-    });
-    const name = screen.getByLabelText("Name");
-    expect(name).toHaveFocus();
-    await user.keyboard("Praxis{Home}{Delete}{Enter}{Delete}");
-    expect(zones()[0]?.label).toBe("raxis");
-    act(() => {
-      useUi.getState().nameZone(id);
-    });
-    await user.keyboard("{Delete}{Enter}");
-    expect(zones()[0]?.label).toBeUndefined();
-    act(() => {
-      useUi.getState().nameZone(id, true);
-    });
-    await user.keyboard("{Delete}");
-    expect(zones()).toHaveLength(0);
-  });
-
-  it("[B-21] die Gebäudeart gibt es nur am Gebäude, „Automatisch“ nimmt sie zurück (#473)", async () => {
-    const user = userEvent.setup();
-    render(<DetailPanel />);
-    expect(screen.queryByLabelText("Klinik")).toBeNull();
-    const id = zones()[0]?.id ?? "";
-    act(() => {
-      useTopology.getState().setZone(id, { kind: "gebaeude" });
-    });
-    await user.click(
-      screen.getByText("Zone bearbeiten", { selector: "summary" }),
-    );
-    expect(screen.getByLabelText("Automatisch")).toBeChecked();
-    await user.click(screen.getByLabelText("Klinik"));
-    expect(zones()[0]?.facility).toBe("klinik");
-    act(() => {
-      useTopology.getState().setZone(id, { label: "Haupthaus" });
-    });
-    expect(zones()[0]?.facility).toBe("klinik");
-    await user.click(screen.getByLabelText("Automatisch"));
+    const auto = screen.getByRole("button", { name: /^Automatisch erkennen/ });
+    expect(auto).toHaveAttribute("aria-pressed", "true");
+    expect(auto).toHaveTextContent("Erkannt am Namen: „Klinik“");
+    expect(screen.getByLabelText("Klinik")).toBeChecked();
+    await user.click(screen.getByLabelText("Praxis"));
+    expect(zones()[0]?.facility).toBe("praxis");
+    expect(auto).toHaveAttribute("aria-pressed", "false");
+    expect(auto).toHaveTextContent("Aus, du hast Praxis gewählt");
+    await user.click(auto);
     expect(zones()[0]).not.toHaveProperty("facility");
+    expect(screen.getByLabelText("Klinik")).toBeChecked();
   });
 
-  it("[B-16] in Einfach gibt es keine Art, Form und Farbe bleiben", () => {
+  it("[B-22] #557: die Gebäudekarte nennt die Stockwerke, Knöpfe ergänzen sie, ein Klick wählt", async () => {
+    const user = userEvent.setup();
+    draw("gebaeude");
+    render(<DetailPanel />);
+    const list = within(screen.getByRole("region", { name: "Stockwerke" }));
+    await user.click(
+      list.getByRole("button", { name: "Obergeschoss hinzufügen" }),
+    );
+    await user.click(list.getByRole("button", { name: "Keller hinzufügen" }));
+    expect(
+      list.getAllByRole("button", { name: /Räume/ }).map((b) => b.textContent),
+    ).toEqual(["1. OG", "EG", "UG"].map((n) => `${n}Noch ohne Räume`));
+    await user.click(list.getByRole("button", { name: /^UG/ }));
+    expect(
+      screen.getByRole("heading", { level: 3, name: "UG" }),
+    ).toBeInTheDocument();
+  });
+
+  it("[B-16] in Einfach bleiben Form und Farbe", () => {
     useSettings.setState({ mode: "simple" });
     render(<DetailPanel />);
-    expect(screen.queryByRole("radio", { name: "Stockwerk" })).toBeNull();
     expect(screen.getByRole("radio", { name: "Ellipse" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Salbei" })).toBeInTheDocument();
   });
@@ -114,48 +112,69 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
     expect(zones()[0]).not.toHaveProperty("label");
   });
 
-  it("färbt per Auswahl der festen Töne", async () => {
+  it("#556: 13 Standardfarben mit Namen, ein Klick färbt", async () => {
     const user = userEvent.setup();
     render(<DetailPanel />);
-    expect(screen.getAllByRole("radio")).toHaveLength(11);
-    await user.click(screen.getByRole("radio", { name: "Akzent" }));
-    expect(zones()[0]?.tone).toBe("accent");
+    const colors = within(screen.getByRole("radiogroup", { name: "Farbe" }));
+    expect(colors.getAllByRole("radio")).toHaveLength(13);
+    expect(colors.getByRole("radio", { name: "Salbei" })).toBeChecked();
+    await user.click(colors.getByRole("radio", { name: "Blau" }));
+    expect(zones()[0]?.tone).toBe("blue");
   });
 
-  it("[B-1, B-2] macht aus der Zone ein Stockwerk, die Ebene bestimmt den vorgegebenen Namen", async () => {
+  it("#556: eigene Farbe per Regler (ein Schritt je Zug), Zahl oder Hex-Wert, Ungültiges fällt zurück", async () => {
     const user = userEvent.setup();
-    render(<DetailPanel />);
-    await user.click(screen.getByRole("radio", { name: "Stockwerk" }));
-    expect(zones()[0]).toMatchObject({
-      kind: "stockwerk",
-      level: 0,
-      label: "EG",
-      withContents: true,
+    act(() => {
+      useTopology.getState().setZone("zone-1", { tone: "#102030" });
     });
-    const level = screen.getByLabelText("Ebene");
-    await user.clear(level);
-    await user.type(level, "-1{Enter}");
+    render(<DetailPanel />);
+    await user.click(
+      screen.getByRole("button", { name: /^Eigene Farbe mischen/ }),
+    );
+    const steps = useTopology.getState().past.length;
+    const red = screen.getByRole("slider", { name: "Rot" });
+    for (const value of ["100", "200", "255"])
+      fireEvent.change(red, { target: { value } });
+    expect(zones()[0]?.tone).toBe("#102030");
+    fireEvent.pointerUp(red);
+    expect(zones()[0]?.tone).toBe("#ff2030");
+    expect(useTopology.getState().past).toHaveLength(steps + 1);
+    const blue = screen.getByRole("spinbutton", { name: "Blau als Zahl" });
+    fireEvent.change(blue, { target: { value: "300" } });
+    fireEvent.blur(blue);
+    expect(zones()[0]?.tone).toBe("#ff20ff");
+    const hex = screen.getByLabelText("Hex-Wert");
+    await user.clear(hex);
+    await user.type(hex, "3A7CA5{Enter}");
+    expect(zones()[0]?.tone).toBe("#3a7ca5");
+    await user.clear(hex);
+    await user.type(hex, "#12");
+    expect(hex).toBeInvalid();
+    await user.tab();
+    expect(hex).toHaveValue("#3a7ca5");
+    expect(zones()[0]?.tone).toBe("#3a7ca5");
+  });
+
+  it("[B-2] die Ebene ändert sich in Schritten, der vorgegebene Name folgt, eine belegte ist gesperrt", async () => {
+    const user = userEvent.setup();
+    draw("stockwerk");
+    render(<DetailPanel />);
+    const lower = screen.getByRole("button", { name: "Eine Ebene tiefer" });
+    const higher = screen.getByRole("button", { name: "Eine Ebene höher" });
+    await user.click(lower);
     expect(zones()[0]).toMatchObject({ level: -1, label: "UG" });
-    await user.clear(level);
-    await user.type(level, "1,5{Enter}");
-    expect(await screen.findByRole("alert")).toHaveTextContent("ganze Zahl");
-    await user.click(screen.getByRole("radio", { name: "Zone" }));
-    expect(zones()[0]).not.toHaveProperty("kind");
-    expect(zones()[0]).not.toHaveProperty("level");
+    expect(screen.getByText("1. Untergeschoss")).toBeInTheDocument();
+    await user.click(higher);
+    act(() => {
+      useTopology
+        .getState()
+        .addZone({ x: 0, y: -300, w: 300, h: 200 }, undefined, "stockwerk");
+    });
+    expect(higher).toBeDisabled();
+    expect(lower).toBeEnabled();
   });
 
-  it("T-712e: jedes Farbfeld trägt Punkt und Namen (nie nur Farbe) und bleibt Radioknopf im Segment", () => {
-    const { container } = render(<DetailPanel />);
-    const options = container.querySelectorAll(".tiv-seg label[data-tone]");
-    expect([...options].map((o) => o.textContent.trim())).toEqual([
-      "Salbei",
-      "Akzent",
-      "Neutral",
-    ]);
-    expect(container.querySelectorAll(".tiv-seg .tiv-dot")).toHaveLength(3);
-  });
-
-  it("T-715: Form als Segment Rechteck/Ellipse, Standard Rechteck, keine Zahlenfelder", async () => {
+  it("T-715: Form als Kacheln Rechteck/Ellipse, Standard Rechteck, keine Zahlenfelder", async () => {
     const user = userEvent.setup();
     render(<DetailPanel />);
     expect(screen.getByRole("radio", { name: "Rechteck" })).toBeChecked();
@@ -166,80 +185,37 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
     expect(screen.getByRole("radio", { name: "Ellipse" })).toBeChecked();
   });
 
-  it("T-715: Beim Verschieben ist ein Segment, Standard nur Zone, wählbar je Zone", async () => {
-    const user = userEvent.setup();
-    render(<DetailPanel />);
-    const group = screen.getByRole("group", { name: "Beim Verschieben" });
-    expect(screen.getByRole("radio", { name: "Nur Zone" })).toBeChecked();
-    expect(group.querySelector(".tiv-seg")).not.toBeNull();
-    await user.click(screen.getByRole("radio", { name: "Zone mit Elementen" }));
-    expect(zones()[0]?.withContents).toBe(true);
-    expect(
-      screen.getByRole("radio", { name: "Zone mit Elementen" }),
-    ).toBeChecked();
-  });
-
   it("T-715: listet die Geräte in der Zone (Ellipse zählt das Rechteck), Klick wählt das Gerät", async () => {
     const user = userEvent.setup();
     useTopology.getState().setZone(zones()[0]?.id ?? "", { shape: "ellipse" });
     useTopology.getState().addNode("pc", { x: 20, y: 20 });
     useTopology.getState().addNode("pc", { x: 900, y: 20 });
     render(<DetailPanel />);
-    const box = within(
-      screen.getByRole("region", { name: "Geräte in der Zone" }),
-    );
+    const box = within(screen.getByRole("region", { name: "Geräte darin" }));
     expect(box.getAllByRole("button")).toHaveLength(1);
     await user.click(box.getByRole("button"));
     expect(useUi.getState().selection).toMatchObject({ kind: "node" });
   });
 
-  it("T-715: eine leere Zone zeigt „keine“", () => {
-    render(<DetailPanel />);
-    expect(
-      within(
-        screen.getByRole("region", { name: "Geräte in der Zone" }),
-      ).getByText("keine"),
-    ).toBeInTheDocument();
-  });
-
-  it("T-717: leere Beschreibung zeigt den Standardtext, eigener Text ersetzt ihn, leeren stellt ihn wieder her", async () => {
-    const user = userEvent.setup();
-    const { container } = render(<DetailPanel />);
-    const anzeige = () =>
-      container.querySelector(".tiv-dbody--text")?.textContent;
-    expect(anzeige()).toMatch(/^Zonen gliedern die Fläche/);
-    const feld = screen.getByLabelText("Beschreibung");
-    await user.click(feld);
-    await user.paste("Labor im ersten Stock\nnur Mitarbeitende");
-    await user.tab();
-    expect(zones()[0]?.description).toBe(
-      "Labor im ersten Stock\nnur Mitarbeitende",
-    );
-    expect(anzeige()).toBe("Labor im ersten Stock\nnur Mitarbeitende");
-    await user.clear(feld);
-    await user.tab();
-    expect(zones()[0]).not.toHaveProperty("description");
-    expect(anzeige()).toMatch(/^Zonen gliedern die Fläche/);
-  });
-
-  it("T-717: Markup in der Beschreibung bleibt Text, zu lange Beschreibung ist ein Fehler", async () => {
+  it("T-717: die Beschreibung gilt nach Verlassen, bleibt Text, leeren löscht sie, zu lang ist ein Fehler", async () => {
     const user = userEvent.setup();
     const { container } = render(<DetailPanel />);
     const feld = screen.getByLabelText("Beschreibung");
     await user.click(feld);
-    await user.paste("<img src=x onerror=1><b>fett</b>");
+    await user.paste("Labor\n<b>fett</b>");
     await user.tab();
-    expect(container.querySelector(".tiv-dbody--text")?.textContent).toBe(
-      "<img src=x onerror=1><b>fett</b>",
-    );
-    expect(container.querySelector("img, .tiv-dbody b")).toBeNull();
+    expect(zones()[0]?.description).toBe("Labor\n<b>fett</b>");
+    expect(container.querySelector("b")).toBeNull();
     await user.click(feld);
     await user.paste("x".repeat(2001));
     await user.tab();
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "höchstens 2000",
     );
-    expect(zones()[0]?.description).toBe("<img src=x onerror=1><b>fett</b>");
+    expect(zones()[0]?.description).toBe("Labor\n<b>fett</b>");
+    await user.clear(feld);
+    await user.tab();
+    expect(zones()[0]).not.toHaveProperty("description");
   });
 
   it("T-717: die Beschreibung gibt es nur bei Zonen, nicht bei Geräten", () => {
@@ -271,7 +247,7 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
       screen.queryByRole("button", { name: "Samt Inhalt entfernen" });
     expect(all()).toBeNull();
     act(() => {
-      useTopology.getState().setZone(zones()[0]?.id ?? "", { kind: "raum" });
+      draw("raum");
     });
     expect(
       screen.getByRole("button", { name: "Raum entfernen" }),
@@ -283,17 +259,14 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
   it("[B-14] versetzt die Tür eines Raums und spiegelt ihn, je ein Schritt", async () => {
     const user = userEvent.setup();
     act(() => {
-      useTopology.getState().setZone(zones()[0]?.id ?? "", { kind: "raum" });
+      draw("raum");
       useTopology.getState().addNode("pc", { x: 10, y: 20 });
     });
     render(<DetailPanel />);
-    const group = (name: string) =>
-      within(screen.getByRole("group", { name, hidden: true }));
-    const side = group("Tür an der Wand");
-    expect(side.getByLabelText("Unten")).toBeChecked();
-    await user.click(side.getByLabelText("Links"));
-    expect(zones()[0]?.door).toEqual({ side: "left", at: "end" });
-    await user.click(group("Lage der Tür").getByLabelText("Oben"));
+    const doors = within(screen.getByRole("radiogroup", { name: "Tür" }));
+    expect(doors.getAllByRole("radio")).toHaveLength(12);
+    expect(doors.getByLabelText("Unten rechts")).toBeChecked();
+    await user.click(doors.getByLabelText("Links, oben"));
     expect(zones()[0]?.door).toEqual({ side: "left", at: "start" });
     await user.click(
       screen.getByRole("button", { name: "Waagerecht spiegeln" }),
@@ -308,11 +281,8 @@ describe("FR-15 Zone bearbeiten im Detailpanel", () => {
     });
     expect(zones()[0]?.door).toEqual({ side: "left", at: "start" });
     act(() => {
-      useTopology.getState().setZone(zones()[0]?.id ?? "", {
-        kind: "stockwerk",
-      });
+      draw("stockwerk");
     });
-    expect(zones()[0]).not.toHaveProperty("door");
     expect(
       screen.queryByRole("button", { name: "Senkrecht spiegeln" }),
     ).toBeNull();

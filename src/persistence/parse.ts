@@ -38,6 +38,7 @@ export interface Finding {
     | "doppelteId"
     | "unbekannterTyp"
     | "typErsetzt"
+    | "ipEntfallen"
     | "verbindungEntfallen"
     | "verweis"
     | "anschluss"
@@ -376,6 +377,40 @@ function replaceHskon(raw: Record<string, unknown>): {
   return { raw: { ...raw, nodes, edges }, replacedAt };
 }
 
+const IP_FIELDS = [
+  "ip",
+  "mask",
+  "gateway",
+  "dns",
+  "dhcp",
+  "dhcpServer",
+  "routeTI",
+];
+
+/** IP-Einstellungen gibt es nicht mehr (#550): ein Hinweis statt einer Warnung je Feld. */
+function dropIpFields(
+  raw: Record<string, unknown>,
+  add: (f: Finding) => void,
+): Record<string, unknown> {
+  let count = 0;
+  const nodes = (raw.nodes as unknown[]).map((n) => {
+    if (!isObject(n) || !isObject(n.config)) return n;
+    const kept = Object.entries(n.config).filter(
+      ([k]) => !IP_FIELDS.includes(k),
+    );
+    if (kept.length === Object.keys(n.config).length) return n;
+    count += 1;
+    return { ...n, config: Object.fromEntries(kept) };
+  });
+  if (count === 0) return raw;
+  add({
+    severity: "Hinweis",
+    code: "ipEntfallen",
+    message: `IP-Einstellungen gibt es in der App nicht mehr. Sie wurden bei ${count === 1 ? "einem Gerät" : `${String(count)} Geräten`} nicht übernommen.`,
+  });
+  return { ...raw, nodes };
+}
+
 /** Elementweise Prüfung mit Katalog. Gibt eine bereinigte Topologie zurück (noch nicht als Ganzes geprüft). */
 function build(
   rawIn: Record<string, unknown>,
@@ -383,7 +418,7 @@ function build(
   catalog: Catalog,
   add: (f: Finding) => void,
 ): Topology {
-  const { raw, replacedAt } = replaceHskon(rawIn);
+  const { raw, replacedAt } = replaceHskon(dropIpFields(rawIn, add));
   const ids = new Set<string>();
   const types = new Map(catalog.deviceTypes.map((t) => [t.id, t]));
 

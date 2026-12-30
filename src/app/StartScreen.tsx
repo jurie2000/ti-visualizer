@@ -70,21 +70,6 @@ export function StartScreen({ onResume }: { onResume: () => void }) {
             </span>
           </span>
         </button>
-        <button type="button" className="tiv-mode" disabled>
-          <PlayIcon />
-          <span>
-            <span className="tiv-mode__kicker">Tutorial · Fortgeschritten</span>
-            <span className="tiv-mode__title">
-              Netzwerk-Check in der Praxis
-            </span>
-            <span className="tiv-mode__text">
-              Nach dem Umzug der Praxis geht nichts mehr. Mit IT-Dienstleister
-              Kai findest du falsche Subnetze, doppelte Adressen und ein
-              verirrtes Gateway.
-            </span>
-            <span className="tiv-mode__soon">Kommt bald</span>
-          </span>
-        </button>
       </div>
       <ul className="tiv-start__list">
         <PresetCard

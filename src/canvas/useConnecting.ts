@@ -13,7 +13,7 @@ import {
 } from "react";
 import { portPairs, validateConnection } from "../engine/rules";
 import { refsOf } from "../schema";
-import { useCatalog, useSettings, useTopology, useUi } from "../store";
+import { useCatalog, useTopology, useUi } from "../store";
 import type { PickPair } from "../dialogs/PortPicker";
 import { useToast } from "../ui/Toast";
 
@@ -83,28 +83,24 @@ export function useConnecting() {
   };
 
   const tryConnect = (a: string, b: string) => {
-    let ports: { a: string; b: string } | undefined;
-    // A-3: im Modus Erweitert wählt der Nutzer die Anschlüsse; die Paarprüfung läuft vorher
-    if (useSettings.getState().mode === "advanced") {
-      const r = check(a, b);
-      if (!r.ok) {
-        reject(r.reason ?? "Verbindung nicht möglich.", r.ruleId);
-        return;
-      }
-      const from = useUi.getState().connectPort;
-      const portA = from?.node === a ? from.port : undefined;
-      const [only, ...others] = portPairs(
-        useTopology.getState().topology,
-        a,
-        b,
-        useCatalog.getState().catalog,
-      ).filter((p) => p.free);
-      // Ein im Detailpanel angeklickter Anschluss, der nicht passt, bleibt eine Wahl
-      if (!only || others.length > 0 || (portA && portA !== only.a)) {
-        setPicking({ a, b, ...(portA && { portA }) });
-        return;
-      }
-      ports = only;
+    // A-3: der Nutzer wählt die Anschlüsse, die Paarprüfung läuft vorher
+    const checked = check(a, b);
+    if (!checked.ok) {
+      reject(checked.reason ?? "Verbindung nicht möglich.", checked.ruleId);
+      return;
+    }
+    const from = useUi.getState().connectPort;
+    const portA = from?.node === a ? from.port : undefined;
+    const [ports, ...others] = portPairs(
+      useTopology.getState().topology,
+      a,
+      b,
+      useCatalog.getState().catalog,
+    ).filter((p) => p.free);
+    // Ein im Detailpanel angeklickter Anschluss, der nicht passt, bleibt eine Wahl
+    if (!ports || others.length > 0 || (portA && portA !== ports.a)) {
+      setPicking({ a, b, ...(portA && { portA }) });
+      return;
     }
     const r = connect(a, b, ports);
     if (r.ok) toast.show(`Verbunden: ${nameOf(a)} mit ${nameOf(b)}.`, "done");

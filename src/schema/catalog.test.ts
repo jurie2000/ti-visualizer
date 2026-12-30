@@ -138,7 +138,6 @@ const valid = {
       id: "P-4",
       name: "Kein Zugang",
       severity: "Warnung",
-      onlyAdvanced: false,
       explanation: "Ohne Zugang keine TI.",
       ...base,
     },

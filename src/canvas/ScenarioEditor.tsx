@@ -43,7 +43,7 @@ export function ScenarioEditor({
   const places = useMemo(
     () =>
       topology.nodes.flatMap((n) => {
-        const actions = availableActions(n, topology, catalog, "advanced");
+        const actions = availableActions(n, topology, catalog);
         const at = chapterPlace(
           { id: "", kind: "aktion", node: n.id },
           topology,
@@ -108,7 +108,6 @@ export function ScenarioEditor({
           id="scenario-name"
           label="Name"
           stored={scenario.name}
-          hint=""
           onCommit={(name) => save({ name })}
         />
         <ol className="tiv-scenario__list">

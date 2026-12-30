@@ -19,10 +19,10 @@ const mitPc = (): Topology => structuredClone(praxis);
 const check = (t: Topology, a: [string, string], b: [string, string]) =>
   validateConnection(t, a[0], a[1], b[0], b[1], catalog);
 
-const actionsOf = (t: Topology, id: string, mode: "simple" | "advanced") => {
+const actionsOf = (t: Topology, id: string) => {
   const node = t.nodes.find((n) => n.id === id);
   if (!node) throw new Error(`${id} fehlt`);
-  return availableActions(node, t, catalog, mode).map((a) => a.id);
+  return availableActions(node, t, catalog).map((a) => a.id);
 };
 
 describe("T-724a/b Software läuft auf einem Rechner", () => {
@@ -131,9 +131,7 @@ describe("T-724a/b Software läuft auf einem Rechner", () => {
     const t = mitPc();
     const pc = t.nodes.find((n) => n.id === "pc1");
     if (!pc) throw new Error("PC fehlt");
-    const names = availableActions(pc, t, catalog, "advanced").map(
-      (a) => a.name,
-    );
+    const names = availableActions(pc, t, catalog).map((a) => a.name);
     expect(names).toContain("E-Rezept ausstellen");
   });
 
@@ -161,30 +159,26 @@ describe("T-724a/b Software läuft auf einem Rechner", () => {
         ).toBe(true);
   });
 
-  it("T-725a: Die Aktion startet am Rechner, nicht an der Software, in beiden Modi", () => {
+  it("T-725a: Die Aktion startet am Rechner, nicht an der Software", () => {
     const t = mitPc();
-    for (const mode of ["simple", "advanced"] as const) {
-      expect(actionsOf(t, "pvs1", mode), mode).toEqual([]);
-      expect(actionsOf(t, "pc1", mode), mode).toContain("erezept-ausstellen");
-    }
+    expect(actionsOf(t, "pvs1")).toEqual([]);
+    expect(actionsOf(t, "pc1")).toContain("erezept-ausstellen");
   });
 
   it("T-724b: Ein Arbeitsplatz erbt die Aktionen der Software auf dem Server (KIS)", () => {
     const kh = catalog.presets.find((p) => p.id === "krankenhaus")?.topology;
     if (!kh) throw new Error("Preset krankenhaus fehlt");
-    expect(actionsOf(kh, "pc1", "advanced")).toContain("erezept-ausstellen");
+    expect(actionsOf(kh, "pc1")).toContain("erezept-ausstellen");
     // der Server selbst ist kein Arbeitsplatz, bietet aber die eigene Software an
-    expect(actionsOf(kh, "srv1", "advanced")).toContain("erezept-ausstellen");
+    expect(actionsOf(kh, "srv1")).toContain("erezept-ausstellen");
   });
 
   it("T-724b: Server bieten die Aktionen von RIS und LIS an, ein PC erbt nur die von KIS", () => {
     const kl = catalog.presets.find((p) => p.id === "klinikum")?.topology;
     if (!kl) throw new Error("Preset klinikum fehlt");
-    expect(actionsOf(kl, "rad_srv", "advanced")).toContain(
-      "befund-epa-hochladen",
-    );
-    expect(actionsOf(kl, "lab_srv", "advanced")).toContain("earztbrief-kim");
-    expect(actionsOf(kl, "rad_pc", "advanced")).toContain("erezept-ausstellen");
+    expect(actionsOf(kl, "rad_srv")).toContain("befund-epa-hochladen");
+    expect(actionsOf(kl, "lab_srv")).toContain("earztbrief-kim");
+    expect(actionsOf(kl, "rad_pc")).toContain("erezept-ausstellen");
   });
 
   it("T-724b: Im Klinikum bindet der Ablauf die Software, die ihn anbietet, nicht die erste auf dem Weg", () => {
@@ -270,18 +264,14 @@ describe("T-724c Software als Dienst (SaaS)", () => {
   });
 
   it("T-724c: Der Cloud-Server startet selbst keine Aktion, der PC schon", () => {
-    expect(actionsOf(saas(), "cloud1", "advanced")).toEqual([]);
-    expect(actionsOf(saas(), "cloud1", "simple")).toEqual([]);
-    expect(actionsOf(saas(), "pc1", "advanced")).toContain(
-      "erezept-ausstellen",
-    );
+    expect(actionsOf(saas(), "cloud1")).toEqual([]);
+    expect(actionsOf(saas(), "cloud1")).toEqual([]);
+    expect(actionsOf(saas(), "pc1")).toContain("erezept-ausstellen");
   });
 
   it("T-724c: Der PC erbt die Aktionen der Software auf dem Cloud-Server", () => {
-    expect(actionsOf(saas(), "pc1", "advanced")).toContain(
-      "erezept-ausstellen",
-    );
-    expect(actionsOf(saas(), "pvs1", "advanced")).toEqual([]);
+    expect(actionsOf(saas(), "pc1")).toContain("erezept-ausstellen");
+    expect(actionsOf(saas(), "pvs1")).toEqual([]);
   });
 
   it("T-724c: Im Ablauf läuft das Paket von der Cloud-Software über den PC und den Switch", () => {
@@ -397,7 +387,7 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
 
   it("#221: TI 1.0 und TI 2.0 laufen aus der Cloud-Software über das Internet", () => {
     const t = rz();
-    expect(actionsOf(t, "pc1", "advanced")).toEqual(
+    expect(actionsOf(t, "pc1")).toEqual(
       expect.arrayContaining([
         "erezept-ausstellen",
         "zeta-anmelden",
@@ -467,7 +457,7 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
       "gw1",
     ]);
     const p5 = (u: Topology) =>
-      runChecks(u, "advanced", catalog).filter((f) => f.id === "P-5");
+      runChecks(u, catalog).filter((f) => f.id === "P-5");
     expect(p5(t)).toEqual([]);
     // Gegenweg PC → Gateway → Terminal läuft ebenfalls über den Cloud-Server.
     const back = resolvePath(t, "pc1", "kt1", catalog, "local");
@@ -540,7 +530,7 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
     const t = rz();
     t.nodes = t.nodes.filter((n) => n.id !== "gw1");
     t.edges = t.edges.filter((e) => !e.id.includes("gw1"));
-    expect(actionsOf(t, "pc1", "advanced")).toEqual(
+    expect(actionsOf(t, "pc1")).toEqual(
       expect.arrayContaining(["zeta-anmelden", "popp-token-beantragen"]),
     );
     const zeta = resolvePath(t, "pc1", "zeta1", catalog);
@@ -917,9 +907,9 @@ describe("#229 Systeme: Konnektor-Praxis neben Rechenzentrum mit TI-Gateway", ()
     expect(
       validateConnection(t, "kon1", "vpn", "vpn1", "zugang", catalog).ok,
     ).toBe(true);
-    expect(
-      runChecks(zwei(), "advanced", catalog).filter((f) => f.id === "P-32"),
-    ).toEqual([]);
+    expect(runChecks(zwei(), catalog).filter((f) => f.id === "P-32")).toEqual(
+      [],
+    );
   });
 
   it("Gateway am Switch der Konnektor-Praxis: X-1", () => {
@@ -940,7 +930,7 @@ describe("#229 Systeme: Konnektor-Praxis neben Rechenzentrum mit TI-Gateway", ()
       validateConnection(t, "pcK", "web", "cloud1", "web", catalog).ruleId,
     ).toBe("X-1");
     t.edges.push(link("pcK", "web", "cloud1", "web"));
-    const f = runChecks(t, "advanced", catalog).filter((x) => x.id === "P-32");
+    const f = runChecks(t, catalog).filter((x) => x.id === "P-32");
     expect(f).toHaveLength(1);
     expect(f[0]?.key).toBe("P-32:gw1");
   });

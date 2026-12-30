@@ -477,12 +477,12 @@ describe("Nur im Modus Erweitert (B-16)", () => {
 });
 
 describe("Mehrere Gebäude (B-18, B-19)", () => {
-  const add = (x: number, kind: "gebaeude" | "stockwerk", y = 0) => {
-    const side = kind === "gebaeude" ? 1200 : 500;
-    const r = useTopology
+  /** Gebäude mit Erdgeschoss (B-22). */
+  const add = (x: number) => {
+    useTopology
       .getState()
-      .addZone({ x, y, w: side, h: side }, undefined, kind);
-    return r.ok ? r.id : undefined;
+      .addZone({ x, y: 0, w: 1200, h: 1200 }, undefined, "gebaeude");
+    return useTopology.getState().topology.zones.at(-1)?.id;
   };
   const device = (type: string, x: number, y = 100) => {
     const r = useTopology.getState().addNode(type, { x, y });
@@ -504,9 +504,8 @@ describe("Mehrere Gebäude (B-18, B-19)", () => {
 
   beforeEach(() => {
     useTopology.getState().reset(emptyTopology());
-    add(0, "gebaeude");
-    add(100, "stockwerk");
-    add(100, "stockwerk", 600);
+    add(0);
+    useTopology.getState().addFloor("zone-1", -1);
   });
 
   it("[B-18] ein einzelnes Gebäude ändert die Leiste nicht", () => {
@@ -516,8 +515,7 @@ describe("Mehrere Gebäude (B-18, B-19)", () => {
   });
 
   it("[B-18] erst das Gebäude, dann seine Stockwerke", () => {
-    add(3000, "gebaeude");
-    add(3100, "stockwerk");
+    add(3000);
     const [a, b, frei] = [
       device("pc", 200),
       device("pc", 3200),
@@ -541,8 +539,7 @@ describe("Mehrere Gebäude (B-18, B-19)", () => {
   });
 
   it("[B-19] ein Verweis nennt das andere Gebäude und führt dorthin", () => {
-    add(3000, "gebaeude");
-    const other = add(3100, "stockwerk");
+    const other = add(3000);
     const [pc, sw] = [device("pc", 200), device("switch", 3200)];
     expect(useTopology.getState().connect(pc, sw)).toMatchObject({ ok: true });
     render(<Canvas />, { wrapper });

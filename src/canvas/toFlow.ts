@@ -11,7 +11,7 @@ import type {
   ZoneKind,
 } from "../schema";
 import type { Selection } from "../store";
-import { NODE_SIZE } from "./deviceStyle";
+import { isOwn, NODE_SIZE } from "./deviceStyle";
 import { describeEdge, type EdgeKind } from "./edgeKind";
 
 type DeviceType = Catalog["deviceTypes"][number];
@@ -42,8 +42,18 @@ export type ConnectionFlowEdge = FlowEdge<ConnectionEdgeData, "connection">;
 
 export const TONE_NAME: Record<Tone, string> = {
   sage: "Salbei",
-  accent: "Akzent",
+  accent: "Terrakotta",
   neutral: "Neutral",
+  blue: "Blau",
+  teal: "Petrol",
+  olive: "Oliv",
+  gold: "Gold",
+  rust: "Rost",
+  pink: "Rosa",
+  violet: "Violett",
+  slate: "Schiefer",
+  red: "Rot",
+  sky: "Himmel",
 };
 
 export const KIND_NAME: Record<ZoneKind, string> = {
@@ -94,7 +104,7 @@ export function toFlow(
       zIndex: zone.kind ? KIND_Z[zone.kind] : -2000,
       selected,
       domAttributes: { "aria-roledescription": "Zone" },
-      ariaLabel: `${zone.kind ? KIND_NAME[zone.kind] : "Zone"}: ${zone.label ?? "ohne Namen"}, ${TONE_NAME[zone.tone]}, ${zone.shape === "ellipse" ? "Ellipse, " : ""}${String(count)} Geräte${selected ? ", ausgewählt" : ""}`,
+      ariaLabel: `${zone.kind ? KIND_NAME[zone.kind] : "Zone"}: ${zone.label ?? "ohne Namen"}, ${isOwn(zone.tone) ? "eigene Farbe" : TONE_NAME[zone.tone]}, ${zone.shape === "ellipse" ? "Ellipse, " : ""}${String(count)} Geräte${selected ? ", ausgewählt" : ""}`,
       data: { zone },
     });
   }

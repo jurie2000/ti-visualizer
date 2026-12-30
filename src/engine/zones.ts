@@ -12,7 +12,10 @@ export function containedNodes(
   return nodes.filter((n) => holds(zone.area, centerOf(n, size)));
 }
 
-const centerOf = (n: Node, size: { width: number; height: number }): Point => ({
+export const centerOf = (
+  n: Node,
+  size: { width: number; height: number },
+): Point => ({
   x: n.position.x + size.width / 2,
   y: n.position.y + size.height / 2,
 });
@@ -20,7 +23,7 @@ const centerOf = (n: Node, size: { width: number; height: number }): Point => ({
 export const holds = ({ x, y, w, h }: Rect, p: Point) =>
   p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
 
-const middleOf = ({ x, y, w, h }: Rect): Point => ({
+export const middleOf = ({ x, y, w, h }: Rect): Point => ({
   x: x + w / 2,
   y: y + h / 2,
 });

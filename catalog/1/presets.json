@@ -2811,7 +2811,7 @@
   },
   {
     "id": "praxis-parallel",
-    "mode": "advanced",
+    "mode": "simple",
     "topology": {
       "name": "Praxis, TI 2.0 im Parallelbetrieb",
       "description": "TI 1.0 und TI 2.0 nebeneinander: VSDM, E-Rezept und ePA laufen über das TI-Gateway, VSDM 2.0 läuft über das Internet.",
@@ -2827,11 +2827,7 @@
           "fault": false,
           "label": "Arbeitsplatz-PC AP-1",
           "config": {
-            "mask": "255.255.255.0",
-            "routeTI": true,
-            "dhcp": false,
             "vlan": "TI",
-            "ip": "192.168.10.10",
             "workplace": "AP-1"
           }
         },
@@ -2854,10 +2850,7 @@
           "fault": false,
           "label": "eHealth-Kartenterminal AP-1",
           "config": {
-            "ip": "192.168.10.11",
-            "mask": "255.255.255.0",
             "vlan": "TI",
-            "dhcp": false,
             "paired": true,
             "pairedWith": "gateway-1",
             "workplace": "AP-1"
@@ -2891,10 +2884,7 @@
           },
           "fault": false,
           "config": {
-            "mask": "255.255.255.0",
-            "dhcp": false,
-            "vlan": "TI",
-            "ip": "192.168.10.12"
+            "vlan": "TI"
           }
         },
         {
@@ -2906,12 +2896,8 @@
           },
           "fault": false,
           "config": {
-            "mask": "255.255.255.0",
-            "dhcp": false,
-            "dhcpServer": false,
             "vlan": "TI",
-            "ipsecAllowed": true,
-            "ip": "192.168.10.1"
+            "ipsecAllowed": true
           }
         },
         {
@@ -2923,15 +2909,11 @@
           },
           "fault": false,
           "config": {
-            "mask": "255.255.255.0",
             "mode": "reihe",
-            "dhcp": false,
-            "dhcpServer": false,
             "vlan": "TI",
             "certExpires": "2029-03-31",
             "timeOffset": 0,
             "updateOk": true,
-            "ip": "192.168.10.2",
             "lastTimeSync": "2026-11-01"
           }
         },
@@ -3339,15 +3321,11 @@
           },
           "fault": false,
           "config": {
-            "mask": "255.255.255.0",
             "mode": "reihe",
-            "dhcp": false,
-            "dhcpServer": false,
             "vlan": "TI",
             "certExpires": "2029-03-31",
             "timeOffset": 0,
             "updateOk": true,
-            "ip": "192.168.10.2",
             "lastTimeSync": "2026-11-01"
           },
           "cards": [
@@ -3618,15 +3596,11 @@
           },
           "fault": false,
           "config": {
-            "mask": "255.255.255.0",
             "mode": "reihe",
-            "dhcp": false,
-            "dhcpServer": false,
             "vlan": "TI",
             "certExpires": "2029-03-31",
             "timeOffset": 0,
             "updateOk": true,
-            "ip": "192.168.10.2",
             "lastTimeSync": "2026-11-01"
           },
           "cards": [
@@ -3956,15 +3930,11 @@
           },
           "fault": false,
           "config": {
-            "mask": "255.255.255.0",
             "mode": "reihe",
-            "dhcp": false,
-            "dhcpServer": false,
             "vlan": "TI",
             "certExpires": "2029-03-31",
             "timeOffset": 0,
             "updateOk": true,
-            "ip": "192.168.10.2",
             "lastTimeSync": "2026-11-01"
           },
           "cards": [

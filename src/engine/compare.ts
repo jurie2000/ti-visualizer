@@ -4,7 +4,6 @@ import { exampleTypes, withGateway } from "./examples";
 import { matches } from "./rules";
 
 type Action = Catalog["actions"][number];
-type Mode = "simple" | "advanced";
 
 export interface Comparison {
   /** Beispielaufbau passend zum Zugang des eigenen Aufbaus. */
@@ -29,29 +28,23 @@ export function compareAction(
   base: Example,
   topology: Topology,
   catalog: Catalog,
-  mode: Mode,
 ): Comparison {
   const has = (type: string) => topology.nodes.some((n) => n.type === type);
   const example = has("gateway") && !has("kon") ? withGateway(base) : base;
 
   // Einzelne Bedingungen prüft dieselbe Engine: als Aktion, die nur diese verlangt
   const evaluate = (node: Node, requires: Expr, flows = catalog.flows) =>
-    availableActions(
-      node,
-      topology,
-      {
-        ...catalog,
-        flows,
-        actions: [{ ...action, requires }],
-        institutions: { ...catalog.institutions, limits: [] },
-      },
-      mode,
-    )[0];
+    availableActions(node, topology, {
+      ...catalog,
+      flows,
+      actions: [{ ...action, requires }],
+      institutions: { ...catalog.institutions, limits: [] },
+    })[0];
   const parts = "all" in action.requires ? action.requires.all : [];
   const own = { ...catalog, actions: [action] };
   const [best] = topology.nodes
     .flatMap((node) => {
-      const [state] = availableActions(node, topology, own, mode);
+      const [state] = availableActions(node, topology, own);
       if (!state) return [];
       const open = state.enabled
         ? -1

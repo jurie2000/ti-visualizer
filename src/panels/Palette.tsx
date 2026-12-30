@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useCatalog, useSettings } from "../store";
+import { useCatalog } from "../store";
 import { PaletteGroup } from "./PaletteGroup";
 import { PaletteItem } from "./PaletteItem";
 import { SearchField } from "./SearchField";
@@ -26,7 +26,6 @@ const toggled = (set: Set<string>, id: string) => {
 /** Gerätepalette: nach Kategorie gruppiert, einklappbar, anpinnbar, mit Suche. */
 export function Palette({ onAdd, menu }: Props) {
   const catalog = useCatalog((s) => s.catalog);
-  const advanced = useSettings((s) => s.mode === "advanced");
   // Ein anderes Menü beginnt ohne Suche
   const [search, setSearch] = useState({ menu, text: "" });
   const query = search.menu === menu ? search.text : "";
@@ -42,7 +41,6 @@ export function Palette({ onAdd, menu }: Props) {
     const devices = catalog.deviceTypes.filter(
       (d) =>
         d.placeable &&
-        (advanced || !d.onlyAdvanced) &&
         (!q ||
           d.name.toLowerCase().includes(q) ||
           d.abbr.toLowerCase().includes(q)),
@@ -61,7 +59,7 @@ export function Palette({ onAdd, menu }: Props) {
         : []),
       ...byCategory,
     ].filter((g) => g.devices.length > 0 && (!single || g.title === menu));
-  }, [catalog, advanced, query, pinned, single, menu]);
+  }, [catalog, query, pinned, single, menu]);
 
   return (
     <div className="tiv-sheet">

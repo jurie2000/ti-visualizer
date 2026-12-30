@@ -325,5 +325,28 @@ test.describe("responsive", { tag: "@responsive" }, () => {
         .toBe(true);
       const box = await karte.boundingBox();
       expect(box?.height).toBeGreaterThan(80);
+
+      // Nur der Text rollt, „Weiter“ bleibt im Bild; quer auf dem Handy rollt die ganze Karte (M-17)
+      const text = karte.locator(".tiv-tutorial__body");
+      await karte.hover();
+      if (height > 500) {
+        await expect(
+          karte.getByRole("button", { name: "Weiter" }),
+        ).toBeInViewport({ ratio: 1 });
+        expect(await text.evaluate((el) => el.clientHeight)).toBeGreaterThan(
+          60,
+        );
+      }
+      const auslauf = () =>
+        text.evaluate((el) =>
+          getComputedStyle(el).getPropertyValue("--tiv-fade"),
+        );
+      if (await text.evaluate((el) => el.scrollHeight > el.clientHeight + 1)) {
+        await expect.poll(auslauf).toBe("64px");
+        await text.evaluate((el) => {
+          el.scrollTo(0, el.scrollHeight);
+        });
+      }
+      await expect.poll(auslauf).toBe("0px");
     });
 });

@@ -127,7 +127,8 @@ export function GuideCard() {
           <X aria-hidden="true" />
         </button>
       </div>
-      <div className="tiv-tutorial__body">
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari scrollt den Text sonst nicht per Tastatur */}
+      <div className="tiv-tutorial__body" tabIndex={0}>
         <h2>{preset.topology.name}</h2>
         <h3>Im Mittelpunkt</h3>
         <p>{guide.focus}</p>

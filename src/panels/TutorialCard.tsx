@@ -185,7 +185,8 @@ export function TutorialCard() {
           }}
         />
       </div>
-      <div className="tiv-tutorial__body" aria-live="polite">
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari scrollt den Text sonst nicht per Tastatur */}
+      <div className="tiv-tutorial__body" aria-live="polite" tabIndex={0}>
         <h2>{step.title}</h2>
         <Zuklappbar offen={!kompakt}>
           <div className="tiv-tutorial__story">

@@ -88,7 +88,7 @@
     ],
     "faults": [
       {
-        "text": "„Sicherheit prüfen“ warnt vor dem WLAN. Behebe das im Modus Erweitert: Gib dem Access Point ein eigenes VLAN.",
+        "text": "„Sicherheit prüfen“ warnt vor dem WLAN. Behebe das: Gib dem Access Point ein eigenes VLAN.",
         "done": { "fixed": "P-6" }
       },
       {

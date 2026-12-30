@@ -3,7 +3,7 @@ import { describeEdge } from "../canvas/edgeKind";
 import { compareAction, type Comparison } from "../engine/compare";
 import { exampleTopology, exampleTypes } from "../engine/examples";
 import type { Catalog } from "../schema";
-import { useSettings, useTopology } from "../store";
+import { useTopology } from "../store";
 import { ExampleDiagram } from "./ExampleDiagram";
 import { ACTION_HASH, LEXICON_HASH } from "./lexiconHash";
 import { requirementsOf, type Option, type Requirement } from "./requirements";
@@ -41,14 +41,13 @@ export function LexiconActions({
   const base = catalog.examples.find((x) => sel && x.actions.includes(sel.id));
 
   const topology = useTopology((s) => s.topology);
-  const mode = useSettings((s) => s.mode);
   // Ohne Geräte auf dem Canvas gibt es nichts zu vergleichen
   const own = useMemo(
     () =>
       sel && base && topology.nodes.length > 0
-        ? compareAction(sel, base, topology, catalog, mode)
+        ? compareAction(sel, base, topology, catalog)
         : undefined,
-    [sel, base, topology, catalog, mode],
+    [sel, base, topology, catalog],
   );
   const example = own?.example ?? base;
 

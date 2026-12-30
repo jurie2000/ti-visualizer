@@ -96,12 +96,7 @@ export const AnyCard = z.discriminatedUnion("kind", [Card, PinCard, HsmCard]);
 // Netzwerkeinstellungen (Regelwerk 8). Die Variante legt der Katalog über die
 // Fähigkeit `netConfig:<variante>` fest, nicht die Datei.
 export const NetConfig = z.object({
-  ip: text(45).optional(),
-  mask: text(45).optional(),
-  gateway: text(45).optional(),
-  dns: text(45).optional(),
   vlan: text(32).optional(),
-  dhcp: z.boolean().optional(),
 });
 export const KonnektorConfig = NetConfig.extend({
   mode: z.enum(["reihe", "parallel"]).optional(),
@@ -111,7 +106,6 @@ export const KonnektorConfig = NetConfig.extend({
   updateOk: z.boolean().optional(),
   tlsClients: z.boolean().optional(),
   lastTimeSync: date.optional(),
-  dhcpServer: z.boolean().optional(),
 });
 export const TerminalConfig = NetConfig.extend({
   paired: z.boolean().optional(),
@@ -123,11 +117,9 @@ export const TerminalConfig = NetConfig.extend({
 });
 export const ClientConfig = NetConfig.extend({
   workplace: text(LIMITS.name).optional(),
-  routeTI: z.boolean().optional(),
 });
 export const RouterConfig = NetConfig.extend({
   ipsecAllowed: z.boolean().optional(),
-  dhcpServer: z.boolean().optional(),
 });
 export const InfraConfig = NetConfig;
 

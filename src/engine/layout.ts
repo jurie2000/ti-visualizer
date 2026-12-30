@@ -25,8 +25,7 @@ type Size = { width: number; height: number };
 
 /**
  * Höhe einer Kachel, geschätzt aus dem Inhalt (Basis, Namenszeilen, Kartenmarken,
- * Anschlusszeilen). Gilt für den Modus Erweitert und ist damit die Obergrenze:
- * Positionen bleiben in beiden Modi frei von Überlappung (D36).
+ * Anschlusszeilen), damit Positionen frei von Überlappung bleiben (D36).
  */
 function estimateHeight(node: Node, catalog: Catalog, base: Size): number {
   const d = catalog.deviceTypes.find((x) => x.id === node.type);

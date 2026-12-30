@@ -7,7 +7,6 @@ import {
   useCatalog,
   useMarkPlayed,
   useScenario,
-  useSettings,
   useTopology,
   useUi,
 } from "../store";
@@ -29,7 +28,6 @@ export function GuideCard() {
   const state = useUi((s) => s.guide);
   const catalog = useCatalog((s) => s.catalog);
   const topology = useTopology((s) => s.topology);
-  const mode = useSettings((s) => s.mode);
   const played = useUi((s) => s.played);
   // Beide Karten stehen an derselben Stelle
   const covered = useScenario((s) => s.open);
@@ -41,10 +39,10 @@ export function GuideCard() {
     () =>
       guide
         ? [...guide.tasks, ...guide.faults].flatMap((t, i) =>
-            taskDone(t, { topology, catalog, mode, played }) ? [i] : [],
+            taskDone(t, { topology, catalog, played }) ? [i] : [],
           )
         : [],
-    [guide, topology, catalog, mode, played],
+    [guide, topology, catalog, played],
   );
   useEffect(() => {
     useUi.getState().tickGuide(now);

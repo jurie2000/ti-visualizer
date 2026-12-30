@@ -42,7 +42,7 @@ export function chapterReady(
 ): { ok: true; terminal?: string } | { ok: false; reason: string } {
   const node = topology.nodes.find((n) => n.id === chapter.node);
   if (!node) return { ok: false, reason: "Das Gerät dieses Kapitels fehlt." };
-  const state = availableActions(node, topology, catalog, "advanced").find(
+  const state = availableActions(node, topology, catalog).find(
     (a) => a.id === chapter.action,
   );
   if (!state)

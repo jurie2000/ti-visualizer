@@ -14,7 +14,7 @@ export interface PickPair {
 
 type Props = { pair: PickPair | undefined; onClose: () => void };
 
-/** Anschlüsse wählen (A-3, Modus Erweitert). Ein belegter Anschluss bleibt wählbar: G-3 meldet dann, warum es nicht geht. */
+/** Anschlüsse wählen (A-3). Ein belegter Anschluss bleibt wählbar: G-3 meldet dann, warum es nicht geht. */
 export function PortPicker({ pair, onClose }: Props) {
   return (
     <Dialog

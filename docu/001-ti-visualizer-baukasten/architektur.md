@@ -319,8 +319,7 @@ classDiagram
     }
     class NetConfig {
         <<abstract>>
-        ip, mask, gateway
-        dns, vlan, dhcp
+        vlan: string
     }
     class KonnektorConfig {
         mode: reihe | parallel
@@ -329,7 +328,6 @@ classDiagram
         certExpires: date
         updateOk: boolean
         lastTimeSync: date
-        dhcpServer: boolean
     }
     class TerminalConfig {
         paired: boolean
@@ -338,11 +336,9 @@ classDiagram
     }
     class ClientConfig {
         workplace: string
-        routeTI: boolean
     }
     class RouterConfig {
         ipsecAllowed: boolean
-        dhcpServer: boolean
     }
     class InfraConfig {
         keine Zusatzfelder
@@ -377,8 +373,7 @@ Welche Felder ein Knoten haben darf, hängt von seinem Gerätetyp ab
 | `gateway` | `netConfig:konnektor` | `config` als KonnektorConfig |
 | `erp` (E-Rezept-Fachdienst) | keine | keine Zusatzfelder, nur `id`, `label`, `type`, `position`, `fault` |
 
-**Beispiel:** dieselben Knoten wie in 3.2, jetzt mit ihren Zusatzfeldern
-(im Modus Erweitert).
+**Beispiel:** dieselben Knoten wie in 3.2, jetzt mit ihren Zusatzfeldern.
 
 ```json
 [
@@ -390,32 +385,29 @@ Welche Felder ein Knoten haben darf, hängt von seinem Gerätetyp ab
       { "kind": "egk",  "expires": "2029-12-31", "pinActive": true }
     ],
     "config": {
-      "ip": "192.168.10.13", "mask": "255.255.255.0", "gateway": "192.168.10.2",
-      "dns": "192.168.10.2", "vlan": "TI", "dhcp": false,
+      "vlan": "TI",
       "paired": true, "pairedWith": "kon1", "workplace": "AP-Empfang"
     }
   },
   {
     "id": "pvs1", "type": "pvs", "label": "Sprechzimmer", "position": { "x": 80, "y": 200 }, "fault": false,
     "config": {
-      "ip": "192.168.10.20", "mask": "255.255.255.0", "gateway": "192.168.10.2",
-      "dns": "192.168.10.2", "vlan": "TI", "dhcp": false,
-      "workplace": "AP-Empfang", "routeTI": true
+      "vlan": "TI",
+      "workplace": "AP-Empfang"
     }
   },
   {
     "id": "kon1", "type": "kon", "position": { "x": 480, "y": 130 }, "fault": false,
     "config": {
-      "ip": "192.168.10.2", "mask": "255.255.255.0", "gateway": "", "dns": "", "vlan": "TI", "dhcp": false,
+      "vlan": "TI",
       "mode": "reihe", "sis": false, "timeOffset": 0, "certExpires": "2029-03-31", "updateOk": true,
-      "lastTimeSync": "2026-11-01", "dhcpServer": false
+      "lastTimeSync": "2026-11-01"
     }
   },
   {
     "id": "sw1", "type": "switch", "position": { "x": 280, "y": 130 }, "fault": false,
     "config": {
-      "ip": "192.168.10.3", "mask": "255.255.255.0", "gateway": "192.168.10.2",
-      "dns": "192.168.10.2", "vlan": "TI", "dhcp": false
+      "vlan": "TI"
     }
   }
 ]
@@ -424,9 +416,9 @@ Welche Felder ein Knoten haben darf, hängt von seinem Gerätetyp ab
 | Knoten | Was das Beispiel zeigt |
 |---|---|
 | `kt1` | `cards` mit zwei `PinCard` (SMC-B freigeschaltet, HBA nicht freigeschaltet) und einer `Card` (eGK ohne `unlocked`). `config` als TerminalConfig (`paired`, `workplace`) |
-| `pvs1` | keine `cards`, weil ein PVS die Fähigkeit `cardSlots` nicht hat. `config` als ClientConfig (`workplace`, `routeTI`) |
+| `pvs1` | keine `cards`, weil ein PVS die Fähigkeit `cardSlots` nicht hat. `config` als ClientConfig (`workplace`) |
 | `kon1` | `config` als KonnektorConfig (`mode`, `sis`, `timeOffset`, `certExpires`, `updateOk`) |
-| `sw1` | `config` als InfraConfig: nur IP, Maske, Gateway, DNS, VLAN und DHCP, keine Karten |
+| `sw1` | `config` als InfraConfig: nur das VLAN, keine Karten |
 
 Die Sicherheitsprüfung würde hier einen Befund melden: Der HBA in `kt1`
 ist nicht freigeschaltet (Regelwerk P-22).
@@ -572,11 +564,10 @@ flowchart TD
     start(["Nutzer verbindet A mit B"]) --> g{"Grundprüfungen<br/>und Ausschlüsse ok?"}
     g -- "nein" --> errG["Abgelehnt<br/>Meldung der Grundprüfung"]
     g -- "ja" --> allow{"Paar in der<br/>Erlaubnisliste?"}
-    allow -- "ja" --> mode{"Modus Erweitert?"}
-    mode -- "ja" --> pick["PortPicker:<br/>Anschlüsse wählen"]
-    mode -- "nein" --> auto["autoPorts:<br/>freies Paar wählen"]
-    pick --> ok(["Verbindung angelegt"])
-    auto --> ok
+    allow -- "ja" --> single{"Genau ein freies<br/>Anschlusspaar?"}
+    single -- "nein" --> pick["PortPicker:<br/>Anschlüsse wählen"]
+    single -- "ja" --> ok(["Verbindung angelegt"])
+    pick --> ok
     allow -- "nein" --> reason{"Begründungsregel<br/>passt?"}
     reason -- "ja" --> errR["Abgelehnt<br/>Text der Regel"]
     reason -- "nein" --> errA["Abgelehnt<br/>allgemeine Meldung mit beiden Geräten"]

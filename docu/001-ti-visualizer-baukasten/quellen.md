@@ -23,7 +23,7 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 | [Liste der Anwendungen](https://fachportal.gematik.de/anwendungen) | Übersicht der Fachanwendungen | Operationskatalog |
 | [Architektur der TI-Plattform (gemKPT_Arch_TIP)](https://gemspec.gematik.de/downloads/gemKPT/gemKPT_Arch_TIP/gemKPT_Arch_TIP_V2.10.0.html) | Gesamtarchitektur: Konnektor, VPN-Zugangsdienst, zentrales Netz, Identitäten (gSMC-K) | Abschnitte 1, 4 |
 | [Anschluss medizinischer Einrichtungen an die TI (gemInfo_Anschluss_TI_DVO, V2.4.0)](https://fachportal.gematik.de/fileadmin/Fachportal/DVO/gemInfo_Anschluss_TI_DVO_V2.4.0.pdf) | Installation in der Einrichtung: Netzaufbau, Konnektor, Kartenterminals | Abschnitte 2, 8 |
-| [Infoblatt Betriebsarten des Konnektors](https://fachportal.gematik.de/fileadmin/Fachportal/Leistungserbringer/gematik_Infoblatt_Betriebsarten_des_Konnektors_web_20220615.pdf) | Reihen- und Parallelbetrieb, Schutzwirkung, Firewall | 8, P-19, P-20, P-25 bis P-27 |
+| [Infoblatt Betriebsarten des Konnektors](https://fachportal.gematik.de/fileadmin/Fachportal/Leistungserbringer/gematik_Infoblatt_Betriebsarten_des_Konnektors_web_20220615.pdf) | Reihen- und Parallelbetrieb, Schutzwirkung, Firewall | 8, P-19, P-20 |
 | [Anschluss von Krankenhäusern an die TI (gemInfo_Anschluss_KH_TI, V1.4.2)](https://fachportal.gematik.de/fileadmin/Fachportal/Krankenhaeuser/gemInfo_Anschluss_KH_TI_V1.4.2.pdf) | Krankenhaus-Anbindung, Subsysteme, Zwei-Schlüssel-Prinzip, HBA für QES, SMC-B für NFDM | KIS, RIS, LIS, Aktionen 6.1 |
 | [Konzept TI-Föderation](https://gemspec.gematik.de/docs/gemKPT/gemKPT_TI-Foderation/latest/) | Föderierte Identitäten in der TI 2.0 | IDP, GesundheitsID |
 | [Zero-Trust-Architektur (gemKPT_Zero_Trust)](https://gemspec.gematik.de/docs/TI2.0/gemKPT_Zero_Trust/gemKPT_Zero_Trust_V1.0.0/) | Feinkonzept Zero Trust für die TI | TI-Gateway, TI 2.0 |
@@ -44,7 +44,7 @@ Spalte **Bezug**: Komponente, Anwendung oder Regel-ID im Regelwerk.
 | [Feature Highspeed-Konnektor (gemF_Highspeed-Konnektor)](https://gemspec.gematik.de/docs/gemF/gemF_Highspeed-Konnektor/gemF_Highspeed-Konnektor_V1.2.0/) | Highspeed-Konnektor (HSK), Integration ins TI-Gateway. Kein eigenes Gerät mehr (Issue #211) | `gateway` |
 | [Produkttypsteckbrief Highspeed-Konnektor](https://gemspec.gematik.de/docs/gemProdT/gemProdT_Kon_Highspeed/latest/) | verbindliche Dokumente und Versionen des HSK, der zum TI-Gateway gehört (Issue #211) | `gateway` |
 | [Produkttypsteckbrief Konnektor](https://gemspec.gematik.de/docs/gemProdT/gemProdT_Kon_PTV6/latest/index.html) | verbindliche Dokumente des Konnektors inkl. Fachmodule NFDM/AMTS | `kon` |
-| [Übergreifende Spezifikation Netzwerk (gemSpec_Net)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_Net/latest/) | Netz der TI, Adressräume, Namensdienst (DNS), Zeitdienst (NTP) | zentrale Dienste, P-17, P-27, P-28 |
+| [Übergreifende Spezifikation Netzwerk (gemSpec_Net)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_Net/latest/) | Netz der TI, Adressräume, Namensdienst (DNS), Zeitdienst (NTP) | zentrale Dienste, P-17 |
 | [Systemprozesse der dezentralen TI](https://gemspec.gematik.de/downloads/gemSpec/gemSpec_Systemprozesse_dezTI/gemSpec_Systemprozesse_dezTI_V1.0.0.html) | Prozesse in der Einrichtung (Konnektor, Terminals) | 8 |
 | [Spezifikation VPN-Zugangsdienst (gemSpec_VPN_ZugD)](https://gemspec.gematik.de/docs/gemSpec/gemSpec_VPN_ZugD/latest/index.html) | VPN-Zugangsdienst, Routen zu TI-Diensten und Bestandsnetzen | `vpn`, V-12, P-21 |
 | [Laufzeitverlängerung gSMC-K (gemF, Entwurf)](https://fachportal.gematik.de/fileadmin/Fachportal/Downloadcenter/Vorabveroeffentlichungen/VorabV_Konn_Maintenance_21.3/gemF_Laufzeitverlaengerung_gSMC-K_V1.0.0_CC.pdf) | Ablauf der gSMC-K-Zertifikate im Konnektor | P-18 |
@@ -152,13 +152,12 @@ Aus der Recherche. Eingearbeitet ins [Regelwerk](./regelwerk.md) am 2026-11-03 (
 | Der Konnektor verwaltet die Kartenterminals. Die gSMC-K authentisiert ihn gegenüber VPN-Zugangsdienst, Kartenterminal und HBA | gemKPT_Arch_TIP | stützt P-18 (Zertifikat gSMC-K) |
 | Ein eHealth-KT braucht ein Pairing mit dem Konnektor und hält höchstens zu **einem** Konnektor gleichzeitig eine Verbindung | gemSpec_KT | stützt P-30 und die neue Regel G-4 (KT nur an einem Konnektor) |
 | Ein Arbeitsplatz hat normalerweise genau ein Kartenterminal. Aufrufe tragen Mandant, Clientsystem und Arbeitsplatz | gemILF_PS | stützt P-29 (Infomodell) |
-| Der Konnektor kennt zwei Anbindungsmodi: in Reihe vor dem Internet-Router oder parallel als Gerät im Netz. Im Parallelbetrieb schützt er nicht vor Angriffen aus dem Internet | gemSpec_Kon, Infoblatt Betriebsarten | stützt Abschnitt 8 und P-25 bis P-27 |
+| Der Konnektor kennt zwei Anbindungsmodi: in Reihe vor dem Internet-Router oder parallel als Gerät im Netz. Im Parallelbetrieb schützt er nicht vor Angriffen aus dem Internet | gemSpec_Kon, Infoblatt Betriebsarten | stützt Abschnitt 8 |
 | SIS ist im Parallelbetrieb optional statt ausgeschlossen | gemSpec_Kon (Auszug) | P-19 umgebaut: prüft jetzt die fehlende Firewall |
 | Der VPN-Zugangsdienst baut einen Tunnel ins TI-Netz und einen getrennten für SIS auf. Ohne kritisches Update baut der Konnektor keinen Tunnel mehr auf | gemKPT_Arch_TIP | stützt P-16 (kritisches Update) |
 | Das mobile Kartenterminal arbeitet offline und übergibt Daten später ans Primärsystem | gemSpec_MobKT | mobiles KT offline, Übergabe per USB (Regelwerk 12) |
 | eHealth-CardLink erlaubt keine PIN-Prüfung | gemSpec_eHealth-CardLink | neue Regel: kein HBA/SMC-B über CardLink, keine PIN-pflichtigen Aktionen |
 | VSDM 2.0 und künftig ePA/E-Rezept nutzen PoPP-Token statt VSDM-Prüfungsnachweis | gemSpec_VSDM_2, PoPP | PoPP als Komponente aufnehmen |
 | Der Fachdienst gibt die Anmeldung an den IDP ab (Relying Party) | gemSpec_FD_eRp | IDP über die TI (entschieden 2026-11-03, #338) |
-| Die Route 100.102.0.0/15 für offene Fachdienste und WANDA ist im Primärsystem einzurichten (gemILF_PS, Abschnitt 3.2.3) | gemILF_PS, gemSpec_Net | bestätigt P-27 |
 | eAU geht per KIM an die Krankenkasse, deren Adresse über das Institutionskennzeichen gefunden wird | Pressemitteilung eAU, Dienstkennungen KIM | Krankenkasse als Gegenstelle, VZD im Ablauf `eau` |
 | TI-Messenger nutzt Matrix, die Föderation läuft über den VZD | gemSpec_TI-M_Basis | VZD im Ablauf `tim` |

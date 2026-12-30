@@ -15,7 +15,6 @@ import { ALL, Palette } from "./Palette";
  * Palette in der App-Shell: Enter/Klick setzt das Gerät in die Mitte des
  * sichtbaren Canvas-Bereichs (leicht versetzt, damit Geräte nicht exakt
  * übereinander landen), Ziehen mit dem Finger an die Stelle `at` (M-14). Läuft innerhalb des `ReactFlowProvider`.
- * Einfach lässt Typen mit `onlyAdvanced` weg (Regelwerk 11).
  */
 export function PalettePanel({
   menu,

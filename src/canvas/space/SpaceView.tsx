@@ -360,7 +360,6 @@ export default function SpaceView({
     () => cableRoutes(topology, catalog, at),
     [topology, catalog, at],
   );
-  const mode = useSettings((s) => s.mode);
   /** Geräte, an denen sich jetzt etwas abspielen lässt (R-8). */
   const ready = useMemo(
     () =>
@@ -369,13 +368,11 @@ export default function SpaceView({
           ? []
           : stored.nodes
               .filter((n) =>
-                availableActions(n, stored, catalog, mode).some(
-                  (a) => a.enabled,
-                ),
+                availableActions(n, stored, catalog).some((a) => a.enabled),
               )
               .map((n) => n.id),
       ),
-    [stored, catalog, mode, locked],
+    [stored, catalog, locked],
   );
   /** Gerät, Kabel oder geschlossenes Haus unter dem Mauszeiger (R-8). */
   const [over, setOver] = useState<string>();

@@ -122,10 +122,7 @@ export function App() {
       space &&
       selection?.kind === "node" &&
       topology.nodes.find((n) => n.id === selection.id);
-    return (
-      !!node &&
-      availableActions(node, topology, catalog, "advanced").length === 0
-    );
+    return !!node && availableActions(node, topology, catalog).length === 0;
   });
   /** Öffnet das Detailpanel von selbst, in 3D nur Geräte und Kabel ohne Aktionen (R-8). */
   const detail =
@@ -338,8 +335,6 @@ export function App() {
                 ) : (
                   <StartScreen
                     onResume={() => {
-                      // Switch und Konnektor stehen nur im Modus Erweitert in der Palette
-                      useSettings.getState().set({ mode: "advanced" });
                       useUi.getState().setTutorial(true);
                       setStarted(true);
                     }}

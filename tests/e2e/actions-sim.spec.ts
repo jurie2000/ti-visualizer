@@ -83,9 +83,7 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
       melde(e.message);
     });
     await page.goto("./");
-    // Die Palette (KIM-Clientmodul) und die Sperre der Topologie brauchen Erweitert
     await öffne(page, /^Arztpraxis Dr/);
-    await page.getByRole("button", { name: "Erweitert" }).click();
   });
 
   test.afterEach(() => {
@@ -322,7 +320,7 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
     page,
   }) => {
     await starte(page, "pc1", "Medikationsplan auslesen");
-    await page.getByRole("button", { name: "Einfach" }).click();
+    await page.getByRole("button", { name: "Erweitert" }).click();
     await expect(spieler(page)).toContainText(abgebrochen);
   });
 

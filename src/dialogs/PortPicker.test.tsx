@@ -56,20 +56,26 @@ async function verbinden(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("PortPicker", () => {
-  it("[A-3] Erweitert: der Nutzer wählt den Anschluss, vorbelegt ist der erste freie", async () => {
-    const user = userEvent.setup();
-    render(app);
-    await verbinden(user);
-    const dialog = screen.getByRole("dialog", { name: "Anschlüsse wählen" });
-    const [first] = within(dialog).getAllByRole("radio", { name: /^Port 5/ });
-    expect(first).toBeChecked();
-    const [p7] = within(dialog).getAllByRole("radio", { name: /^Port 7/ });
-    if (!p7) throw new Error("Port 7 fehlt");
-    await user.click(p7);
-    await user.click(within(dialog).getByRole("button", { name: "Verbinden" }));
-    const edge = useTopology.getState().topology.edges.at(-1);
-    expect(edge?.ends[0]).toEqual({ node: "sw1", port: "p7" });
-  });
+  it.each(["simple", "advanced"] as const)(
+    "[A-3] Modus %s: der Nutzer wählt den Anschluss, vorbelegt ist der erste freie (#551)",
+    async (mode) => {
+      useSettings.setState({ mode });
+      const user = userEvent.setup();
+      render(app);
+      await verbinden(user);
+      const dialog = screen.getByRole("dialog", { name: "Anschlüsse wählen" });
+      const [first] = within(dialog).getAllByRole("radio", { name: /^Port 5/ });
+      expect(first).toBeChecked();
+      const [p7] = within(dialog).getAllByRole("radio", { name: /^Port 7/ });
+      if (!p7) throw new Error("Port 7 fehlt");
+      await user.click(p7);
+      await user.click(
+        within(dialog).getByRole("button", { name: "Verbinden" }),
+      );
+      const edge = useTopology.getState().topology.edges.at(-1);
+      expect(edge?.ends[0]).toEqual({ node: "sw1", port: "p7" });
+    },
+  );
 
   it("[A-3] Klick auf einen freien Anschluss im Detailpanel startet das Verbinden, der Anschluss ist vorgewählt", async () => {
     const user = userEvent.setup();
@@ -109,25 +115,7 @@ describe("PortPicker", () => {
     ).toBeInTheDocument();
   });
 
-  it("[A-3] Einfach: kein PortPicker, das System wählt das erste freie Paar", async () => {
-    useSettings.setState({ mode: "simple" });
-    const kt3 = add("kt");
-    const user = userEvent.setup();
-    render(app);
-    node(kt3).focus();
-    await user.keyboard("v");
-    node("kon1").focus();
-    await user.keyboard("v");
-    expect(
-      screen.queryByRole("dialog", { name: "Anschlüsse wählen" }),
-    ).toBeNull();
-    expect(useTopology.getState().topology.edges.at(-1)?.ends).toEqual([
-      { node: kt3, port: "lan0" },
-      { node: "kon1", port: "lan" },
-    ]);
-  });
-
-  it("[A-3] Erweitert: ohne Wahl entsteht die Verbindung sofort und ist ein Rückgängig-Schritt (#438)", async () => {
+  it("[A-3] ohne Wahl entsteht die Verbindung sofort und ist ein Rückgängig-Schritt (#438)", async () => {
     const kt3 = add("kt");
     const vorher = useTopology.getState().topology;
     const user = userEvent.setup();
@@ -166,8 +154,9 @@ describe("PortPicker", () => {
     );
   });
 
-  it("[A-3] Anschluss-Punkte nur im Modus Erweitert, belegt nicht nur über Farbe", () => {
-    const { unmount } = render(app);
+  it("[A-3] Anschluss-Punkte in beiden Modi (#551), belegt nicht nur über Farbe", () => {
+    useSettings.setState({ mode: "simple" });
+    render(app);
     const list = within(node("sw1")).getByRole("list", { name: "Anschlüsse" });
     expect(
       within(list).getByRole("listitem", { name: "Port 1: belegt" }),
@@ -175,11 +164,5 @@ describe("PortPicker", () => {
     expect(
       within(list).getByRole("listitem", { name: "Port 8: frei" }),
     ).toHaveTextContent("○");
-    unmount();
-    useSettings.setState({ mode: "simple" });
-    render(app);
-    expect(
-      within(node("kt1")).queryByRole("list", { name: "Anschlüsse" }),
-    ).toBeNull();
   });
 });

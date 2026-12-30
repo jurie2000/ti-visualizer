@@ -146,7 +146,7 @@ export function autoPorts(
   return hit && { a: hit.a, b: hit.b };
 }
 
-/** Alle verträglichen Anschlusspaare zweier Geräte für den PortPicker (A-3, Modus Erweitert); `free` heißt: beide Anschlüsse frei. */
+/** Alle verträglichen Anschlusspaare zweier Geräte für den PortPicker (A-3); `free` heißt: beide Anschlüsse frei. */
 export function portPairs(
   topology: Topology,
   a: string,

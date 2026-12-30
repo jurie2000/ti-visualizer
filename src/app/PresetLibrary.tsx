@@ -13,7 +13,7 @@ const GROUPS = [
   [
     "advanced",
     "Erweitert",
-    "Gebäude mit Stockwerken, mehrere Standorte und Parallelbetrieb.",
+    "Gebäude mit Räumen und Stockwerken, auch an mehreren Standorten.",
   ],
 ] as const;
 

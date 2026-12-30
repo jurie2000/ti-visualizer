@@ -24,17 +24,11 @@ describe("Topologie-Store (T-201)", () => {
     expect(s().topology.nodes).toHaveLength(2);
   });
 
-  it("[Regelwerk 8] setzt Standardwerte und zählt die IP weiter", () => {
-    const router = add("router");
-    const a = add("pc");
-    const b = add("pc");
-    const ip = (id: string) =>
-      s().topology.nodes.find((n) => n.id === id)?.config?.ip;
-    expect([ip(router), ip(a), ip(b)]).toEqual([
-      "192.168.10.1",
-      "192.168.10.10",
-      "192.168.10.11",
-    ]);
+  it("[Regelwerk 8] setzt Standardwerte und zählt den Arbeitsplatz weiter", () => {
+    const places = [add("pc"), add("pc")].map(
+      (id) => s().topology.nodes.find((n) => n.id === id)?.config?.workplace,
+    );
+    expect(places).toEqual(["AP-1", "AP-2"]);
   });
 
   it("Rückgängig und Wiederholen stellen den Stand schrittweise her", () => {

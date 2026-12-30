@@ -212,12 +212,12 @@ describe("FR-20 Tutorial-Karte", () => {
     expect(useUi.getState().played).toEqual([action.id]);
   });
 
-  it("Tutorial starten: leere Fläche, Modus Erweitert, Schritt 1; ein anderes Öffnen beendet es", () => {
+  it("Tutorial starten: leere Fläche, Modus unverändert (#551), Schritt 1; ein anderes Öffnen beendet es", () => {
     useSettings.setState({ tutorialProgress: 7, mode: "simple" });
     useUi.getState().setTutorial(false);
     startTutorial();
     expect(useOpen.getState().guard).toBeUndefined();
-    expect(useSettings.getState().mode).toBe("advanced");
+    expect(useSettings.getState().mode).toBe("simple");
     expect(progress()).toBe(0);
     expect(useUi.getState().tutorial).toBe(true);
     useSettings.setState({ tutorialProgress: 3 });

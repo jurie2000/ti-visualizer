@@ -962,14 +962,8 @@ a.tiv-btn {
   border-radius: var(--radius-md);
   cursor: pointer;
 }
-.tiv-mode:hover:not(:disabled) {
+.tiv-mode:hover {
   box-shadow: 0 2px 8px color-mix(in srgb, #201e1d 18%, transparent);
-}
-.tiv-mode:disabled {
-  color: var(--color-text-muted);
-  background: var(--color-neutral-200);
-  border-color: var(--color-neutral-300);
-  cursor: not-allowed;
 }
 .tiv-mode__icon {
   flex: none;
@@ -980,13 +974,9 @@ a.tiv-btn {
   background: var(--color-accent);
   border-radius: 999px;
 }
-.tiv-mode:disabled .tiv-mode__icon {
-  background: var(--color-neutral-500);
-}
 .tiv-mode__kicker,
 .tiv-mode__title,
-.tiv-mode__text,
-.tiv-mode__soon {
+.tiv-mode__text {
   display: block;
 }
 .tiv-mode__kicker {
@@ -996,9 +986,6 @@ a.tiv-btn {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.tiv-mode:disabled .tiv-mode__kicker {
-  color: inherit;
-}
 .tiv-mode__title {
   font-family: var(--font-heading);
   font-size: 1.25rem;
@@ -1006,10 +993,6 @@ a.tiv-btn {
 }
 .tiv-mode__text {
   margin-top: 4px;
-}
-.tiv-mode__soon {
-  margin-top: 6px;
-  font-weight: 700;
 }
 /* Anschlussliste im Detailpanel (T-712b, Mockup `showPorts`) */
 .tiv-ports-list {

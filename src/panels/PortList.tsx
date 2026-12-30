@@ -24,7 +24,7 @@ const ICON: Record<string, LucideIcon> = {
 };
 
 /**
- * Anschlüsse eines Geräts mit Art und Belegung (Mockup `showPorts`, FR-14, Modus Erweitert).
+ * Anschlüsse eines Geräts mit Art und Belegung (Mockup `showPorts`, FR-14).
  * Der Status steht als Text („frei“, Gegenstelle), nie nur in der Farbe. Jeder Anschluss
  * ist ein Knopf: ein Einfachanschluss mit Verbindung wählt diese Kante, jeder andere
  * startet das Verbinden von diesem Anschluss (Klick-Modus der Fläche, A-3).

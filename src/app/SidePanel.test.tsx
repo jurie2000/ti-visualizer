@@ -237,7 +237,7 @@ describe("T-711 Seitenleiste (FR-22)", () => {
   });
 });
 
-describe("[M-20] Palette als Insel", () => {
+describe("[M-20] Leisten als Inseln", () => {
   const palette = () =>
     render(
       <>
@@ -259,31 +259,32 @@ describe("[M-20] Palette als Insel", () => {
       </>,
     );
   const expanded = () => wrap().dataset["expanded"];
+  const rail = () => document.querySelector(".tiv-rail") as HTMLElement;
   const mouse = { pointerType: "mouse" };
   const touch = { pointerType: "touch" };
   const tap = (name: string) => {
-    fireEvent.pointerEnter(wrap(), touch);
+    fireEvent.pointerEnter(symbol(name), touch);
     fireEvent.pointerDown(symbol(name), touch);
     fireEvent.pointerUp(symbol(name), touch);
-    fireEvent.pointerLeave(wrap(), touch);
+    fireEvent.pointerLeave(symbol(name), touch);
     fireEvent.click(symbol(name));
   };
 
   it("der Mauszeiger klappt sie aus und ein, mit gedrückter Taste nicht", () => {
     palette();
     fireEvent.pointerDown(document.body);
-    fireEvent.pointerEnter(wrap(), mouse);
+    fireEvent.pointerEnter(symbol("Komponenten"), mouse);
     wait(500);
     expect(expanded()).toBe("false");
     fireEvent.pointerUp(document.body);
-    fireEvent.pointerLeave(wrap(), mouse);
-    fireEvent.pointerEnter(wrap(), mouse);
+    fireEvent.pointerLeave(symbol("Komponenten"), mouse);
+    fireEvent.pointerEnter(symbol("Komponenten"), mouse);
     wait(150);
     expect(expanded()).toBe("true");
     expect(wrap()).toHaveAttribute("data-open", "false");
     wait(5000);
     expect(expanded()).toBe("true");
-    fireEvent.pointerLeave(wrap(), mouse);
+    fireEvent.pointerLeave(rail(), mouse);
     wait(280);
     expect(expanded()).toBe("false");
   });
@@ -329,6 +330,31 @@ describe("[M-20] Palette als Insel", () => {
       symbol("Fläche").focus();
     });
     wait(280);
+    expect(expanded()).toBe("false");
+  });
+
+  it("rechts: über die Leiste geöffnet bleibt sie offen, bei einer Auswahl oder angeheftet nicht", () => {
+    const { rerender } = render(view());
+    expect(expanded()).toBe("false");
+    fireEvent.click(symbol("Auswahl und Ansicht"));
+    fireEvent.click(symbol("Ansicht"));
+    expect(expanded()).toBe("true");
+    rerender(view({ id: "pc1" }));
+    fireEvent.pointerLeave(rail(), mouse);
+    wait(280);
+    expect(wrap()).toHaveAttribute("data-open", "true");
+    expect(expanded()).toBe("false");
+    fireEvent.pointerEnter(screen.getByLabelText("Detailpanel"), mouse);
+    wait(500);
+    expect(expanded()).toBe("false");
+    fireEvent.keyDown(symbol("Inhalt Auswahl"), { key: "Escape" });
+    expect(wrap()).toHaveAttribute("data-open", "false");
+    expect(symbol("Auswahl und Ansicht")).toHaveFocus();
+
+    fireEvent.click(symbol("Auswahl und Ansicht"));
+    fireEvent.click(symbol("Ansicht"));
+    fireEvent.click(screen.getByRole("button", { name: /anheften$/ }));
+    expect(wrap()).toHaveAttribute("data-open", "true");
     expect(expanded()).toBe("false");
   });
 });

@@ -108,9 +108,15 @@
     }
   }
 
-  /* Palette: eingeklappt nur die Insel, von dort wächst die Leiste nach oben und unten (M-20) */
+  /* Eingeklappt nur die Insel, von dort wächst die Leiste nach oben und unten (M-20) */
   .tiv-side[data-panel="palette"] {
     --tiv-rail-w: 250px;
+  }
+  .tiv-side[data-panel="detail"] {
+    --tiv-rail-w: 208px;
+    --closed: inset(
+      calc(50% - 28px) 0 calc(50% - 28px) calc(100% - 56px) round 28px
+    );
   }
   .tiv-side[data-expanded="true"] {
     z-index: 20;
@@ -122,6 +128,7 @@
   .tiv-island {
     display: grid;
     align-self: center;
+    justify-self: start;
     place-items: center;
     width: 56px;
     height: 56px;
@@ -136,6 +143,9 @@
     pointer-events: auto;
     transition: opacity 0.1s ease 0.14s;
   }
+  .tiv-side--right > .tiv-island {
+    justify-self: end;
+  }
   .tiv-side[data-expanded="true"] > .tiv-island {
     visibility: hidden;
     opacity: 0;
@@ -144,8 +154,9 @@
   .tiv-side[data-expanded] > .tiv-rail {
     align-items: stretch;
     visibility: hidden;
-    clip-path: inset(
-      calc(50% - 28px) calc(100% - 56px) calc(50% - 28px) 0 round 28px
+    clip-path: var(
+      --closed,
+      inset(calc(50% - 28px) calc(100% - 56px) calc(50% - 28px) 0 round 28px)
     );
     transition:
       clip-path 0.2s ease,
@@ -182,6 +193,11 @@
     white-space: nowrap;
   }
 
+  .tiv-side[data-expanded] > .tiv-rail hr {
+    width: auto;
+    margin: 6px 10px;
+  }
+
   /* So hoch wie der Inhalt; links bündig mit der Insel, rechts mittig neben ihr */
   .tiv-side > aside {
     position: absolute;
@@ -212,17 +228,21 @@
   .tiv-side--right > aside {
     --from: 36px;
     grid-row: 1 / -1;
-    right: calc(100% + 10px);
+    right: 66px;
     bottom: 0;
     height: fit-content;
     margin-block: auto;
     transform-origin: right center;
+  }
+  .tiv-side--right[data-expanded="true"] > aside {
+    right: calc(100% + 10px);
   }
   .tiv-side[data-open="true"] > aside {
     visibility: visible;
     opacity: 1;
     transform: none;
     transition:
+      right 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
       transform 0.38s cubic-bezier(0.2, 1.2, 0.3, 1),
       opacity 0.15s ease;
   }
@@ -258,6 +278,10 @@
   .tiv-main {
     --tiv-top-r: 12px;
     --tiv-left-edge: var(--tiv-card-edge);
+    --tiv-right-edge: calc(var(--tiv-card-w) + 88px);
+  }
+  .tiv-main:has(> .tiv-side--right[data-expanded="true"]) {
+    --tiv-right-edge: calc(var(--tiv-card-w) + 240px);
   }
   .tiv-main:has(> [data-panel="palette"]) {
     --tiv-left-edge: calc(var(--tiv-card-edge) + 166px);
@@ -269,7 +293,7 @@
     ),
     :has(.tiv-side--right[data-open="true"]):has(.tiv-drawbar__bar.is-open)
   ) {
-    --tiv-top-r: var(--tiv-card-edge);
+    --tiv-top-r: var(--tiv-right-edge);
   }
   .tiv-canvas :is(.tiv-drawbar, .tiv-security).react-flow__panel {
     margin-right: var(--tiv-top-r);
@@ -321,7 +345,7 @@
     margin-top: calc(var(--tiv-bar-h) + 64px + env(safe-area-inset-top));
   }
 }
-/* Niedrige Fenster: Inseln enger, die Ecken rechts gehören ihnen allein */
+/* Niedrige Fenster: Inseln enger */
 @media (min-width: 1101px) and (max-height: 760px) {
   .tiv-rail {
     gap: 0;
@@ -337,12 +361,6 @@
   }
   .tiv-rail hr {
     margin-block: 3px;
-  }
-  .tiv-main {
-    --tiv-top-r: var(--tiv-inset);
-  }
-  .tiv-canvas .react-flow__minimap.react-flow__panel {
-    margin-right: var(--tiv-inset);
   }
 }
 @media (prefers-reduced-motion: reduce) {

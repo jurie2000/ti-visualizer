@@ -1,4 +1,10 @@
-import { Pin, PinOff, Shapes, type LucideIcon } from "lucide-react";
+import {
+  Pin,
+  PinOff,
+  Shapes,
+  SlidersHorizontal,
+  type LucideIcon,
+} from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -44,6 +50,13 @@ export const OPEN_MS = 150;
 const CLOSE_MS = 280;
 /** Der Finger kann eine Leiste nicht verlassen, sie klappt nach dieser Zeit ohne Berührung ein (M-20). */
 const TOUCH_CLOSE_MS = 3000;
+/** Leisten, die eingeklappt nur eine kleine Insel sind (M-20). */
+const ISLANDS: Partial<
+  Record<Props["id"], { name: string; icon: LucideIcon }>
+> = {
+  palette: { name: "Komponenten", icon: Shapes },
+  detail: { name: "Auswahl und Ansicht", icon: SlidersHorizontal },
+};
 /** So weit reichen „Zone zeichnen“ und darunter der Knopf mit den Befunden herab, samt Abstand. */
 const TOP_BAR = 52;
 const BADGE = 112;
@@ -73,7 +86,7 @@ export function usePressed() {
 /**
  * Seitenleiste (T-711, FR-22, M-1): Insel mit Symbolen, jedes öffnet per Klick sein
  * Menü als Karte daneben (M-15). Von selbst öffnet nur eine neue Auswahl. Angeheftet bleibt
- * das Panel offen (`pinnedPanels`). Die Palette ist eingeklappt nur eine kleine Insel (M-20).
+ * das Panel offen (`pinnedPanels`). Eingeklappt sind die Leisten kleine Inseln (M-20).
  */
 export function SidePanel({
   side,
@@ -87,11 +100,16 @@ export function SidePanel({
 }: Props) {
   const pinned = useSettings((s) => s.pinnedPanels.includes(id));
   const first = rail[0].label;
-  const [{ menu, shown }, setState] = useState({ menu: first, shown: false });
+  // Rechts öffnen auch eine Auswahl oder ein Knopf auf der Fläche das Menü
+  const [{ menu, shown, viaRail }, setState] = useState({
+    menu: first,
+    shown: false,
+    viaRail: true,
+  });
   // Ein daraus gezogenes Gerät hat das Panel verlassen: die Fläche darunter ist frei (#442)
   const [away, setAway] = useState(false);
   const sideRef = useRef<HTMLDivElement>(null);
-  const island = id === "palette";
+  const island = ISLANDS[id];
   const [wide, setWide] = useState(false);
   const wideTimer = useRef(0);
   const islandRef = useRef<HTMLButtonElement>(null);
@@ -131,7 +149,11 @@ export function SidePanel({
       () => {
         setState((s) =>
           autoOpen != null
-            ? { menu: first, shown: s.shown || !pressed.current }
+            ? {
+                menu: first,
+                shown: s.shown || !pressed.current,
+                viaRail: false,
+              }
             : s.menu === first
               ? { ...s, shown: false }
               : s,
@@ -200,7 +222,7 @@ export function SidePanel({
         return;
       window.clearTimeout(pending.current);
       flushSync(() => {
-        setState({ menu: menu.name, shown: true });
+        setState({ menu: menu.name, shown: true, viaRail: false });
       });
       asideRef.current?.focus();
     });
@@ -227,9 +249,17 @@ export function SidePanel({
     close();
   };
 
+  const open = pinned || (shown && !away) || !!hold;
+  // Rechts neben einer angehefteten Karte oder dem Dialog „Karte stecken“ bliebe sonst zu wenig Fläche
+  const besideMenu = viaRail && !hold && (side === "left" || !pinned);
+  const expanded = (open && besideMenu) || (wide && !away);
+
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Escape" || e.defaultPrevented || pinned) return;
-    if (shown) {
+    if (shown && island && !expanded) {
+      hideMenu();
+      islandRef.current?.focus();
+    } else if (shown) {
       // Nur das Menü schließt, die Leiste mit dem Fokus bleibt
       setWide(true);
       railRef.current
@@ -242,13 +272,15 @@ export function SidePanel({
     }
   };
 
-  const islandEvents = {
+  const hover = {
     onPointerEnter: (e: ReactPointerEvent) => {
       if (e.pointerType !== "touch" && !pressed.current) widen(true, OPEN_MS);
     },
     onPointerLeave: (e: ReactPointerEvent) => {
       if (e.pointerType !== "touch") widen(false, CLOSE_MS);
     },
+  };
+  const leave = {
     onPointerDown: (e: ReactPointerEvent) => {
       if (e.pointerType === "touch") widen(false, TOUCH_CLOSE_MS);
     },
@@ -277,8 +309,6 @@ export function SidePanel({
     );
   };
 
-  const open = pinned || (shown && !away) || !!hold;
-  const expanded = open || (wide && !away);
   const button = (r: RailItem) => {
     const active = open && !r.onClick && menu === r.label;
     return (
@@ -303,7 +333,7 @@ export function SidePanel({
           window.clearTimeout(pending.current);
           // Erst sichtbar nimmt das Panel den Fokus an
           flushSync(() => {
-            setState({ menu: r.label, shown: true });
+            setState({ menu: r.label, shown: true, viaRail: true });
           });
           asideRef.current?.focus();
         }}
@@ -325,14 +355,15 @@ export function SidePanel({
       data-expanded={island ? expanded : undefined}
       onKeyDown={onKeyDown}
       onDragStart={onDragStart}
-      {...(island ? islandEvents : {})}
+      {...(island ? leave : {})}
     >
       {island && (
         <button
           ref={islandRef}
           type="button"
           className="tiv-island"
-          aria-label="Komponenten"
+          {...hover}
+          aria-label={island.name}
           aria-expanded={expanded}
           onClick={() => {
             // Erst sichtbar nimmt die Leiste den Fokus an
@@ -342,12 +373,13 @@ export function SidePanel({
             railRef.current?.querySelector("button")?.focus();
           }}
         >
-          <Shapes size={26} aria-hidden="true" />
+          <island.icon size={26} aria-hidden="true" />
         </button>
       )}
       <div
         ref={railRef}
         className="tiv-rail"
+        {...(island ? hover : {})}
         role="group"
         aria-label={`${label}, Schiene`}
       >

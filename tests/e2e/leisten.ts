@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-/** Die Palette ist eingeklappt nur eine Insel (M-20), die anderen Leisten stehen offen. */
+/** Eingeklappt sind die Leisten nur Inseln (M-20), „Aktionen“ in 3D steht offen. */
 export async function klappeAus(page: Page, seite: "left" | "right" = "left") {
   const insel = page.locator(`.tiv-side--${seite} .tiv-island`);
   if (await insel.isVisible()) await insel.click();

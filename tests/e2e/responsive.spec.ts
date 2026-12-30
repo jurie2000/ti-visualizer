@@ -221,12 +221,11 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("./");
     await preset(page);
-    // Links die Insel (M-20), rechts die Schiene, Panels öffnen erst auf Klick (T-711, M-1)
-    for (const [leiste, breite] of [
-      [".tiv-island", 56],
-      [".tiv-side--right", 84],
-    ] as const)
-      expect((await page.locator(leiste).boundingBox())?.width).toBe(breite);
+    // Inseln (M-20), Panels öffnen erst auf Klick (T-711, M-1)
+    for (const seite of ["left", "right"]) {
+      const insel = page.locator(`.tiv-side--${seite} .tiv-island`);
+      expect((await insel.boundingBox())?.width).toBe(56);
+    }
     await expect(
       page.getByRole("complementary", { name: "Palette" }),
     ).toBeHidden();
@@ -250,8 +249,8 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await page.getByRole("button", { name: "Übersicht" }).click();
     const [links, rechts, kopf, fuß] = await Promise.all(
       [
-        ".tiv-island",
-        ".tiv-side--right .tiv-rail",
+        ".tiv-side--left .tiv-island",
+        ".tiv-side--right .tiv-island",
         ".tiv-header__actions",
         ".tiv-zoom__bar",
       ].map(box),

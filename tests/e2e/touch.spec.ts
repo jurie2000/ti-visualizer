@@ -166,7 +166,7 @@ test.describe("touch", { tag: "@touch" }, () => {
       const liste = handy ? palette : palette.locator(".tiv-card__body");
       if (!handy) {
         // Ohne Mauszeiger klappt die Insel per Antippen aus und nach 3 Sekunden ein (M-20)
-        const insel = page.locator(".tiv-island");
+        const insel = page.locator(".tiv-side--left .tiv-island");
         await insel.tap();
         await expect(insel).toBeHidden();
         await expect(insel).toBeVisible({ timeout: 4500 });

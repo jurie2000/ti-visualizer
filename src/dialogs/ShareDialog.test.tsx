@@ -126,9 +126,28 @@ describe("QR-Code (H-6)", () => {
     expect(qrCode("https://x/#", ["1".repeat(8000)])).toBeUndefined();
   });
 
-  it("wird als Bild mit acht Pixeln je Modul gezeichnet", async () => {
+  it("trägt das Logo, solange die Fehlerkorrektur es ausgleicht (#591)", () => {
+    expect(qrCode("https://x/#", ["1".repeat(3000)])?.icon).toBeDefined();
+    // Passt nur ohne Fehlerkorrektur M in einen Code
+    const full = qrCode("https://x/#", ["1".repeat(6500)]);
+    expect(full).toBeDefined();
+    expect(full?.icon).toBeUndefined();
+  });
+
+  it("wird als Karte mit gekürztem Namen gespeichert (#591)", async () => {
     vi.stubGlobal("Path2D", vi.fn());
-    const ctx = { fillRect: vi.fn(), scale: vi.fn(), fill: vi.fn() };
+    Object.defineProperty(document, "fonts", {
+      configurable: true,
+      value: { load: () => Promise.reject(new Error("offline")) },
+    });
+    const calls = ["beginPath", "roundRect", "fill", "stroke", "save"];
+    calls.push("restore", "translate", "scale");
+    const fillText = vi.fn();
+    const ctx = {
+      ...Object.fromEntries(calls.map((c) => [c, vi.fn()])),
+      fillText,
+      measureText: (t: string) => ({ width: t.length * 50 }),
+    };
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
       ctx as unknown as null,
     );
@@ -136,16 +155,27 @@ describe("QR-Code (H-6)", () => {
     toBlob.mockImplementation((cb) => {
       cb(new Blob(["x"]));
     });
-    await expect(qrPicture({ size: 10, path: "" })).resolves.toBeInstanceOf(
-      Blob,
+    const code = qrCode("https://x/#", ["1".repeat(100)]);
+    if (!code) throw new Error("zu groß");
+
+    await expect(qrPicture(code, "Praxis")).resolves.toBeInstanceOf(Blob);
+    expect(fillText).toHaveBeenCalledWith(
+      "Praxis",
+      expect.any(Number),
+      expect.any(Number),
     );
-    expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 80, 80);
+    await qrPicture(code, "Medizinisches Versorgungszentrum am Marktplatz");
+    expect(fillText).toHaveBeenCalledWith(
+      expect.stringMatching(/^Med.*…$/),
+      expect.any(Number),
+      expect.any(Number),
+    );
+
     toBlob.mockImplementation((cb) => {
       cb(null);
     });
-    await expect(qrPicture({ size: 10, path: "" })).rejects.toThrow(
-      "Bild fehlt",
-    );
+    await expect(qrPicture(code, "Praxis")).rejects.toThrow("Bild fehlt");
+    Reflect.deleteProperty(document, "fonts");
     vi.unstubAllGlobals();
   });
 });

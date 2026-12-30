@@ -27,13 +27,11 @@
 .tiv-share__qr[data-dense="true"] > svg {
   order: 1;
 }
-/* Kameras lesen dunkel auf hell, auch im dunklen Farbschema */
 .tiv-share__qr > svg {
   width: min(100%, 70dvh);
   justify-self: center;
   border-radius: 20px;
   background: #fff;
-  fill: #000;
 }
 .tiv-share__link {
   display: grid;

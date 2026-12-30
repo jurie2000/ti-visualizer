@@ -1,11 +1,13 @@
-import { Pin, PinOff, type LucideIcon } from "lucide-react";
+import { Pin, PinOff, Shapes, type LucideIcon } from "lucide-react";
 import {
   useEffect,
   useRef,
   useState,
   type CSSProperties,
   type DragEvent as ReactDragEvent,
+  type FocusEvent as ReactFocusEvent,
   type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
@@ -40,6 +42,8 @@ interface Props {
 
 export const OPEN_MS = 150;
 const CLOSE_MS = 280;
+/** Der Finger kann eine Leiste nicht verlassen, sie klappt nach dieser Zeit ohne Berührung ein (M-20). */
+const TOUCH_CLOSE_MS = 3000;
 /** So weit reichen „Zone zeichnen“ und darunter der Knopf mit den Befunden herab, samt Abstand. */
 const TOP_BAR = 52;
 const BADGE = 112;
@@ -69,7 +73,7 @@ export function usePressed() {
 /**
  * Seitenleiste (T-711, FR-22, M-1): Insel mit Symbolen, jedes öffnet per Klick sein
  * Menü als Karte daneben (M-15). Von selbst öffnet nur eine neue Auswahl. Angeheftet bleibt
- * das Panel offen (`pinnedPanels`).
+ * das Panel offen (`pinnedPanels`). Die Palette ist eingeklappt nur eine kleine Insel (M-20).
  */
 export function SidePanel({
   side,
@@ -87,6 +91,10 @@ export function SidePanel({
   // Ein daraus gezogenes Gerät hat das Panel verlassen: die Fläche darunter ist frei (#442)
   const [away, setAway] = useState(false);
   const sideRef = useRef<HTMLDivElement>(null);
+  const island = id === "palette";
+  const [wide, setWide] = useState(false);
+  const wideTimer = useRef(0);
+  const islandRef = useRef<HTMLButtonElement>(null);
   const asideRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const pressed = usePressed();
@@ -96,9 +104,26 @@ export function SidePanel({
     names.current = rail.map((r) => r.label);
   }, [rail]);
 
-  const close = () => {
+  const hideMenu = () => {
     setState((s) => ({ ...s, shown: false }));
   };
+  const close = () => {
+    setState((s) => ({ ...s, shown: false }));
+    window.clearTimeout(wideTimer.current);
+    setWide(false);
+  };
+  const widen = (to: boolean, ms: number) => {
+    window.clearTimeout(wideTimer.current);
+    wideTimer.current = window.setTimeout(() => {
+      setWide(to);
+    }, ms);
+  };
+  useEffect(
+    () => () => {
+      window.clearTimeout(wideTimer.current);
+    },
+    [],
+  );
 
   // Neue Auswahl: ihr Menü öffnet und bleibt, bis sie endet (#181)
   useEffect(() => {
@@ -203,11 +228,34 @@ export function SidePanel({
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key !== "Escape" || e.defaultPrevented || pinned || !shown) return;
-    railRef.current
-      ?.querySelector<HTMLElement>('[aria-expanded="true"]')
-      ?.focus();
-    close();
+    if (e.key !== "Escape" || e.defaultPrevented || pinned) return;
+    if (shown) {
+      // Nur das Menü schließt, die Leiste mit dem Fokus bleibt
+      setWide(true);
+      railRef.current
+        ?.querySelector<HTMLElement>('[aria-expanded="true"]')
+        ?.focus();
+      hideMenu();
+    } else if (wide) {
+      flushSync(close);
+      islandRef.current?.focus();
+    }
+  };
+
+  const islandEvents = {
+    onPointerEnter: (e: ReactPointerEvent) => {
+      if (e.pointerType !== "touch" && !pressed.current) widen(true, OPEN_MS);
+    },
+    onPointerLeave: (e: ReactPointerEvent) => {
+      if (e.pointerType !== "touch") widen(false, CLOSE_MS);
+    },
+    onPointerDown: (e: ReactPointerEvent) => {
+      if (e.pointerType === "touch") widen(false, TOUCH_CLOSE_MS);
+    },
+    onBlur: (e: ReactFocusEvent) => {
+      if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+        widen(false, CLOSE_MS);
+    },
   };
 
   const onDragStart = (e: ReactDragEvent) => {
@@ -230,6 +278,7 @@ export function SidePanel({
   };
 
   const open = pinned || (shown && !away) || !!hold;
+  const expanded = open || (wide && !away);
   const button = (r: RailItem) => {
     const active = open && !r.onClick && menu === r.label;
     return (
@@ -245,8 +294,9 @@ export function SidePanel({
             r.onClick();
             return;
           }
+          setWide(true);
           if (active && !pinned) {
-            close();
+            hideMenu();
             return;
           }
           // Der Klick gilt, auch wenn gerade eine Auswahl begonnen oder geendet hat
@@ -272,9 +322,29 @@ export function SidePanel({
       data-panel={id}
       data-open={open}
       data-pinned={pinned}
+      data-expanded={island ? expanded : undefined}
       onKeyDown={onKeyDown}
       onDragStart={onDragStart}
+      {...(island ? islandEvents : {})}
     >
+      {island && (
+        <button
+          ref={islandRef}
+          type="button"
+          className="tiv-island"
+          aria-label="Komponenten"
+          aria-expanded={expanded}
+          onClick={() => {
+            // Erst sichtbar nimmt die Leiste den Fokus an
+            flushSync(() => {
+              setWide(true);
+            });
+            railRef.current?.querySelector("button")?.focus();
+          }}
+        >
+          <Shapes size={26} aria-hidden="true" />
+        </button>
+      )}
       <div
         ref={railRef}
         className="tiv-rail"

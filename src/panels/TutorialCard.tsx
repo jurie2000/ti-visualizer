@@ -106,9 +106,7 @@ export function TutorialCard() {
   const close = (finished: boolean) => {
     if (finished) go(0);
     useUi.getState().setTutorial(false);
-    document
-      .querySelector<HTMLElement>(".tiv-side--left .tiv-rail button")
-      ?.focus();
+    document.querySelector<HTMLElement>(".tiv-side--left button")?.focus();
   };
 
   const kicker = `Tutorial · Teil ${step.part === "praxis" ? "1: Arztpraxis" : "2: Apotheke"} · ${String(index + 1)}/${String(steps.length)}`;

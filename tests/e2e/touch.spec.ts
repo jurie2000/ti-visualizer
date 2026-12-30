@@ -164,6 +164,14 @@ test.describe("touch", { tag: "@touch" }, () => {
       const handy = width < 700;
       // Neben der Insel rollt nur die Liste, der Kopf der Karte steht (M-15)
       const liste = handy ? palette : palette.locator(".tiv-card__body");
+      if (!handy) {
+        // Ohne Mauszeiger klappt die Insel per Antippen aus und nach 3 Sekunden ein (M-20)
+        const insel = page.locator(".tiv-island");
+        await insel.tap();
+        await expect(insel).toBeHidden();
+        await expect(insel).toBeVisible({ timeout: 4500 });
+        await insel.tap();
+      }
       await page
         .getByRole("button", { name: handy ? "Palette" : "Alle", exact: true })
         .tap();

@@ -3,6 +3,7 @@ import {
   öffneDetails,
   öffneKarteStecken,
   öffneMenü,
+  klappeAus,
   öffnePalette,
   starteAktion,
 } from "./leisten";
@@ -199,6 +200,7 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("./");
     await preset(page);
+    await klappeAus(page);
     await expect.poll(leisteAus).toBe("0");
     await leiste.getByRole("button", { name: "Software", exact: true }).click();
     await expect.poll(auslauf).toBe("0px");
@@ -219,11 +221,12 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("./");
     await preset(page);
-    // Schienen mit 84 px, Panels öffnen erst auf Klick (T-711, M-1)
-    for (const seite of ["left", "right"]) {
-      const schiene = await page.locator(`.tiv-side--${seite}`).boundingBox();
-      expect(schiene?.width).toBe(84);
-    }
+    // Links die Insel (M-20), rechts die Schiene, Panels öffnen erst auf Klick (T-711, M-1)
+    for (const [leiste, breite] of [
+      [".tiv-island", 56],
+      [".tiv-side--right", 84],
+    ] as const)
+      expect((await page.locator(leiste).boundingBox())?.width).toBe(breite);
     await expect(
       page.getByRole("complementary", { name: "Palette" }),
     ).toBeHidden();
@@ -247,7 +250,7 @@ test.describe("responsive", { tag: "@responsive" }, () => {
     await page.getByRole("button", { name: "Übersicht" }).click();
     const [links, rechts, kopf, fuß] = await Promise.all(
       [
-        ".tiv-side--left .tiv-rail",
+        ".tiv-island",
         ".tiv-side--right .tiv-rail",
         ".tiv-header__actions",
         ".tiv-zoom__bar",
@@ -281,6 +284,7 @@ test.describe("responsive", { tag: "@responsive" }, () => {
 
   for (const [width, height] of [
     [1440, 900],
+    [1101, 800],
     [1024, 768],
     [820, 1180],
     [844, 390],
@@ -304,6 +308,7 @@ test.describe("responsive", { tag: "@responsive" }, () => {
       // Auf dem Handy öffnet die Palette von unten über der Karte (M-11)
       if (width > 700) {
         const palette = page.getByRole("complementary", { name: "Palette" });
+        if (width > 1100) await klappeAus(page);
         await page
           .getByRole("button", {
             name: width > 1100 ? "Alle" : "Palette",

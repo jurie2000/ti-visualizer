@@ -124,8 +124,8 @@ export function buildLife(
         side: LANE,
         turns: 0,
         // Ohne Lage springt das erste Bild an die richtige Stelle
-        x: NaN,
-        y: NaN,
+        x: Number.NaN,
+        y: Number.NaN,
         turn: 0,
       },
     ];
@@ -222,7 +222,7 @@ export function buildLife(
         const again = car.ahead ? mains[0] : mains.at(-1);
         if (car.road.main && again) {
           car.road = again;
-          car.x = NaN;
+          car.x = Number.NaN;
         } else car.ahead = !car.ahead;
       }
     }

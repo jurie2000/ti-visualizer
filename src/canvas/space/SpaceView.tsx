@@ -782,10 +782,13 @@ export default function SpaceView({
       before = { at: s.camera.position.clone(), steered: steered.current };
       steered.current = true;
       s.held = true;
+      // Beim Ziehen genügt Pixeldichte 1, das spart auf hochauflösenden Geräten den Großteil der Zeit (#575)
+      s.gl.setPixelRatio(1);
     };
     const letGo = () => {
       s.held = false;
-      if (s.staleShadow) s.draw();
+      s.gl.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      s.draw();
       if (before.at.equals(s.camera.position)) steered.current = before.steered;
     };
     s.controls.addEventListener("start", grab);

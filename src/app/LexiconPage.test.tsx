@@ -75,6 +75,18 @@ describe("Lexikon-Seite (#188)", () => {
     expect(list.querySelectorAll("details[open]")).toHaveLength(titles.length);
   });
 
+  it("[M-21] ein Klick auf eine Kachel öffnet ihren Eintrag", async () => {
+    const user = userEvent.setup();
+    await open();
+    await user.click(
+      within(screen.getByRole("region", { name: "Begriffe" })).getByRole(
+        "button",
+        { name: /Krankenhausinformation/ },
+      ),
+    );
+    expect(location.hash).toBe("#/lexikon/kis");
+  });
+
   it("Suche und Kategorien filtern die Liste samt Zähler", async () => {
     const user = userEvent.setup();
     await open();

@@ -619,4 +619,4 @@ flowchart LR
 
 Die Mac- und Windows-App (`src-tauri/`) packt denselben Build in ein Systemfenster. Ein Tag `v<Version>` löst `release.yml` aus, das die `.dmg`-Dateien und den Windows-Installer an ein GitHub Release hängt. Die Web-Version bleibt der Standardweg.
 
-Die Web-Version lässt sich als App installieren (PWA). Ein Service Worker (`sw.js`, beim Build erzeugt) legt alle Dateien im Browser ab, die App startet danach ohne Internet. Eine neue Version lädt erst nach Zustimmung (`src/store/pwa.ts`): Der Aufbau wird gesichert und nach dem Neuladen ohne Rückfrage geholt. Im Tauri-Build ist der Service Worker abgeschaltet.
+Die Web-Version lässt sich als App installieren (PWA). Ein Service Worker (`sw.js`, beim Build erzeugt) legt alle Dateien im Browser ab, die App startet danach ohne Internet. In der Ansicht lädt eine neue Version von selbst, solange kein Projekt zu sehen ist (H-6). Im Editor lädt sie erst nach Zustimmung (`src/store/pwa.ts`): Der Aufbau wird gesichert und nach dem Neuladen ohne Rückfrage geholt. Im Tauri-Build ist der Service Worker abgeschaltet.

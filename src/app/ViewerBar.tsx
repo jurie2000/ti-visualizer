@@ -92,7 +92,12 @@ export function ViewerBar({ first }: { first: Start | undefined }) {
   const [at, total] = run
     ? [run.at, run.chapters.length]
     : [sim.step, steps.length];
+  /** Anteil des laufenden Abschnitts, beim Weg ins Kapitel ist noch nichts gespielt. */
+  const part = !run ? 1 : run.phase === "aktion" ? sim.step + 1 : 0;
+  const parts = run?.phase === "aktion" ? steps.length : 1;
   const flowName = chapter ? chapterTitle(chapter, catalog) : name;
+  const stepText = `Schritt ${String(sim.step + 1)} von ${String(steps.length)}`;
+  const chapterText = `Kapitel ${String(at + 1)} von ${String(total)}`;
   const title = ended
     ? "Fertig"
     : run?.phase === "weg"
@@ -184,10 +189,15 @@ export function ViewerBar({ first }: { first: Start | undefined }) {
       {active ? (
         <>
           <div className="tiv-viewer__now" aria-live="polite">
-            <p>
-              {run
-                ? `Kapitel ${String(at + 1)} von ${String(total)}${run.phase === "weg" ? "" : ` · ${flowName}`}`
-                : `${name} · Schritt ${String(at + 1)} von ${String(total)}`}
+            <p className="tiv-viewer__where">
+              <span>
+                {!run
+                  ? name
+                  : run.phase === "weg"
+                    ? chapterText
+                    : `Kapitel ${String(at + 1)} · ${flowName}`}
+              </span>
+              {(!run || run.phase === "aktion") && <span> · {stepText}</span>}
             </p>
             <p className="tiv-viewer__step">{title}</p>
             {(run?.phase === "halt" || problem) && (
@@ -197,10 +207,22 @@ export function ViewerBar({ first }: { first: Start | undefined }) {
           <div
             className="tiv-viewer__dots"
             role="img"
-            aria-label={`${run ? "Kapitel" : "Schritt"} ${String(at + 1)} von ${String(total)}`}
+            aria-label={
+              !run
+                ? stepText
+                : run.phase === "aktion"
+                  ? `${chapterText}, ${stepText}`
+                  : chapterText
+            }
           >
             {Array.from({ length: total }, (_, i) => (
-              <span key={i} data-on={ended || i <= at} />
+              <span key={i}>
+                <span
+                  style={{
+                    width: `${String(ended || i < at ? 100 : i === at ? (part / parts) * 100 : 0)}%`,
+                  }}
+                />
+              </span>
             ))}
           </div>
         </>

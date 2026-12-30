@@ -126,7 +126,7 @@ test.describe("ansicht", { tag: "@ansicht" }, () => {
     await page.getByRole("button", { name: "Nächster Schritt" }).tap();
     await expect(page.getByText(/^Kapitel 2 von 8/)).toBeVisible();
     await page.getByRole("button", { name: "Nächster Schritt" }).tap();
-    await expect(page.getByText(/^Kapitel 2 von 8 · /)).toBeVisible();
+    await expect(page.getByText(/^Kapitel 2 · /)).toBeVisible();
   });
 
   test("Startseite, Liste und Ansicht ohne Axe-Verstöße", async ({ page }) => {

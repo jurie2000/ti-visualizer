@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   shareProject,
   useCatalog,
+  usePwa,
   useScenario,
   useSim,
   useUi,
@@ -42,6 +43,7 @@ afterEach(() => {
   act(() => {
     useScenario.getState().stop();
     useUi.getState().openDialog(undefined);
+    usePwa.setState({ update: undefined });
   });
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -137,6 +139,19 @@ describe("Ansicht (H-1, H-3)", () => {
     await vi.waitFor(() => {
       expect(run()).toMatchObject({ at: 1, phase: "aktion" });
     });
+    // Beschriftung und Balken gehen mit jedem Schritt weiter (#594)
+    const shown = () => [
+      screen.getByText(/Schritt \d+ von/).textContent,
+      screen.getByRole("img", { name: /^Kapitel 2 von/ }).children[1]
+        ?.firstElementChild,
+    ];
+    const total = useSim.getState().steps.length;
+    for (const n of [1, 2]) {
+      const [text, bar] = shown();
+      expect(text).toContain(`Schritt ${String(n)} von ${String(total)}`);
+      expect(bar).toHaveStyle({ width: `${String((n / total) * 100)}%` });
+      await press(n === 1 ? "Nächster Schritt" : "Schritt zurück");
+    }
     await press("Schritt zurück");
     expect(run()).toMatchObject({ at: 1, phase: "weg" });
     await press("Schritt zurück");
@@ -184,6 +199,58 @@ describe("Ansicht (H-1, H-3)", () => {
       /unvollständig oder beschädigt/,
     );
     expect(screen.getByRole("link", { name: "Zur Startseite" })).toBeVisible();
+  });
+});
+
+describe("Neue Version in der Ansicht (H-6)", () => {
+  const ready = () => {
+    const update = vi.fn();
+    act(() => {
+      usePwa.setState({ update });
+    });
+    return update;
+  };
+
+  it("lädt sie selbst, wenn der Link nicht lesbar ist", async () => {
+    location.hash = `${VIEW_HASH}9.neu`;
+    render(<Viewer />);
+    await screen.findByRole("alert");
+    expect(ready()).toHaveBeenCalledOnce();
+  });
+
+  it("wartet, solange ein Projekt zu sehen ist, und lädt sie auf der Startseite", async () => {
+    await show("praxis", { ...REZEPT, space: false });
+    const update = ready();
+    expect(update).not.toHaveBeenCalled();
+    await choose("Zur Startseite");
+    await screen.findByRole("heading", { name: "TI Visualizer" });
+    expect(update).toHaveBeenCalledOnce();
+  });
+
+  it("lädt neu, wenn ein anderer Tab sie aktiviert, nur ohne gezeigtes Projekt", async () => {
+    const serviceWorker = new EventTarget();
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: serviceWorker,
+    });
+    try {
+      await show("praxis", { ...REZEPT, space: false });
+      const reload = vi.fn();
+      const activate = () =>
+        serviceWorker.dispatchEvent(new Event("controllerchange"));
+      vi.stubGlobal("location", { hash: location.hash, reload });
+      activate();
+      expect(reload).not.toHaveBeenCalled();
+      vi.unstubAllGlobals();
+
+      await choose("Zur Startseite");
+      await screen.findByRole("heading", { name: "TI Visualizer" });
+      vi.stubGlobal("location", { hash: location.hash, reload });
+      activate();
+      expect(reload).toHaveBeenCalledOnce();
+    } finally {
+      Reflect.deleteProperty(navigator, "serviceWorker");
+    }
   });
 });
 

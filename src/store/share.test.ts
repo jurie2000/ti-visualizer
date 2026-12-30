@@ -3,6 +3,7 @@ import * as idb from "idb-keyval";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   emptyTopology,
+  leaveEditor,
   openCopy,
   openShared,
   resolveGuard,
@@ -120,5 +121,27 @@ describe("Oberfläche wählen (H-1, H-8)", () => {
     phone(true, 390, 844);
     sessionStorage.setItem("tiv-modellieren", "1");
     expect(surface()).toBe("editor");
+  });
+});
+
+describe("Zurück aus dem Editor auf dem Handy (H-8)", () => {
+  beforeEach(() => {
+    sessionStorage.setItem("tiv-modellieren", "1");
+    location.hash = "#/modellieren";
+  });
+
+  it("zeigt das eigene Projekt in der Ansicht", async () => {
+    useTopology.getState().reset(preset("praxis"));
+    leaveEditor();
+    await vi.waitFor(() => {
+      expect(location.hash).toMatch(/^#\/ansehen\/1\./);
+    });
+    expect(sessionStorage.getItem("tiv-modellieren")).toBeNull();
+  });
+
+  it("führt ohne Projekt zur Startseite", () => {
+    leaveEditor();
+    expect(location.hash).toBe("#/");
+    expect(sessionStorage.getItem("tiv-modellieren")).toBeNull();
   });
 });

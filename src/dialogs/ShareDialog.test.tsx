@@ -61,7 +61,7 @@ describe("Teilen-Fenster (H-5)", () => {
     show();
     const name = screen.getByLabelText("Name des Projekts");
     await userEvent.clear(name);
-    await userEvent.type(name, "Praxis Müller");
+    await userEvent.paste("Praxis Müller");
     await press("Link");
     expect(useTopology.getState().topology.name).toBe("Praxis Müller");
     await userEvent.click(screen.getByLabelText("Startet mit"));

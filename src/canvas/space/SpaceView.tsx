@@ -1,17 +1,4 @@
-import { Panel } from "@xyflow/react";
-import {
-  AlertTriangle,
-  ImageDown,
-  Clapperboard,
-  Maximize,
-  Minus,
-  Move3d,
-  Play,
-  Plus,
-  RotateCcw,
-  RotateCw,
-  type LucideIcon,
-} from "lucide-react";
+import { AlertTriangle, Play } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -50,12 +37,9 @@ import {
   useUi,
   wayShare,
 } from "../../store";
-import { Button } from "../../ui/Button";
 import { useToast } from "../../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "../../engine/sizes";
 import type { MenuEntry } from "../ContextMenu";
-import { ViewFitButton } from "../ZoomBar";
-import { BarUndo } from "../UndoTools";
 import { AT_PLAN, BuildingBar } from "./BuildingBar";
 import { buildSpace, WALL } from "./build";
 import { buildCables, cableRoutes } from "./cables";
@@ -70,6 +54,7 @@ import type { SceneryModel } from "./roads";
 import { buildScenery } from "./scenery";
 import { buildShell } from "./shell";
 import { roadOf, siteOf } from "./site";
+import { SpaceBar } from "./SpaceBar";
 import { SpacePacket } from "./SpacePacket";
 import {
   createStage,
@@ -78,14 +63,14 @@ import {
   shade,
   withoutGraphicsCard,
   type Stage,
+  type View,
+  VIEW,
 } from "./stage";
 import { figureOf, staffOf } from "./figures";
 import { goalOf, landingOf, pathsOf, poseOf, walksOf } from "./story";
 import "./space.css";
 import { deviceOf } from "../../engine/devices";
 
-/** Blick beim Öffnen und bei „Übersicht“: schräg von vorn oben. */
-const VIEW = { around: 0.45, down: 0.95 };
 const FLY_MS = 450;
 const GROW_MS = 700;
 /** Menschen und Autos bewegen sich mit höchstens 30 Bildern je Sekunde (R-23). */
@@ -96,31 +81,6 @@ const TOO_SLOW_MS = 125;
 const SLOW_MS = 50;
 /** Räume, in denen Verwaltung statt Pflege sitzt. */
 const OFFICE = /verwaltung|anmeldung|empfang|patientenaufnahme/i;
-
-/** Runder Knopf der Leiste mit Namen als Tooltip. */
-function Round({
-  name,
-  Icon,
-  disabled,
-  onClick,
-}: {
-  name: string;
-  Icon: LucideIcon;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <Button
-      className="tiv-zoom__round"
-      aria-label={name}
-      title={name}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      <Icon size={16} aria-hidden="true" />
-    </Button>
-  );
-}
 
 /** Räumliche Ansicht (R-1): drehbare Szene über der Fläche, nur Darstellung. */
 export default function SpaceView({
@@ -307,7 +267,6 @@ export default function SpaceView({
   );
   /** Gerät, Kabel oder geschlossenes Haus unter dem Mauszeiger (R-8). */
   const [over, setOver] = useState<string>();
-  const [tools, setTools] = useState(false);
   const packet = useRef<{ el: HTMLElement; at: THREE.Vector3 }>(undefined);
   const placePacket = useCallback(() => {
     const s = stage.current;
@@ -583,11 +542,7 @@ export default function SpaceView({
 
   /** Passt Kästen in die freie Fläche ein. */
   const show = useCallback(
-    (
-      boxes: THREE.Box3[],
-      closest: number,
-      view: { around?: number; down?: number } = {},
-    ) => {
+    (boxes: THREE.Box3[], closest: number, view: View = {}) => {
       const s = stage.current;
       if (!s) return;
       const free = freeArea(s.gl.domElement);
@@ -619,11 +574,7 @@ export default function SpaceView({
   );
   /** Passt die Elemente ein, die `shown` nennt. */
   const fit = useCallback(
-    (
-      shown: (id: string) => boolean,
-      closest: number,
-      view?: { around?: number; down?: number },
-    ) => {
+    (shown: (id: string) => boolean, closest: number, view?: View) => {
       show(
         [
           ...(built.current?.children ?? []),
@@ -642,7 +593,7 @@ export default function SpaceView({
   const steered = useRef(false);
   /** Alles Kräftige einpassen. */
   const overview = useCallback(
-    (view?: { around?: number; down?: number }) => {
+    (view?: View) => {
       steered.current = false;
       fit((id) => chosen(id) === 1, 900, view);
     },
@@ -1294,146 +1245,33 @@ export default function SpaceView({
           </>
         )}
       </div>
-      {viewOnly ? (
-        <ViewFitButton
-          onClick={() => {
-            overview(VIEW);
-          }}
-        />
-      ) : (
-        <Panel position="bottom-left" className="tiv-zoom tiv-space__bars">
-          {building && !failed && (
-            <BuildingBar
-              building={building}
-              clash={clash}
-              closed={closed.has(building.id)}
-              onToggle={() => {
-                toggle(building.id);
-              }}
-              onPreview={preview}
-              onPlace={place}
-            />
-          )}
-          <div role="group" aria-label="3D-Ansicht" className="tiv-zoom__bar">
-            <BarUndo />
-            <Button
-              className="tiv-zoom__fit"
-              title="Drehen und zoomen"
-              aria-expanded={tools}
-              disabled={failed}
-              onClick={() => {
-                setTools(!tools);
-              }}
-            >
-              <Move3d size={16} aria-hidden="true" />
-              Drehen
-            </Button>
-            {tools && (
-              <>
-                <Round
-                  name="Nach links drehen"
-                  Icon={RotateCcw}
-                  disabled={failed}
-                  onClick={() => {
-                    turnBy(-Math.PI / 4);
-                  }}
-                />
-                <Round
-                  name="Nach rechts drehen"
-                  Icon={RotateCw}
-                  disabled={failed}
-                  onClick={() => {
-                    turnBy(Math.PI / 4);
-                  }}
-                />
-                <Round
-                  name="Verkleinern"
-                  Icon={Minus}
-                  disabled={failed}
-                  onClick={() => {
-                    nearer(1.25);
-                  }}
-                />
-                <Round
-                  name="Vergrößern"
-                  Icon={Plus}
-                  disabled={failed}
-                  onClick={() => {
-                    nearer(0.8);
-                  }}
-                />
-              </>
-            )}
-            <Button
-              className="tiv-zoom__fit"
-              disabled={failed}
-              onClick={() => {
-                overview(VIEW);
-              }}
-            >
-              <Maximize size={16} aria-hidden="true" />
-              Übersicht
-            </Button>
-            <Button
-              className="tiv-zoom__fit"
-              disabled={failed}
-              onClick={() => {
-                overview({ around: 0, down: 0.01 });
-              }}
-            >
-              Von oben
-            </Button>
-            {!floor &&
-              site.houses.some(
-                (h) => !closed.has(h.id) && h.floors.length > 1,
-              ) && (
-                <label className="tiv-floors__gap">
-                  Abstand
-                  <input
-                    type="range"
-                    min={150}
-                    max={Math.max(800, usual)}
-                    step={10}
-                    value={gap}
-                    onChange={(e) => {
-                      useUi
-                        .getState()
-                        .setView({ floorGap: Number(e.target.value) });
-                    }}
-                  />
-                </label>
-              )}
-            <Button
-              className="tiv-zoom__fit"
-              title="Als Bild speichern"
-              disabled={failed}
-              onClick={() => void savePicture()}
-            >
-              <ImageDown size={16} aria-hidden="true" />
-              Bild
-            </Button>
-            <Button
-              variant="primary"
-              className="tiv-zoom__fit tiv-space__scenario"
-              onClick={() => {
-                useScenario.getState().setOpen(true);
-              }}
-            >
-              <Clapperboard size={16} aria-hidden="true" />
-              Szenario
-            </Button>
-            <Button
-              variant="primary"
-              className="tiv-zoom__fit"
-              onClick={() => {
-                useUi.getState().setView({ space: false });
-              }}
-            >
-              Zum Plan
-            </Button>
-          </div>
-        </Panel>
-      )}
+      <SpaceBar
+        viewOnly={viewOnly}
+        failed={failed}
+        gap={
+          !floor &&
+          site.houses.some((h) => !closed.has(h.id) && h.floors.length > 1)
+            ? { now: gap, usual }
+            : undefined
+        }
+        onTurn={turnBy}
+        onZoom={nearer}
+        onOverview={overview}
+        onPicture={() => void savePicture()}
+      >
+        {building && !failed && (
+          <BuildingBar
+            building={building}
+            clash={clash}
+            closed={closed.has(building.id)}
+            onToggle={() => {
+              toggle(building.id);
+            }}
+            onPreview={preview}
+            onPlace={place}
+          />
+        )}
+      </SpaceBar>
     </>
   );
 }

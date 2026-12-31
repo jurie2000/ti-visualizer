@@ -1,6 +1,15 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
+/** Blick beim Öffnen und bei „Übersicht“: schräg von vorn oben. */
+export const VIEW = { around: 0.45, down: 0.95 };
+
+/** Blickwinkel der Kamera, was fehlt bleibt. */
+export interface View {
+  around?: number;
+  down?: number;
+}
+
 export interface Stage {
   gl: THREE.WebGLRenderer;
   scene: THREE.Scene;

@@ -130,10 +130,15 @@ describe("[S-6] Hubschrauber (#568)", () => {
   const helicopter = () => card().getByRole("button", { name: "Hubschrauber" });
 
   it("ist ohne Klinik gesperrt und nennt den Grund, beim Abspielen hält es an", () => {
-    setup(arrival);
+    setup([]);
     press("Bearbeiten");
     expect(helicopter()).toBeDisabled();
     expect(helicopter()).toHaveAccessibleDescription(/große Klinik/);
+    act(() => {
+      useTopology
+        .getState()
+        .saveScenario({ id: "s", name: "Sprechstunde", chapters: arrival });
+    });
     press("Fertig");
     press("Abspielen");
     wait(100);
@@ -224,6 +229,22 @@ describe("[S-3] Szenario hält mit Grund an", () => {
   });
 });
 
+describe("[S-7] Knopf „Szenario“", () => {
+  it("öffnet die Karte, in Einfach fehlt er", () => {
+    setup();
+    press("Szenario schließen");
+    fireEvent.click(screen.getByRole("button", { name: "Szenario" }));
+    expect(
+      screen.getByRole("region", { name: "Szenario" }),
+    ).toBeInTheDocument();
+    press("Szenario schließen");
+    act(() => {
+      useSettings.setState({ mode: "simple" });
+    });
+    expect(screen.queryByRole("button", { name: "Szenario" })).toBeNull();
+  });
+});
+
 describe("[S-4] Szenario-Editor", () => {
   it("legt ein Szenario mit Ankunft und Aktion an und löscht es", () => {
     setup();
@@ -268,29 +289,112 @@ describe("[S-4] Szenario-Editor", () => {
     expect(card().getByText("E-Rezept ausstellen")).toBeInTheDocument();
   });
 
-  it("ordnet Kapitel um, entfernt sie und fügt hinter dem geöffneten ein", () => {
+  it("ordnet Kapitel um und entfernt sie", () => {
     setup();
     press("Bearbeiten");
     press("Weg nach Hause nach oben");
     press("VSDM-Prüfung anstoßen entfernen");
-    press(/^1.*Ankunft zu Fuß$|^Ankunft zu Fuß$/);
-    press("Rettungswagen");
     expect(stored()?.[0]?.chapters.map((c) => c.kind)).toEqual([
       "zufuss",
-      "rettungswagen",
       "heimweg",
     ]);
     press("Ankunft zu Fuß nach unten");
-    expect(stored()?.[0]?.chapters[0]?.kind).toBe("rettungswagen");
+    expect(stored()?.[0]?.chapters[0]?.kind).toBe("heimweg");
     press("Fertig");
     expect(
       card().getByRole("button", { name: "Abspielen" }),
     ).toBeInTheDocument();
   });
 
-  it("nennt den Grund einer zurzeit nicht möglichen Aktion", () => {
+  it("[S-4] fragt die Ankunft nur im leeren Szenario", () => {
     setup([]);
     expect(card().getByText(/noch keine Kapitel/)).toBeInTheDocument();
+    press("Bearbeiten");
+    expect(card().getByText("Wie kommt der Patient?")).toBeInTheDocument();
+    expect(card().queryByLabelText("Arbeitsplatz")).toBeNull();
+    press("Zu Fuß");
+    expect(card().queryByText("Wie kommt der Patient?")).toBeNull();
+    expect(card().queryByRole("button", { name: "Zu Fuß" })).toBeNull();
+    expect(card().getByLabelText("Arbeitsplatz")).toBeInTheDocument();
+  });
+
+  it("[S-4] „Beenden“ hängt das Ende an, neue Aktionen kommen davor", () => {
+    setup(chapters.slice(0, 2));
+    press("Bearbeiten");
+    press("Beenden");
+    press("Zu Fuß nach Hause");
+    expect(card().queryByRole("button", { name: "Beenden" })).toBeNull();
+    act(() => {
+      useUi.getState().select({ kind: "node", id: "pc1" });
+    });
+    press("Aktion hinzufügen");
+    expect(stored()?.[0]?.chapters.map((c) => c.kind)).toEqual([
+      "zufuss",
+      "aktion",
+      "aktion",
+      "heimweg",
+    ]);
+    // Hinter dem geöffneten Kapitel
+    press(/Ankunft zu Fuß$/);
+    fireEvent.change(card().getByLabelText("Aktion"), {
+      target: { value: "kim-abholen" },
+    });
+    press("Aktion hinzufügen");
+    expect(stored()?.[0]?.chapters[1]).toMatchObject({
+      action: "kim-abholen",
+    });
+  });
+
+  it("[S-8] stationär aufnehmen braucht ein Zimmer in einer Klinik", () => {
+    setup(chapters.slice(0, 2));
+    press("Bearbeiten");
+    press("Beenden");
+    expect(
+      card().getByRole("button", { name: "Stationär aufnehmen" }),
+    ).toBeDisabled();
+    expect(card().getByText(/Zimmer in einer Klinik/)).toBeInTheDocument();
+  });
+
+  it("[S-8] nimmt im gewählten Zimmer auf und spielt das Kapitel ab", () => {
+    setup(chapters.slice(0, 2));
+    const klinikum = loadCatalog().presets.find((p) => p.id === "klinikum");
+    if (!klinikum) throw new Error("klinikum");
+    act(() => {
+      useTopology.getState().reset({
+        ...klinikum.topology,
+        scenarios: [
+          { id: "s", name: "Notfall", chapters: chapters.slice(0, 1) },
+        ],
+      });
+    });
+    press("Bearbeiten");
+    press("Beenden");
+    press("Stationär aufnehmen");
+    fireEvent.change(card().getByLabelText("Zimmer"), {
+      target: { value: "z-pat" },
+    });
+    press("Aufnahme hinzufügen");
+    expect(stored()?.[0]?.chapters.at(-1)).toMatchObject({
+      kind: "stationaer",
+      room: "z-pat",
+    });
+    press("Fertig");
+    press("Abspielen");
+    wait(5600);
+    wait(5600);
+    expect(run()?.phase).toBe("ende");
+  });
+
+  it("[S-8] ohne das Zimmer hält das Szenario an", () => {
+    setup([{ id: "1", kind: "stationaer", room: "weg" }]);
+    press("Abspielen");
+    wait(100);
+    expect(run()?.phase).toBe("halt");
+    expect(card().getByText(/Angehalten: .*Zimmer/)).toBeInTheDocument();
+  });
+
+  it("nennt den Grund einer zurzeit nicht möglichen Aktion", () => {
+    setup([{ id: "1", kind: "zufuss" }]);
     press("Bearbeiten");
     fireEvent.change(card().getByLabelText("Arbeitsplatz"), {
       target: { value: "pc1" },

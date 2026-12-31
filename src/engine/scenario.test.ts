@@ -5,6 +5,7 @@ import {
   chapterReady,
   chapterTitle,
   noLanding,
+  wards,
 } from "./scenario";
 import { bindFlow } from "./simulation";
 
@@ -123,4 +124,34 @@ it("[S-6] der Hubschrauber braucht eine große Klinik ab drei Stockwerken (#568)
   expect(noLanding({ ...klinikum, zones }, catalog, size)).toMatch(
     /drei Stockwerken/,
   );
+});
+
+describe("[S-8] stationäre Aufnahme", () => {
+  const size = { width: 116, height: 62 };
+  const stay: Chapter = { id: "s", kind: "stationaer", room: "z-pat" };
+
+  it("nur Zimmer in einer Klinik nehmen Patienten auf", () => {
+    expect(wards(klinikum, catalog, size).map((z) => z.id)).toContain("z-pat");
+    expect(wards(load("praxis-parallel"), catalog, size)).toEqual([]);
+  });
+
+  it("nennt Titel und Zimmer", () => {
+    expect(chapterTitle(stay, catalog)).toBe("Stationäre Aufnahme");
+    expect(chapterPlace(stay, klinikum, () => "", size)).toBe(
+      "Patientenzimmer (WLAN)",
+    );
+    expect(
+      chapterPlace({ ...stay, room: "weg" }, klinikum, () => "", size),
+    ).toBe("Zimmer fehlt");
+  });
+
+  it("braucht in der Datei ein Zimmer", () => {
+    const parse = (chapter: unknown) =>
+      Topology.safeParse({
+        ...klinikum,
+        scenarios: [{ id: "s", name: "S", chapters: [chapter] }],
+      }).success;
+    expect(parse(stay)).toBe(true);
+    expect(parse({ id: "s", kind: "stationaer" })).toBe(false);
+  });
 });

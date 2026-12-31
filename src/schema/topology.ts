@@ -218,15 +218,21 @@ export const Chapter = z
       "zufuss",
       "aktion",
       "heimweg",
+      "stationaer",
     ]),
     text: text(LIMITS.description).optional(),
     node: key.optional(),
     action: key.optional(),
+    /** Zimmer der stationären Aufnahme. */
+    room: key.optional(),
     /** Der Patient geht mit zum Arbeitsplatz. */
     along: z.boolean().optional(),
   })
   .refine((c) => c.kind !== "aktion" || (c.node && c.action), {
     error: "Ein Kapitel mit Aktion braucht Gerät und Aktion",
+  })
+  .refine((c) => c.kind !== "stationaer" || c.room, {
+    error: "Eine stationäre Aufnahme braucht ein Zimmer",
   });
 const hasDuplicates = (list: readonly { id: string }[]) =>
   new Set(list.map((x) => x.id)).size < list.length;

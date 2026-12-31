@@ -586,9 +586,10 @@ export function Canvas({ viewOnly = false }: { viewOnly?: boolean }) {
         {!viewOnly && (
           <>
             <SecurityBadge />
+            {/* Vor den anderen Karten, ihre Pillen rücken neben seinen Knopf */}
+            <ScenarioCard />
             {tutorial && <TutorialCard />}
             <GuideCard />
-            <ScenarioCard />
             {view.minimap && !space && <Overview />}
           </>
         )}

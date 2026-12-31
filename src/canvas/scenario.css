@@ -125,3 +125,45 @@
 .tiv-scenario__action {
   justify-self: start;
 }
+.tiv-scenario__end {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-divider);
+}
+.tiv-scenario__end > p {
+  margin: 0;
+  font-weight: 700;
+}
+.tiv-scenario__end > .tiv-btn,
+.tiv-scenario__end > .tiv-btn--primary {
+  justify-content: center;
+}
+.tiv-scenario .tiv-btn[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+/* Knopf „Szenario“ (S-7), Begleitkarte und Tutorial rücken daneben */
+.tiv-tutorial-mini.tiv-scenario-open {
+  justify-content: center;
+  width: 136px;
+  color: var(--color-neutral-100);
+  background: var(--color-accent);
+}
+.tiv-tutorial-mini.tiv-scenario-open svg {
+  fill: none;
+  stroke: currentcolor;
+}
+.tiv-scenario-open ~ .tiv-tutorial-mini {
+  translate: 146px 0;
+}
+@media (max-width: 700px) {
+  /* Auf dem Handy öffnet der Eintrag in der Leiste */
+  .tiv-scenario-open {
+    display: none !important;
+  }
+  .tiv-scenario-open ~ .tiv-tutorial-mini {
+    translate: none;
+  }
+}

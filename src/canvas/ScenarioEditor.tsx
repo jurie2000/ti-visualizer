@@ -1,7 +1,13 @@
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { availableActions } from "../engine/actions";
-import { chapterPlace, chapterTitle, noLanding } from "../engine/scenario";
+import {
+  chapterPlace,
+  chapterTitle,
+  NO_WARD,
+  noLanding,
+  wards,
+} from "../engine/scenario";
 import { Field } from "../panels/ZoneForm";
 import type { Chapter, Scenario } from "../schema";
 import {
@@ -17,11 +23,10 @@ import { useToast } from "../ui/Toast";
 import { NODE_SIZE } from "./deviceStyle";
 import { currentName } from "./useScenarioRun";
 
-const PATIENT = [
+const ARRIVALS = [
+  ["zufuss", "Zu Fuß"],
   ["rettungswagen", "Rettungswagen"],
   ["hubschrauber", "Hubschrauber"],
-  ["zufuss", "Zu Fuß"],
-  ["heimweg", "Nach Hause"],
 ] as const;
 
 /** Szenario zusammenstellen (S-4). Jede Änderung ist ein eigener Rückgängig-Schritt. */
@@ -40,6 +45,11 @@ export function ScenarioEditor({
   const [actionId, setActionId] = useState<string>();
   const toast = useToast();
   const { chapters } = scenario;
+  const ending = chapters.findIndex(
+    (c) => c.kind === "heimweg" || c.kind === "stationaer",
+  );
+  const [ends, setEnds] = useState<"offen" | "stationaer">();
+  const [ward, setWard] = useState<string>();
 
   const places = useMemo(
     () =>
@@ -59,6 +69,11 @@ export function ScenarioEditor({
     () => noLanding(topology, catalog, NODE_SIZE),
     [topology, catalog],
   );
+  const rooms = useMemo(
+    () => wards(topology, catalog, NODE_SIZE),
+    [topology, catalog],
+  );
+  const room = rooms.find((z) => z.id === ward) ?? rooms[0];
   // Auf der Fläche gewählt ist auch hier gewählt
   const place =
     selection?.kind === "node"
@@ -85,16 +100,22 @@ export function ScenarioEditor({
     save({
       chapters: chapters.map((c) => (c.id === id ? { ...c, ...patch } : c)),
     });
-  const add = (chapter: Omit<Chapter, "id">) => {
+  const insert = (chapter: Omit<Chapter, "id">, index: number) => {
     const id = crypto.randomUUID();
-    const open = chapters.findIndex((c) => c.id === openId);
     const r = save({
-      chapters: chapters.toSpliced(open < 0 ? chapters.length : open + 1, 0, {
-        ...chapter,
-        id,
-      }),
+      chapters: chapters.toSpliced(index, 0, { ...chapter, id }),
     });
     if (r.ok) setOpenId(id);
+  };
+  // Hinter das geöffnete Kapitel, aber nicht hinter das Ende
+  const add = (chapter: Omit<Chapter, "id">) => {
+    const open = chapters.findIndex((c) => c.id === openId);
+    const last = ending < 0 ? chapters.length : ending;
+    insert(chapter, open < 0 ? last : Math.min(open + 1, last));
+  };
+  const finish = (chapter: Omit<Chapter, "id">) => {
+    setEnds(undefined);
+    insert(chapter, chapters.length);
   };
   const move = (i: number, by: number) => {
     const next = [...chapters];
@@ -199,90 +220,171 @@ export function ScenarioEditor({
               );
             })}
           </ol>
-          <h3>Kapitel hinzufügen</h3>
-          <p className="tiv-config__hint">
-            {chapters.some((c) => c.id === openId)
-              ? "Es kommt hinter das geöffnete Kapitel."
-              : "Es kommt ans Ende."}
-          </p>
-          <div className="tiv-scenario__add">
-            {PATIENT.map(([kind, label]) => (
-              <Button
-                key={kind}
-                disabled={kind === "hubschrauber" && !!grounded}
-                aria-describedby={
-                  kind === "hubschrauber" && grounded ? "no-landing" : undefined
-                }
-                onClick={() => {
-                  add({ kind });
-                }}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-          {grounded && (
-            <p id="no-landing" className="tiv-config__hint">
-              {grounded}
-            </p>
-          )}
-          <div className="tiv-config__field">
-            <label htmlFor="chapter-node">Arbeitsplatz</label>
-            <select
-              id="chapter-node"
-              value={place?.id ?? ""}
-              onChange={(e) => {
-                useUi.getState().select({ kind: "node", id: e.target.value });
-              }}
-            >
-              <option value="" disabled>
-                Hier oder auf der Fläche wählen
-              </option>
-              {places.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.at}
-                </option>
-              ))}
-            </select>
-          </div>
-          {place && action && (
+          {chapters.length === 0 ? (
             <>
+              <h3>Wie kommt der Patient?</h3>
+              <div className="tiv-scenario__add">
+                {ARRIVALS.map(([kind, label]) => (
+                  <Button
+                    key={kind}
+                    disabled={kind === "hubschrauber" && !!grounded}
+                    aria-describedby={
+                      kind === "hubschrauber" && grounded
+                        ? "no-landing"
+                        : undefined
+                    }
+                    onClick={() => {
+                      add({ kind });
+                    }}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+              {grounded && (
+                <p id="no-landing" className="tiv-config__hint">
+                  {grounded}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <h3>Aktion hinzufügen</h3>
+              {chapters.some((c) => c.id === openId) && (
+                <p className="tiv-config__hint">
+                  Sie kommt hinter das geöffnete Kapitel.
+                </p>
+              )}
               <div className="tiv-config__field">
-                <label htmlFor="chapter-action">Aktion</label>
+                <label htmlFor="chapter-node">Arbeitsplatz</label>
                 <select
-                  id="chapter-action"
-                  value={action.id}
+                  id="chapter-node"
+                  value={place?.id ?? ""}
                   onChange={(e) => {
-                    setActionId(e.target.value);
+                    useUi
+                      .getState()
+                      .select({ kind: "node", id: e.target.value });
                   }}
                 >
-                  {place.actions.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                      {!a.enabled && " (zurzeit nicht möglich)"}
+                  <option value="" disabled>
+                    Hier oder auf der Fläche wählen
+                  </option>
+                  {places.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.at}
                     </option>
                   ))}
                 </select>
-                {!action.enabled && (
-                  <p className="tiv-config__hint">
-                    {action.disabledReason} Das Szenario hält hier an.
-                  </p>
-                )}
               </div>
-              <Button
-                variant="primary"
-                className="tiv-scenario__action"
-                onClick={() => {
-                  add({
-                    kind: "aktion",
-                    node: place.id,
-                    action: action.id,
-                    along: true,
-                  });
-                }}
-              >
-                Aktion hinzufügen
-              </Button>
+              {place && action && (
+                <>
+                  <div className="tiv-config__field">
+                    <label htmlFor="chapter-action">Aktion</label>
+                    <select
+                      id="chapter-action"
+                      value={action.id}
+                      onChange={(e) => {
+                        setActionId(e.target.value);
+                      }}
+                    >
+                      {place.actions.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                          {!a.enabled && " (zurzeit nicht möglich)"}
+                        </option>
+                      ))}
+                    </select>
+                    {!action.enabled && (
+                      <p className="tiv-config__hint">
+                        {action.disabledReason} Das Szenario hält hier an.
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    variant="primary"
+                    className="tiv-scenario__action"
+                    onClick={() => {
+                      add({
+                        kind: "aktion",
+                        node: place.id,
+                        action: action.id,
+                        along: true,
+                      });
+                    }}
+                  >
+                    Aktion hinzufügen
+                  </Button>
+                </>
+              )}
+              {ending < 0 && (
+                <div className="tiv-scenario__end">
+                  {!ends ? (
+                    <Button
+                      onClick={() => {
+                        setEnds("offen");
+                      }}
+                    >
+                      Beenden
+                    </Button>
+                  ) : (
+                    <>
+                      <p>Wie endet das Szenario?</p>
+                      <div className="tiv-scenario__add">
+                        <Button
+                          onClick={() => {
+                            finish({ kind: "heimweg" });
+                          }}
+                        >
+                          Zu Fuß nach Hause
+                        </Button>
+                        <Button
+                          aria-pressed={ends === "stationaer"}
+                          disabled={!room}
+                          aria-describedby={room ? undefined : "no-ward"}
+                          onClick={() => {
+                            setEnds("stationaer");
+                          }}
+                        >
+                          Stationär aufnehmen
+                        </Button>
+                      </div>
+                      {!room && (
+                        <p id="no-ward" className="tiv-config__hint">
+                          {NO_WARD}
+                        </p>
+                      )}
+                      {ends === "stationaer" && room && (
+                        <>
+                          <div className="tiv-config__field">
+                            <label htmlFor="chapter-room">Zimmer</label>
+                            <select
+                              id="chapter-room"
+                              value={room.id}
+                              onChange={(e) => {
+                                setWard(e.target.value);
+                              }}
+                            >
+                              {rooms.map((z) => (
+                                <option key={z.id} value={z.id}>
+                                  {z.label ?? "Zimmer"}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <Button
+                            variant="primary"
+                            onClick={() => {
+                              finish({ kind: "stationaer", room: room.id });
+                            }}
+                          >
+                            Aufnahme hinzufügen
+                          </Button>
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
             </>
           )}
           <div ref={end} />

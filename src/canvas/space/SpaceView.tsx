@@ -332,7 +332,7 @@ export default function SpaceView({
         ) &&
         !steps.some((s) => s.nodes.some(inside) || inside(s.anchor)) &&
         !(aim?.waiting && aim.nodes.some(inside)) &&
-        !story?.some((c) => inside(c.node))
+        !story?.some((c) => inside(c.node ?? c.room))
       );
     })
     .map((h) => h.id)
@@ -1530,6 +1530,7 @@ export default function SpaceView({
               Bild
             </Button>
             <Button
+              variant="primary"
               className="tiv-zoom__fit tiv-space__scenario"
               onClick={() => {
                 useScenario.getState().setOpen(true);

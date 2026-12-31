@@ -1,6 +1,12 @@
 import type { Catalog, Chapter, Topology } from "../schema";
 import { availableActions } from "./actions";
-import { facilitiesOf, hasHelipad, housesOf } from "./houses";
+import {
+  centreOf,
+  facilitiesOf,
+  hasHelipad,
+  houseAt,
+  housesOf,
+} from "./houses";
 import { holds } from "./zones";
 
 const KIND: Record<Exclude<Chapter["kind"], "aktion">, string> = {
@@ -8,6 +14,7 @@ const KIND: Record<Exclude<Chapter["kind"], "aktion">, string> = {
   hubschrauber: "Ankunft mit dem Hubschrauber",
   zufuss: "Ankunft zu Fuß",
   heimweg: "Weg nach Hause",
+  stationaer: "Stationäre Aufnahme",
 };
 
 export const chapterTitle = (c: Chapter, catalog: Pick<Catalog, "actions">) =>
@@ -29,13 +36,35 @@ export function noLanding(
     : "Der Hubschrauber braucht eine große Klinik mit mindestens drei Stockwerken ab dem Erdgeschoss, auf ihrem Dach liegt der Landeplatz.";
 }
 
-/** Ort eines Kapitels: Raum und Gerät, leer ohne Gerät. */
+export const NO_WARD =
+  "Stationär aufnehmen braucht ein Zimmer in einer Klinik.";
+
+/** Zimmer, in die ein Patient aufgenommen werden kann (S-8). */
+export function wards(
+  t: Pick<Topology, "nodes" | "zones">,
+  catalog: Pick<Catalog, "deviceTypes" | "institutions">,
+  size: { width: number; height: number },
+) {
+  const houses = housesOf(t.zones);
+  const facilities = facilitiesOf(houses, t, catalog, size);
+  return t.zones.filter((z) => {
+    const middle = z.kind === "raum" && centreOf(z.id, t, size);
+    const house = middle && houseAt(houses, middle);
+    return !!house && facilities.get(house.id) === "klinik";
+  });
+}
+
+/** Ort eines Kapitels: Raum und Gerät oder das Zimmer der Aufnahme, sonst leer. */
 export function chapterPlace(
-  { node }: Chapter,
+  { node, room: ward }: Chapter,
   t: Pick<Topology, "nodes" | "zones">,
   nameOf: (id: string) => string,
   size: { width: number; height: number },
 ): string {
+  if (ward) {
+    const zone = t.zones.find((z) => z.id === ward);
+    return zone ? (zone.label ?? "Zimmer") : "Zimmer fehlt";
+  }
   if (!node) return "";
   const at = t.nodes.find((n) => n.id === node)?.position;
   if (!at) return "Gerät fehlt";

@@ -201,6 +201,9 @@ function patientBefore(chapters: readonly Chapter[], at: number) {
   chapters.slice(0, at).forEach((c, i) => {
     if (c.kind === "aktion") {
       if (c.along) here = c.node;
+    } else if (c.kind === "stationaer") {
+      here = c.room;
+      who = "bett";
     } else {
       who = c.kind === "zufuss" || c.kind === "heimweg" ? "fuss" : "bett";
       here = c.kind === "heimweg" ? undefined : goalOf(chapters, i);
@@ -208,9 +211,13 @@ function patientBefore(chapters: readonly Chapter[], at: number) {
   });
   return { here, who };
 }
-/** Erster Arbeitsplatz, zu dem der Patient nach seiner Ankunft geht. */
-export const goalOf = (chapters: readonly Chapter[], from: number) =>
-  chapters.slice(from).find((c) => c.kind === "aktion" && c.along)?.node;
+/** Erstes Ziel des Patienten nach seiner Ankunft: Arbeitsplatz oder Zimmer. */
+export const goalOf = (chapters: readonly Chapter[], from: number) => {
+  const goal = chapters
+    .slice(from)
+    .find((c) => (c.kind === "aktion" && c.along) || c.kind === "stationaer");
+  return goal?.node ?? goal?.room;
+};
 
 /**
  * Wege der Figuren in einem Kapitel (R-19). Folgt allein aus den Kapiteln davor,
@@ -246,6 +253,16 @@ export function walksOf(
         { who: "bote", from: 0, to: 1, legs: paths.between(from, to) },
       ];
     return stay;
+  }
+
+  if (chapter.kind === "stationaer") {
+    const to = paths.placeOf(chapter.room ?? "");
+    if (!to) return stay;
+    if (chapters[at - 1]?.kind === "hubschrauber")
+      return [{ who: "trage", from: 0, to: 1, legs: paths.fromLift(to) }];
+    return from && here !== chapter.room
+      ? [{ who: "bett", from: 0, to: 1, legs: paths.between(from, to) }]
+      : [{ who: "bett", from: 0, to: 0, legs: [[paths.raise(to.stand)]] }];
   }
 
   if (chapter.kind === "heimweg") {

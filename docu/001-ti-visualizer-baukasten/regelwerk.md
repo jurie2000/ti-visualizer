@@ -1494,12 +1494,14 @@ Neu 2026-12-25. Ein Szenario verbindet Aktionen zu einer Geschichte.
 
 | ID | Regel |
 |---|---|
-| S-1 | Ein Szenario hat einen Namen und Kapitel. Ein Kapitel ist eine Ankunft (Rettungswagen, Hubschrauber oder zu Fuß), eine Aktion an einem Arbeitsplatz oder der Weg nach Hause, jeweils mit kurzem Text. Szenarien stehen in der Datei der Topologie, Änderungen lassen sich rückgängig machen. Höchstens 20 Szenarien mit je 30 Kapiteln. |
+| S-1 | Ein Szenario hat einen Namen und Kapitel. Ein Kapitel ist eine Ankunft (Rettungswagen, Hubschrauber oder zu Fuß), eine Aktion an einem Arbeitsplatz oder ein Ende (Weg nach Hause oder stationäre Aufnahme), jeweils mit kurzem Text. Szenarien stehen in der Datei der Topologie, Änderungen lassen sich rückgängig machen. Höchstens 20 Szenarien mit je 30 Kapiteln. |
 | S-2 | Beim Abspielen folgt je Kapitel auf den Weg die Aktion im Player (Abschnitt 7). Danach beginnt das nächste Kapitel. Anhalten, zum nächsten Kapitel gehen, ein Kapitel direkt wählen und beenden ist jederzeit möglich. Alles läuft auch im Plan. |
 | S-3 | Vor jeder Aktion gelten die Voraussetzungen aus Abschnitt 6. Ist die Aktion nicht möglich, fehlt das Gerät oder kommt ein Schritt nicht weiter, hält das Szenario an und nennt den Grund. Passen mehrere Kartenterminals, gilt das erste. |
-| S-4 | Im Editor schlägt ein auf der Fläche oder in der Liste gewählter Arbeitsplatz seine Aktionen vor. Auch eine zurzeit nicht mögliche Aktion lässt sich aufnehmen, so lassen sich Störungen zeigen. Während einer Simulation ist der Editor gesperrt. |
+| S-4 | Im Editor schlägt ein auf der Fläche oder in der Liste gewählter Arbeitsplatz seine Aktionen vor. Auch eine zurzeit nicht mögliche Aktion lässt sich aufnehmen, so lassen sich Störungen zeigen. Während einer Simulation ist der Editor gesperrt. Nur ein leeres Szenario fragt nach der Ankunft. Danach bietet der Editor Aktionen an und „Beenden“ mit „Zu Fuß nach Hause“ oder „Stationär aufnehmen“. Hat das Szenario ein Ende, entfällt „Beenden“, neue Aktionen kommen davor. |
 | S-5 | Szenarien gibt es nur im Modus Erweitert. In Einfach bleiben sie in der Datei. |
 | S-6 | Der Hubschrauber landet auf dem Dach der Klinik, in der der Patient behandelt wird, sonst auf der ersten Klinik mit Landeplatz. Einen Landeplatz hat eine große Klinik mit mindestens drei Stockwerken ab dem Erdgeschoss. Ohne ihn ist die Ankunft im Editor gesperrt, beim Abspielen hält das Szenario an, beides nennt den Grund. In 3D bleibt das Haus bis nach dem Abflug geschlossen (R-15). Die Trage geht zum Aufzug auf dem Dach und kommt im nächsten Kapitel auf der Station aus dem Aufzug. Der Hubschrauber blinkt nicht. |
+| S-7 | Im Modus Erweitert steht im Plan neben dem Logo der Knopf „Szenario“, er öffnet die Karte. Auf dem Handy öffnet sie der Eintrag in der Leiste (M-2), in der 3D-Ansicht der Knopf unten. |
+| S-8 | Die stationäre Aufnahme nennt ein Zimmer in einem Haus der Art Klinik (B-21). Gibt es keines, ist die Wahl gesperrt, fehlt das Zimmer beim Abspielen, hält das Szenario an, beides nennt den Grund. In 3D wird der Patient im Bett in das Zimmer gebracht und bleibt dort. |
 
 Personen und Wege sind Erzählung und haben keinen Einfluss auf die Regeln. Die Karte weist darauf hin.
 

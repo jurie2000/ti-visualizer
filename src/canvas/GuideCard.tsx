@@ -1,7 +1,6 @@
 import { Check, Compass, Minus, X } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { taskDone, type GuideTask } from "../engine/guideChecks";
-import "../panels/tutorial.css";
 import {
   openTopology,
   useCatalog,
@@ -11,7 +10,6 @@ import {
   useUi,
 } from "../store";
 import { Button } from "../ui/Button";
-import "./guide.css";
 
 /** Ziel des Fokus, wenn der bediente Knopf mit dem Wechsel verschwindet (D10). */
 const FOCUS = {

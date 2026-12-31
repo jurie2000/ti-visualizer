@@ -19,8 +19,6 @@ import { ToastProvider } from "../ui/Toast";
 import { ThemeToggle } from "./ThemeToggle";
 import { EditNotice, ViewerStart } from "./ViewerStart";
 import { ViewerBar } from "./ViewerBar";
-import "./app.css";
-import "./viewer.css";
 
 const onHash = (cb: () => void) => {
   window.addEventListener("hashchange", cb);

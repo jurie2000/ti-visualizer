@@ -12,7 +12,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { chapterPlace, chapterTitle } from "../engine/scenario";
-import "../panels/tutorial.css";
 import {
   simLocked,
   useCatalog,
@@ -25,10 +24,8 @@ import {
 import { Button } from "../ui/Button";
 import { useToast } from "../ui/Toast";
 import { NODE_SIZE } from "./deviceStyle";
-import "./guide.css";
 import { ScenarioEditor } from "./ScenarioEditor";
 import { currentName, useScenarioRun } from "./useScenarioRun";
-import "./scenario.css";
 
 /** Szenario-Karte (S-1 bis S-8) an der Stelle der Begleitkarte, geschlossen ihr Knopf. */
 export function ScenarioCard() {

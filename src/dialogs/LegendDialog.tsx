@@ -1,6 +1,5 @@
 import { useCatalog } from "../store";
 import { Dialog } from "../ui/Dialog";
-import "./window.css";
 
 type Props = { open: boolean; onClose: () => void };
 

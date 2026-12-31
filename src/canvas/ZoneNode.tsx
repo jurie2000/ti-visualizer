@@ -14,7 +14,6 @@ import { MIN_ZONE } from "./ZoneTools";
 import { ACCESS_SIZE, zoneColor } from "./deviceStyle";
 import { showFloor } from "./Floors";
 import { ACCESS_NAME, zoneName, type ZoneFlowNode } from "./toFlow";
-import "./zone.css";
 import { useEditLocked } from "./fit";
 
 const TURN = { bottom: 0, left: 90, top: 180, right: 270 } as const;

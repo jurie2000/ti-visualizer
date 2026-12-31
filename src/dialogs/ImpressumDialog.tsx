@@ -1,5 +1,4 @@
 import { Dialog } from "../ui/Dialog";
-import "./window.css";
 
 // Platzhalter, bis der Katalog die echte Version liefert.
 const KATALOG_VERSION = "0.0.0 (Platzhalter)";

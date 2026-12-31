@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { useCatalog } from "../store";
 import { LexiconActions } from "./LexiconActions";
 import { ACTION_HASH, LEXICON_HASH } from "./lexiconHash";
-import "./lexicon.css";
 import { LexiconGroup } from "./LexiconGroup";
 import { revealDetail } from "./revealDetail";
 

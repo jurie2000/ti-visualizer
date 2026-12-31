@@ -14,7 +14,6 @@ import {
 import type { ReactNode } from "react";
 import { ACTION_HASH } from "../app/lexiconHash";
 import type { ActionState } from "../engine/actions";
-import "./actions.css";
 
 /** Symbole der Themen aus `actions.json`. */
 export const TOPIC_ICON: Record<string, LucideIcon> = {

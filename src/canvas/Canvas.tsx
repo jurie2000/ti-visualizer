@@ -10,7 +10,6 @@ import {
   type OnNodesChange,
   type ReactFlowProps,
 } from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
 import {
   lazy,
   Suspense,
@@ -65,7 +64,6 @@ import { fitPadding, outsideOf } from "./fit";
 import { useChase, useFollow } from "./follow";
 import { useConnecting } from "./useConnecting";
 import { useContextMenu } from "./useContextMenu";
-import "./canvas.css";
 
 /** Die 3D-Bibliothek lädt erst beim Öffnen der Ansicht (R-1). */
 const SpaceView = lazy(() => import("./space/SpaceView"));

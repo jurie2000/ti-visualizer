@@ -15,7 +15,6 @@ import { refsOf } from "../schema";
 import { useCatalog, useOpen, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { SourceRefs } from "../ui/SourceRefs";
-import "./security.css";
 
 // Icon und Wort, nie nur Farbe (D10)
 const ICON: Record<Severity, typeof Info> = {

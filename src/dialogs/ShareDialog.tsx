@@ -22,7 +22,6 @@ import { Select } from "../ui/Select";
 import { SpaceSwitch } from "../ui/SpaceSwitch";
 import { useToast } from "../ui/Toast";
 import type { QrCode } from "./qrCode";
-import "./share.css";
 
 const TABS = [
   ["qr", "QR-Code"],

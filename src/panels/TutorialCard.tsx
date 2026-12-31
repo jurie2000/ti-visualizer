@@ -11,7 +11,6 @@ import {
   useUi,
 } from "../store";
 import { Button } from "../ui/Button";
-import "./tutorial.css";
 
 // Vite liefert die Porträts als Datei aus (CSP: img-src 'self').
 const portraits = import.meta.glob<string>("../assets/*.webp", {

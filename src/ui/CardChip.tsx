@@ -1,5 +1,5 @@
 import { AlertTriangle, CreditCard, Lock } from "lucide-react";
-import { CARD_NAMES, cardState } from "../engine/cards";
+import { CARD_NAMES, cardState } from "../engine/network/cards";
 import type { AnyCard } from "../schema";
 import { useTopology } from "../store";
 

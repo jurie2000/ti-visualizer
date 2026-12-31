@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
-import { chapterPlace, chapterTitle } from "../engine/scenario";
-import { NODE_SIZE } from "../engine/sizes";
+import { chapterPlace, chapterTitle } from "../engine/flow/scenario";
+import { NODE_SIZE } from "../engine/plan/sizes";
 import type { Chapter } from "../schema";
 import {
   currentName,

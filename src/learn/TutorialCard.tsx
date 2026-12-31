@@ -1,8 +1,8 @@
 import { useReactFlow } from "@xyflow/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { NODE_SIZE } from "../engine/sizes";
-import { APOTHEKEN_ZONE, stepDone } from "../engine/tutorialChecks";
-import { containedNodes } from "../engine/zones";
+import { NODE_SIZE } from "../engine/plan/sizes";
+import { APOTHEKEN_ZONE, stepDone } from "../engine/flow/tutorialChecks";
+import { containedNodes } from "../engine/plan/zones";
 import {
   useCatalog,
   useMarkPlayed,

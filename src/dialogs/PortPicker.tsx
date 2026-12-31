@@ -6,14 +6,14 @@ import {
   categoryColor,
   PORT_ICON,
 } from "../ui/deviceStyle";
-import { describeEdge } from "../engine/edgeKind";
-import { deviceName, shortName } from "../engine/names";
-import { autoPorts, isFree, portPairs } from "../engine/rules";
+import { describeEdge } from "../engine/network/edgeKind";
+import { deviceName, shortName } from "../engine/network/names";
+import { autoPorts, isFree, portPairs } from "../engine/network/rules";
 import { useCatalog, useTopology } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { useToast } from "../ui/Toast";
-import { deviceOf } from "../engine/devices";
+import { deviceOf } from "../engine/network/devices";
 
 export interface PickPair {
   a: string;

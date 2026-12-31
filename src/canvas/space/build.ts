@@ -6,14 +6,14 @@ import {
   doorAt,
   middleOf,
   nextFloor,
-} from "../../engine/zones";
-import { rotate, type Spot } from "../../engine/space";
+} from "../../engine/plan/zones";
+import { rotate, type Spot } from "../../engine/plan/space";
 import type { Point, Topology, Zone } from "../../schema";
 import { deviceShape, serviceShape, shapeOf, type Service } from "./devices";
 import { furnish } from "./furniture";
 import { categoryColor, zoneColor } from "../../ui/deviceStyle";
 import { colorOf } from "./palette";
-import { ACCESS_SIZE, NODE_SIZE } from "../../engine/sizes";
+import { ACCESS_SIZE, NODE_SIZE } from "../../engine/plan/sizes";
 
 /** Maße im Raum, in Plankoordinaten. */
 export const WALL = 96;

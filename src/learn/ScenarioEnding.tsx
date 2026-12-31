@@ -1,4 +1,4 @@
-import { NO_WARD } from "../engine/scenario";
+import { NO_WARD } from "../engine/flow/scenario";
 import type { Chapter, Zone } from "../schema";
 import { Button } from "../ui/Button";
 

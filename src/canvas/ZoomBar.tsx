@@ -7,7 +7,7 @@ import {
   Minus,
   Plus,
 } from "lucide-react";
-import { arrange } from "../engine/layout";
+import { arrange } from "../engine/plan/layout";
 import {
   simLocked,
   useCatalog,
@@ -18,7 +18,7 @@ import {
   useEditLocked,
 } from "../store";
 import { Button } from "../ui/Button";
-import { NODE_SIZE } from "../engine/sizes";
+import { NODE_SIZE } from "../engine/plan/sizes";
 import { measuredSizes, useFit } from "./fit";
 import { BarUndo } from "./UndoTools";
 

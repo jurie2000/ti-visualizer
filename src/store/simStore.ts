@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import type { BoundStep } from "../engine/bindFlow";
-import { IDLE, simStep, type Sim, type SimEvent } from "../engine/player";
+import type { BoundStep } from "../engine/flow/bindFlow";
+import { IDLE, simStep, type Sim, type SimEvent } from "../engine/flow/player";
 import { useCatalog } from "./catalogStore";
 import { useUi } from "./uiStore";
 

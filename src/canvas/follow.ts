@@ -6,11 +6,11 @@ import {
   type Viewport,
 } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import type { BoundStep } from "../engine/bindFlow";
+import type { BoundStep } from "../engine/flow/bindFlow";
 import type { Point } from "../schema";
 import { useSettings, useShownTopology, useUi } from "../store";
 import { isNarrow } from "../ui/narrow";
-import { NODE_SIZE } from "../engine/sizes";
+import { NODE_SIZE } from "../engine/plan/sizes";
 import { margins, useFit } from "./fit";
 import type { ConnectionFlowEdge, DeviceFlowNode } from "./toFlow";
 

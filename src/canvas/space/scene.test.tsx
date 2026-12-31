@@ -11,8 +11,8 @@ import {
   it,
   vi,
 } from "vitest";
-import { isFree } from "../../engine/space";
-import { spaceGap, spaceOf } from "../../engine/space";
+import { isFree } from "../../engine/plan/space";
+import { spaceGap, spaceOf } from "../../engine/plan/space";
 import { loadCatalog, type Topology } from "../../schema";
 import {
   DEFAULT_VIEW,
@@ -25,7 +25,7 @@ import {
 } from "../../store";
 import { ToastProvider } from "../../ui/Toast";
 import { Canvas } from "../Canvas";
-import { NODE_SIZE } from "../../engine/sizes";
+import { NODE_SIZE } from "../../engine/plan/sizes";
 
 /** Letztes Bild: jsdom hat kein WebGL, der Ersatz merkt sich Szene und Kamera. */
 const shot = vi.hoisted(

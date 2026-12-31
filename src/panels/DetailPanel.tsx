@@ -15,11 +15,11 @@ import {
   categoryColor,
   zoneColor,
 } from "../ui/deviceStyle";
-import { NODE_SIZE } from "../engine/sizes";
-import { describeEdge } from "../engine/edgeKind";
-import { containedNodes, KIND_NAME, zoneName } from "../engine/zones";
-import { availableActions } from "../engine/actions";
-import { runChecks } from "../engine/checks";
+import { NODE_SIZE } from "../engine/plan/sizes";
+import { describeEdge } from "../engine/network/edgeKind";
+import { containedNodes, KIND_NAME, zoneName } from "../engine/plan/zones";
+import { availableActions } from "../engine/flow/actions";
+import { runChecks } from "../engine/network/checks";
 import type { Catalog, Node, Topology, Zone } from "../schema";
 import { useCatalog, useTopology, useUi, type Selection } from "../store";
 import { LEXICON_HASH } from "../ui/lexiconHash";
@@ -30,9 +30,9 @@ import { DeviceTabs } from "./DeviceTabs";
 import { EdgeDetail, endsOf } from "./EdgeDetail";
 import { PortList } from "./PortList";
 import { Sources } from "./Sources";
-import { deviceName } from "../engine/names";
+import { deviceName } from "../engine/network/names";
 import { ZoneForm } from "./ZoneForm";
-import { deviceOf } from "../engine/devices";
+import { deviceOf } from "../engine/network/devices";
 
 interface Head {
   Icon: LucideIcon;

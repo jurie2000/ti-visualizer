@@ -1,6 +1,6 @@
 import { Check, Compass, Minus, X } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
-import { taskDone, type GuideTask } from "../engine/guideChecks";
+import { taskDone, type GuideTask } from "../engine/flow/guideChecks";
 import {
   openTopology,
   useCatalog,

@@ -1,5 +1,5 @@
 import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
-import { containedNodes, corridorPaths, KIND_NAME } from "../engine/zones";
+import { containedNodes, corridorPaths, KIND_NAME } from "../engine/plan/zones";
 import type {
   Catalog,
   Node as TopoNode,
@@ -10,10 +10,10 @@ import type {
 } from "../schema";
 import type { Selection } from "../store";
 import { isOwn, TONE_NAME } from "../ui/deviceStyle";
-import { NODE_SIZE } from "../engine/sizes";
-import { deviceName, tileText } from "../engine/names";
-import { describeEdge, type EdgeKind } from "../engine/edgeKind";
-import { deviceOf } from "../engine/devices";
+import { NODE_SIZE } from "../engine/plan/sizes";
+import { deviceName, tileText } from "../engine/network/names";
+import { describeEdge, type EdgeKind } from "../engine/network/edgeKind";
+import { deviceOf } from "../engine/network/devices";
 
 type DeviceType = Catalog["deviceTypes"][number];
 

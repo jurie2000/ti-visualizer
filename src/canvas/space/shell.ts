@@ -5,13 +5,13 @@ import {
   levelsAbove,
   STOREY,
   type House,
-} from "../../engine/houses";
-import { rotate, type Spot } from "../../engine/space";
-import { SIDES } from "../../engine/street";
-import { middleOf } from "../../engine/zones";
+} from "../../engine/plan/houses";
+import { rotate, type Spot } from "../../engine/plan/space";
+import { SIDES } from "../../engine/plan/street";
+import { middleOf } from "../../engine/plan/zones";
 import type { Facility, Point, Zone } from "../../schema";
 import { zoneColor } from "../../ui/deviceStyle";
-import { ACCESS_SIZE } from "../../engine/sizes";
+import { ACCESS_SIZE } from "../../engine/plan/sizes";
 import { SLAB, WALL } from "./build";
 import { box } from "./devices";
 import { colorOf, isDark } from "./palette";

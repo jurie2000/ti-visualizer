@@ -1,6 +1,11 @@
 import { useEffect } from "react";
-import { chapterReady, NO_WARD, noLanding, wards } from "../engine/scenario";
-import { problemText } from "../engine/bindFlow";
+import {
+  chapterReady,
+  NO_WARD,
+  noLanding,
+  wards,
+} from "../engine/flow/scenario";
+import { problemText } from "../engine/flow/bindFlow";
 import {
   currentName,
   useCatalog,
@@ -13,7 +18,7 @@ import {
   wayMs,
   wayShare,
 } from "../store";
-import { NODE_SIZE } from "../engine/sizes";
+import { NODE_SIZE } from "../engine/plan/sizes";
 
 /** Verkettet die Kapitel (S-2): Weg, Aktion im vorhandenen Player, nächstes Kapitel. */
 export function useScenarioRun() {

@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { IDLE } from "../engine/player";
+import { IDLE } from "../engine/flow/player";
 import { ToastProvider } from "../ui/Toast";
 import { Canvas } from "../canvas/Canvas";
 import { DRAG_TYPE } from "../ui/deviceStyle";

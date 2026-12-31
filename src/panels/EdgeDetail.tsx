@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { describeEdge, protocolsBetween } from "../engine/edgeKind";
+import { describeEdge, protocolsBetween } from "../engine/network/edgeKind";
 import type { Catalog, Edge, Topology } from "../schema";
 import { Sources } from "./Sources";
 

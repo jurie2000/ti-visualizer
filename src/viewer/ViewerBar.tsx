@@ -8,9 +8,9 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useScenarioRun } from "../learn/useScenarioRun";
-import { useSimRun } from "../canvas/useSimRun";
-import { chapterTitle, showcases } from "../engine/scenario";
-import { problemText } from "../engine/bindFlow";
+import { useSimRun } from "../canvas/simulation/useSimRun";
+import { chapterTitle, showcases } from "../engine/flow/scenario";
+import { problemText } from "../engine/flow/bindFlow";
 import {
   defaultView,
   useCatalog,

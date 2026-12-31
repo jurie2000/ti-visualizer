@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { exampleTypes } from "../engine/examples";
+import { exampleTypes } from "../engine/flow/examples";
 import { loadCatalog } from "../schema";
 import { ExampleDiagram } from "./ExampleDiagram";
 

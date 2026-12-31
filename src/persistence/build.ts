@@ -1,6 +1,6 @@
 import type { z } from "zod";
-import { plugCard } from "../engine/cards";
-import { validateConnection } from "../engine/rules";
+import { plugCard } from "../engine/network/cards";
+import { validateConnection } from "../engine/network/rules";
 import {
   Edge,
   Node,

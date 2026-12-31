@@ -290,7 +290,7 @@ const checks = z.array(
     id: Id,
     name: Text,
     severity: z.enum(["Fehler", "Warnung", "Hinweis"]),
-    /** Lerntext: warum die Regel zählt. Die Logik steht in `engine/checks.ts`. */
+    /** Lerntext: warum die Regel zählt. Die Logik steht in `engine/network/checks.ts`. */
     explanation: Text,
     ...sourced,
   }),

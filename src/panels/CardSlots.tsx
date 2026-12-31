@@ -1,11 +1,11 @@
 import { CardChip } from "../ui/CardChip";
 import { plugCardDialog } from "../dialogs/PlugCardDialog";
-import { missingKinds } from "../engine/cards";
+import { missingKinds } from "../engine/network/cards";
 import type { AnyCard, Catalog, Node } from "../schema";
 import { useTopology, useUi } from "../store";
-import { deviceName } from "../engine/names";
+import { deviceName } from "../engine/network/names";
 import { Button } from "../ui/Button";
-import { deviceOf } from "../engine/devices";
+import { deviceOf } from "../engine/network/devices";
 
 /**
  * Gesteckte Karten eines Geräts (Mockup `showCardSlots`, FR-8, K-2). Gilt in beiden Modi.

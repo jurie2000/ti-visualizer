@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { viewportFor } from "./follow";
-import { lineLength, pointOn, tracePath } from "./route";
+import { lineLength, pointOn, tracePath } from "./connect/route";
 
 const size = { width: 1300, height: 550 };
 const margins = { top: 64, right: 24, bottom: 64, left: 24 };

@@ -1,7 +1,7 @@
 import { Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { availableActions } from "../engine/actions";
-import { chapterPlace, noLanding, wards } from "../engine/scenario";
+import { availableActions } from "../engine/flow/actions";
+import { chapterPlace, noLanding, wards } from "../engine/flow/scenario";
 import { Field } from "../ui/Field";
 import type { Chapter, Scenario } from "../schema";
 import {
@@ -15,7 +15,7 @@ import {
 } from "../store";
 import { Button } from "../ui/Button";
 import { useToast } from "../ui/Toast";
-import { NODE_SIZE } from "../engine/sizes";
+import { NODE_SIZE } from "../engine/plan/sizes";
 import { ChapterRow } from "./ChapterRow";
 import { ScenarioEnding, type Ends } from "./ScenarioEnding";
 

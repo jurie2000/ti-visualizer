@@ -18,7 +18,7 @@ import { ShortcutsDialog } from "../dialogs/ShortcutsDialog";
 import { PlugCardDialog, plugCardNode } from "../dialogs/PlugCardDialog";
 import { ImpressumDialog } from "../dialogs/ImpressumDialog";
 import { LegendDialog } from "../dialogs/LegendDialog";
-import { availableActions } from "../engine/actions";
+import { availableActions } from "../engine/flow/actions";
 import { DetailPanel } from "../panels/DetailPanel";
 import { PalettePanel, usePaletteRail } from "../panels/PalettePanel";
 import { ALL } from "../panels/Palette";

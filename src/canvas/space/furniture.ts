@@ -1,5 +1,5 @@
 import type { Point, Zone } from "../../schema";
-import { DEFAULT_DOOR, DOOR, doorAt } from "../../engine/zones";
+import { DEFAULT_DOOR, DOOR, doorAt } from "../../engine/plan/zones";
 import { box, DEVICE, type Form } from "./devices";
 
 /** Möbel mit der Rückseite an einer Wand: Breite an der Wand, Tiefe in den Raum. */

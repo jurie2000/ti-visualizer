@@ -7,7 +7,7 @@ import { LexiconDot } from "./LexiconDot";
 import { LexiconEntry } from "./LexiconEntry";
 import { LexiconGroup } from "./LexiconGroup";
 import { revealDetail } from "./revealDetail";
-import { deviceOf } from "../engine/devices";
+import { deviceOf } from "../engine/network/devices";
 
 const DEFAULT_ENTRY = "kon";
 const GLOSSARY = "glossar";

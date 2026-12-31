@@ -13,9 +13,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useId } from "react";
-import { NODE_SIZE } from "../engine/sizes";
-import { levelBeyond, levelTaken, LEVELS } from "../engine/floors";
-import { guessFacility } from "../engine/houses";
+import { NODE_SIZE } from "../engine/plan/sizes";
+import { levelBeyond, levelTaken, LEVELS } from "../engine/plan/floors";
+import { guessFacility } from "../engine/plan/houses";
 import {
   containedNodes,
   containedZones,
@@ -23,7 +23,7 @@ import {
   floorsOf,
   ACCESS_NAME,
   zoneName,
-} from "../engine/zones";
+} from "../engine/plan/zones";
 import type { Door, Facility, Zone, ZoneKind } from "../schema";
 import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import { Field } from "../ui/Field";

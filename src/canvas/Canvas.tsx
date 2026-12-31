@@ -31,24 +31,24 @@ import {
 import { useToast } from "../ui/Toast";
 import { ExclusionDialog } from "../dialogs/ExclusionDialog";
 import { PortPicker } from "../dialogs/PortPicker";
-import { ConnectionEdge } from "./ConnectionEdge";
+import { ConnectionEdge } from "./connect/ConnectionEdge";
 import { DeviceNode } from "./DeviceNode";
 import { Overview } from "./Overview";
 import { UndoTools } from "./UndoTools";
-import { ZoneTools } from "./ZoneTools";
-import { ZoneNode } from "./ZoneNode";
-import { FloorBar, FloorLinks } from "./Floors";
+import { ZoneTools } from "./zones/ZoneTools";
+import { ZoneNode } from "./zones/ZoneNode";
+import { FloorBar, FloorLinks } from "./zones/Floors";
 import { TutorialCard } from "../learn/TutorialCard";
 import { GuideCard } from "../learn/GuideCard";
 import { ScenarioCard } from "../learn/ScenarioCard";
 import { SecurityBadge } from "./SecurityBadge";
 import { ViewFit, ZoomBar } from "./ZoomBar";
-import { SimPacket } from "./SimPacket";
-import { SimPlayer } from "./SimPlayer";
-import type { BoundStep } from "../engine/bindFlow";
-import { containedNodes, containedZones, placeOf } from "../engine/zones";
+import { SimPacket } from "./simulation/SimPacket";
+import { SimPlayer } from "./simulation/SimPlayer";
+import type { BoundStep } from "../engine/flow/bindFlow";
+import { containedNodes, containedZones, placeOf } from "../engine/plan/zones";
 import { DRAG_TYPE } from "../ui/deviceStyle";
-import { NODE_SIZE } from "../engine/sizes";
+import { NODE_SIZE } from "../engine/plan/sizes";
 import {
   toFlow,
   type DeviceFlowNode,
@@ -58,8 +58,8 @@ import {
 import { MultiSelectBar } from "./MultiSelect";
 import { fitPadding, outsideOf } from "./fit";
 import { useChase, useFollow } from "./follow";
-import { useConnecting } from "./useConnecting";
-import { useContextMenu } from "./useContextMenu";
+import { useConnecting } from "./connect/useConnecting";
+import { useContextMenu } from "./menu/useContextMenu";
 import { useNodeChanges } from "./useNodeChanges";
 
 /** Die 3D-Bibliothek lädt erst beim Öffnen der Ansicht (R-1). */

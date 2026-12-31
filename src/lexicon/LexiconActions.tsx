@@ -1,10 +1,10 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { compareAction, type Comparison } from "../engine/compare";
+import { compareAction, type Comparison } from "../engine/flow/compare";
 import type { Catalog } from "../schema";
 import { useTopology } from "../store";
 import { ExampleDiagram } from "./ExampleDiagram";
 import { ACTION_HASH } from "../ui/lexiconHash";
-import { deviceName } from "../engine/names";
+import { deviceName } from "../engine/network/names";
 import { LexiconGroup } from "./LexiconGroup";
 import { LexiconNeeds } from "./LexiconNeeds";
 import { LexiconSources } from "./LexiconSources";

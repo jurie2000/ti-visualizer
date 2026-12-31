@@ -1,7 +1,7 @@
 import type { NodeChange, OnEdgesChange, OnNodesChange } from "@xyflow/react";
 import { useRef, useState } from "react";
-import { NODE_SIZE } from "../engine/sizes";
-import { containedNodes, containedZones } from "../engine/zones";
+import { NODE_SIZE } from "../engine/plan/sizes";
+import { containedNodes, containedZones } from "../engine/plan/zones";
 import type { Point, Topology } from "../schema";
 import { useTopology, useUi } from "../store";
 import type { Selection } from "../store/uiStore";

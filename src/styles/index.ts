@@ -3,7 +3,7 @@
 import "@xyflow/react/dist/style.css";
 import "../dialogs/portPicker.css";
 import "../dialogs/window.css";
-import "../canvas/zone.css";
+import "../canvas/zones/zone.css";
 import "../learn/tutorial.css";
 import "../learn/guide.css";
 import "../learn/scenario.css";

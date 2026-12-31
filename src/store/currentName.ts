@@ -1,4 +1,4 @@
-import { deviceName } from "../engine/names";
+import { deviceName } from "../engine/network/names";
 import { useCatalog } from "./catalogStore";
 import { useTopology } from "./topologyStore";
 

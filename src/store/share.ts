@@ -8,7 +8,7 @@ import {
   serialize,
   unpack,
 } from "../persistence";
-import { showcases, type Showcase } from "../engine/scenario";
+import { showcases, type Showcase } from "../engine/flow/scenario";
 import type { Topology } from "../schema";
 import { restoreAutosave, useAutosave } from "./autosave";
 import { useCatalog } from "./catalogStore";

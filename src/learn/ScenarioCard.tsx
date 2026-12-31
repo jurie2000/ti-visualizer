@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { chapterPlace, chapterTitle } from "../engine/scenario";
+import { chapterPlace, chapterTitle } from "../engine/flow/scenario";
 import {
   simLocked,
   useCatalog,
@@ -24,7 +24,7 @@ import {
 } from "../store";
 import { Button } from "../ui/Button";
 import { useToast } from "../ui/Toast";
-import { NODE_SIZE } from "../engine/sizes";
+import { NODE_SIZE } from "../engine/plan/sizes";
 import { ScenarioEditor } from "./ScenarioEditor";
 import { useScenarioRun } from "./useScenarioRun";
 

@@ -1,16 +1,16 @@
 import { Hospital, Server, Stethoscope, type LucideIcon } from "lucide-react";
 import * as THREE from "three";
-import type { Spot } from "../../engine/space";
-import { STOREY } from "../../engine/houses";
-import { centerOf, floorsWith, KIND_NAME } from "../../engine/zones";
+import type { Spot } from "../../engine/plan/space";
+import { STOREY } from "../../engine/plan/houses";
+import { centerOf, floorsWith, KIND_NAME } from "../../engine/plan/zones";
 import type { Catalog, Facility, Point, Topology } from "../../schema";
 import type { Selection } from "../../store";
 import { FALLBACK_ICON, ICONS } from "../../ui/deviceStyle";
-import { NODE_SIZE } from "../../engine/sizes";
+import { NODE_SIZE } from "../../engine/plan/sizes";
 import { WALL } from "./build";
-import { deviceName } from "../../engine/names";
+import { deviceName } from "../../engine/network/names";
 import { DEVICE, type Service } from "./devices";
-import { deviceOf } from "../../engine/devices";
+import { deviceOf } from "../../engine/network/devices";
 
 export interface SpaceLabel {
   id: string;

@@ -1,11 +1,11 @@
 import { create } from "zustand";
-import { clampCoord, NODE_SIZE } from "../engine/sizes";
-import { defaultConfig, workplaceLabel } from "../engine/config";
-import { plugCard, unplugCard, type CardKind } from "../engine/cards";
-import { autoPorts, validateConnection } from "../engine/rules";
-import { freeId } from "../engine/names";
-import { tileSize } from "../engine/layout";
-import { mirrorZone } from "../engine/zones";
+import { clampCoord, NODE_SIZE } from "../engine/plan/sizes";
+import { defaultConfig, workplaceLabel } from "../engine/network/config";
+import { plugCard, unplugCard, type CardKind } from "../engine/network/cards";
+import { autoPorts, validateConnection } from "../engine/network/rules";
+import { freeId } from "../engine/network/names";
+import { tileSize } from "../engine/plan/layout";
+import { mirrorZone } from "../engine/plan/zones";
 import {
   changeZone,
   moveZone,
@@ -13,8 +13,8 @@ import {
   withoutZone,
   withZone,
   type ZonePatch,
-} from "../engine/zoneEdit";
-import { withFloor } from "../engine/floors";
+} from "../engine/plan/zoneEdit";
+import { withFloor } from "../engine/plan/floors";
 import { strip } from "../persistence";
 import type { ZoneTool } from "./uiStore";
 import {
@@ -31,7 +31,7 @@ import {
   Zone,
 } from "../schema";
 import { useCatalog } from "./catalogStore";
-import { deviceOf, hasCapability } from "../engine/devices";
+import { deviceOf, hasCapability } from "../engine/network/devices";
 
 /** D25: so viele Schritte merkt sich Rückgängig. */
 export const HISTORY_LIMIT = 80;

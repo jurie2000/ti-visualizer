@@ -9,8 +9,12 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { isNarrow } from "../ui/narrow";
 import { useShowNodes } from "../canvas/fit";
-import { runChecks, type Finding, type Severity } from "../engine/checks";
-import { deviceName } from "../engine/names";
+import {
+  runChecks,
+  type Finding,
+  type Severity,
+} from "../engine/network/checks";
+import { deviceName } from "../engine/network/names";
 import { refsOf } from "../schema";
 import { useCatalog, useOpen, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";

@@ -1,7 +1,7 @@
-import type { Comparison } from "../engine/compare";
-import { exampleTypes } from "../engine/examples";
+import type { Comparison } from "../engine/flow/compare";
+import { exampleTypes } from "../engine/flow/examples";
 import type { Catalog, Example } from "../schema";
-import { deviceOf } from "../engine/devices";
+import { deviceOf } from "../engine/network/devices";
 
 const H = 44;
 const ROW = 70;

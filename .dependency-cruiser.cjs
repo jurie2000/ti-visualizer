@@ -27,6 +27,23 @@ module.exports = {
       to: { dependencyTypes: ["core"] },
     },
     {
+      name: "engine-network-ohne-plan-flow",
+      comment: "Geräte und Verbindungen kennen weder Räume noch Abläufe.",
+      severity: "error",
+      from: {
+        path: "^src/engine/network/",
+        pathNot: "\\.test\\.ts$",
+      },
+      to: { path: "^src/engine/(plan|flow)/" },
+    },
+    {
+      name: "engine-plan-ohne-flow",
+      comment: "Räume und Maße kennen keine Abläufe.",
+      severity: "error",
+      from: { path: "^src/engine/plan/", pathNot: "\\.test\\.ts$" },
+      to: { path: "^src/engine/flow/" },
+    },
+    {
       name: "ui-nicht-direkt-persistence",
       comment: "Oberfläche greift nur über Stores auf persistence/ zu.",
       severity: "error",

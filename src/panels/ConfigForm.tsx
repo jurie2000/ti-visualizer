@@ -5,10 +5,10 @@ import {
   type Catalog,
   type Node,
 } from "../schema";
-import { apNumber, isTerminal, workplacesOf } from "../engine/config";
-import { deviceName } from "../engine/names";
+import { apNumber, isTerminal, workplacesOf } from "../engine/network/config";
+import { deviceName } from "../engine/network/names";
 import { simLocked, useCatalog, useSim, useTopology } from "../store";
-import { deviceOf, hasCapability } from "../engine/devices";
+import { deviceOf, hasCapability } from "../engine/network/devices";
 
 type Kind = "text" | "number" | "date" | "bool" | "radio";
 type Entry = Catalog["configDefaults"][number];

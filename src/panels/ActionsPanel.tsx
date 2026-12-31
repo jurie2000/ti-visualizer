@@ -1,10 +1,10 @@
 import { LayoutGrid, Play, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SidePanel } from "./SidePanel";
-import { NODE_SIZE } from "../engine/sizes";
-import { useStartAction } from "../canvas/useStartAction";
-import { availableActions, type ActionState } from "../engine/actions";
-import { containedNodes } from "../engine/zones";
+import { NODE_SIZE } from "../engine/plan/sizes";
+import { useStartAction } from "../canvas/simulation/useStartAction";
+import { availableActions, type ActionState } from "../engine/flow/actions";
+import { containedNodes } from "../engine/plan/zones";
 import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import {
   ActionTopics,

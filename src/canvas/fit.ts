@@ -15,8 +15,8 @@ import {
   useUi,
 } from "../store";
 import { isNarrow } from "../ui/narrow";
-import type { BoundStep } from "../engine/bindFlow";
-import { placeOf } from "../engine/zones";
+import type { BoundStep } from "../engine/flow/bindFlow";
+import { placeOf } from "../engine/plan/zones";
 import type { Topology, Zone } from "../schema";
 import {
   ACCESS_SIZE,
@@ -24,7 +24,7 @@ import {
   FLOOR_NAME_WIDTH,
   LINKS_WIDTH,
   NODE_SIZE,
-} from "../engine/sizes";
+} from "../engine/plan/sizes";
 
 /** Rand beim Einpassen wie vor React Flow 13 (dort `0.1`), Zahlen gelten jetzt als Pixel (#257). */
 const FIT_PADDING = "4.5454%";

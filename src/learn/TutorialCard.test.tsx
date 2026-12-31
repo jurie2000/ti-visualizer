@@ -2,8 +2,8 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { APOTHEKEN_ZONE } from "../engine/tutorialChecks";
-import { IDLE } from "../engine/player";
+import { APOTHEKEN_ZONE } from "../engine/flow/tutorialChecks";
+import { IDLE } from "../engine/flow/player";
 import {
   emptyTopology,
   openTopology,

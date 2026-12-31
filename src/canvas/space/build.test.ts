@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { spaceOf } from "../../engine/space";
+import { spaceOf } from "../../engine/plan/space";
 import type { Topology } from "../../schema";
 import { emptyTopology } from "../../store";
 import { buildSpace } from "./build";

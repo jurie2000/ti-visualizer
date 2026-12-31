@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { validateConnection } from "../engine/rules";
+import { validateConnection } from "../engine/network/rules";
 import { LIMITS, type Topology } from "../schema";
 import { useCatalog } from "./catalogStore";
-import { arrange } from "../engine/layout";
-import { copyNodes, pasteClip } from "../engine/clipboard";
+import { arrange } from "../engine/plan/layout";
+import { copyNodes, pasteClip } from "../engine/plan/clipboard";
 import { emptyTopology, useTopology } from "./topologyStore";
 
 const s = () => useTopology.getState();

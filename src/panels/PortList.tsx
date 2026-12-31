@@ -1,10 +1,10 @@
 import { Network } from "lucide-react";
-import { isFree } from "../engine/rules";
+import { isFree } from "../engine/network/rules";
 import type { Catalog, Edge, Node, Topology } from "../schema";
 import { useUi, useEditLocked } from "../store";
-import { shortName } from "../engine/names";
+import { shortName } from "../engine/network/names";
 import { PORT_ICON } from "../ui/deviceStyle";
-import { deviceOf } from "../engine/devices";
+import { deviceOf } from "../engine/network/devices";
 
 /**
  * Anschlüsse eines Geräts mit Art und Belegung (Mockup `showPorts`, FR-14).

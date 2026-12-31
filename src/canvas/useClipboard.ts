@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { copyNodes, pasteClip, type Clip } from "../engine/clipboard";
+import { copyNodes, pasteClip, type Clip } from "../engine/plan/clipboard";
 import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import { useToast } from "../ui/Toast";
 

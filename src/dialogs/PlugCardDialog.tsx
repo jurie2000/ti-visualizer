@@ -1,14 +1,18 @@
 import { Check, Circle, CreditCard, KeyRound } from "lucide-react";
 import { useState, type ReactNode, type SyntheticEvent } from "react";
-import { CARD_NAMES, missingKinds, type CardKind } from "../engine/cards";
+import {
+  CARD_NAMES,
+  missingKinds,
+  type CardKind,
+} from "../engine/network/cards";
 import type { AnyCard } from "../schema";
 import { useCatalog, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { Select } from "../ui/Select";
-import { deviceName } from "../engine/names";
+import { deviceName } from "../engine/network/names";
 import { useToast } from "../ui/Toast";
-import { deviceOf } from "../engine/devices";
+import { deviceOf } from "../engine/network/devices";
 
 const PREFIX = "plugCard:";
 

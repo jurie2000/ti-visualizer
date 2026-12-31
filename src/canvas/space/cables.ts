@@ -2,11 +2,11 @@ import * as THREE from "three";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
-import type { Spot } from "../../engine/space";
-import { centerOf, corridorPaths } from "../../engine/zones";
+import type { Spot } from "../../engine/plan/space";
+import { centerOf, corridorPaths } from "../../engine/plan/zones";
 import type { Catalog, Point, Topology } from "../../schema";
-import { NODE_SIZE } from "../../engine/sizes";
-import { describeEdge } from "../../engine/edgeKind";
+import { NODE_SIZE } from "../../engine/plan/sizes";
+import { describeEdge } from "../../engine/network/edgeKind";
 import { colorOf } from "./palette";
 
 /** Kabel liegen knapp über dem Boden, Funk läuft auf Höhe der Geräte. */

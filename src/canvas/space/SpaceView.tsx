@@ -9,8 +9,8 @@ import {
   type MouseEvent,
 } from "react";
 import * as THREE from "three";
-import { availableActions } from "../../engine/actions";
-import type { BoundStep } from "../../engine/bindFlow";
+import { availableActions } from "../../engine/flow/actions";
+import type { BoundStep } from "../../engine/flow/bindFlow";
 import {
   freePlace,
   isFree,
@@ -19,10 +19,10 @@ import {
   spaceOf,
   weightsOf,
   type Spot,
-} from "../../engine/space";
-import { centreOf, hasHelipad } from "../../engine/houses";
-import { wayOf } from "../../engine/street";
-import { containedNodes, containedZones } from "../../engine/zones";
+} from "../../engine/plan/space";
+import { centreOf, hasHelipad } from "../../engine/plan/houses";
+import { wayOf } from "../../engine/plan/street";
+import { containedNodes, containedZones } from "../../engine/plan/zones";
 import type { Place, Point } from "../../schema";
 import {
   download,
@@ -37,13 +37,13 @@ import {
   useUi,
 } from "../../store";
 import { useToast } from "../../ui/Toast";
-import { ACCESS_SIZE, NODE_SIZE } from "../../engine/sizes";
-import type { MenuEntry } from "../ContextMenu";
+import { ACCESS_SIZE, NODE_SIZE } from "../../engine/plan/sizes";
+import type { MenuEntry } from "../menu/ContextMenu";
 import { AT_PLAN, BuildingBar } from "./BuildingBar";
 import { buildSpace, WALL } from "./build";
 import { buildCables, cableRoutes } from "./cables";
 import { freeArea } from "./frame";
-import { buildGround } from "./ground";
+import { buildGround } from "./landscape/ground";
 import { hitAt, rayOf } from "./hit";
 import { isPicked, labelsOf, placeLabels } from "./labels";
 import { glow, mark } from "./mark";
@@ -53,12 +53,12 @@ import { roadOf, siteOf } from "./site";
 import { SpaceBar } from "./SpaceBar";
 import { SpacePacket } from "./SpacePacket";
 import { dispose, frame, shade } from "./stage";
-import { goalOf, landingOf } from "./story";
-import { useScenery } from "./useScenery";
-import { useFigures } from "./useFigures";
+import { goalOf, landingOf } from "./story/story";
+import { useScenery } from "./landscape/useScenery";
+import { useFigures } from "./story/useFigures";
 import { FLY_MS, useStage } from "./useStage";
 import "./space.css";
-import { deviceOf } from "../../engine/devices";
+import { deviceOf } from "../../engine/network/devices";
 
 /** Räumliche Ansicht (R-1): drehbare Szene über der Fläche, nur Darstellung. */
 export default function SpaceView({

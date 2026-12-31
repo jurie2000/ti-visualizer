@@ -1,8 +1,8 @@
 import { Fragment } from "react";
-import type { Comparison } from "../engine/compare";
-import { deviceOf } from "../engine/devices";
-import { describeEdge } from "../engine/edgeKind";
-import { exampleTopology, exampleTypes } from "../engine/examples";
+import type { Comparison } from "../engine/flow/compare";
+import { deviceOf } from "../engine/network/devices";
+import { describeEdge } from "../engine/network/edgeKind";
+import { exampleTopology, exampleTypes } from "../engine/flow/examples";
 import type { Catalog } from "../schema";
 import { ACTION_HASH, LEXICON_HASH } from "../ui/lexiconHash";
 import { requirementsOf, type Option, type Requirement } from "./requirements";

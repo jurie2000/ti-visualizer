@@ -21,6 +21,7 @@ import { Dialog } from "../ui/Dialog";
 import { Select } from "../ui/Select";
 import { SpaceSwitch } from "../ui/SpaceSwitch";
 import { useToast } from "../ui/Toast";
+import { Toggle } from "../ui/Toggle";
 import type { QrCode } from "./qrCode";
 
 const TABS = [
@@ -189,23 +190,13 @@ function Share({
           />
         </label>
       )}
-      <div
-        role="group"
-        aria-label="Art zu teilen"
-        className="tiv-theme tiv-theme--wide"
-      >
-        {TABS.map(([key, label]) => (
-          <Button
-            key={key}
-            aria-pressed={tab === key}
-            onClick={() => {
-              setTab(key);
-            }}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <Toggle
+        wide
+        label="Art zu teilen"
+        options={TABS}
+        value={tab}
+        onChange={setTab}
+      />
       {tab !== "file" && (
         <div className="tiv-share__options">
           {start ? (

@@ -6,7 +6,8 @@ import { hash, tinted } from "./nature";
 import { colorOf, isDark, streetColors } from "./palette";
 import { pointOn, type Lot, type Road, type Style } from "./roads";
 
-const STOREY = 95;
+/** Geschosshöhe der Nachbarhäuser, niedriger als bei den eigenen. */
+const LEVEL = 95;
 
 /** Satteldach über `w` mal `d`, Traufe auf Höhe `up`. */
 const gable = (w: number, d: number, up: number, rise: number) =>
@@ -30,8 +31,8 @@ function partsOf({
   floors,
   key,
 }: Lot): [Tone, THREE.BufferGeometry][] {
-  const h = floors * STOREY + 25;
-  const levels = Array.from({ length: floors }, (_, i) => i * STOREY);
+  const h = floors * LEVEL + 25;
+  const levels = Array.from({ length: floors }, (_, i) => i * LEVEL);
   if (kind === "block") {
     const piers = Array.from(
       { length: Math.ceil((w - 115) / 62) },

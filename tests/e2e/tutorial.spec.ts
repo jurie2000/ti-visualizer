@@ -160,11 +160,11 @@ test.describe("tutorial", { tag: "@tutorial" }, () => {
       await öffneDetails(page); // kt-2 ist schon gewählt, das Panel öffnet nicht von selbst
       await page
         .getByRole("group", { name: "Pairing mit" })
-        .getByLabel("kon-2")
+        .getByLabel("Konnektor 2")
         .check();
     });
     await prüfe("Rezept einlösen", () =>
-      spiele(page, "pc-2", "E-Rezept einlösen \\(eGK einlesen\\)"),
+      spiele(page, "pc-2", "E-Rezept einlösen (eGK einlesen)"),
     );
     await expect(
       karte(page).getByRole("heading", { name: "Geschafft" }),

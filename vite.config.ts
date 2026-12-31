@@ -79,6 +79,8 @@ export default defineConfig({
     }),
   ],
   build: {
+    // Der Ersatz lädt in alten Browsern nur früher, Module kommen auch ohne ihn.
+    modulePreload: { polyfill: false },
     // Schriften nie als data:-URL einbetten, sonst blockiert `font-src 'self'` sie.
     assetsInlineLimit: (file) =>
       /\.(woff2?|ttf|otf)$/.test(file) ? false : undefined,

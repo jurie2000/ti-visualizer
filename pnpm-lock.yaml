@@ -174,8 +174,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/figtree':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@tauri-apps/plugin-dialog':
         specifier: ^2.9.0
         version: 2.9.0
@@ -895,8 +895,8 @@ packages:
   '@fontsource/caprasimo@5.3.1':
     resolution: {integrity: sha512-uU7QliipHNEmJAn6zT33yrjbPq6A0gqoBIyD90R+VJHknErCMbD47iDVFC3udDeU+tzfj7IOLRaHfJEKQO/alA==}
 
-  '@fontsource/figtree@5.3.1':
-    resolution: {integrity: sha512-gFL+iWf8pq4tHWaeRzPyQlZZF/0hqDOUhkg1y+6pRmVFmOUGn7GqasNFTmlWoiolxzAvEVjUdHD39Qio8zcK8Q==}
+  '@fontsource/figtree@6.0.0':
+    resolution: {integrity: sha512-qAaaYOwszFue0MxyERWRa5lOS2hm3IvI9NlqZReowS75QWwb1Z4YaGs8NwCcnUoOCqilxNm+0aAWImDdDiy/WQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4185,7 +4185,7 @@ snapshots:
 
   '@fontsource/caprasimo@5.3.1': {}
 
-  '@fontsource/figtree@5.3.1': {}
+  '@fontsource/figtree@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

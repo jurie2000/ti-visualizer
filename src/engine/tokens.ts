@@ -1,6 +1,7 @@
 import type { Catalog, Node, Topology } from "../schema";
 import { cardState } from "./cards";
-import { ownIds, terminalFor } from "./paths";
+import { terminalFor } from "./paths";
+import { ownIds } from "./software";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;
 

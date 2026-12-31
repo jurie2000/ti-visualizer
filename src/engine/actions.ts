@@ -1,5 +1,7 @@
 import type { Node, Topology } from "../schema";
-import { isHostEdge, softwareOn, terminalFor, zugangOf } from "./paths";
+import { terminalFor } from "./paths";
+import { isHostEdge, softwareOn } from "./software";
+import { zugangOf } from "./systems";
 import { bindFlow, problemText } from "./bindFlow";
 import {
   nameOf,

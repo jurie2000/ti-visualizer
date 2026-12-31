@@ -1,6 +1,7 @@
 import type { Catalog, Node, Topology } from "../schema";
 import { cardState } from "./cards";
-import { resolvePath, systemOf, zugangOf } from "./paths";
+import { resolvePath } from "./paths";
+import { systemOf, zugangOf } from "./systems";
 import { BETRIEB, sorted } from "./checksBetrieb";
 import { hasCapability, matches } from "./devices";
 

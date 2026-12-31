@@ -1,6 +1,6 @@
 import type { Catalog, Edge, Topology } from "../schema";
 import { deviceName } from "./names";
-import { systemOf } from "./paths";
+import { systemOf } from "./systems";
 import { deviceOf, matches } from "./devices";
 
 // Regel-Engine nach Regelwerk 4.0. Reine Funktionen, ungerichtet (D15), der

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Node, Topology } from "../schema";
-import { resolvePath, terminalFor, zugangOf } from "./paths";
+import { resolvePath, terminalFor } from "./paths";
+import { zugangOf } from "./systems";
 
 // Kleiner Fixture-Katalog: nur, was die Pfadsuche liest (Kategorie, Fähigkeiten).
 const dt = (id: string, category: string, capabilities: string[] = []) => ({

@@ -6,14 +6,9 @@ import {
   type Topology,
 } from "../schema";
 import { cardState } from "./cards";
-import {
-  isCloudHosted,
-  resolvePath,
-  softwareOn,
-  terminalFor,
-  zugangOf,
-  hsmbGateways,
-} from "./paths";
+import { resolvePath, terminalFor } from "./paths";
+import { isCloudHosted, softwareOn, hsmbGateways } from "./software";
+import { zugangOf } from "./systems";
 import { deviceOf, capsOf, matches, hasCapability } from "./devices";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;

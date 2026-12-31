@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { loadCatalog, type Node, type Topology } from "../schema";
 import { availableActions } from "./actions";
 import { bindFlow } from "./bindFlow";
-import { resolvePath, softwareOn, terminalFor, zugangOf } from "./paths";
+import { resolvePath, terminalFor } from "./paths";
+import { softwareOn } from "./software";
+import { zugangOf } from "./systems";
 import { runChecks } from "./checks";
 import { autoPorts, validateConnection } from "./rules";
 

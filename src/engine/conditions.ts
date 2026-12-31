@@ -3,7 +3,8 @@ import { CARD_NAMES, cardState, type CardKind } from "./cards";
 import { tunnelGrund } from "./checksBetrieb";
 import { capsOf, deviceOf, hasCapability } from "./devices";
 import { deviceName } from "./names";
-import { hsmbGateways, resolvePath, type PathResult } from "./paths";
+import { resolvePath, type PathResult } from "./paths";
+import { hsmbGateways } from "./software";
 import { fremdeKim } from "./tokens";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;

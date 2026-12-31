@@ -3,11 +3,12 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { rotate, type Spot } from "../../engine/space";
 import type { House } from "../../engine/houses";
 import type { Street, Way } from "../../engine/street";
+import { middleOf } from "../../engine/zones";
 import type { Point } from "../../schema";
 import { ACCESS_SIZE } from "../../engine/sizes";
-import { colorOf, SLAB } from "./build";
+import { SLAB } from "./build";
 import { box } from "./devices";
-import { isDark } from "./palette";
+import { colorOf, isDark, streetColors } from "./palette";
 
 /** Höhe der Wiese: die Bodenplatten der Erdgeschosse liegen darauf. */
 export const GROUND = -SLAB - 3;
@@ -86,23 +87,12 @@ export function buildGround({
 }: GroundModel) {
   const group = new THREE.Group();
   const reach = Math.max(5000, radius * 2.4);
-  const color = isDark()
-    ? {
-        meadow: 0x333c2b,
-        lawn: 0x3f4a34,
-        kerb: 0x5e574d,
-        road: 0x3a3733,
-        line: 0x8c8474,
-        path: 0x4a443c,
-      }
-    : {
-        meadow: 0xd8d9bc,
-        lawn: 0xc8cda8,
-        kerb: 0xb9b1a4,
-        road: 0xd9d0c1,
-        line: 0xfffaf0,
-        path: 0xe6dcc8,
-      };
+  const dark = isDark();
+  const color = {
+    ...streetColors(),
+    meadow: dark ? 0x333c2b : 0xd8d9bc,
+    lawn: dark ? 0x3f4a34 : 0xc8cda8,
+  };
   let order = -100;
   /** Legt eine Fläche auf alle bisherigen; `fade` blendet sie zum Rand hin aus. */
   const lay = (
@@ -160,9 +150,9 @@ export function buildGround({
       true,
     );
   for (const { house } of houses) {
-    const { x, y, w, h } = house.ground.area;
+    const { w, h } = house.ground.area;
     const extra = house.ground.access ? ACCESS_SIZE : 0;
-    const m = at({ x: x + w / 2, y: y + h / 2 });
+    const m = at(middleOf(house.ground.area));
     const d = rotate({ x: extra / 2, y: 0 }, m.turn);
     lay(
       pad(w + 260 + extra, h + 260, 50),

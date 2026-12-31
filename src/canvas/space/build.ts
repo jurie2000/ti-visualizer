@@ -1,25 +1,23 @@
 import * as THREE from "three";
-import { DEFAULT_DOOR, DOOR, doorAt, nextFloor } from "../../engine/zones";
+import {
+  centerOf,
+  DEFAULT_DOOR,
+  DOOR,
+  doorAt,
+  middleOf,
+  nextFloor,
+} from "../../engine/zones";
 import { rotate, type Spot } from "../../engine/space";
 import type { Point, Topology, Zone } from "../../schema";
 import { deviceShape, serviceShape, shapeOf, type Service } from "./devices";
 import { furnish } from "./furniture";
 import { categoryColor, zoneColor } from "../../ui/deviceStyle";
+import { colorOf } from "./palette";
 import { ACCESS_SIZE, NODE_SIZE } from "../../engine/sizes";
 
 /** Maße im Raum, in Plankoordinaten. */
 export const WALL = 96;
 export const SLAB = 18;
-
-/** Löst eine CSS-Farbe im aktuellen Farbschema auf. */
-export function colorOf(css: string) {
-  const probe = document.createElement("i");
-  probe.style.color = css;
-  document.body.append(probe);
-  const color = new THREE.Color(getComputedStyle(probe).color);
-  probe.remove();
-  return color;
-}
 
 export interface SpaceModel {
   topology: Topology;
@@ -83,8 +81,7 @@ export function buildSpace({
   };
   const box = (w: number, h: number, d: number) =>
     new THREE.BoxGeometry(w, h, d);
-  const middle = (z: Zone) =>
-    at({ x: z.area.x + z.area.w / 2, y: z.area.y + z.area.h / 2 });
+  const middle = (z: Zone) => at(middleOf(z.area));
 
   const floor = (z: Zone, opacity: number) => {
     const { w, h } = z.area;
@@ -216,10 +213,7 @@ export function buildSpace({
   };
 
   /** Mitte eines Geräts im Plan. */
-  const centre = ({ position: p }: Topology["nodes"][number]) => ({
-    x: p.x + NODE_SIZE.width / 2,
-    y: p.y + NODE_SIZE.height / 2,
-  });
+  const centre = (n: Topology["nodes"][number]) => centerOf(n, NODE_SIZE);
   for (const z of topology.zones) {
     const opacity = weight(z.id);
     if (opacity === 0 || z.kind === "gebaeude") continue;

@@ -3,11 +3,11 @@ import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import type { Spot } from "../../engine/space";
-import { corridorPaths } from "../../engine/zones";
+import { centerOf, corridorPaths } from "../../engine/zones";
 import type { Catalog, Point, Topology } from "../../schema";
 import { NODE_SIZE } from "../../engine/sizes";
 import { describeEdge } from "../../engine/edgeKind";
-import { colorOf } from "./build";
+import { colorOf } from "./palette";
 
 /** Kabel liegen knapp über dem Boden, Funk läuft auf Höhe der Geräte. */
 const LAID = 9;
@@ -32,25 +32,21 @@ export function cableRoutes(
     },
     NODE_SIZE,
   );
-  const nodes = new Map(topology.nodes.map((n) => [n.id, n.position]));
+  const nodes = new Map(
+    topology.nodes.map((n) => [n.id, centerOf(n, NODE_SIZE)]),
+  );
   return topology.edges.flatMap((edge) => {
     const [a, b] = edge.ends.map((end) => nodes.get(end.node));
     if (!a || !b) return [];
     const { kind } = describeEdge(edge, topology, catalog);
     const via =
       kind === "wlan" ? [] : (paths.get(edge.id) ?? edge.waypoints ?? []);
-    const middle = (p: Point) => ({
-      x: p.x + NODE_SIZE.width / 2,
-      y: p.y + NODE_SIZE.height / 2,
-    });
     const lift = kind === "wlan" ? AIR : LAID;
     return [
       {
         edge,
         kind,
-        points: [middle(a), ...via, middle(b)].map((p) =>
-          toVector(at(p), lift),
-        ),
+        points: [a, ...via, b].map((p) => toVector(at(p), lift)),
       },
     ];
   });

@@ -1,0 +1,121 @@
+@property --tiv-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes tiv-fade {
+  from,
+  92% {
+    --tiv-fade: 64px;
+  }
+}
+@keyframes tiv-more {
+  from,
+  92% {
+    opacity: 1;
+  }
+}
+@media (min-width: 1101px) {
+  .tiv-sheet {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .tiv-sheet > * {
+    flex: none;
+    margin-inline: 12px;
+  }
+  .tiv-sheet > .tiv-card__title,
+  .tiv-sheet > .tiv-dhead {
+    margin: 0;
+    padding: 16px 52px 12px 20px;
+  }
+  .tiv-sheet > .tiv-dhead:has(.tiv-dhead__tile) {
+    padding: 12px 52px 12px 16px;
+  }
+  /* In einer Reihe mit „Anheften“ */
+  .tiv-dhead__close {
+    align-self: start;
+  }
+  .tiv-sheet > .tiv-card__body {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 12px 12px;
+    overflow-y: auto;
+  }
+}
+/* Menükarten und die Karten für Tutorial, Begleitkarte und Szenario (M-15, M-17) */
+:is(.tiv-sheet > .tiv-card__body, .tiv-tutorial__body) {
+  scrollbar-width: thin;
+  /* Unten läuft der Inhalt aus, solange darunter noch etwas kommt; der Balken rechts nicht */
+  mask:
+    linear-gradient(#000, #000) right / 12px 100% no-repeat,
+    linear-gradient(#000 calc(100% - var(--tiv-fade)), transparent);
+}
+@supports (animation-timeline: scroll()) {
+  :is(.tiv-sheet > .tiv-card__body, .tiv-tutorial__body) {
+    animation: tiv-fade linear;
+    animation-timeline: scroll(self);
+  }
+}
+/* macOS blendet Scrollbalken aus, nur ein eigener bleibt stehen (nicht in Firefox und auf dem iPad) */
+@supports selector(::-webkit-scrollbar) {
+  @media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+    .tiv-sheet > .tiv-card__body {
+      padding-right: 2px;
+    }
+    /* Feste Breite: der Rand rechts bleibt gleich, ob der Browser für den Balken Platz lässt oder nicht */
+    .tiv-sheet > .tiv-card__body > * {
+      box-sizing: border-box;
+      width: calc(var(--tiv-card-w) - 24px);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tiv-tutorial {
+      container-type: inline-size;
+    }
+    .tiv-tutorial > .tiv-tutorial__body {
+      padding-right: 7px;
+    }
+    .tiv-tutorial__body > * {
+      box-sizing: border-box;
+      width: 100cqi;
+    }
+    :is(.tiv-sheet > .tiv-card__body, .tiv-tutorial__body) {
+      scrollbar-width: auto;
+    }
+    :is(.tiv-sheet > .tiv-card__body, .tiv-tutorial__body)::-webkit-scrollbar {
+      width: 10px;
+    }
+    .tiv-sheet > .tiv-card__body::-webkit-scrollbar-track {
+      margin-bottom: 14px;
+    }
+    :is(
+      .tiv-sheet > .tiv-card__body,
+      .tiv-tutorial__body
+    )::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--color-text) 40%, transparent)
+        padding-box;
+    }
+    :is(
+        .tiv-sheet > .tiv-card__body,
+        .tiv-tutorial__body
+      )::-webkit-scrollbar-thumb:hover {
+      background-color: color-mix(in srgb, var(--color-text) 60%, transparent);
+    }
+  }
+}
+@media (max-width: 1100px) {
+  .tiv-island,
+  .tiv-rail,
+  .tiv-side__pin {
+    display: none;
+  }
+  .tiv-sheet > .tiv-card__title,
+  .tiv-sheet > .tiv-dhead {
+    margin-bottom: 12px;
+  }
+}

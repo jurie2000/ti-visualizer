@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useCatalog } from "../store";
 import { LexiconActions } from "./LexiconActions";
 import { ACTION_HASH, LEXICON_HASH } from "../ui/lexiconHash";
+import { LexiconDot } from "./LexiconDot";
+import { LexiconEntry } from "./LexiconEntry";
 import { LexiconGroup } from "./LexiconGroup";
 import { revealDetail } from "./revealDetail";
 import { deviceOf } from "../engine/devices";
@@ -26,10 +28,6 @@ const DOT: Record<string, string> = {
 const pick = (id: string) => {
   location.hash = `${LEXICON_HASH}/${id}`;
 };
-
-const Dot = ({ color }: { color: string }) => (
-  <span className="tiv-lex__dot" style={{ background: color }} aria-hidden />
-);
 
 /** Lexikon (#188) nach dem Mockup: Suche, Kategorien, Begriffsliste, Detailkarte, Glossar. */
 export function LexiconPage({ entry }: { entry?: string }) {
@@ -82,7 +80,7 @@ export function LexiconPage({ entry }: { entry?: string }) {
       }}
     >
       <span className="tiv-lex__navlabel">
-        <Dot color={dot} />
+        <LexiconDot color={dot} />
         {label}
       </span>
       <span className="tiv-lex__count">{count}</span>
@@ -269,103 +267,18 @@ export function LexiconPage({ entry }: { entry?: string }) {
                 </section>
 
                 {sel && (
-                  <article key={sel.id} className="tiv-lex__detail">
-                    <div className="tiv-lex__title">
-                      <span className="tiv-lex__navlabel">
-                        <Dot
-                          color={DOT[selCat?.id ?? ""] ?? "var(--lex-muted)"}
-                        />
-                        {selCat?.name}
-                      </span>
-                      <h3>
-                        {sel.type.name}
-                        {sel.type.name.includes(sel.type.abbr)
-                          ? ""
-                          : ` (${sel.type.abbr})`}
-                      </h3>
-                      <p>{sel.short}</p>
-                    </div>
-                    <div className="tiv-lex__facts">
-                      <div className="tiv-lex__wide">
-                        <h4>Wozu</h4>
-                        <p>{sel.purpose}</p>
-                      </div>
-                      <div>
-                        <h4>Wo / Wer</h4>
-                        <p>{sel.where}</p>
-                      </div>
-                      <div>
-                        <h4>Verbunden mit</h4>
-                        <p>{sel.connected}</p>
-                      </div>
-                    </div>
-                    <div className="tiv-lex__fault">
-                      <svg
-                        width="22"
-                        height="22"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden
-                      >
-                        <path d="M12 3l9.5 17h-19z" />
-                        <path d="M12 10v4" />
-                        <path d="M12 17.5v.01" />
-                      </svg>
-                      <div>
-                        <h4>Typische Störung</h4>
-                        <p>{sel.fault}</p>
-                      </div>
-                    </div>
-                    {sel.model && (
-                      <div className="tiv-lex__confusion">
-                        <h4>Im Modell vereinfacht</h4>
-                        <p>{sel.model}</p>
-                      </div>
-                    )}
-                    <div className="tiv-lex__confusion">
-                      <h4>Nicht verwechseln mit</h4>
-                      <p>{sel.confusion}</p>
-                      {sel.related.length > 0 && (
-                        <div className="tiv-lex__related">
-                          {sel.related.map((id) => (
-                            <button
-                              key={id}
-                              type="button"
-                              onClick={() => {
-                                setCat("all");
-                                pick(id);
-                              }}
-                            >
-                              → {byId(id)?.type.name ?? id}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="tiv-lex__sources">
-                      <span className="tiv-lex__label">Quelle</span>
-                      {sel.source.map((id) => {
-                        const s = catalog.sources.find((x) => x.id === id);
-                        return s ? (
-                          <a
-                            key={id}
-                            href={s.url}
-                            title={s.title}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {id}
-                          </a>
-                        ) : (
-                          <span key={id}>{id}</span>
-                        );
-                      })}
-                    </div>
-                  </article>
+                  <LexiconEntry
+                    key={sel.id}
+                    entry={sel}
+                    catalog={catalog}
+                    category={selCat?.name}
+                    color={dotOf(selCat?.id ?? "")}
+                    nameOf={(id) => byId(id)?.type.name ?? id}
+                    onPick={(id) => {
+                      setCat("all");
+                      pick(id);
+                    }}
+                  />
                 )}
               </div>
             )}

@@ -20,47 +20,19 @@ import { describeEdge } from "../engine/edgeKind";
 import { containedNodes, KIND_NAME, zoneName } from "../engine/zones";
 import { availableActions } from "../engine/actions";
 import { runChecks } from "../engine/checks";
-import type { Catalog, Edge, Node, SourceRef, Topology, Zone } from "../schema";
+import type { Catalog, Node, Topology, Zone } from "../schema";
 import { useCatalog, useTopology, useUi, type Selection } from "../store";
 import { LEXICON_HASH } from "../ui/lexiconHash";
 import { Actions, ZoneActions } from "./Actions";
 import { CardSlots } from "./CardSlots";
 import { ConfigForm } from "./ConfigForm";
 import { DeviceTabs } from "./DeviceTabs";
+import { EdgeDetail, endsOf } from "./EdgeDetail";
 import { PortList } from "./PortList";
+import { Sources } from "./Sources";
 import { deviceName } from "../engine/names";
 import { ZoneForm } from "./ZoneForm";
-import { deviceOf, matches } from "../engine/devices";
-
-/** Quellen mit Link (nur https laut Schema), Texte nie als HTML (D10). */
-function Sources({
-  entry,
-  catalog,
-}: {
-  entry: { source: string[]; refs?: SourceRef[] | undefined };
-  catalog: Catalog;
-}) {
-  return (
-    <ul className="tiv-detail__list" aria-label="Quellen">
-      {entry.source.map((id) => {
-        const s = catalog.sources.find((x) => x.id === id);
-        const at = entry.refs?.find((r) => r.source === id)?.at;
-        return (
-          <li key={id}>
-            {s ? (
-              <a href={s.url} target="_blank" rel="noopener noreferrer">
-                {s.title}
-              </a>
-            ) : (
-              id
-            )}
-            {at && `, ${at}`}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
+import { deviceOf } from "../engine/devices";
 
 interface Head {
   Icon: LucideIcon;
@@ -128,15 +100,6 @@ function Violations({ names }: { names: string[] }) {
   );
 }
 
-function Row({ name, children }: { name: string; children: ReactNode }) {
-  return (
-    <>
-      <dt>{name}</dt>
-      <dd>{children}</dd>
-    </>
-  );
-}
-
 function DeviceDetail({
   node,
   catalog,
@@ -166,64 +129,6 @@ function DeviceDetail({
       <CardSlots node={node} catalog={catalog} />
       <ConfigForm node={node} />
       {type && <Sources entry={type} catalog={catalog} />}
-    </>
-  );
-}
-
-const endsOf = (edge: Edge, topology: Topology) =>
-  edge.ends.map((e) => topology.nodes.find((n) => n.id === e.node));
-
-function EdgeDetail({
-  edge,
-  topology,
-  catalog,
-}: {
-  edge: Edge;
-  topology: Topology;
-  catalog: Catalog;
-}) {
-  const [x, y] = endsOf(edge, topology);
-  const kind = describeEdge(edge, topology, catalog).kind;
-  const rows = catalog.protocols.protocols.filter(
-    (p) =>
-      x !== undefined &&
-      y !== undefined &&
-      ((matches(p.a, x.type, catalog) && matches(p.b, y.type, catalog)) ||
-        (matches(p.a, y.type, catalog) && matches(p.b, x.type, catalog))),
-  );
-  return (
-    <>
-      <p className="tiv-dbody">
-        Über diese Kante läuft der Datenverkehr zwischen den beiden Geräten.
-        Verbindungen sind ungerichtet.
-      </p>
-      <dl className="tiv-detail__facts">
-        <Row name="Verbindungsart">
-          {catalog.protocols.connectionKinds.find((k) => k.id === kind)?.name ??
-            kind}
-        </Row>
-        <Row name="Zustand">{edge.fault ? "Getrennt" : "Verbunden"}</Row>
-      </dl>
-      {rows.length === 0 && (
-        <p>Für diese Verbindung ist kein Protokoll belegt.</p>
-      )}
-      {rows.map((p) => (
-        <section key={p.id} aria-label={`Protokoll ${p.label}`}>
-          <h4>{p.label}</h4>
-          <dl className="tiv-detail__facts">
-            <Row name="Protokoll und Datenformat">{p.protocol}</Row>
-            {p.netPort !== null && (
-              <Row name="Netzport">
-                {p.netPort}
-                {p.netPortStatus ? ` (${p.netPortStatus})` : ""}
-              </Row>
-            )}
-            {p.tls !== null && <Row name="TLS">{p.tls ? "ja" : "nein"}</Row>}
-            <Row name="Status">{p.status}</Row>
-          </dl>
-          <Sources entry={p} catalog={catalog} />
-        </section>
-      ))}
     </>
   );
 }

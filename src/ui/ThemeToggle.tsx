@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import { useSettings, type Theme } from "../store";
-import { Button } from "./Button";
+import { Toggle } from "./Toggle";
 
-const OPTIONS: { value: Theme; label: string }[] = [
-  { value: "light", label: "Hell" },
-  { value: "dark", label: "Dunkel" },
+const OPTIONS: [Theme, string][] = [
+  ["light", "Hell"],
+  ["dark", "Dunkel"],
 ];
 
 export function ThemeToggle() {
@@ -16,18 +16,13 @@ export function ThemeToggle() {
   }, [theme]);
 
   return (
-    <div role="group" aria-label="Farbschema" className="tiv-theme">
-      {OPTIONS.map((o) => (
-        <Button
-          key={o.value}
-          aria-pressed={theme === o.value}
-          onClick={() => {
-            set({ theme: o.value });
-          }}
-        >
-          {o.label}
-        </Button>
-      ))}
-    </div>
+    <Toggle
+      label="Farbschema"
+      options={OPTIONS}
+      value={theme}
+      onChange={(theme) => {
+        set({ theme });
+      }}
+    />
   );
 }

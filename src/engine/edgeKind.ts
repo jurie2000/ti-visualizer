@@ -25,21 +25,23 @@ const KIND_NAME: Record<EdgeKind, string> = {
   host: "läuft auf",
 };
 
+/** Protokolle zwischen zwei Gerätetypen, die Reihenfolge der Enden zählt nicht (Regelwerk 3). */
+export const protocolsBetween = (x: string, y: string, catalog: Catalog) =>
+  catalog.protocols.protocols.filter(
+    (p) =>
+      (matches(p.a, x, catalog) && matches(p.b, y, catalog)) ||
+      (matches(p.a, y, catalog) && matches(p.b, x, catalog)),
+  );
+
 /**
  * Kabel zwischen Endgeräten, für die das Regelwerk (3) ein TLS-Protokoll kennt,
  * ist eine TCP/TLS-Verbindung. Kabel zu Netzgeräten (Switch, Router)
  * bleiben physisch.
  */
-function carriesTls(types: [string, string], catalog: Catalog): boolean {
-  const category = (t: string) => deviceOf(t, catalog)?.category;
-  if (types.some((t) => category(t) === "lan")) return false;
-  const [x, y] = types;
-  return catalog.protocols.protocols.some(
-    (p) =>
-      p.tls === true &&
-      ((matches(p.a, x, catalog) && matches(p.b, y, catalog)) ||
-        (matches(p.a, y, catalog) && matches(p.b, x, catalog))),
-  );
+function carriesTls(x: string, y: string, catalog: Catalog): boolean {
+  const isLan = (t: string) => deviceOf(t, catalog)?.category === "lan";
+  if (isLan(x) || isLan(y)) return false;
+  return protocolsBetween(x, y, catalog).some((p) => p.tls === true);
 }
 
 /** Ordnet eine Kante nach den Anschlussarten ihrer Enden einer Verbindungsart zu (A-4: wifi = WLAN). */
@@ -92,7 +94,7 @@ export function describeEdge(
                     ? "tcp"
                     : has("usb")
                       ? "usb"
-                      : a && b && carriesTls([a.type, b.type], catalog)
+                      : a && b && carriesTls(a.type, b.type, catalog)
                         ? "tcp"
                         : "phys";
 

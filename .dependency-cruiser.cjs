@@ -16,7 +16,7 @@ module.exports = {
       severity: "error",
       from: { path: "^src/engine/" },
       to: {
-        path: "^src/(store|persistence|ui|learn|canvas|panels|dialogs|app)/",
+        path: "^src/(store|persistence|ui|learn|canvas|panels|dialogs|lexicon|viewer|app)/",
       },
     },
     {
@@ -30,7 +30,10 @@ module.exports = {
       name: "ui-nicht-direkt-persistence",
       comment: "Oberfläche greift nur über Stores auf persistence/ zu.",
       severity: "error",
-      from: { path: "^src/(ui|learn|canvas|panels|dialogs)/" },
+      from: {
+        path: "^src/(ui|learn|canvas|panels|dialogs|lexicon|viewer)/",
+        pathNot: "\\.test\\.tsx?$",
+      },
       to: { path: "^src/persistence/" },
     },
     {
@@ -39,7 +42,7 @@ module.exports = {
       severity: "error",
       from: { path: "^src/schema/", pathNot: "\\.test\\.tsx?$" },
       to: {
-        path: "^src/(engine|persistence|store|ui|learn|canvas|panels|dialogs|app|styles)/",
+        path: "^src/(engine|persistence|store|ui|learn|canvas|panels|dialogs|lexicon|viewer|app|styles)/",
       },
     },
     {
@@ -47,49 +50,90 @@ module.exports = {
       comment: "persistence/ kennt nur schema/ und engine/.",
       severity: "error",
       from: { path: "^src/persistence/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(store|ui|learn|canvas|panels|dialogs|app)/" },
+      to: {
+        path: "^src/(store|ui|learn|canvas|panels|dialogs|lexicon|viewer|app)/",
+      },
     },
     {
       name: "store-ohne-oberflaeche",
       comment: "store/ kennt keine Oberfläche.",
       severity: "error",
       from: { path: "^src/store/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(ui|learn|canvas|panels|dialogs|app)/" },
+      to: { path: "^src/(ui|learn|canvas|panels|dialogs|lexicon|viewer|app)/" },
     },
     {
       name: "ui-ohne-ansichten",
       comment: "ui/ sind gemeinsame Bausteine und kennen ihre Nutzer nicht.",
       severity: "error",
       from: { path: "^src/ui/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(learn|canvas|panels|dialogs|app)/" },
+      to: { path: "^src/(learn|canvas|panels|dialogs|lexicon|viewer|app)/" },
     },
     {
       name: "dialogs-ohne-ansichten",
       comment: "dialogs/ kennt die Ansichten nicht, die sie öffnen.",
       severity: "error",
       from: { path: "^src/dialogs/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(learn|canvas|panels|app)/" },
+      to: { path: "^src/(learn|canvas|panels|lexicon|viewer|app)/" },
     },
     {
       name: "learn-ohne-ansichten",
       comment: "learn/ steht auf der Fläche und kennt sie nicht.",
       severity: "error",
       from: { path: "^src/learn/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(canvas|panels|dialogs|app)/" },
+      to: { path: "^src/(canvas|panels|dialogs|lexicon|viewer|app)/" },
     },
     {
-      name: "canvas-ohne-panels-app",
-      comment: "canvas/ kennt weder panels/ noch app/.",
+      name: "canvas-ohne-panels-seiten",
+      comment: "canvas/ kennt weder panels/ noch Lexikon, Ansicht oder Editor.",
       severity: "error",
       from: { path: "^src/canvas/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(panels|app)/" },
+      to: { path: "^src/(panels|lexicon|viewer|app)/" },
     },
     {
-      name: "panels-ohne-app",
-      comment: "panels/ kennt app/ nicht.",
+      name: "panels-ohne-seiten",
+      comment: "panels/ kennt weder Lexikon noch Ansicht noch Editor.",
       severity: "error",
       from: { path: "^src/panels/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(app)/" },
+      to: { path: "^src/(lexicon|viewer|app)/" },
+    },
+    {
+      name: "lexicon-ohne-app-viewer",
+      comment: "lexicon/ kennt weder Editor noch Ansicht.",
+      severity: "error",
+      from: { path: "^src/lexicon/", pathNot: "\\.test\\.tsx?$" },
+      to: { path: "^src/(viewer|app)/" },
+    },
+    {
+      name: "app-nur-aus-main",
+      comment:
+        "Den Editor bindet nur main.tsx ein, auch viewer/ kennt ihn nicht.",
+      severity: "error",
+      from: {
+        path: "^src/",
+        pathNot: [
+          "^src/app/",
+          "^src/main\\.tsx$",
+          "^src/styles/index\\.ts$",
+          "\\.test\\.tsx?$",
+        ],
+      },
+      to: { path: "^src/app/" },
+    },
+    {
+      name: "viewer-nur-aus-main",
+      comment:
+        "Die Ansicht bindet nur main.tsx ein, auch app/ kennt sie nicht.",
+      severity: "error",
+      from: {
+        path: "^src/",
+        pathNot: [
+          "^src/viewer/",
+          "^src/main\\.tsx$",
+          "^src/styles/index\\.ts$",
+          "\\.test\\.tsx?$",
+        ],
+      },
+      to: { path: "^src/viewer/" },
     },
     {
       name: "space-nur-nachladen",

@@ -1,6 +1,6 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import { Ellipsis, House, Pencil, Scale, Share2 } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Canvas } from "../canvas/Canvas";
 import { ImpressumDialog } from "../dialogs/ImpressumDialog";
 import { ShareDialog } from "../dialogs/ShareDialog";
@@ -17,15 +17,9 @@ import {
 import { Button } from "../ui/Button";
 import { ToastProvider } from "../ui/Toast";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import { useHash } from "../ui/useHash";
 import { EditNotice, ViewerStart } from "./ViewerStart";
 import { ViewerBar } from "./ViewerBar";
-
-const onHash = (cb: () => void) => {
-  window.addEventListener("hashchange", cb);
-  return () => {
-    window.removeEventListener("hashchange", cb);
-  };
-};
 
 /**
  * Lädt eine bereitliegende neue Version ohne Rückfrage, die Ansicht hat nichts zu
@@ -52,7 +46,7 @@ function useNewVersion(idle: boolean) {
 
 /** Ansicht (H-1): geteilte Projekte überall, auf dem Handy auch die Startseite. */
 export function Viewer() {
-  const hash = useSyncExternalStore(onHash, () => location.hash);
+  const hash = useHash();
   const content = hash.startsWith(VIEW_HASH)
     ? hash.slice(VIEW_HASH.length)
     : undefined;

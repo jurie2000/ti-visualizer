@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { chapterReady, noLanding } from "../engine/scenario";
+import { chapterReady, NO_WARD, noLanding, wards } from "../engine/scenario";
 import { problemText } from "../engine/simulation";
 import { deviceName } from "../engine/names";
 import {
@@ -28,18 +28,24 @@ export function useScenarioRun() {
   const run = useScenario((s) => s.run);
   useEffect(() => {
     if (run?.phase !== "weg" || run.since === undefined) return;
-    const landing =
-      run.chapters[run.at]?.kind === "hubschrauber" &&
-      noLanding(
-        useTopology.getState().topology,
-        useCatalog.getState().catalog,
-        NODE_SIZE,
-      );
+    // Fehlt der Landeplatz oder das Zimmer, hält das Szenario sofort an
+    const blocked = () => {
+      const chapter = run.chapters[run.at];
+      const { topology } = useTopology.getState();
+      const { catalog } = useCatalog.getState();
+      if (chapter?.kind === "hubschrauber")
+        return noLanding(topology, catalog, NODE_SIZE);
+      return chapter?.kind === "stationaer" &&
+        !wards(topology, catalog, NODE_SIZE).some((z) => z.id === chapter.room)
+        ? NO_WARD
+        : undefined;
+    };
+    const reason = blocked();
     const t = setTimeout(
       () => {
         const { arrive, next, halt } = useScenario.getState();
-        if (landing) {
-          halt(landing);
+        if (reason) {
+          halt(reason);
           return;
         }
         const chapter = run.chapters[run.at];
@@ -63,7 +69,7 @@ export function useScenarioRun() {
           ...(ready.terminal && { terminal: ready.terminal }),
         });
       },
-      landing ? 0 : (1 - wayShare(run)) * wayMs(run),
+      reason ? 0 : (1 - wayShare(run)) * wayMs(run),
     );
     return () => {
       clearTimeout(t);

@@ -1,5 +1,6 @@
 import {
   Check,
+  Clapperboard,
   Pause,
   Pencil,
   Play,
@@ -9,14 +10,17 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { chapterPlace, chapterTitle } from "../engine/scenario";
 import "../panels/tutorial.css";
 import {
   simLocked,
   useCatalog,
   useScenario,
+  useSettings,
   useSim,
   useTopology,
+  useUi,
 } from "../store";
 import { Button } from "../ui/Button";
 import { useToast } from "../ui/Toast";
@@ -26,10 +30,26 @@ import { ScenarioEditor } from "./ScenarioEditor";
 import { currentName, useScenarioRun } from "./useScenarioRun";
 import "./scenario.css";
 
-/** Szenario-Karte (S-1 bis S-5) an der Stelle der Begleitkarte. */
+/** Szenario-Karte (S-1 bis S-8) an der Stelle der Begleitkarte, geschlossen ihr Knopf. */
 export function ScenarioCard() {
   useScenarioRun();
-  return useScenario((s) => s.open) ? <Card /> : null;
+  const open = useScenario((s) => s.open);
+  // In 3D steht der Knopf in der Leiste unten
+  const offered = useSettings((s) => s.mode === "advanced");
+  const space = useUi((s) => s.view.space);
+  if (open) return <Card />;
+  return offered && !space ? (
+    <button
+      type="button"
+      className="tiv-tutorial-mini tiv-scenario-open nopan"
+      onClick={() => {
+        useScenario.getState().setOpen(true);
+      }}
+    >
+      <Clapperboard aria-hidden="true" />
+      Szenario
+    </button>
+  ) : null;
 }
 
 function Card() {
@@ -99,12 +119,13 @@ function Card() {
           className="tiv-tutorial__icon"
           aria-label="Szenario schließen"
           onClick={() => {
-            setOpen(false);
-            document
-              .querySelector<HTMLElement>(
-                ".tiv-side--right .tiv-island, .tiv-space__scenario",
-              )
-              ?.focus();
+            flushSync(() => {
+              setOpen(false);
+            });
+            (
+              document.querySelector<HTMLElement>(".tiv-scenario-open") ??
+              document.querySelector<HTMLElement>(".tiv-space__scenario")
+            )?.focus();
           }}
         >
           <X aria-hidden="true" />

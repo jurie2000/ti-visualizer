@@ -164,3 +164,29 @@ describe("[S-6] Hubschrauber (#568)", () => {
     expect(setup("mvz-cloud").walks([heli, at("pc1")], 0)).toEqual([]);
   });
 });
+
+describe("[S-8] stationäre Aufnahme", () => {
+  const { walks, stand } = setup("klinikum");
+  const stay: Chapter = { id: "s", kind: "stationaer", room: "z-pat" };
+
+  it("der Patient wird ins Zimmer gefahren und bleibt dort", () => {
+    const [bett] = walks([rtw, at("na_pc"), stay], 2);
+    expect(bett?.who).toBe("bett");
+    expect(start(bett)).toEqual(stand("na_pc"));
+    expect(end(bett)).toEqual(stand("z-pat"));
+    expect(bett && poseOf(bett, 1)).toMatchObject(stand("z-pat"));
+    const [bleibt] = walks([rtw, at("na_pc"), stay, at("pa_pc", false)], 3);
+    expect(end(bleibt)).toEqual(stand("z-pat"));
+  });
+
+  it("ist das Zimmer das einzige Ziel, kommt die Trage dorthin", () => {
+    const trage = walks([rtw, stay], 0).find((w) => w.who === "trage");
+    expect(end(trage)).toEqual(stand("z-pat"));
+  });
+
+  it("nach dem Hubschrauber geht es vom Dach ins Zimmer", () => {
+    const [trage] = walks([heli, stay], 1);
+    expect(trage?.who).toBe("trage");
+    expect(end(trage)).toEqual(stand("z-pat"));
+  });
+});

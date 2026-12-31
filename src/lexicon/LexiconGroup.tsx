@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LexiconDot } from "./LexiconDot";
 
 /** Einklappbare Gruppe einer Lexikonliste (#601). */
 export function LexiconGroup({
@@ -15,13 +16,7 @@ export function LexiconGroup({
   return (
     <details open className="tiv-lex__group">
       <summary>
-        {color && (
-          <span
-            className="tiv-lex__dot"
-            style={{ background: color }}
-            aria-hidden
-          />
-        )}
+        {color && <LexiconDot color={color} />}
         <h4>{title}</h4>
         <span className="tiv-lex__count">{count}</span>
       </summary>

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { AnyCard, Node, Topology } from "../schema";
 import { loadCatalog } from "../schema/loadCatalog";
-import { availableActions, issueToken } from "./actions";
+import { availableActions } from "./actions";
+import { issueToken } from "./tokens";
 import { MESSAGES } from "./cards";
 import { bindFlow } from "./bindFlow";
 

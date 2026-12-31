@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadCatalog, type Selector, type Topology } from "../schema";
-import { availableActions, issueToken } from "./actions";
+import { availableActions } from "./actions";
+import { issueToken } from "./tokens";
 import { plugCard } from "./cards";
 import { runChecks } from "./checks";
 import { autoPorts, validateConnection } from "./rules";

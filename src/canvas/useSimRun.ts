@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { issueToken } from "../engine/actions";
+import { issueToken } from "../engine/tokens";
 import { bindFlow } from "../engine/bindFlow";
 import { stepDelayMs } from "../engine/player";
 import type { Catalog, Node } from "../schema";

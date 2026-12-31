@@ -6,7 +6,8 @@ import {
   type Topology,
 } from "../schema";
 import { checkReferences } from "../schema/references";
-import { availableActions, issueToken } from "./actions";
+import { availableActions } from "./actions";
+import { issueToken } from "./tokens";
 import { plugCard, unplugCard } from "./cards";
 import { taskDone, type GuideTask } from "./guideChecks";
 import { bindFlow } from "./bindFlow";

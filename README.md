@@ -111,11 +111,11 @@ Das Programm ist nicht signiert, deshalb blockiert dein System den ersten Start:
 ## Architektur
 
 ```mermaid
-flowchart LR
+flowchart TB
     ui["Oberfläche<br/>React, React Flow, three.js"] --> stores["Stores<br/>Zustand"]
+    stores --> persistenz["Persistenz<br/>geprüft mit Zod"]
     stores --> engine["Engines<br/>Regeln, Simulation, Prüfung<br/>reines TypeScript"]
     stores --> katalog[("Katalog<br/>JSON")]
-    stores --> persistenz["Persistenz<br/>geprüft mit Zod"]
     persistenz <--> ziel[/"Datei, Link, Browser-Speicher"/]
 ```
 

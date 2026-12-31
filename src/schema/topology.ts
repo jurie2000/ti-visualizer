@@ -12,6 +12,8 @@ export const LIMITS = {
   name: 100,
   description: 2000,
   coord: 100_000,
+  /** Größte Breite oder Höhe einer Zone. */
+  side: 100_000,
   waypoints: 20,
   scenarios: 20,
   chapters: 30,
@@ -26,8 +28,8 @@ export const Point = z.object({ x: coord, y: coord });
 export const Rect = z.object({
   x: coord,
   y: coord,
-  w: z.number().positive().max(100_000),
-  h: z.number().positive().max(100_000),
+  w: z.number().positive().max(LIMITS.side),
+  h: z.number().positive().max(LIMITS.side),
 });
 const Endpoint = z.object({ node: key, port: key });
 

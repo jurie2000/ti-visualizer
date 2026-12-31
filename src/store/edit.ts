@@ -1,5 +1,6 @@
 import { nextWorkplace, workplaceLabel } from "../engine/config";
 import { validateConnection } from "../engine/rules";
+import { clampCoord } from "../engine/sizes";
 import {
   LIMITS,
   type Catalog,
@@ -50,8 +51,6 @@ export function pasteClip(
       ok: false,
       reason: `Mehr als ${String(LIMITS.nodes)} Geräte sind nicht möglich.`,
     };
-  const clamp = (v: number) =>
-    Math.max(-LIMITS.coord, Math.min(LIMITS.coord, v));
   const ids = new Map<string, string>();
   let next = t;
   for (const n of clip.nodes) {
@@ -72,8 +71,8 @@ export function pasteClip(
           id,
           type: n.type,
           position: {
-            x: clamp(n.position.x + OFFSET * step),
-            y: clamp(n.position.y + OFFSET * step),
+            x: clampCoord(n.position.x + OFFSET * step),
+            y: clampCoord(n.position.y + OFFSET * step),
           },
           fault: false,
           ...(own
@@ -109,8 +108,8 @@ export function pasteClip(
           // L-13: Gelenkpunkte wandern mit der versetzten Kopie
           ...(e.waypoints?.length && {
             waypoints: e.waypoints.map((p) => ({
-              x: clamp(p.x + OFFSET * step),
-              y: clamp(p.y + OFFSET * step),
+              x: clampCoord(p.x + OFFSET * step),
+              y: clampCoord(p.y + OFFSET * step),
             })),
           }),
           ends: [

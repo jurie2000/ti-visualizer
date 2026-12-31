@@ -26,7 +26,7 @@ const NTP_GRACE_PERIOD = 50;
 const CERT_WARN_DAYS = 180;
 
 const mode = (z: Node) => z.config?.mode ?? "reihe";
-const sorted = (xs: Iterable<string>) =>
+export const sorted = (xs: Iterable<string>) =>
   [...xs].sort((a, b) => a.localeCompare(b));
 const standard = (c: Catalog, field: string) =>
   String(c.configDefaults.find((d) => d.field === field)?.default ?? "");

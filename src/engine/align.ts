@@ -1,12 +1,15 @@
 import { LIMITS } from "../schema";
 import type { Node, Point, Rect, Topology, Zone } from "../schema";
+import { clampCoord } from "./sizes";
 import {
+  centerOf,
   containedNodes,
   containedZones,
   floorsOf,
   floorsWith,
   groundOf,
   holds,
+  middleOf,
 } from "./zones";
 
 interface Size {
@@ -16,7 +19,6 @@ interface Size {
 
 const right = ({ x, w }: Rect) => x + w;
 const bottom = ({ y, h }: Rect) => y + h;
-const clamp = (v: number) => Math.max(-LIMITS.coord, Math.min(LIMITS.coord, v));
 
 /** Stockwerke, die übereinander liegen, bekommen dieselbe linke Kante und Breite (M-5). */
 export function alignFloors(t: Topology): Topology {
@@ -101,8 +103,8 @@ export function straightenEdges(
   const tiles = new Map(
     t.nodes.map((n) => {
       const { width, height } = sizeOf(n);
-      const { x, y } = n.position;
-      return [n.id, { x: x + width / 2, y: y + height / 2, width, height }];
+      const size = { width, height };
+      return [n.id, { ...centerOf(n, size), ...size }];
     }),
   );
   return {
@@ -184,7 +186,7 @@ export function rowOfBuildings(
 
   const middles = t.zones
     .filter((z) => z.kind === "gebaeude")
-    .map(({ area }) => ({ x: area.x + area.w / 2, y: area.y + area.h / 2 }));
+    .map((z) => middleOf(z.area));
   const loose: Unit[] = [...t.zones]
     .sort((a, b) => b.area.w * b.area.h - a.area.w * a.area.h)
     .flatMap((z) =>
@@ -227,8 +229,8 @@ export function rowOfBuildings(
   );
   const shift = <T extends Point>(p: T, u: Unit | undefined): T => ({
     ...p,
-    x: clamp(p.x + (u?.dx ?? 0)),
-    y: clamp(p.y + (u?.dy ?? 0)),
+    x: clampCoord(p.x + (u?.dx ?? 0)),
+    y: clampCoord(p.y + (u?.dy ?? 0)),
   });
   return {
     ...t,

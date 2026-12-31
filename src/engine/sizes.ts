@@ -1,3 +1,5 @@
+import { LIMITS } from "../schema";
+
 /** Größe eines Geräteknotens in Flusskoordinaten (auch Anfangswert vor dem Messen). */
 export const NODE_SIZE = { width: 148, height: 44 } as const;
 
@@ -9,3 +11,7 @@ export const BUILDING_NAME_HEIGHT = 80;
 export const LINKS_WIDTH = 300;
 /** Seite des Treppenhauses oder Fahrstuhls, der rechts oben am Stockwerk steht (B-15), auch in zone.css. */
 export const ACCESS_SIZE = 120;
+
+/** Hält eine Koordinate in den Grenzen der Datei. */
+export const clampCoord = (v: number) =>
+  Math.max(-LIMITS.coord, Math.min(LIMITS.coord, v));

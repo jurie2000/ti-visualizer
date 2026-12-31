@@ -1,7 +1,7 @@
 import type { Catalog, Node, Topology } from "../schema";
 import { cardState } from "./cards";
 import { resolvePath, systemOf, zugangOf } from "./paths";
-import { BETRIEB } from "./checksBetrieb";
+import { BETRIEB, sorted } from "./checksBetrieb";
 import { hasCapability, matches } from "./devices";
 
 // Prüfregeln des Regelwerks 9, Teil Zustand (P-1 bis P-7, P-18, P-22,
@@ -47,8 +47,6 @@ type Rule = (x: Ctx) => Hit[];
 const EXITS = ["router", "vpn", "internet"];
 
 const ends = (e: Topology["edges"][number]) => e.ends.map((x) => x.node);
-const sorted = (xs: Iterable<string>) =>
-  [...xs].sort((a, b) => a.localeCompare(b));
 
 /** Kantenmenge als Nachbarschaft; Kanten zu unbekannten Knoten zählen nicht. */
 function neighbours(t: Topology) {

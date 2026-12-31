@@ -9,6 +9,7 @@ import {
   floorsWith,
   groundOf,
   holds,
+  middleOf,
 } from "./zones";
 
 export interface Spot extends Point {
@@ -69,8 +70,7 @@ export function spaceOf(
     if (!ground || !building.place) return { x, y, up, turn: 0 };
     const { dx, dy } = building.place;
     const turn = (building.place.turn * Math.PI) / 180;
-    const { area } = ground;
-    const pivot = { x: area.x + area.w / 2, y: area.y + area.h / 2 };
+    const pivot = middleOf(ground.area);
     const r = rotate({ x: x - pivot.x, y: y - pivot.y }, turn);
     return { x: pivot.x + r.x + dx, y: pivot.y + r.y + dy, up, turn };
   };
@@ -118,10 +118,7 @@ function room(
   const own: Block[] = [];
   const others: Block[] = [];
   for (const { area, access: way } of floorsOf(moved)) {
-    const { x, y, turn } = at({
-      x: area.x + area.w / 2,
-      y: area.y + area.h / 2,
-    });
+    const { x, y, turn } = at(middleOf(area));
     // Treppenhaus und Fahrstuhl stehen rechts am Stockwerk (B-15)
     const side = way ? access / 2 : 0;
     const off = rotate({ x: side, y: 0 }, turn);

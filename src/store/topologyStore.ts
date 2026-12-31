@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { NODE_SIZE } from "../engine/sizes";
+import { clampCoord, NODE_SIZE } from "../engine/sizes";
 import { defaultConfig, workplaceLabel } from "../engine/config";
 import { plugCard, unplugCard, type CardKind } from "../engine/cards";
 import { autoPorts, validateConnection } from "../engine/rules";
@@ -13,7 +13,7 @@ import {
   floorsWith,
   mirrorZone,
 } from "../engine/zones";
-import { withFloor } from "../engine/floors";
+import { accessOf, withFloor } from "../engine/floors";
 import { strip } from "../persistence";
 import type { ZoneTool } from "./uiStore";
 import {
@@ -133,9 +133,6 @@ interface TopologyState {
   redo: () => void;
 }
 
-const MAX_SIDE = 100_000;
-const clamp = (v: number) => Math.max(-LIMITS.coord, Math.min(LIMITS.coord, v));
-
 /** Entfernt Geräte samt ihren Verbindungen. K-10: ein HSM-B ohne Software bleibt stecken, nur die Zuordnung entfällt. */
 const withoutNodes = (t: Topology, gone: ReadonlySet<string>): Topology => ({
   ...t,
@@ -157,10 +154,6 @@ const withoutNodes = (t: Topology, gone: ReadonlySet<string>): Topology => ({
     ),
   edges: t.edges.filter((e) => e.ends.every((end) => !gone.has(end.node))),
 });
-
-/** Treppenhaus oder Fahrstuhl des Gebäudes (B-15): neue Stockwerke übernehmen ihn. */
-const accessOf = (floors: readonly Zone[]) =>
-  floors.find((z) => z.access)?.access;
 
 /** Ein neues Stockwerk kommt oben auf sein Gebäude, unter dem untersten gezeichnet darunter, das erste ist das Erdgeschoss (B-2, B-17). */
 const nextLevel = (area: Rect, floors: readonly Zone[]) => {
@@ -241,7 +234,13 @@ export const useTopology = create<TopologyState>((set, get) => {
         nodes: t.nodes.map((n) => {
           const position = moves[n.id];
           return position
-            ? { ...n, position: { x: clamp(position.x), y: clamp(position.y) } }
+            ? {
+                ...n,
+                position: {
+                  x: clampCoord(position.x),
+                  y: clampCoord(position.y),
+                },
+              }
             : n;
         }),
       });
@@ -361,10 +360,10 @@ export const useTopology = create<TopologyState>((set, get) => {
             ...(access && { access }),
             tone: kind ? "neutral" : "sage",
             area: {
-              x: clamp(area.x),
-              y: clamp(area.y),
-              w: Math.min(area.w, MAX_SIDE),
-              h: Math.min(area.h, MAX_SIDE),
+              x: clampCoord(area.x),
+              y: clampCoord(area.y),
+              w: Math.min(area.w, LIMITS.side),
+              h: Math.min(area.h, LIMITS.side),
             },
           },
         ],
@@ -447,9 +446,9 @@ export const useTopology = create<TopologyState>((set, get) => {
           `Die Beschreibung darf höchstens ${String(LIMITS.description)} Zeichen haben.`,
         );
       for (const side of [w, h])
-        if (side !== undefined && !(side > 0 && side <= MAX_SIDE))
+        if (side !== undefined && !(side > 0 && side <= LIMITS.side))
           return fail(
-            `Die Größe muss zwischen 1 und ${String(MAX_SIDE)} liegen.`,
+            `Die Größe muss zwischen 1 und ${String(LIMITS.side)} liegen.`,
           );
       const {
         label: oldLabel,
@@ -513,8 +512,8 @@ export const useTopology = create<TopologyState>((set, get) => {
                   ...(facility && facility !== "auto" && { facility }),
                   ...(moves !== undefined && { withContents: moves }),
                   area: {
-                    x: x === undefined ? zone.area.x : clamp(x),
-                    y: y === undefined ? zone.area.y : clamp(y),
+                    x: x === undefined ? zone.area.x : clampCoord(x),
+                    y: y === undefined ? zone.area.y : clampCoord(y),
                     w: w ?? zone.area.w,
                     h: h ?? zone.area.h,
                   },
@@ -530,8 +529,8 @@ export const useTopology = create<TopologyState>((set, get) => {
       const t = get().topology;
       const zone = t.zones.find((z) => z.id === id);
       if (!zone) return;
-      const dx = clamp(to.x) - zone.area.x;
-      const dy = clamp(to.y) - zone.area.y;
+      const dx = clampCoord(to.x) - zone.area.x;
+      const dy = clampCoord(to.y) - zone.area.y;
       // Ohne `withContents` bewegt sich nur die Zone (T-715)
       const inside = new Set(
         zone.withContents
@@ -556,8 +555,8 @@ export const useTopology = create<TopologyState>((set, get) => {
             ? {
                 ...n,
                 position: {
-                  x: clamp(n.position.x + dx),
-                  y: clamp(n.position.y + dy),
+                  x: clampCoord(n.position.x + dx),
+                  y: clampCoord(n.position.y + dy),
                 },
               }
             : n,

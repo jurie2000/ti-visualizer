@@ -1,5 +1,12 @@
 import type { Catalog, Facility, Node, Point, Topology, Zone } from "../schema";
-import { buildingOf, floorsWith, groundOf, holds, middleOf } from "./zones";
+import {
+  buildingOf,
+  centerOf,
+  floorsWith,
+  groundOf,
+  holds,
+  middleOf,
+} from "./zones";
 import { hasCapability } from "./devices";
 
 /** Ein Haus der 3D-Ansicht: ein Gebäude oder alle Stockwerke außerhalb eines Gebäudes (B-17). */
@@ -39,8 +46,8 @@ export function centreOf(
   t: Pick<Topology, "nodes" | "zones">,
   size: { width: number; height: number },
 ): Point | undefined {
-  const at = t.nodes.find((n) => n.id === id)?.position;
-  if (at) return { x: at.x + size.width / 2, y: at.y + size.height / 2 };
+  const node = t.nodes.find((n) => n.id === id);
+  if (node) return centerOf(node, size);
   const zone = t.zones.find((z) => z.id === id);
   return zone && middleOf(zone.area);
 }
@@ -130,11 +137,7 @@ export function facilitiesOf(
 ): Map<string, Facility> {
   const inside = new Map<House | undefined, Node[]>();
   for (const node of nodes) {
-    const p = node.position;
-    const home = houseAt(houses, {
-      x: p.x + size.width / 2,
-      y: p.y + size.height / 2,
-    });
+    const home = houseAt(houses, centerOf(node, size));
     inside.set(home, [...(inside.get(home) ?? []), node]);
   }
   return new Map(

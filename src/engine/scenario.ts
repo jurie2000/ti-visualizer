@@ -7,7 +7,7 @@ import {
   houseAt,
   housesOf,
 } from "./houses";
-import { holds } from "./zones";
+import { centerOf, holds } from "./zones";
 
 const KIND: Record<Exclude<Chapter["kind"], "aktion">, string> = {
   rettungswagen: "Ankunft mit dem Rettungswagen",
@@ -66,9 +66,9 @@ export function chapterPlace(
     return zone ? (zone.label ?? "Zimmer") : "Zimmer fehlt";
   }
   if (!node) return "";
-  const at = t.nodes.find((n) => n.id === node)?.position;
+  const at = t.nodes.find((n) => n.id === node);
   if (!at) return "Gerät fehlt";
-  const middle = { x: at.x + size.width / 2, y: at.y + size.height / 2 };
+  const middle = centerOf(at, size);
   const room = t.zones.find(
     (z) => z.kind === "raum" && holds(z.area, middle),
   )?.label;

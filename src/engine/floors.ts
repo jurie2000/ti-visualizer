@@ -33,6 +33,10 @@ export function levelBeyond(floors: readonly Zone[], dir: 1 | -1) {
   return level < LEVELS.min || level > LEVELS.max ? undefined : level;
 }
 
+/** Treppenhaus oder Fahrstuhl des Gebäudes (B-15): neue Stockwerke übernehmen ihn. */
+export const accessOf = (floors: readonly Zone[]) =>
+  floors.find((z) => z.access)?.access;
+
 /** Steht auf der Nachbarebene schon ein Stockwerk über oder unter diesem? Ein Gebäudeflügel daneben zählt nicht. */
 export const levelTaken = (floor: Zone, zones: readonly Zone[], dir: 1 | -1) =>
   floorsWith(floor.area, zones).some(
@@ -96,7 +100,7 @@ export function withFloor(
         ? { ...z, area: { ...z.area, y: down(z.area.y) } }
         : z,
   );
-  const access = floors.find((f) => f.access)?.access;
+  const access = accessOf(floors);
   return {
     ...t,
     zones: [

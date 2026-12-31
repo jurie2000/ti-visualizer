@@ -1,4 +1,4 @@
-// Architekturregeln . Aufruf: pnpm check:architektur
+// Architekturregeln. Aufruf: pnpm check:architektur
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
@@ -30,6 +30,67 @@ module.exports = {
       severity: "error",
       from: { path: "^src/(ui|canvas|panels|dialogs)/" },
       to: { path: "^src/persistence/" },
+    },
+    {
+      name: "schema-steht-allein",
+      comment: "schema/ kennt keinen anderen Ordner aus src/.",
+      severity: "error",
+      from: { path: "^src/schema/", pathNot: "\\.test\\.tsx?$" },
+      to: {
+        path: "^src/(engine|persistence|store|ui|canvas|panels|dialogs|app|styles)/",
+      },
+    },
+    {
+      name: "persistence-ohne-store-oberflaeche",
+      comment: "persistence/ kennt nur schema/ und engine/.",
+      severity: "error",
+      from: { path: "^src/persistence/", pathNot: "\\.test\\.tsx?$" },
+      to: { path: "^src/(store|ui|canvas|panels|dialogs|app)/" },
+    },
+    {
+      name: "store-ohne-oberflaeche",
+      comment: "store/ kennt keine Oberfläche.",
+      severity: "error",
+      from: { path: "^src/store/", pathNot: "\\.test\\.tsx?$" },
+      to: { path: "^src/(ui|canvas|panels|dialogs|app)/" },
+    },
+    {
+      name: "ui-ohne-ansichten",
+      comment: "ui/ sind gemeinsame Bausteine und kennen ihre Nutzer nicht.",
+      severity: "error",
+      from: { path: "^src/ui/", pathNot: "\\.test\\.tsx?$" },
+      to: { path: "^src/(canvas|panels|dialogs|app)/" },
+    },
+    {
+      name: "dialogs-ohne-ansichten",
+      comment: "dialogs/ kennt die Ansichten nicht, die sie öffnen.",
+      severity: "error",
+      from: { path: "^src/dialogs/", pathNot: "\\.test\\.tsx?$" },
+      to: { path: "^src/(canvas|panels|app)/" },
+    },
+    {
+      name: "canvas-ohne-app",
+      comment: "canvas/ kennt app/ nicht.",
+      severity: "error",
+      from: { path: "^src/canvas/", pathNot: "\\.test\\.tsx?$" },
+      to: { path: "^src/(app)/" },
+    },
+    {
+      name: "panels-ohne-app",
+      comment: "panels/ kennt app/ nicht.",
+      severity: "error",
+      from: { path: "^src/panels/", pathNot: "\\.test\\.tsx?$" },
+      to: { path: "^src/(app)/" },
+    },
+    {
+      name: "space-nur-nachladen",
+      comment: "Die 3D-Ansicht samt three.js gehört nicht ins Hauptbündel.",
+      severity: "error",
+      from: {
+        path: "^src/",
+        pathNot: ["^src/canvas/space/", "\\.test\\.tsx?$"],
+      },
+      to: { path: "^src/canvas/space/", dynamic: false },
     },
     {
       name: "no-circular",

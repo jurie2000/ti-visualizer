@@ -419,6 +419,8 @@ a.tiv-btn {
   background: var(--color-surface);
   border: 1px solid var(--color-divider);
   border-radius: 8px;
+  color: var(--color-text);
+  font-size: 0.75rem;
 }
 .tiv-hint p {
   flex: 1 1 320px;
@@ -656,7 +658,6 @@ a.tiv-btn {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* Kopf (Mockup: Kachel 36 px, Kicker, Titel in Überschriftenschrift) */
 .tiv-dwarn {
   display: flex;
   gap: 9px;
@@ -675,16 +676,6 @@ a.tiv-btn {
 .tiv-dwarn strong {
   display: block;
   margin-bottom: 2px;
-}
-.tiv-dwarn[data-severity="Warnung"] {
-  border-color: var(--tiv-warn-bd);
-  background: var(--tiv-warn-bg);
-  color: var(--tiv-warn-fg);
-}
-.tiv-dwarn[data-severity="Hinweis"] {
-  border-color: var(--color-divider);
-  background: var(--color-neutral-200);
-  color: var(--color-text);
 }
 .tiv-dbody {
   margin: 14px 0;

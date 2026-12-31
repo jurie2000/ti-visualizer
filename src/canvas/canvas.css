@@ -354,16 +354,6 @@
   color: var(--tiv-error-fg);
   border-color: var(--tiv-error-bd);
 }
-/* Hinweisleiste (Autosave-Hinweis, ergänzt app.css) */
-.tiv-hint {
-  margin: 8px;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  border: 1px solid var(--color-neutral-300);
-  color: var(--color-text);
-  font-size: 0.75rem;
-}
 
 /* Kontextmenü (T-404): Schloss und Text zeigen „ausgegraut“, nicht nur Farbe */
 /* Über den aufgeklappten Seitenleisten (app.css, z-index 20) */

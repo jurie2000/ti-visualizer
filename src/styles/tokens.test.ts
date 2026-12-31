@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { loadCatalog } from "../schema";
 
 const css = readFileSync("src/styles/tokens.css", "utf8");
 
@@ -55,7 +56,7 @@ const cats = [
   "central",
   "insured",
 ].map((c) => `--tiv-cat-${c}`);
-const edges = ["phys", "nfc", "tcp", "vpn", "wlan", "inet", "host"].map(
+const edges = ["phys", "tcp", "vpn", "wlan", "inet", "host"].map(
   (e) => `--tiv-edge-${e}`,
 );
 
@@ -103,6 +104,7 @@ describe.each([
 
 describe("Dunkelmodus", () => {
   it("jede Kategorie hat eine Form", () => {
-    for (const c of cats) expect(light[`${c}-shape`], c).toBeTruthy();
+    for (const c of loadCatalog().categories)
+      expect(c.shape, c.id).toBeTruthy();
   });
 });

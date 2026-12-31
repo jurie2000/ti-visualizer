@@ -58,7 +58,7 @@ import { Button } from "../ui/Button";
 import { ToastProvider } from "../ui/Toast";
 import { EditShortcuts } from "./EditShortcuts";
 import { HelpMenu } from "./HelpMenu";
-import { LexiconPage } from "./LexiconPage";
+import { LexiconPage } from "../lexicon/LexiconPage";
 import { LEXICON_HASH } from "../ui/lexiconHash";
 import { PRESETS_HASH, PresetLibrary } from "./PresetLibrary";
 import { ModeSwitch } from "./ModeSwitch";

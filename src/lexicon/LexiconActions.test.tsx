@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../schema";
 import { useTopology } from "../store";
 import { emptyTopology } from "../store/topologyStore";
-import { App } from "./App";
+import { App } from "../app/App";
 import { requirementsOf } from "./requirements";
 
 const catalog = loadCatalog();

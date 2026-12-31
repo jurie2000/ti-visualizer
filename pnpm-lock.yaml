@@ -171,8 +171,8 @@ importers:
   .:
     dependencies:
       '@fontsource/caprasimo':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/figtree':
         specifier: ^5.3.1
         version: 5.3.1
@@ -892,8 +892,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/caprasimo@5.3.1':
-    resolution: {integrity: sha512-uU7QliipHNEmJAn6zT33yrjbPq6A0gqoBIyD90R+VJHknErCMbD47iDVFC3udDeU+tzfj7IOLRaHfJEKQO/alA==}
+  '@fontsource/caprasimo@6.0.0':
+    resolution: {integrity: sha512-X6FgMVaQ2fHDEt0vV9VE3F3Oj5uXiePZISujB9lja93C+hukLo2iZX6/IPCyQaOSiPwtsmkfpiS8CvP2raKC5w==}
 
   '@fontsource/figtree@5.3.1':
     resolution: {integrity: sha512-gFL+iWf8pq4tHWaeRzPyQlZZF/0hqDOUhkg1y+6pRmVFmOUGn7GqasNFTmlWoiolxzAvEVjUdHD39Qio8zcK8Q==}
@@ -4183,7 +4183,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource/caprasimo@5.3.1': {}
+  '@fontsource/caprasimo@6.0.0': {}
 
   '@fontsource/figtree@5.3.1': {}
 

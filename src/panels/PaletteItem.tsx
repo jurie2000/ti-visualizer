@@ -10,7 +10,7 @@ import {
 import type { Catalog } from "../schema";
 import { useTouchDrag } from "./useTouchDrag";
 
-export type DeviceType = Catalog["deviceTypes"][number];
+type DeviceType = Catalog["deviceTypes"][number];
 
 interface Props {
   device: DeviceType;

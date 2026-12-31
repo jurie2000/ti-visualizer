@@ -34,7 +34,7 @@ export interface BoundStep {
   anchor?: string;
 }
 
-export type Problem =
+type Problem =
   | { kind: "fehlt" } // Gerät der Rolle nicht in der Topologie
   | { kind: "kein-weg"; zwischen?: [string, string] } // beide Enden da, Regelwerk 6.0 kennt keinen Weg
   | { kind: "ausgefallen"; at: string; reached: Path } // Störung auf dem Weg; `reached` bis dorthin
@@ -352,7 +352,7 @@ export function bindFlow(
 export type Tempo = number;
 export const TEMPO_MIN = 0.1;
 export const TEMPO_MAX = 0.5;
-export type SimStatus = "idle" | "running" | "paused" | "done" | "cancelled";
+type SimStatus = "idle" | "running" | "paused" | "done" | "cancelled";
 export interface Sim {
   status: SimStatus;
   /** Index des aktuellen Schritts. */

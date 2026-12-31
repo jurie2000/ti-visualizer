@@ -1,4 +1,4 @@
-export const MAC = /Mac|iPhone|iPad/.test(navigator.userAgent);
+const MAC = /Mac|iPhone|iPad/.test(navigator.userAgent);
 /** Anzeige des Kürzels; D10: auf macOS ⌘ statt Strg. */
 export const label = (k: string) => (MAC ? `⌘${k}` : `Strg+${k}`);
 

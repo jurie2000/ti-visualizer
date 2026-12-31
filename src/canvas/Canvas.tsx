@@ -139,9 +139,6 @@ export function selectionFrom(
  * Braucht einen `ReactFlowProvider` darüber (App-Shell, damit die Palette
  * dieselbe Ansicht kennt). Drop aus der Palette: `onDrop` unten.
  *
- * Erweiterungspunkte:
- * Verbinden (T-204) steckt in `useConnecting`, das Kontextmenü (T-404) in `useContextMenu`.
- *
  * `viewOnly` zeigt nur Plan oder 3D und das Paket (H-1): nichts lässt sich wählen,
  * verschieben oder verbinden, Leisten und Karten fehlen.
  */

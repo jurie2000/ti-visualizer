@@ -21,11 +21,7 @@ type SavePicker = (options: {
 
 export const FILE_EXTENSION = ".tiv.json";
 
-/**
- * Dateistand der aktuellen Topologie (T-302). Vertrag für T-303 (Öffnen):
- * nach dem Laden `markSaved(topology, fileName, handle?)` aufrufen, vor dem
- * Ersetzen bei `hasUnsaved()` das Speichern per `saveToFile()` anbieten.
- */
+/** Dateistand der aktuellen Topologie. */
 interface FileState {
   /** Name der zuletzt gespeicherten oder geöffneten Datei, sonst `null`. */
   fileName: string | null;

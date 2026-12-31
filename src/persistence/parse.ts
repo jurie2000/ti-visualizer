@@ -21,7 +21,7 @@ import { migrate, SCHEMA_VERSION } from "./migrate";
 /** Größte Datei, die `parse` liest. */
 export const MAX_FILE_BYTES = 1_048_576;
 
-export type Severity = "Fehler" | "Warnung" | "Hinweis";
+type Severity = "Fehler" | "Warnung" | "Hinweis";
 
 /**
  * Ein Importbefund: etwas, das beim Öffnen nicht oder verändert übernommen

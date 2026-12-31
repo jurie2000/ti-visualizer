@@ -84,9 +84,9 @@ export const useUi = create<{
     | undefined;
   /** Aktionen, die bei Tutorial oder Begleitkarte bis zum Ende durchliefen (Prüfung der Aktions-Schritte). */
   played: string[];
-  /** Anschluss, von dem ein Klick im Detailpanel das Verbinden gestartet hat (A-3: der PortPicker wählt ihn vor). */
   /** Antippen wählt Geräte dazu oder ab, statt die Auswahl zu ersetzen (M-12). */
   multi: boolean;
+  /** Anschluss, von dem ein Klick im Detailpanel das Verbinden gestartet hat (A-3: der PortPicker wählt ihn vor). */
   connectPort: { node: string; port?: string } | undefined;
   /** Gewähltes Zonen-Werkzeug (T-715): Form oder Art der Zone, die als Nächstes aufgezogen wird. */
   zoneTool: ZoneTool | undefined;

@@ -29,7 +29,7 @@ export const Rect = z.object({
   w: z.number().positive().max(100_000),
   h: z.number().positive().max(100_000),
 });
-export const Endpoint = z.object({ node: key, port: key });
+const Endpoint = z.object({ node: key, port: key });
 
 export const Tone = z.enum([
   "sage",
@@ -82,14 +82,14 @@ export const Institution = z.enum([
 ]);
 
 // Karten (D35): eGK als Card, HBA und SMC-B als PinCard, HSM-B als HsmCard, unterschieden über `kind`
-export const Card = z.object({
+const Card = z.object({
   kind: z.literal("egk"),
   id: key.optional(),
   expires: date,
   pinActive: z.boolean().optional(),
   revoked: z.boolean().optional(),
 });
-export const PinCard = z.object({
+const PinCard = z.object({
   kind: z.enum(["hba", "smcb"]),
   id: key.optional(),
   expires: date,
@@ -102,7 +102,7 @@ export const PinCard = z.object({
   institution: Institution.optional(),
 });
 /** HSM-B (K-10): steckt im TI-Gateway und gehört einer Software (`software`), ohne PIN-Zustand. */
-export const HsmCard = z.object({
+const HsmCard = z.object({
   kind: z.literal("hsmb"),
   id: key.optional(),
   expires: date,
@@ -114,10 +114,10 @@ export const AnyCard = z.discriminatedUnion("kind", [Card, PinCard, HsmCard]);
 
 // Netzwerkeinstellungen (Regelwerk 8). Die Variante legt der Katalog über die
 // Fähigkeit `netConfig:<variante>` fest, nicht die Datei.
-export const NetConfig = z.object({
+const NetConfig = z.object({
   vlan: text(32).optional(),
 });
-export const KonnektorConfig = NetConfig.extend({
+const KonnektorConfig = NetConfig.extend({
   mode: z.enum(["reihe", "parallel"]).optional(),
   sis: z.boolean().optional(),
   timeOffset: z.number().min(-1e9).max(1e9).optional(),
@@ -126,7 +126,7 @@ export const KonnektorConfig = NetConfig.extend({
   tlsClients: z.boolean().optional(),
   lastTimeSync: date.optional(),
 });
-export const TerminalConfig = NetConfig.extend({
+const TerminalConfig = NetConfig.extend({
   paired: z.boolean().optional(),
   pairedWith: key.optional(),
   /** Mehrere Arbeitsplätze teilen sich ein Terminal (#519); ein einzelner steht als Text wie in älteren Dateien. */
@@ -134,13 +134,12 @@ export const TerminalConfig = NetConfig.extend({
     .union([text(LIMITS.name), z.array(text(LIMITS.name)).max(LIMITS.nodes)])
     .optional(),
 });
-export const ClientConfig = NetConfig.extend({
+const ClientConfig = NetConfig.extend({
   workplace: text(LIMITS.name).optional(),
 });
-export const RouterConfig = NetConfig.extend({
+const RouterConfig = NetConfig.extend({
   ipsecAllowed: z.boolean().optional(),
 });
-export const InfraConfig = NetConfig;
 
 /** Varianten nach Katalog-Fähigkeit `netConfig:<variante>`. */
 export const configVariants = {
@@ -148,7 +147,7 @@ export const configVariants = {
   terminal: TerminalConfig,
   client: ClientConfig,
   router: RouterConfig,
-  infra: InfraConfig,
+  infra: NetConfig,
 } as const;
 
 /** Variante aus der Fähigkeit `netConfig:<variante>` eines Gerätetyps. */
@@ -327,17 +326,7 @@ export type Chapter = z.infer<typeof Chapter>;
 export type Scenario = z.infer<typeof Scenario>;
 export type Environment = z.infer<typeof Environment>;
 export type Facility = z.infer<typeof Facility>;
-export type Endpoint = z.infer<typeof Endpoint>;
-export type Card = z.infer<typeof Card>;
-export type PinCard = z.infer<typeof PinCard>;
-export type HsmCard = z.infer<typeof HsmCard>;
 export type AnyCard = z.infer<typeof AnyCard>;
-export type NetConfig = z.infer<typeof NetConfig>;
-export type KonnektorConfig = z.infer<typeof KonnektorConfig>;
-export type TerminalConfig = z.infer<typeof TerminalConfig>;
-export type ClientConfig = z.infer<typeof ClientConfig>;
-export type RouterConfig = z.infer<typeof RouterConfig>;
-export type InfraConfig = z.infer<typeof InfraConfig>;
 export type Node = z.infer<typeof Node>;
 export type Edge = z.infer<typeof Edge>;
 export type Place = z.infer<typeof Place>;

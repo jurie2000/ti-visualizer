@@ -36,7 +36,6 @@ export function SimPacket({
   const step = steps[sim.step];
   const running = sim.status === "running";
 
-  // Im Modus Einfach fehlen versteckte Geräte des Pfads
   const ids = (step?.nodes ?? []).filter((id) => getInternalNode(id));
   const boxes = ids.flatMap((id) => {
     const n = getInternalNode(id);

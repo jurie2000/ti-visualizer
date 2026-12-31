@@ -79,8 +79,7 @@ interface TopologyState {
   unplugCard: (nodeId: string, kind: CardKind) => void;
   /** Setzt Felder der Geräteeinstellungen (Regelwerk 8); `undefined` leert ein Feld. Prüft gegen das Schema der Variante. */
   setConfig: (nodeId: string, patch: Record<string, unknown>) => ActionResult;
-  /** Legt eine Zone an (FR-15); die Geräte darin ergeben sich aus der Lage. */
-  /** `label` nur für feste Namen aus dem Code (Tutorial), ein Rückgängig-Schritt. */
+  /** Legt eine Zone an (FR-15); die Geräte darin ergeben sich aus der Lage. `label` nur für feste Namen aus dem Code (Tutorial). */
   addZone: (area: Rect, label?: string, tool?: ZoneTool) => ActionResult;
   /** Oberstes (1) oder unterstes (-1) Stockwerk eines Gebäudes ergänzen (B-22), ein Rückgängig-Schritt. */
   addFloor: (buildingId: string, dir: 1 | -1) => ActionResult;

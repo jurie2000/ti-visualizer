@@ -17,8 +17,7 @@ import { describeEdge, type EdgeKind } from "./edgeKind";
 
 type DeviceType = Catalog["deviceTypes"][number];
 
-export interface DeviceNodeData extends Record<string, unknown> {
-  /** Der Knoten der Topologie: Erweiterungen (Karten-Chips, T-205) lesen ihn von hier. */
+interface DeviceNodeData extends Record<string, unknown> {
   node: TopoNode;
   device: DeviceType;
   category: Catalog["categories"][number] | undefined;
@@ -26,10 +25,10 @@ export interface DeviceNodeData extends Record<string, unknown> {
   title: string;
   sub: string;
 }
-export interface ZoneNodeData extends Record<string, unknown> {
+interface ZoneNodeData extends Record<string, unknown> {
   zone: Zone;
 }
-export interface ConnectionEdgeData extends Record<string, unknown> {
+interface ConnectionEdgeData extends Record<string, unknown> {
   kind: EdgeKind;
   label: string;
   fault: boolean;

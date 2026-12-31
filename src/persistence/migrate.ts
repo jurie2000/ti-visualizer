@@ -12,7 +12,7 @@ export type Migrations = Record<number, (file: RawFile) => RawFile>;
  * ändern die Eingabe nicht und prüfen nichts (das tut `parse` danach).
  * Bei einer neuen `schemaVersion` kommt hier der Schritt der alten Version dazu.
  */
-export const MIGRATIONS: Migrations = {};
+const MIGRATIONS: Migrations = {};
 
 /**
  * Hebt eine Datei Schritt für Schritt auf `target`. Eine Datei auf `target`

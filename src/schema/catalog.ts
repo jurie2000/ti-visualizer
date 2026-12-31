@@ -7,12 +7,7 @@ import { Institution, Topology } from "./topology";
 const Id = z.string().min(1);
 const Text = z.string().min(1);
 
-export const Status = z.enum([
-  "bestätigt",
-  "plausibel",
-  "Vereinfachung",
-  "offen",
-]);
+const Status = z.enum(["bestätigt", "plausibel", "Vereinfachung", "offen"]);
 
 /** Fundstellen: Dokument (ID aus `sources.json`) und Anforderung oder Kapitel darin (#333). */
 const refs = z
@@ -102,15 +97,15 @@ export const Expr: z.ZodType<Expr> = z.lazy(() =>
   ]),
 );
 
-export const meta = z.strictObject({
+const meta = z.strictObject({
   version: Id,
   date: z.iso.date(),
   note: z.string(),
 });
 
-export const active = z.strictObject({ version: Id });
+const active = z.strictObject({ version: Id });
 
-export const categories = z.array(
+const categories = z.array(
   z.strictObject({
     id: Id,
     name: Text,
@@ -130,7 +125,7 @@ const Port = z.strictObject({
   ...sourced,
 });
 
-export const deviceTypes = z.array(
+const deviceTypes = z.array(
   z.strictObject({
     id: Id,
     abbr: Text,
@@ -147,12 +142,12 @@ export const deviceTypes = z.array(
   }),
 );
 
-export const portKinds = z.strictObject({
+const portKinds = z.strictObject({
   kinds: z.array(z.strictObject({ id: Id, name: Text, ...sourced })),
   compatible: z.array(z.strictObject({ a: Id, b: Id, ...sourced })),
 });
 
-export const connectionRules = z.array(
+const connectionRules = z.array(
   z.strictObject({
     id: Id,
     a: Selector,
@@ -170,7 +165,7 @@ export const connectionRules = z.array(
   }),
 );
 
-export const reasonRules = z.array(
+const reasonRules = z.array(
   z.strictObject({
     id: Id,
     a: Selector,
@@ -183,7 +178,7 @@ export const reasonRules = z.array(
   }),
 );
 
-export const baseChecks = z.array(
+const baseChecks = z.array(
   z.strictObject({
     id: Id,
     check: z.enum(["self", "duplicate", "freePort", "singleZugang"]),
@@ -192,7 +187,7 @@ export const baseChecks = z.array(
   }),
 );
 
-export const exclusionRules = z.array(
+const exclusionRules = z.array(
   z.strictObject({
     id: Id,
     exclusive: z.tuple([Selector, Selector]),
@@ -201,7 +196,7 @@ export const exclusionRules = z.array(
   }),
 );
 
-export const protocols = z.strictObject({
+const protocols = z.strictObject({
   connectionKinds: z.array(
     z.strictObject({ id: Id, name: Text, meaning: Text, lineStyle: Text }),
   ),
@@ -221,11 +216,10 @@ export const protocols = z.strictObject({
   ),
 });
 
-export const actions = z.array(
+const actions = z.array(
   z.strictObject({
     id: Id,
     name: Text,
-    /** Überschrift der Spalte im Kontextmenü (#217). */
     /** Thema, unter dem die Aktion steht (M-8). */
     category: Text,
     offeredBy: Selector,
@@ -240,7 +234,7 @@ export const actions = z.array(
 // Rollen in Abläufen (Regelwerk 7): Auslöser, Zugang, Terminal, E = außerhalb der Topologie (Empfängerseite, Smartphone der versicherten Person). Sonst steht dort eine Gerätetyp-ID.
 const FLOW_ROLES = ["P", "K", "T", "E"];
 
-export const flows = z.array(
+const flows = z.array(
   z.strictObject({
     id: Id,
     name: Text,
@@ -270,7 +264,7 @@ export const flows = z.array(
 );
 
 /** Einrichtungsarten und die Aktionen, die nur einige von ihnen nutzen dürfen (K-14, #375). */
-export const institutions = z.strictObject({
+const institutions = z.strictObject({
   types: z.array(z.strictObject({ id: Institution, name: Text })),
   limits: z.array(
     z.strictObject({
@@ -284,7 +278,7 @@ export const institutions = z.strictObject({
   ),
 });
 
-export const configDefaults = z.array(
+const configDefaults = z.array(
   z.strictObject({
     field: Id,
     name: Text,
@@ -294,7 +288,7 @@ export const configDefaults = z.array(
   }),
 );
 
-export const checks = z.array(
+const checks = z.array(
   z.strictObject({
     id: Id,
     name: Text,
@@ -306,7 +300,7 @@ export const checks = z.array(
 );
 
 /** Ein Preset ist eine fertige Topologie im Format der Dateien. */
-export const presets = z.array(
+const presets = z.array(
   z.strictObject({
     id: Id,
     /** Modus, in dem das Preset öffnet (Regelwerk 13). */
@@ -332,7 +326,7 @@ const GuideTask = z.strictObject({
 });
 
 /** Begleitkarte je Preset: Mittelpunkt, Aufgaben und Fehler zum Zeigen (#363). */
-export const guides = z.array(
+const guides = z.array(
   z.strictObject({
     preset: Id,
     focus: Text,
@@ -344,7 +338,7 @@ export const guides = z.array(
   }),
 );
 
-export const tutorial = z.strictObject({
+const tutorial = z.strictObject({
   personas: z.array(
     z.strictObject({
       id: Id,
@@ -380,12 +374,12 @@ export const tutorial = z.strictObject({
   ),
 });
 
-export const glossary = z.array(
+const glossary = z.array(
   z.strictObject({ term: Text, text: Text, ...sourced }),
 );
 
 /** Lexikon-Eintrag je Gerätetyp (`id` ist die Gerätetyp-ID). */
-export const lexicon = z.array(
+const lexicon = z.array(
   z.strictObject({
     id: Id,
     short: Text,
@@ -403,7 +397,7 @@ export const lexicon = z.array(
 );
 
 /** Kleinster Aufbau, in dem die Aktionen laufen (#507). Jeder Gerätetyp kommt darin höchstens einmal vor. */
-export const examples = z.array(
+const examples = z.array(
   z.strictObject({
     actions: z.array(Id).min(1),
     /** Verbundene Gerätetypen. Quelle und Status trägt die Verbindungsregel des Paars. */
@@ -414,7 +408,7 @@ export const examples = z.array(
 );
 export type Example = z.infer<typeof examples>[number];
 
-export const sources = z.array(
+const sources = z.array(
   z.strictObject({ id: Id, title: Text, url: z.url({ protocol: /^https$/ }) }),
 );
 

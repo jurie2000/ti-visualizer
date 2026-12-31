@@ -14,7 +14,7 @@ import { workplacesOf } from "./config";
  * Zusätzlich ist der PoPP-Service für jeden Auslöser über das Internet
  * erreichbar, CardLink erreicht seinen Zugang so.
  */
-export const INTERNET_PAIRS: Record<string, string[]> = {
+const INTERNET_PAIRS: Record<string, string[]> = {
   erpapp: ["erp", "idp", "idpsek"],
   epaapp: ["epa", "idpsek"],
   timc: ["tim"],
@@ -413,9 +413,8 @@ export type TerminalChoice =
  * Terminal des Auslösers (Regelwerk 6.0): das mit dem Arbeitsplatz unter seinen `workplace`. Ohne
  * Zuordnung entscheiden die Nutzer unter allen erreichbaren Terminals.
  * Karten bleiben unberücksichtigt: den Filter auf passende Karten (K-3, K-4)
- * setzt `availableActions` (T-402) darauf. `zugang` im Pfad ist bei mehreren
- * Zugängen der zuerst gefundene, T-402 muss für Karten den Zugang des Terminals
- * (`zugangOf`) verlangen.
+ * setzt `availableActions` darauf. `zugang` im Pfad ist bei mehreren Zugängen
+ * der zuerst gefundene, für Karten zählt der Zugang des Terminals (`zugangOf`).
  */
 export function terminalFor(
   topology: Topology,

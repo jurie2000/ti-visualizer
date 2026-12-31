@@ -4,7 +4,7 @@ import { expect, type Page } from "@playwright/test";
 import { catalogSchema } from "../../src/schema/catalog";
 
 /** Aktive Katalogversion; Dateien mit anderer Version lösen zusätzliche Regelprüfungen aus. */
-export const CATALOG_VERSION = (
+const CATALOG_VERSION = (
   JSON.parse(readFileSync("catalog/active.json", "utf8")) as {
     version: string;
   }

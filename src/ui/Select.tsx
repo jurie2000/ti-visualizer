@@ -1,7 +1,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-export interface SelectOption {
+interface SelectOption {
   value: string;
   label: string;
 }

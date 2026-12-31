@@ -2,7 +2,6 @@
 // Quelle aus den Tabellen, keine Inhalte wie Gerätelisten.
 
 export const ID = /[A-Z]-\d+[a-z]?/;
-export const IDS_FREI = ["V-1", "V-2", "V-3", "V-11", "V-13", "G-5"];
 
 export type Row = {
   id: string;
@@ -53,15 +52,4 @@ export function regelwerkRows(text: string): Row[] {
       q === "siehe X-1" || q === "X-1" ? x1 : [q],
     ),
   }));
-}
-
-/** Alle Regel-IDs: Tabellenzeilen und Aufzählung `- **A-1** …` (2.3). */
-export function regelwerkIds(text: string): string[] {
-  const ids = [
-    ...regelwerkRows(text).map((r) => r.id),
-    ...[
-      ...text.matchAll(new RegExp(`^- \\*\\*(${ID.source})\\*\\*`, "gm")),
-    ].map((m) => m[1] ?? ""),
-  ];
-  return [...new Set(ids)];
 }

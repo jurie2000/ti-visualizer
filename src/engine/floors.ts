@@ -18,7 +18,7 @@ const GAP = 50;
 export const LEVELS = { min: -9, max: 99 };
 
 /** Fläche des ersten Stockwerks in einem Gebäude (B-22); in einem kleinen schrumpft der Rand mit. */
-export function groundArea({ x, y, w, h }: Rect): Rect {
+function groundArea({ x, y, w, h }: Rect): Rect {
   const left = Math.round(Math.min(EDGE.left, w * 0.2));
   const right = Math.round(Math.min(EDGE.right, w * 0.25));
   const edge = Math.round(Math.min(EDGE.y, h * 0.1));

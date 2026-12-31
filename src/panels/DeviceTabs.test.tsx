@@ -42,6 +42,58 @@ describe("[M-8] Aktionen und Details im Menü „Auswahl“ (#527)", () => {
     });
   });
 
+  describe("mehrere passende Kartenterminals (Regelwerk 6.0)", () => {
+    beforeEach(async () => {
+      const { topology } = useTopology.getState();
+      const twin = topology.nodes.find((n) => n.id === "kt1");
+      if (!twin) throw new Error("kt1 fehlt");
+      act(() => {
+        useTopology.getState().reset({
+          ...topology,
+          nodes: [...topology.nodes, { ...twin, id: "kt9", label: "Zweites" }],
+          edges: [
+            ...topology.edges,
+            ...topology.edges
+              .filter((e) => e.ends.some((x) => x.node === "kt1"))
+              .map((e) => ({
+                ...e,
+                id: `${e.id}-9`,
+                ends: e.ends.map((x) =>
+                  x.node === "kt1" ? { ...x, node: "kt9" } : x,
+                ) as typeof e.ends,
+              })),
+          ],
+        });
+      });
+      show("pc1");
+      await userEvent.click(
+        screen.getByRole("button", { name: "E-Rezept ausstellen" }),
+      );
+    });
+    const dialog = () =>
+      screen.queryByRole("dialog", { name: "Welches Kartenterminal?" });
+
+    it("fragt erst und startet dann über das gewählte Terminal", async () => {
+      expect(dialog()).toBeInTheDocument();
+      expect(useUi.getState().pendingAction).toBeUndefined();
+      await userEvent.click(screen.getByRole("radio", { name: /Zweites/ }));
+      await userEvent.click(screen.getByRole("button", { name: "Weiter" }));
+      expect(useUi.getState().pendingAction).toMatchObject({
+        nodeId: "pc1",
+        actionId: "erezept-ausstellen",
+        terminal: "kt9",
+      });
+      expect(dialog()).toBeNull();
+    });
+
+    it("startet beim Schließen des Dialogs nichts", async () => {
+      expect(dialog()).toBeInTheDocument();
+      await userEvent.keyboard("{Escape}");
+      expect(dialog()).toBeNull();
+      expect(useUi.getState().pendingAction).toBeUndefined();
+    });
+  });
+
   it("wechselt zu den Details, ein anderes Gerät beginnt wieder bei den Aktionen", async () => {
     show("pc1");
     const details = screen.getByRole("button", { name: "Details" });

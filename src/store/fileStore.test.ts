@@ -71,6 +71,12 @@ describe("saveToFile", () => {
     expect(useFile.getState().fileName).toBeNull();
   });
 
+  it("wirft, wenn der Browser das Schreiben verweigert, statt es als Abbruch zu werten", async () => {
+    w["showSaveFilePicker"] = () =>
+      Promise.reject(new DOMException("verweigert", "NotAllowedError"));
+    await expect(saveToFile()).rejects.toThrow("verweigert");
+  });
+
   it("wirft bei echten Schreibfehlern", async () => {
     w["showSaveFilePicker"] = () => Promise.reject(new Error("kaputt"));
     await expect(saveToFile()).rejects.toThrow("kaputt");

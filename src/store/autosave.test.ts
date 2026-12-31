@@ -133,6 +133,27 @@ describe("Autosave (T-304)", () => {
     },
   );
 
+  it("fragt auch bei unlesbaren Einstellungen nach dem Stand und behält die aktuellen", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const data = JSON.parse(serialize(praxis, catalog)) as object;
+    await set("autosave", JSON.stringify({ ...data, settings: { theme: 1 } }));
+    await start();
+    expect(useAutosave.getState().start?.kind).toBe("wiederherstellen");
+    expect(useSettings.getState().theme).toBe("light");
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("übernimmt aus einem abgelehnten Stand auch die Einstellungen nicht", async () => {
+    useSettings.getState().set({ theme: "dark" });
+    await saveNow();
+    const data = JSON.parse((await get<string>("autosave")) ?? "") as object;
+    await set("autosave", JSON.stringify({ ...data, topology: null }));
+    useSettings.getState().set({ theme: "light" });
+    await start();
+    expect(useAutosave.getState().start?.kind).toBe("abgelehnt");
+    expect(useSettings.getState().theme).toBe("light");
+  });
+
   it("zeigt Importbefunde eines teilweise gültigen Stands", async () => {
     const data = JSON.parse(serialize(praxis, catalog)) as {
       topology: { nodes: unknown[] };

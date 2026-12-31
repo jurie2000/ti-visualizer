@@ -44,7 +44,7 @@ import { buildSpace, WALL } from "./build";
 import { buildCables, cableRoutes } from "./cables";
 import { freeArea } from "./frame";
 import { buildGround } from "./ground";
-import { DEVICE } from "./devices";
+import { hitAt, rayOf } from "./hit";
 import { isPicked, labelsOf, placeLabels } from "./labels";
 import { glow, mark } from "./mark";
 import { pictureOf } from "./picture";
@@ -334,64 +334,14 @@ export default function SpaceView({
         : "zone";
     useUi.getState().select(id ? { kind, id } : undefined);
   };
-  const rayOf = (e: MouseEvent, camera: THREE.Camera) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    const ray = new THREE.Raycaster();
-    // Kabel sind schmal: etwas Spielraum in Pixeln
-    ray.params.Line2 = { threshold: 6 };
-    ray.setFromCamera(
-      new THREE.Vector2(
-        ((e.clientX - box.left) / box.width) * 2 - 1,
-        1 - ((e.clientY - box.top) / box.height) * 2,
-      ),
-      camera,
-    );
-    return ray;
-  };
-  /** Sichtbares Gerät bis 18 Pixel neben dem Zeiger, kleine Geräte träfe man sonst schwer. */
-  const nearby = (e: MouseEvent, camera: THREE.Camera, reach: number) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    let best = 18;
-    let id: string | undefined;
-    for (const { id: own, kind, anchors } of labels) {
-      const [anchor] = anchors;
-      if (kind !== "node" || !anchor) continue;
-      const at = anchor.clone().setY(anchor.y - 14 - DEVICE.h / 2);
-      // Was hinter Wand oder Boden steht, zählt nicht
-      if (camera.position.distanceTo(at) > reach + 150) continue;
-      const p = at.project(camera);
-      const away = Math.hypot(
-        box.left + ((p.x + 1) / 2) * box.width - e.clientX,
-        box.top + ((1 - p.y) / 2) * box.height - e.clientY,
-      );
-      if (away >= best) continue;
-      best = away;
-      id = own;
-    }
-    return id;
-  };
-  /** Element unter dem Mauszeiger und die getroffene Stelle. */
-  const hitOf = (e: MouseEvent) => {
-    const s = stageRef.current;
-    if (!s || !built.current) return undefined;
-    const walls = shell.current?.group.children.filter((o) => o.visible) ?? [];
-    const found = rayOf(e, s.camera).intersectObjects([
-      built.current,
-      ...walls,
-    ])[0];
-    const id = found && String(found.object.userData["id"]);
-    const near = topology.nodes.some((n) => n.id === id)
-      ? undefined
-      : nearby(e, s.camera, found?.distance ?? Infinity);
-    if (near) return { id: near, point: found?.point, wall: false };
-    return (
-      found && {
-        id: String(id),
-        point: found.point,
-        wall: walls.includes(found.object),
-      }
-    );
-  };
+  const hitOf = (e: MouseEvent) =>
+    hitAt(e, {
+      camera: stageRef.current?.camera,
+      built: built.current,
+      shell: shell.current?.group,
+      labels,
+      nodes: topology.nodes,
+    });
   /** Öffnet oder schließt ein Haus (R-15). */
   const toggle = (id: string) => {
     const open = closed.has(id);

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** Wie in app.css: darunter gibt es keine Schienen (T-703) und keine Inseln (M-15). */
+/** Wie in app.css: darunter gibt es keine Schienen und keine Inseln (M-15). */
 const query = () => matchMedia("(max-width: 1100px)");
 
 export const isNarrow = () => query().matches;

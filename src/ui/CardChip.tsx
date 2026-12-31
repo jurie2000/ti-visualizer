@@ -33,7 +33,7 @@ function CardIcon({ state, size }: { state: string; size: number }) {
 }
 
 /**
- * Kleine Marke am Gerät wie im Mockup (T-718): nur Kurzname, Zustand im Text
+ * Kleine Marke am Gerät wie im Mockup: nur Kurzname, Zustand im Text
  * und Symbol (D10). Stecken und Ziehen laufen über das Detailpanel.
  */
 export function CardMark({ nodeId, card }: { nodeId: string; card: AnyCard }) {

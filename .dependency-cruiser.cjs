@@ -15,7 +15,9 @@ module.exports = {
       comment: "engine/ kennt weder store/ noch persistence/ noch Oberfläche.",
       severity: "error",
       from: { path: "^src/engine/" },
-      to: { path: "^src/(store|persistence|ui|canvas|panels|dialogs|app)/" },
+      to: {
+        path: "^src/(store|persistence|ui|learn|canvas|panels|dialogs|app)/",
+      },
     },
     {
       name: "engine-ohne-node-kern",
@@ -28,7 +30,7 @@ module.exports = {
       name: "ui-nicht-direkt-persistence",
       comment: "Oberfläche greift nur über Stores auf persistence/ zu.",
       severity: "error",
-      from: { path: "^src/(ui|canvas|panels|dialogs)/" },
+      from: { path: "^src/(ui|learn|canvas|panels|dialogs)/" },
       to: { path: "^src/persistence/" },
     },
     {
@@ -37,7 +39,7 @@ module.exports = {
       severity: "error",
       from: { path: "^src/schema/", pathNot: "\\.test\\.tsx?$" },
       to: {
-        path: "^src/(engine|persistence|store|ui|canvas|panels|dialogs|app|styles)/",
+        path: "^src/(engine|persistence|store|ui|learn|canvas|panels|dialogs|app|styles)/",
       },
     },
     {
@@ -45,35 +47,42 @@ module.exports = {
       comment: "persistence/ kennt nur schema/ und engine/.",
       severity: "error",
       from: { path: "^src/persistence/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(store|ui|canvas|panels|dialogs|app)/" },
+      to: { path: "^src/(store|ui|learn|canvas|panels|dialogs|app)/" },
     },
     {
       name: "store-ohne-oberflaeche",
       comment: "store/ kennt keine Oberfläche.",
       severity: "error",
       from: { path: "^src/store/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(ui|canvas|panels|dialogs|app)/" },
+      to: { path: "^src/(ui|learn|canvas|panels|dialogs|app)/" },
     },
     {
       name: "ui-ohne-ansichten",
       comment: "ui/ sind gemeinsame Bausteine und kennen ihre Nutzer nicht.",
       severity: "error",
       from: { path: "^src/ui/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(canvas|panels|dialogs|app)/" },
+      to: { path: "^src/(learn|canvas|panels|dialogs|app)/" },
     },
     {
       name: "dialogs-ohne-ansichten",
       comment: "dialogs/ kennt die Ansichten nicht, die sie öffnen.",
       severity: "error",
       from: { path: "^src/dialogs/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(canvas|panels|app)/" },
+      to: { path: "^src/(learn|canvas|panels|app)/" },
     },
     {
-      name: "canvas-ohne-app",
-      comment: "canvas/ kennt app/ nicht.",
+      name: "learn-ohne-ansichten",
+      comment: "learn/ steht auf der Fläche und kennt sie nicht.",
+      severity: "error",
+      from: { path: "^src/learn/", pathNot: "\\.test\\.tsx?$" },
+      to: { path: "^src/(canvas|panels|dialogs|app)/" },
+    },
+    {
+      name: "canvas-ohne-panels-app",
+      comment: "canvas/ kennt weder panels/ noch app/.",
       severity: "error",
       from: { path: "^src/canvas/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(app)/" },
+      to: { path: "^src/(panels|app)/" },
     },
     {
       name: "panels-ohne-app",

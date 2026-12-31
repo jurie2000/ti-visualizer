@@ -42,7 +42,7 @@ import type { MenuEntry } from "../ContextMenu";
 import { AT_PLAN, BuildingBar } from "./BuildingBar";
 import { buildSpace, WALL } from "./build";
 import { buildCables, cableRoutes } from "./cables";
-import { fitBoxes, freeArea } from "./frame";
+import { freeArea } from "./frame";
 import { buildGround } from "./ground";
 import { DEVICE } from "./devices";
 import { isPicked, labelsOf, placeLabels } from "./labels";
@@ -52,22 +52,13 @@ import { buildShell } from "./shell";
 import { roadOf, siteOf } from "./site";
 import { SpaceBar } from "./SpaceBar";
 import { SpacePacket } from "./SpacePacket";
-import {
-  createStage,
-  dispose,
-  frame,
-  shade,
-  type Stage,
-  type View,
-  VIEW,
-} from "./stage";
+import { dispose, frame, shade } from "./stage";
 import { goalOf, landingOf } from "./story";
 import { useScenery } from "./useScenery";
 import { useFigures } from "./useFigures";
+import { FLY_MS, useStage } from "./useStage";
 import "./space.css";
 import { deviceOf } from "../../engine/devices";
-
-const FLY_MS = 450;
 
 /** Räumliche Ansicht (R-1): drehbare Szene über der Fläche, nur Darstellung. */
 export default function SpaceView({
@@ -188,18 +179,26 @@ export default function SpaceView({
     [site, gap, usual],
   );
   const canvas = useRef<HTMLCanvasElement>(null);
-  const stage = useRef<Stage>(undefined);
   const built = useRef<THREE.Group>(undefined);
   const shell = useRef<ReturnType<typeof buildShell>>(undefined);
   /** Lage vor dem letzten Umbau, Ausgangspunkt der Bewegung beim Öffnen. */
   const lastAt = useRef<(p: Point) => Spot>(undefined);
-  const [failed, setFailed] = useState(false);
 
   // Deckkraft nach gewähltem Gebäude oder Stockwerk (R-5)
   const chosen = useMemo(
     () => weightsOf(topology, floor, NODE_SIZE),
     [topology, floor],
   );
+  const [failed, setFailed] = useState(false);
+  const { stageRef, steeredRef, angle, show, fit, overview, turnBy, nearer } =
+    useStage({
+      canvas,
+      built,
+      shell,
+      chosen,
+      reduceMotion,
+      onFail: setFailed,
+    });
   const inStep = useCallback(
     (id: string) => !!lit?.nodes.includes(id) || lit?.anchor === id,
     [lit],
@@ -256,13 +255,13 @@ export default function SpaceView({
   const [over, setOver] = useState<string>();
   const packet = useRef<{ el: HTMLElement; at: THREE.Vector3 }>(undefined);
   const placePacket = useCallback(() => {
-    const s = stage.current;
+    const s = stageRef.current;
     if (!s || !packet.current) return;
     const { el, at } = packet.current;
     const p = at.clone().project(s.camera);
     const { clientWidth: w, clientHeight: h } = s.gl.domElement;
     el.style.transform = `translate(${String(((p.x + 1) / 2) * w - 15)}px, ${String(((1 - p.y) / 2) * h - 15)}px)`;
-  }, []);
+  }, [stageRef]);
   const movePacket = useCallback(
     (el: HTMLElement | null, to?: THREE.Vector3) => {
       packet.current = el && to ? { el, at: to } : undefined;
@@ -305,7 +304,6 @@ export default function SpaceView({
   const preview = (to: Place) => {
     if (building) setDraft({ id: building.id, place: to });
   };
-  const angle = () => stage.current?.controls.getAzimuthalAngle() ?? 0;
   /** Verschiebt per Pfeiltaste, aus Sicht der Kamera auf Viertel gerundet. */
   const nudge = (e: KeyboardEvent) => {
     const step = e.shiftKey ? 100 : 20;
@@ -374,7 +372,7 @@ export default function SpaceView({
   };
   /** Element unter dem Mauszeiger und die getroffene Stelle. */
   const hitOf = (e: MouseEvent) => {
-    const s = stage.current;
+    const s = stageRef.current;
     if (!s || !built.current) return undefined;
     const walls = shell.current?.group.children.filter((o) => o.visible) ?? [];
     const found = rayOf(e, s.camera).intersectObjects([
@@ -427,7 +425,7 @@ export default function SpaceView({
   const passed = useRef<string>(undefined);
   const grabbed = useRef<{ at: THREE.Vector3; from: Place }>(undefined);
   const grab = (e: MouseEvent) => {
-    const s = stage.current;
+    const s = stageRef.current;
     if (!s || !building || e.button !== 0) return;
     const { name } = pressed.current;
     const found = name ? { id: name, point: undefined } : hitOf(e);
@@ -444,7 +442,7 @@ export default function SpaceView({
     grabbed.current = { at, from: building.place ?? AT_PLAN };
   };
   const drag = (e: MouseEvent) => {
-    const s = stage.current;
+    const s = stageRef.current;
     if (!s || !grabbed.current || still(e)) return;
     const { at, from } = grabbed.current;
     // Auf der Höhe der gegriffenen Stelle bleibt sie genau unter dem Zeiger
@@ -460,7 +458,7 @@ export default function SpaceView({
       });
   };
   const release = () => {
-    if (stage.current) stage.current.controls.enabled = true;
+    if (stageRef.current) stageRef.current.controls.enabled = true;
     if (grabbed.current && draft) place(draft.place);
     grabbed.current = undefined;
   };
@@ -473,180 +471,8 @@ export default function SpaceView({
     Math.hypot(e.clientX - pressed.current.x, e.clientY - pressed.current.y) <
     5;
 
-  /** Fliegt die Kamera um das Ziel; ohne Angabe bleibt der jeweilige Wert. */
-  const flight = useRef(0);
-  const fly = useCallback(
-    (to: {
-      around?: number;
-      down?: number;
-      distance?: number;
-      target?: THREE.Vector3;
-      /** Bildmitte neben der Mitte der Fläche, in Pixeln. */
-      middle?: { x: number; y: number };
-    }) => {
-      const s = stage.current;
-      if (!s) return;
-      const { camera, controls } = s;
-      const from = new THREE.Spherical().setFromVector3(
-        camera.position.clone().sub(controls.target),
-      );
-      const start = controls.target.clone();
-      const target = to.target ?? start;
-      const { offsetX = 0, offsetY = 0 } = camera.view ?? {};
-      const turn = (to.around ?? from.theta) - from.theta;
-      // Auf dem kürzeren Weg herum
-      const around = Math.atan2(Math.sin(turn), Math.cos(turn));
-      const begun = performance.now();
-      cancelAnimationFrame(flight.current);
-      const step = () => {
-        const p = reduceMotion
-          ? 1
-          : Math.min((performance.now() - begun) / FLY_MS, 1);
-        const k = 1 - (1 - p) ** 3;
-        controls.target.lerpVectors(start, target, k);
-        camera.position
-          .setFromSpherical(
-            new THREE.Spherical(
-              THREE.MathUtils.lerp(from.radius, to.distance ?? from.radius, k),
-              THREE.MathUtils.lerp(from.phi, to.down ?? from.phi, k),
-              from.theta + around * k,
-            ),
-          )
-          .add(controls.target);
-        if (to.middle)
-          frame(s, {
-            x: THREE.MathUtils.lerp(-offsetX, to.middle.x, k),
-            y: THREE.MathUtils.lerp(-offsetY, to.middle.y, k),
-          });
-        controls.update();
-        s.draw();
-        if (p < 1) flight.current = requestAnimationFrame(step);
-      };
-      step();
-    },
-    [reduceMotion],
-  );
-
-  /** Passt Kästen in die freie Fläche ein. */
-  const show = useCallback(
-    (boxes: THREE.Box3[], closest: number, view: View = {}) => {
-      const s = stage.current;
-      if (!s) return;
-      const free = freeArea(s.gl.domElement);
-      if (boxes.length === 0 || free.w <= 0 || free.h <= 0) return;
-      const { theta, phi } = new THREE.Spherical().setFromVector3(
-        s.camera.position.clone().sub(s.controls.target),
-      );
-      const to = {
-        around: theta,
-        // Aus flachem Winkel verdecken die Räume einander
-        down: Math.min(phi, VIEW.down),
-        ...view,
-      };
-      const half = THREE.MathUtils.degToRad(s.camera.fov / 2);
-      const { target, distance } = fitBoxes(
-        boxes,
-        to,
-        Math.tan(half) / (s.gl.domElement.clientHeight / 2),
-        free,
-      );
-      fly({
-        ...to,
-        target,
-        distance: Math.max(closest, distance),
-        middle: free,
-      });
-    },
-    [fly],
-  );
-  /** Passt die Elemente ein, die `shown` nennt. */
-  const fit = useCallback(
-    (shown: (id: string) => boolean, closest: number, view?: View) => {
-      show(
-        [
-          ...(built.current?.children ?? []),
-          ...(shell.current?.group.children ?? []),
-        ]
-          .filter((o) => shown(String(o.userData["id"])))
-          .map((o) => new THREE.Box3().setFromObject(o))
-          .filter((b) => !b.isEmpty()),
-        closest,
-        view,
-      );
-    },
-    [show],
-  );
-  /** Wer selbst dreht oder zoomt, behält die Kamera bis zur „Übersicht“ oder zum Ende der Simulation (R-9). */
-  const steered = useRef(false);
-  /** Alles Kräftige einpassen. */
-  const overview = useCallback(
-    (view?: View) => {
-      steered.current = false;
-      fit((id) => chosen(id) === 1, 900, view);
-    },
-    [fit, chosen],
-  );
-
   useEffect(() => {
-    const el = canvas.current;
-    if (!el) return;
-    const s = createStage(el);
-    if (!s) {
-      setFailed(true);
-      return;
-    }
-    stage.current = s;
-    s.camera.position.setFromSpherical(
-      new THREE.Spherical(5000, VIEW.down, VIEW.around),
-    );
-    const stopFlight = () => {
-      cancelAnimationFrame(flight.current);
-    };
-    // Ein Klick ohne Bewegung übernimmt die Kamera nicht
-    let before = { at: s.camera.position.clone(), steered: false };
-    const grab = () => {
-      stopFlight();
-      before = { at: s.camera.position.clone(), steered: steered.current };
-      steered.current = true;
-      s.held = true;
-    };
-    // Beim Ziehen genügt Pixeldichte 1, das spart auf hochauflösenden Geräten den Großteil der Zeit (#575).
-    // Erst mit der Bewegung, denn der Wechsel leert die Fläche und ein Klick zeichnet nicht neu
-    const soften = () => {
-      if (s.held && s.gl.getPixelRatio() > 1) s.gl.setPixelRatio(1);
-    };
-    const letGo = () => {
-      s.held = false;
-      const full = Math.min(window.devicePixelRatio, 2);
-      const soft = s.gl.getPixelRatio() !== full;
-      if (soft) s.gl.setPixelRatio(full);
-      if (soft || s.staleShadow) s.draw();
-      if (before.at.equals(s.camera.position)) steered.current = before.steered;
-    };
-    s.controls.addEventListener("start", grab);
-    s.controls.addEventListener("change", soften);
-    s.controls.addEventListener("end", letGo);
-    const size = new ResizeObserver(() => {
-      const { clientWidth: w, clientHeight: h } = el;
-      if (!w || !h) return;
-      s.gl.setSize(w, h, false);
-      const { view } = s.camera;
-      frame(s, view ? { x: -view.offsetX, y: -view.offsetY } : freeArea(el));
-      // `setSize` leert die Fläche, im nächsten Bild wäre es zu spät (#544)
-      s.paint();
-    });
-    size.observe(el);
-    return () => {
-      stopFlight();
-      size.disconnect();
-      s.controls.dispose();
-      s.gl.dispose();
-      stage.current = undefined;
-    };
-  }, []);
-
-  useEffect(() => {
-    const s = stage.current;
+    const s = stageRef.current;
     if (!s) return;
     const group = buildSpace({
       topology: plan,
@@ -754,10 +580,11 @@ export default function SpaceView({
     theme,
     reduceMotion,
     environment,
+    stageRef,
   ]);
 
   const priority = useScenery({
-    stage,
+    stage: stageRef,
     stored,
     settled,
     street,
@@ -770,21 +597,21 @@ export default function SpaceView({
 
   const card = useUi((u) => u.guide?.view);
   useEffect(() => {
-    const s = stage.current;
+    const s = stageRef.current;
     if (!s) return;
     frame(s, freeArea(s.gl.domElement));
     s.draw();
-  }, [card]);
+  }, [card, stageRef]);
 
   // Die Geräte zur Wahl liegen sonst teils unter dem Menü „Aktionen“ (R-20)
   useEffect(() => {
-    if (aim?.waiting && !steered.current)
+    if (aim?.waiting && !steeredRef.current)
       fit((id) => aim.nodes.includes(id), 1600);
-  }, [aim, fit]);
+  }, [aim, fit, steeredRef]);
 
   // Gewähltes hervorheben: Umriss, Kabel dicker
   useEffect(() => {
-    const s = stage.current;
+    const s = stageRef.current;
     if (!s || !built.current) return;
     const undo = mark(built.current, (id) => {
       if (id === lit?.edges[hop]) return 6;
@@ -820,11 +647,12 @@ export default function SpaceView({
     aim,
     closed,
     wallOf,
+    stageRef,
   ]);
 
   // Namen folgen jedem Bild (R-7)
   useEffect(() => {
-    const s = stage.current;
+    const s = stageRef.current;
     const el = canvas.current;
     if (!s || !el) return;
     s.drawn = () => {
@@ -838,7 +666,7 @@ export default function SpaceView({
       placePacket();
     };
     s.draw();
-  }, [labels, selection, lit, over, aim, ready, placePacket]);
+  }, [labels, selection, lit, over, aim, ready, placePacket, stageRef]);
 
   // Beim Öffnen und beim Wechsel von Gebäude oder Stockwerk einpassen, die Blickrichtung bleibt
   useEffect(() => {
@@ -854,19 +682,19 @@ export default function SpaceView({
     if (reduceMotion || (!cable && !followed.current)) return;
     if (cable) {
       followed.current = true;
-      if (steered.current) return;
+      if (steeredRef.current) return;
       const ends = [lit?.nodes[hop], lit?.nodes[hop + 1], cable];
       fit((id) => ends.includes(id), 1600);
     } else if (ended || !lit) {
       followed.current = false;
-      if (!steered.current) overview();
-      steered.current = false;
+      if (!steeredRef.current) overview();
+      steeredRef.current = false;
     }
     // Nach dem Einpassen des Stockwerks, sonst gewänne dessen Flug
-  }, [lit, hop, floor, ended, reduceMotion, fit, overview]);
+  }, [lit, hop, floor, ended, reduceMotion, fit, overview, steeredRef]);
 
   useFigures({
-    stage,
+    stage: stageRef,
     story,
     topology,
     site,
@@ -874,19 +702,15 @@ export default function SpaceView({
     street,
     pads,
     reduceMotion,
-    steered,
+    steered: steeredRef,
     followed,
     priority,
     show,
   });
 
-  const turnBy = (angleBy: number) => {
-    steered.current = true;
-    fly({ around: angle() + angleBy });
-  };
   const toast = useToast();
   const savePicture = async () => {
-    const s = stage.current;
+    const s = stageRef.current;
     if (!s) return;
     const { gl, scene, camera } = s;
     const shown = [...names.current.values()];
@@ -908,13 +732,6 @@ export default function SpaceView({
     } catch {
       toast.show("Das Bild ließ sich nicht speichern.", "error");
     }
-  };
-  const nearer = (factor: number) => {
-    const s = stage.current;
-    if (!s) return;
-    steered.current = true;
-    const now = s.controls.getDistance();
-    fly({ distance: THREE.MathUtils.clamp(now * factor, 300, 30_000) });
   };
   return (
     <>
@@ -1034,8 +851,8 @@ export default function SpaceView({
                     onPointerLeave={() => {
                       setOver(undefined);
                     }}
-                    onFocus={() => stage.current?.draw()}
-                    onBlur={() => stage.current?.draw()}
+                    onFocus={() => stageRef.current?.draw()}
+                    onBlur={() => stageRef.current?.draw()}
                     onClick={() => {
                       pick(id);
                     }}

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  checkReferences,
-  loadCatalog,
-  type AnyCard,
-  type Topology,
-} from "../schema";
+import { loadCatalog, type AnyCard, type Topology } from "../schema";
+import { checkReferences } from "../schema/references";
 import { availableActions } from "./actions";
 import { unplugCard } from "./cards";
 

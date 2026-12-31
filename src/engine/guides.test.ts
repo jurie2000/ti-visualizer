@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   catalogSchema,
-  checkReferences,
   loadCatalog,
   type AnyCard,
   type Topology,
 } from "../schema";
+import { checkReferences } from "../schema/references";
 import { availableActions, issueToken } from "./actions";
 import { plugCard, unplugCard } from "./cards";
 import { taskDone, type GuideTask } from "./guideChecks";

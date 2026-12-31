@@ -3,7 +3,7 @@ import { useState, type KeyboardEvent, type MouseEvent } from "react";
 import { deviceName } from "../engine/names";
 import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import { useToast } from "../ui/Toast";
-import { KIND_NAME } from "./toFlow";
+import { KIND_NAME } from "../engine/zones";
 import { ContextMenu, type MenuEntry } from "./ContextMenu";
 
 type Target = {

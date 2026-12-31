@@ -15,10 +15,11 @@ import {
   useSim,
   useTopology,
   useUi,
+  useEditLocked,
 } from "../store";
 import { Button } from "../ui/Button";
-import { NODE_SIZE } from "../ui/deviceStyle";
-import { measuredSizes, useEditLocked, useFit } from "./fit";
+import { NODE_SIZE } from "../engine/sizes";
+import { measuredSizes, useFit } from "./fit";
 import { BarUndo } from "./UndoTools";
 
 /** Zoomleiste wie im Mockup: Verkleinern, Prozent, Vergrößern, Übersicht, dazu Sortieren im Modus Einfach. */

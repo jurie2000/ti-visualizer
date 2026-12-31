@@ -4,7 +4,7 @@ import { rotate, type Spot } from "../../engine/space";
 import type { House } from "../../engine/houses";
 import type { Street, Way } from "../../engine/street";
 import type { Point } from "../../schema";
-import { ACCESS_SIZE } from "../../ui/deviceStyle";
+import { ACCESS_SIZE } from "../../engine/sizes";
 import { colorOf, SLAB } from "./build";
 import { box } from "./devices";
 import { isDark } from "./palette";

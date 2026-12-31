@@ -1,14 +1,7 @@
 import { AlertTriangle, CreditCard, Lock } from "lucide-react";
-import { cardState, type CardKind } from "../engine/cards";
+import { CARD_NAMES, cardState } from "../engine/cards";
 import type { AnyCard } from "../schema";
 import { useTopology } from "../store";
-
-export const CARD_NAMES: Record<CardKind, string> = {
-  egk: "eGK",
-  hba: "HBA",
-  smcb: "SMC-B",
-  hsmb: "HSM-B",
-};
 
 /** Zustandstext und -symbol einer Karte; gemeinsam für Marke und Chip (K-3, K-4). */
 function useCardView(nodeId: string, card: AnyCard) {

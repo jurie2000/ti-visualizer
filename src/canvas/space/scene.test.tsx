@@ -25,7 +25,7 @@ import {
 } from "../../store";
 import { ToastProvider } from "../../ui/Toast";
 import { Canvas } from "../Canvas";
-import { NODE_SIZE } from "../../ui/deviceStyle";
+import { NODE_SIZE } from "../../engine/sizes";
 
 /** Letztes Bild: jsdom hat kein WebGL, der Ersatz merkt sich Szene und Kamera. */
 const shot = vi.hoisted(

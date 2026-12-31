@@ -7,7 +7,7 @@ import {
   SkipForward,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { currentName, useScenarioRun } from "../canvas/useScenarioRun";
+import { useScenarioRun } from "../canvas/useScenarioRun";
 import { useSimRun } from "../canvas/useSimRun";
 import { chapterTitle, showcases } from "../engine/scenario";
 import { problemText } from "../engine/simulation";
@@ -20,6 +20,7 @@ import {
   useUi,
   wayMs,
   type Start,
+  currentName,
 } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";

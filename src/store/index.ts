@@ -11,3 +11,5 @@ export * from "./simStore";
 export * from "./edit";
 export * from "./scenarioStore";
 export * from "./share";
+export * from "./currentName";
+export * from "./useEditLocked";

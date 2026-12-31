@@ -1,8 +1,7 @@
 import { Check, Circle, CreditCard, KeyRound } from "lucide-react";
 import { useState, type ReactNode, type SyntheticEvent } from "react";
-import { CARD_NAMES } from "../ui/CardChip";
-import type { CardKind } from "../engine/cards";
-import type { AnyCard, Catalog, Node } from "../schema";
+import { CARD_NAMES, missingKinds, type CardKind } from "../engine/cards";
+import type { AnyCard } from "../schema";
 import { useCatalog, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
@@ -12,27 +11,6 @@ import { useToast } from "../ui/Toast";
 
 /** Name des Dialogs in `useUi.dialog`; so öffnet ihn der Knopf am Terminal. */
 export const plugCardDialog = (nodeId: string) => `plugCard:${nodeId}`;
-
-type DeviceType = Catalog["deviceTypes"][number];
-
-const ALL: CardKind[] = ["egk", "hba", "smcb"];
-const HSM: CardKind[] = ["hsmb"];
-
-/** Kartenarten, die ein Gerät noch aufnimmt (K-2). K-6, K-13: NFC-Geräte und Kartenleser lesen nur die eGK, K-10: das TI-Gateway nur das HSM-B. */
-export function missingKinds(
-  node: Node | undefined,
-  device: DeviceType | undefined,
-) {
-  const hsm = device?.capabilities.includes("hsmSlot") ?? false;
-  const egkOnly = !hsm && !device?.capabilities.includes("cardSlots");
-  const candidates = hsm ? HSM : egkOnly ? ALL.slice(0, 1) : ALL;
-  return {
-    hsm,
-    egkOnly,
-    candidates,
-    free: candidates.filter((k) => !node?.cards?.some((c) => c.kind === k)),
-  };
-}
 
 /** Karte stecken (K-2): Kartenart, Ablaufdatum (K-3), PIN-Status (K-4, K-7, K-11), Sperrstatus (K-12). */
 export function PlugCardDialog() {

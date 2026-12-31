@@ -1,12 +1,11 @@
 import { Panel, useReactFlow } from "@xyflow/react";
 import { Circle, Square } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { useSettings, useTopology, useUi } from "../store";
+import { useSettings, useTopology, useUi, useEditLocked } from "../store";
 import type { ZoneTool } from "../store/uiStore";
 import { useToast } from "../ui/Toast";
 import { KIND_ICON } from "../ui/deviceStyle";
-import { useEditLocked } from "./fit";
-import { KIND_NAME } from "./toFlow";
+import { KIND_NAME } from "../engine/zones";
 
 /** Mindestgröße einer aufgezogenen Zone in Flusskoordinaten (Mockup `zdraw`: 40 × 30). */
 export const MIN_ZONE = { w: 40, h: 30 };

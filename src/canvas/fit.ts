@@ -24,7 +24,7 @@ import {
   FLOOR_NAME_WIDTH,
   LINKS_WIDTH,
   NODE_SIZE,
-} from "../ui/deviceStyle";
+} from "../engine/sizes";
 
 /** Rand beim Einpassen wie vor React Flow 13 (dort `0.1`), Zahlen gelten jetzt als Pixel (#257). */
 const FIT_PADDING = "4.5454%";
@@ -179,10 +179,3 @@ export const measuredSizes = (nodes: readonly FlowNode[]) =>
       m?.width && m.height ? [[id, { width: m.width, height: m.height }]] : [],
     ),
   );
-
-/** Lage ist gesperrt: während der Simulation und in der 3D-Ansicht (R-1). */
-export function useEditLocked() {
-  const sim = useSim((s) => s.sim);
-  const space = useUi((s) => s.view.space);
-  return simLocked(sim) || space;
-}

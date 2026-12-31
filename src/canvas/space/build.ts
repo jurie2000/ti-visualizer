@@ -4,12 +4,8 @@ import { rotate, type Spot } from "../../engine/space";
 import type { Point, Topology, Zone } from "../../schema";
 import { deviceShape, serviceShape, shapeOf, type Service } from "./devices";
 import { furnish } from "./furniture";
-import {
-  ACCESS_SIZE,
-  categoryColor,
-  NODE_SIZE,
-  zoneColor,
-} from "../../ui/deviceStyle";
+import { categoryColor, zoneColor } from "../../ui/deviceStyle";
+import { ACCESS_SIZE, NODE_SIZE } from "../../engine/sizes";
 
 /** Maße im Raum, in Plankoordinaten. */
 export const WALL = 96;

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { chapterReady, NO_WARD, noLanding, wards } from "../engine/scenario";
 import { problemText } from "../engine/simulation";
-import { deviceName } from "../engine/names";
 import {
+  currentName,
   useCatalog,
   useOpen,
   useScenario,
@@ -13,15 +13,7 @@ import {
   wayMs,
   wayShare,
 } from "../store";
-import { NODE_SIZE } from "../ui/deviceStyle";
-
-/** Name eines Geräts im aktuellen Aufbau. */
-export const currentName = (id: string) =>
-  deviceName(
-    useTopology.getState().topology,
-    useCatalog.getState().catalog,
-    id,
-  );
+import { NODE_SIZE } from "../engine/sizes";
 
 /** Verkettet die Kapitel (S-2): Weg, Aktion im vorhandenen Player, nächstes Kapitel. */
 export function useScenarioRun() {

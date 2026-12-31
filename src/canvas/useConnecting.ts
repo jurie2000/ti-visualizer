@@ -13,9 +13,8 @@ import {
 } from "react";
 import { portPairs, validateConnection } from "../engine/rules";
 import { refsOf } from "../schema";
-import { useCatalog, useTopology, useUi } from "../store";
+import { useCatalog, useTopology, useUi, currentName } from "../store";
 import type { PickPair } from "../dialogs/PortPicker";
-import { currentName } from "./useScenarioRun";
 import { useToast } from "../ui/Toast";
 
 /** Regeln, deren Verstoß der ExclusionDialog erklärt: X-1 und V-10 (Konnektor an TI-Gateway). */

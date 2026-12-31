@@ -1,9 +1,13 @@
 import { Cable, Network } from "lucide-react";
 import { useState, type CSSProperties } from "react";
-import { FALLBACK_ICON, ICONS, categoryColor } from "../ui/deviceStyle";
+import {
+  FALLBACK_ICON,
+  ICONS,
+  categoryColor,
+  PORT_ICON,
+} from "../ui/deviceStyle";
 import { describeEdge } from "../engine/edgeKind";
 import { deviceName, shortName } from "../engine/names";
-import { PORT_ICON } from "../panels/PortList";
 import { autoPorts, isFree, portPairs } from "../engine/rules";
 import { useCatalog, useTopology } from "../store";
 import { Button } from "../ui/Button";

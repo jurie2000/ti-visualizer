@@ -1,7 +1,7 @@
 import { LayoutGrid, Play, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SidePanel } from "./SidePanel";
-import { NODE_SIZE } from "../ui/deviceStyle";
+import { NODE_SIZE } from "../engine/sizes";
 import { useStartAction } from "../canvas/useStartAction";
 import { availableActions, type ActionState } from "../engine/actions";
 import { containedNodes } from "../engine/zones";

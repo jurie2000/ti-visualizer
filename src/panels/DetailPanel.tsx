@@ -12,13 +12,12 @@ import {
   FALLBACK_ICON,
   ICONS,
   KIND_ICON,
-  NODE_SIZE,
   categoryColor,
   zoneColor,
 } from "../ui/deviceStyle";
+import { NODE_SIZE } from "../engine/sizes";
 import { describeEdge } from "../engine/edgeKind";
-import { KIND_NAME, zoneName } from "../canvas/toFlow";
-import { containedNodes } from "../engine/zones";
+import { containedNodes, KIND_NAME, zoneName } from "../engine/zones";
 import { availableActions } from "../engine/actions";
 import { runChecks } from "../engine/checks";
 import { matches } from "../engine/rules";

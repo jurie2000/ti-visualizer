@@ -1,6 +1,12 @@
 import { Panel, useReactFlow, ViewportPortal } from "@xyflow/react";
 import { useEffect, useRef } from "react";
-import { buildingOf, containedNodes, floorsOf, placeOf } from "../engine/zones";
+import {
+  buildingOf,
+  containedNodes,
+  floorsOf,
+  placeOf,
+  KIND_NAME,
+} from "../engine/zones";
 import type { Point, Zone } from "../schema";
 import {
   shownTopology,
@@ -12,10 +18,10 @@ import {
   useUi,
 } from "../store";
 import { useToast } from "../ui/Toast";
-import { ACCESS_SIZE, NODE_SIZE } from "../ui/deviceStyle";
+import { ACCESS_SIZE, NODE_SIZE } from "../engine/sizes";
 import { useFit } from "./fit";
 import { shortName } from "../engine/names";
-import { KIND_NAME, type ConnectionFlowEdge } from "./toFlow";
+import type { ConnectionFlowEdge } from "./toFlow";
 
 /** Zeigt ein Stockwerk oder Gebäude, `undefined` zeigt alle (B-7). */
 export const showFloor = (floor: string | undefined) => {

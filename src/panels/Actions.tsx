@@ -5,7 +5,7 @@ import {
   Trash2,
   Zap,
 } from "lucide-react";
-import { KIND_NAME } from "../canvas/toFlow";
+import { KIND_NAME } from "../engine/zones";
 import type { Zone } from "../schema";
 import { simLocked, useSim, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";

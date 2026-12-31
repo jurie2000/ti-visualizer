@@ -8,7 +8,7 @@ import {
   noLanding,
   wards,
 } from "../engine/scenario";
-import { Field } from "../panels/ZoneForm";
+import { Field } from "../ui/Field";
 import type { Chapter, Scenario } from "../schema";
 import {
   simLocked,
@@ -17,11 +17,11 @@ import {
   useSim,
   useTopology,
   useUi,
+  currentName,
 } from "../store";
 import { Button } from "../ui/Button";
 import { useToast } from "../ui/Toast";
-import { NODE_SIZE } from "../ui/deviceStyle";
-import { currentName } from "./useScenarioRun";
+import { NODE_SIZE } from "../engine/sizes";
 
 const ARRIVALS = [
   ["zufuss", "Zu Fuß"],

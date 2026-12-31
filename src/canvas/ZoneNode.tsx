@@ -7,14 +7,21 @@ import {
 } from "@xyflow/react";
 import { CircleCheck, Lock as LockIcon, LockOpen } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useTopology, useUi } from "../store";
-import { DEFAULT_DOOR, DOOR, doorAt, nextFloor } from "../engine/zones";
+import { useTopology, useUi, useEditLocked } from "../store";
+import {
+  DEFAULT_DOOR,
+  DOOR,
+  doorAt,
+  nextFloor,
+  ACCESS_NAME,
+  zoneName,
+} from "../engine/zones";
 import { LIMITS, type Access, type Door, type Zone } from "../schema";
 import { MIN_ZONE } from "./ZoneTools";
-import { ACCESS_SIZE, zoneColor } from "../ui/deviceStyle";
+import { zoneColor } from "../ui/deviceStyle";
+import { ACCESS_SIZE } from "../engine/sizes";
 import { showFloor } from "./Floors";
-import { ACCESS_NAME, zoneName, type ZoneFlowNode } from "./toFlow";
-import { useEditLocked } from "./fit";
+import type { ZoneFlowNode } from "./toFlow";
 
 const TURN = { bottom: 0, left: 90, top: 180, right: 270 } as const;
 

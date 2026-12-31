@@ -10,7 +10,7 @@ import type { BoundStep } from "../engine/simulation";
 import type { Point } from "../schema";
 import { useSettings, useShownTopology, useUi } from "../store";
 import { isNarrow } from "../ui/narrow";
-import { NODE_SIZE } from "../ui/deviceStyle";
+import { NODE_SIZE } from "../engine/sizes";
 import { margins, useFit } from "./fit";
 import type { ConnectionFlowEdge, DeviceFlowNode } from "./toFlow";
 

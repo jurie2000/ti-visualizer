@@ -1,4 +1,25 @@
-import type { Door, Node, Point, Rect, Topology, Zone } from "../schema";
+import type {
+  Access,
+  Door,
+  Node,
+  Point,
+  Rect,
+  Topology,
+  Zone,
+  ZoneKind,
+} from "../schema";
+
+export const KIND_NAME: Record<ZoneKind, string> = {
+  raum: "Raum",
+  stockwerk: "Stockwerk",
+  gebaeude: "Gebäude",
+};
+export const zoneName = (zone: Zone) =>
+  zone.label ?? (zone.kind ? KIND_NAME[zone.kind] : "Zone");
+export const ACCESS_NAME: Record<Access, string> = {
+  treppenhaus: "Treppenhaus",
+  fahrstuhl: "Fahrstuhl",
+};
 
 /**
  * Geräte einer Zone (FR-15): Die Zugehörigkeit ergibt sich aus der Lage, die

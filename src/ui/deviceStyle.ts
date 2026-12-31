@@ -4,6 +4,7 @@ import {
   Cloud,
   CreditCard,
   DoorOpen,
+  EthernetPort,
   FlaskConical,
   FolderOpen,
   Globe,
@@ -20,22 +21,11 @@ import {
   Server,
   ShieldCheck,
   Tablet,
+  Usb,
   Wifi,
   type LucideIcon,
 } from "lucide-react";
 import type { OwnColor, Tone, Zone, ZoneKind } from "../schema";
-
-/** Größe eines Geräteknotens in Flusskoordinaten (auch Anfangswert vor dem Messen). */
-export const NODE_SIZE = { width: 148, height: 44 } as const;
-
-/** Platz links neben einem Grundriss für den Namen des Stockwerks (B-1). */
-export const FLOOR_NAME_WIDTH = 140;
-/** Platz über einem Gebäude für seinen Namen (B-18), Schriftgröße in zone.css. */
-export const BUILDING_NAME_HEIGHT = 80;
-/** Platz rechts neben einem Grundriss für die Verweise am Steigschacht (B-8), Breite auch in zone.css. */
-export const LINKS_WIDTH = 300;
-/** Seite des Treppenhauses oder Fahrstuhls, der rechts oben am Stockwerk steht (B-15), auch in zone.css. */
-export const ACCESS_SIZE = 120;
 
 /** Katalog-Icon-ID (`deviceTypes[].icon`) auf das Symbol. */
 export const ICONS: Record<string, LucideIcon> = {
@@ -65,6 +55,17 @@ export const ICONS: Record<string, LucideIcon> = {
 
 export const FALLBACK_ICON: LucideIcon = Server;
 
+/** Symbol je Anschlussart. */
+export const PORT_ICON: Record<string, LucideIcon> = {
+  eth: EthernetPort,
+  wan: Globe,
+  usb: Usb,
+  wifi: Wifi,
+  net: Network,
+  tun: ShieldCheck,
+  ti: Server,
+};
+
 /** Kategorie-ID im Katalog auf den Token-Namen in `tokens.css` (`--tiv-cat-…`). */
 const CAT_TOKEN: Record<string, string> = {
   zentral: "central",
@@ -73,6 +74,22 @@ const CAT_TOKEN: Record<string, string> = {
 
 export const categoryColor = (id: string) =>
   `var(--tiv-cat-${CAT_TOKEN[id] ?? id})`;
+
+export const TONE_NAME: Record<Tone, string> = {
+  sage: "Salbei",
+  accent: "Terrakotta",
+  neutral: "Neutral",
+  blue: "Blau",
+  teal: "Petrol",
+  olive: "Oliv",
+  gold: "Gold",
+  rust: "Rost",
+  pink: "Rosa",
+  violet: "Violett",
+  slate: "Schiefer",
+  red: "Rot",
+  sky: "Himmel",
+};
 
 /** Farbtoken je Standardfarbe einer Zone (#556). */
 export const TONE_TOKEN: Record<Tone, string> = {

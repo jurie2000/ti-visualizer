@@ -20,12 +20,13 @@ import {
   useSim,
   useTopology,
   useUi,
+  currentName,
 } from "../store";
 import { Button } from "../ui/Button";
 import { useToast } from "../ui/Toast";
-import { NODE_SIZE } from "../ui/deviceStyle";
+import { NODE_SIZE } from "../engine/sizes";
 import { ScenarioEditor } from "./ScenarioEditor";
-import { currentName, useScenarioRun } from "./useScenarioRun";
+import { useScenarioRun } from "./useScenarioRun";
 
 /** Szenario-Karte (S-1 bis S-8) an der Stelle der Begleitkarte, geschlossen ihr Knopf. */
 export function ScenarioCard() {

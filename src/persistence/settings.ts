@@ -1,8 +1,19 @@
 import type { Settings } from "../schema";
-import type { SettingsState } from "../store/settingsStore";
 
-/** Die Werte des Settings-Stores ohne die Aktion `set`. */
-export type StoredSettings = Omit<SettingsState, "set">;
+export type Theme = "light" | "dark";
+export type Mode = "simple" | "advanced";
+
+/** Einstellungen, die auf Wunsch in der Datei mitgespeichert werden (Architektur 3.1). */
+export interface StoredSettings {
+  theme: Theme;
+  mode: Mode;
+  /** Schritte pro Sekunde der Simulation. */
+  simSpeed: number;
+  pinnedPanels: string[];
+  reduceMotion: boolean;
+  tutorialProgress: number;
+  saveSettingsWithFile: boolean;
+}
 
 const themeOut = { light: "hell", dark: "dunkel" } as const;
 // „system“ gibt es nur noch in alten Dateien und gilt als Hell

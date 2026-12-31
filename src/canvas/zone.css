@@ -138,7 +138,7 @@
   text-align: center;
 }
 
-/* Treppenhaus oder Fahrstuhl rechts oben am Stockwerk (B-15). Maß wie ACCESS_SIZE in deviceStyle.ts */
+/* Treppenhaus oder Fahrstuhl rechts oben am Stockwerk (B-15). Maß wie ACCESS_SIZE in engine/sizes.ts */
 .tiv-access {
   position: absolute;
   top: 0;

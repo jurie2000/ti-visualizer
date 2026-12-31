@@ -1,11 +1,7 @@
 import { useReactFlow } from "@xyflow/react";
 import { LayoutGrid } from "lucide-react";
-import {
-  FALLBACK_ICON,
-  ICONS,
-  NODE_SIZE,
-  categoryColor,
-} from "../ui/deviceStyle";
+import { FALLBACK_ICON, ICONS, categoryColor } from "../ui/deviceStyle";
+import { NODE_SIZE } from "../engine/sizes";
 import { simLocked, useCatalog, useSim, useTopology } from "../store";
 import type { RailItem } from "./SidePanel";
 import { useToast } from "../ui/Toast";

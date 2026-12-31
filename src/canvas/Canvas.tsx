@@ -52,7 +52,8 @@ import { SimPacket } from "./SimPacket";
 import { SimPlayer } from "./SimPlayer";
 import type { BoundStep } from "../engine/simulation";
 import { containedNodes, containedZones, placeOf } from "../engine/zones";
-import { DRAG_TYPE, NODE_SIZE } from "../ui/deviceStyle";
+import { DRAG_TYPE } from "../ui/deviceStyle";
+import { NODE_SIZE } from "../engine/sizes";
 import {
   toFlow,
   type DeviceFlowNode,

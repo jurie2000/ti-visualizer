@@ -1,7 +1,6 @@
 import { Check, Pipette } from "lucide-react";
 import { useState, type CSSProperties } from "react";
-import { isOwn, TONE_TOKEN, zoneColor } from "../ui/deviceStyle";
-import { TONE_NAME } from "../canvas/toFlow";
+import { isOwn, TONE_TOKEN, zoneColor, TONE_NAME } from "../ui/deviceStyle";
 import { OwnColor, Tone, type Zone } from "../schema";
 
 const CHANNELS = ["Rot", "Grün", "Blau"] as const;

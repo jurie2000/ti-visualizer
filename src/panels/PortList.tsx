@@ -1,29 +1,9 @@
-import {
-  EthernetPort,
-  Globe,
-  Network,
-  Server,
-  ShieldCheck,
-  Usb,
-  Wifi,
-  type LucideIcon,
-} from "lucide-react";
+import { Network } from "lucide-react";
 import { isFree } from "../engine/rules";
 import type { Catalog, Edge, Node, Topology } from "../schema";
-import { useUi } from "../store";
+import { useUi, useEditLocked } from "../store";
 import { shortName } from "../engine/names";
-import { useEditLocked } from "../canvas/fit";
-
-/** Symbol je Anschlussart. */
-export const PORT_ICON: Record<string, LucideIcon> = {
-  eth: EthernetPort,
-  wan: Globe,
-  usb: Usb,
-  wifi: Wifi,
-  net: Network,
-  tun: ShieldCheck,
-  ti: Server,
-};
+import { PORT_ICON } from "../ui/deviceStyle";
 
 /**
  * Anschlüsse eines Geräts mit Art und Belegung (Mockup `showPorts`, FR-14).

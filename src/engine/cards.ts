@@ -1,4 +1,4 @@
-import type { AnyCard, Catalog, Topology } from "../schema";
+import type { AnyCard, Catalog, Node, Topology } from "../schema";
 
 export type CardKind = AnyCard["kind"];
 export type CardResult =
@@ -159,4 +159,23 @@ export function cardState(
       message: `${CARD_NAMES[kind]} ist nicht freigeschaltet. Stecke die Karte neu und wähle „per PIN freigeschaltet“.`,
     };
   return { state: "ready", plugged: true, card };
+}
+
+const ALL: CardKind[] = ["egk", "hba", "smcb"];
+const HSM: CardKind[] = ["hsmb"];
+
+/** Kartenarten, die ein Gerät noch aufnimmt (K-2). K-6, K-13: NFC-Geräte und Kartenleser lesen nur die eGK, K-10: das TI-Gateway nur das HSM-B. */
+export function missingKinds(
+  node: Node | undefined,
+  device: Catalog["deviceTypes"][number] | undefined,
+) {
+  const hsm = device?.capabilities.includes("hsmSlot") ?? false;
+  const egkOnly = !hsm && !device?.capabilities.includes("cardSlots");
+  const candidates = hsm ? HSM : egkOnly ? ALL.slice(0, 1) : ALL;
+  return {
+    hsm,
+    egkOnly,
+    candidates,
+    free: candidates.filter((k) => !node?.cards?.some((c) => c.kind === k)),
+  };
 }

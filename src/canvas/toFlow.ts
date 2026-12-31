@@ -1,17 +1,16 @@
 import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
-import { containedNodes, corridorPaths } from "../engine/zones";
+import { containedNodes, corridorPaths, KIND_NAME } from "../engine/zones";
 import type {
-  Access,
   Catalog,
   Node as TopoNode,
   Point,
-  Tone,
   Topology,
   Zone,
   ZoneKind,
 } from "../schema";
 import type { Selection } from "../store";
-import { isOwn, NODE_SIZE } from "../ui/deviceStyle";
+import { isOwn, TONE_NAME } from "../ui/deviceStyle";
+import { NODE_SIZE } from "../engine/sizes";
 import { deviceName, tileText } from "../engine/names";
 import { describeEdge, type EdgeKind } from "../engine/edgeKind";
 
@@ -43,33 +42,6 @@ export type ZoneFlowNode = FlowNode<ZoneNodeData, "zone">;
 export type DeviceFlowNode = FlowNode<DeviceNodeData, "device">;
 export type ConnectionFlowEdge = FlowEdge<ConnectionEdgeData, "connection">;
 
-export const TONE_NAME: Record<Tone, string> = {
-  sage: "Salbei",
-  accent: "Terrakotta",
-  neutral: "Neutral",
-  blue: "Blau",
-  teal: "Petrol",
-  olive: "Oliv",
-  gold: "Gold",
-  rust: "Rost",
-  pink: "Rosa",
-  violet: "Violett",
-  slate: "Schiefer",
-  red: "Rot",
-  sky: "Himmel",
-};
-
-export const KIND_NAME: Record<ZoneKind, string> = {
-  raum: "Raum",
-  stockwerk: "Stockwerk",
-  gebaeude: "Gebäude",
-};
-export const zoneName = (zone: Zone) =>
-  zone.label ?? (zone.kind ? KIND_NAME[zone.kind] : "Zone");
-export const ACCESS_NAME: Record<Access, string> = {
-  treppenhaus: "Treppenhaus",
-  fahrstuhl: "Fahrstuhl",
-};
 /** Gebäude liegen unter Stockwerken, Stockwerke unter Räumen, Räume unter Zonen. React Flow hebt gewählte Knoten um 1000: der Abstand hält die Reihenfolge. */
 const KIND_Z: Record<ZoneKind, number> = {
   raum: -4000,

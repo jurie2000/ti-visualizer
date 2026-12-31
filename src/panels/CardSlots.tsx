@@ -1,5 +1,6 @@
 import { CardChip } from "../ui/CardChip";
-import { missingKinds, plugCardDialog } from "../dialogs/PlugCardDialog";
+import { plugCardDialog } from "../dialogs/PlugCardDialog";
+import { missingKinds } from "../engine/cards";
 import type { AnyCard, Catalog, Node } from "../schema";
 import { useTopology, useUi } from "../store";
 import { deviceName } from "../engine/names";

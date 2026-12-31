@@ -6,10 +6,14 @@ import {
   Spline,
   type LucideIcon,
 } from "lucide-react";
-import { ACCESS_SIZE, NODE_SIZE } from "../canvas/deviceStyle";
-import { measuredSizes, useEditLocked, useFit } from "../canvas/fit";
-import { alignFloors, rowOfBuildings, straightenEdges } from "../engine/align";
-import { tileSize } from "../engine/layout";
+import { ACCESS_SIZE, NODE_SIZE } from "../engine/plan/sizes";
+import { measuredSizes, useFit } from "../canvas/fit";
+import {
+  alignFloors,
+  rowOfBuildings,
+  straightenEdges,
+} from "../engine/plan/align";
+import { tileSize } from "../engine/plan/layout";
 import type { Environment, Topology } from "../schema";
 import {
   simLocked,
@@ -19,6 +23,7 @@ import {
   useTopology,
   useUi,
   type ViewSettings,
+  useEditLocked,
 } from "../store";
 import { useToast } from "../ui/Toast";
 

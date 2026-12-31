@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { catalogSchema, checkReferences } from "./catalog";
+import { catalogSchema } from "./catalog";
+import { checkReferences } from "./references";
 import { loadCatalog } from "./loadCatalog";
 
 const catalog = loadCatalog();

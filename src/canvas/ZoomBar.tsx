@@ -7,7 +7,7 @@ import {
   Minus,
   Plus,
 } from "lucide-react";
-import { arrange } from "../engine/layout";
+import { arrange } from "../engine/plan/layout";
 import {
   simLocked,
   useCatalog,
@@ -15,10 +15,11 @@ import {
   useSim,
   useTopology,
   useUi,
+  useEditLocked,
 } from "../store";
 import { Button } from "../ui/Button";
-import { NODE_SIZE } from "./deviceStyle";
-import { measuredSizes, useEditLocked, useFit } from "./fit";
+import { NODE_SIZE } from "../engine/plan/sizes";
+import { measuredSizes, useFit } from "./fit";
 import { BarUndo } from "./UndoTools";
 
 /** Zoomleiste wie im Mockup: Verkleinern, Prozent, Vergrößern, Übersicht, dazu Sortieren im Modus Einfach. */

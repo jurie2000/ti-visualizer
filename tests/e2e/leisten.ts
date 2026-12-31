@@ -1,5 +1,12 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
+export const gerät = (page: Page, id: string) =>
+  page.locator(`.react-flow__node[data-id="${id}"]`);
+
+/** Der Player der Simulation. */
+export const spieler = (page: Page) =>
+  page.getByRole("group", { name: /^Simulation/ });
+
 /** Eingeklappt sind die Leisten nur Inseln (M-20), „Aktionen“ in 3D steht offen. */
 export async function klappeAus(page: Page, seite: "left" | "right" = "left") {
   const insel = page.locator(`.tiv-side--${seite} .tiv-island`);
@@ -75,10 +82,23 @@ export async function schliesseBegleitkarte(page: Page) {
 
 /** Aktion in der Karte „Auswahl“ starten (M-8), der Weg dorthin geht über die Tastatur. */
 export async function starteAktion(page: Page, id: string, aktion: string) {
-  await page.locator(`.react-flow__node[data-id="${id}"]`).press("Shift+F10");
+  await gerät(page, id).press("Shift+F10");
   await page.getByRole("menuitem", { name: "Details" }).click();
   await page
     .getByRole("complementary", { name: "Detailpanel" })
     .getByRole("button", { name: aktion, exact: true })
     .click();
+}
+
+/** Schritt für Schritt bis „Ablauf beendet“; die Schrittzahl steht im Titel. */
+export async function bisZumEnde(page: Page) {
+  const titel = spieler(page).locator(".tiv-sim__title");
+  const n = Number(/von (\d+)/.exec(await titel.innerText())?.[1]);
+  expect(n).toBeGreaterThan(0);
+  for (let i = 2; i <= n; i++) {
+    await page.getByRole("button", { name: "Schritt", exact: true }).click();
+    await expect(titel).toContainText(`Schritt ${String(i)} von`);
+  }
+  await page.getByRole("button", { name: "Schritt", exact: true }).click();
+  await expect(spieler(page)).toContainText("Ablauf beendet.");
 }

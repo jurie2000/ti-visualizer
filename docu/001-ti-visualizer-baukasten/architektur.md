@@ -72,7 +72,7 @@ TypeScript ohne React und ohne Browser-Speicher (vollständig testbar).
 
 ```mermaid
 flowchart TB
-    subgraph ui["UI (React, CSS Modules, Design-Tokens aus dem Mockup)"]
+    subgraph ui["UI (React, CSS, Design-Tokens aus dem Mockup)"]
         direction LR
         header["Kopfleiste<br/>Modus, Suche, Teilen"]
         palette["Palette"]
@@ -80,7 +80,7 @@ flowchart TB
         detail["Detailpanel"]
         player["Simulations-Player"]
         dialogs["Dialoge<br/>Öffnen, Prüfung, …"]
-        learn["Tutorial"]
+        learn["Lernkarten<br/>Tutorial, Begleitung, Szenario"]
     end
 
     subgraph stores["Stores (Bibliothek Zustand)"]
@@ -137,6 +137,27 @@ Der Store „Oberfläche“ hat absichtlich keine Verbindung nach unten. Er häl
 nur, was gerade angezeigt wird (offenes Panel, ausgewähltes Gerät), und
 wird weder geprüft noch gespeichert.
 
+**Ordner unter `src/`:** Jeder Ordner importiert nur aus Ordnern, die in der
+Tabelle weiter unten stehen. Tests sind davon ausgenommen. `pnpm check:architektur` prüft das.
+
+| Ordner | Inhalt |
+|---|---|
+| `app/` | Editor: Kopfzeile, Startansicht, Vorlagen, Styles des Editors (`styles/`, darunter `desktop.css` und `phone.css`) |
+| `viewer/` | Ansicht für Handy und geteilte Links. `app/` und `viewer/` kennen sich nicht, `main.tsx` wählt eine von beiden |
+| `panels/` | Menükarten und Leisten neben der Fläche |
+| `lexicon/` | Lexikon mit Aktionen und Beispielaufbauten |
+| `canvas/` | Fläche mit `simulation/`, `connect/`, `zones/` und `menu/`. `space/` ist die 3D-Ansicht und wird erst beim Einschalten geladen |
+| `learn/` | Tutorial-, Begleit- und Szenariokarte, Szenario-Editor |
+| `dialogs/` | Dialoge |
+| `ui/` | Bausteine, die mehrere Ordner nutzen, etwa Knopf, Dialog, Umschalter, Symbole und Farben |
+| `store/` | Zustand der App |
+| `persistence/` | Datei lesen, prüfen und schreiben, Link packen. `legacy.ts` übernimmt ältere Dateien |
+| `engine/` | Fachlogik: `network/` für Geräte, Verbindungen und Prüfregeln, `plan/` für Zonen, Gebäude und Maße, `flow/` für Aktionen und Abläufe. `flow/` nutzt die beiden anderen, `plan/` nur `network/` |
+| `schema/` | Zod-Schemas für Datei und Katalog |
+
+`panels/` und `lexicon/` importieren sich nicht gegenseitig, ebenso `learn/` und `dialogs/`.
+Alle Styles bis auf die der 3D-Ansicht stehen in `styles/index.ts`. Ihre Reihenfolge dort entscheidet, welche Regel gewinnt.
+
 **Genauer dargestellt:** [Simulation → 6 Simulation](#6-simulation) ·
 [Regeln → 7 Verbinden prüfen](#7-verbinden-prüfen) ·
 [Persistenz → 4 Speichern und Öffnen](#4-speichern-und-öffnen) ·
@@ -171,7 +192,7 @@ classDiagram
         reducedMotion: boolean
         tutorialStep: number
         pinnedPanels: string[]
-        saveSettingsByDefault: boolean
+        saveSettings: boolean
     }
     class Topology {
         name: string
@@ -206,7 +227,7 @@ ausführlich in 3.2.
     "reducedMotion": false,
     "tutorialStep": 4,
     "pinnedPanels": ["palette"],
-    "saveSettingsByDefault": false
+    "saveSettings": false
   },
   "topology": { "name": "Kleine Arztpraxis", "description": "…", "simDate": "2026-11-01", "nodes": [], "edges": [], "zones": [] }
 }

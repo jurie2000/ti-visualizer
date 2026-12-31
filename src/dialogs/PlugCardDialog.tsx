@@ -1,38 +1,27 @@
 import { Check, Circle, CreditCard, KeyRound } from "lucide-react";
 import { useState, type ReactNode, type SyntheticEvent } from "react";
-import { CARD_NAMES } from "../canvas/CardChip";
-import type { CardKind } from "../engine/cards";
-import type { AnyCard, Catalog, Node } from "../schema";
+import {
+  CARD_NAMES,
+  missingKinds,
+  type CardKind,
+} from "../engine/network/cards";
+import type { AnyCard } from "../schema";
 import { useCatalog, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { Select } from "../ui/Select";
-import { deviceName } from "../engine/names";
+import { deviceName } from "../engine/network/names";
 import { useToast } from "../ui/Toast";
+import { deviceOf } from "../engine/network/devices";
+
+const PREFIX = "plugCard:";
 
 /** Name des Dialogs in `useUi.dialog`; so öffnet ihn der Knopf am Terminal. */
-export const plugCardDialog = (nodeId: string) => `plugCard:${nodeId}`;
+export const plugCardDialog = (nodeId: string) => PREFIX + nodeId;
 
-type DeviceType = Catalog["deviceTypes"][number];
-
-const ALL: CardKind[] = ["egk", "hba", "smcb"];
-const HSM: CardKind[] = ["hsmb"];
-
-/** Kartenarten, die ein Gerät noch aufnimmt (K-2). K-6, K-13: NFC-Geräte und Kartenleser lesen nur die eGK, K-10: das TI-Gateway nur das HSM-B. */
-export function missingKinds(
-  node: Node | undefined,
-  device: DeviceType | undefined,
-) {
-  const hsm = device?.capabilities.includes("hsmSlot") ?? false;
-  const egkOnly = !hsm && !device?.capabilities.includes("cardSlots");
-  const candidates = hsm ? HSM : egkOnly ? ALL.slice(0, 1) : ALL;
-  return {
-    hsm,
-    egkOnly,
-    candidates,
-    free: candidates.filter((k) => !node?.cards?.some((c) => c.kind === k)),
-  };
-}
+/** Gerät, für das der Dialog offen ist. */
+export const plugCardNode = (dialog: string | undefined) =>
+  dialog?.startsWith(PREFIX) ? dialog.slice(PREFIX.length) : undefined;
 
 /** Karte stecken (K-2): Kartenart, Ablaufdatum (K-3), PIN-Status (K-4, K-7, K-11), Sperrstatus (K-12). */
 export function PlugCardDialog() {
@@ -40,7 +29,7 @@ export function PlugCardDialog() {
   const close = () => {
     useUi.getState().openDialog(undefined);
   };
-  const nodeId = dialog?.startsWith("plugCard:") ? dialog.slice(9) : undefined;
+  const nodeId = plugCardNode(dialog);
   return (
     <Dialog open={nodeId !== undefined} title="Karte stecken" onClose={close}>
       {nodeId !== undefined && <Form nodeId={nodeId} onDone={close} />}
@@ -89,15 +78,12 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
   const node = useTopology((s) =>
     s.topology.nodes.find((n) => n.id === nodeId),
   );
-  const device = useCatalog((s) =>
-    s.catalog.deviceTypes.find((d) => d.id === node?.type),
-  );
+  const device = useCatalog((s) => deviceOf(node?.type, s.catalog));
   // K-2: nur Arten anbieten, die noch fehlen; steckt alles, bleibt die Auswahl
   // voll und die Engine meldet die Belegung.
   const { hsm, egkOnly, candidates, free } = missingKinds(node, device);
   const kinds = free.length ? free : candidates;
   const catalog = useCatalog((s) => s.catalog);
-  const { deviceTypes } = catalog;
   const [kind, setKind] = useState<CardKind>(kinds[0] ?? "egk");
   // Zieldatum: simDate + 3 Jahre, 29.02. wird zum 28.02.
   const [expires, setExpires] = useState(
@@ -112,7 +98,7 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
   // K-10: das HSM-B gehört einer Software, die erste ist vorbelegt
   const topology = useTopology((s) => s.topology);
   const software = topology.nodes.filter(
-    (n) => deviceTypes.find((d) => d.id === n.type)?.category === "primary",
+    (n) => deviceOf(n.type, catalog)?.category === "primary",
   );
   // K-14: ohne Angabe schränkt die Karte nichts ein
   const institutions = useCatalog((s) => s.catalog.institutions.types);
@@ -172,7 +158,7 @@ function Form({ nodeId, onDone }: { nodeId: string; onDone: () => void }) {
               <Icon size={18} aria-hidden="true" />
               <span>
                 <strong>{CARD_NAMES[k]}</strong>
-                <span>{deviceTypes.find((d) => d.id === k)?.name}</span>
+                <span>{deviceOf(k, catalog)?.name}</span>
               </span>
             </label>
           );

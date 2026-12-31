@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { isNarrow } from "../../app/narrow";
+import { isNarrow } from "../../ui/narrow";
 import { margins } from "../fit";
 
 /** Freie Fläche neben Begleitkarte (#363), Inseln, offenen Menüs (M-15) und den Leisten, `x` und `y` ihre Mitte neben der Bildmitte. */

@@ -3,7 +3,6 @@ import { useCatalog } from "../store";
 import { PaletteGroup } from "./PaletteGroup";
 import { PaletteItem } from "./PaletteItem";
 import { SearchField } from "./SearchField";
-import "./palette.css";
 
 interface Props {
   /** Fügt ein Gerät dieses Typs ein, ohne Punkt auf dem Bildschirm bestimmt der Aufrufer die Lage. */

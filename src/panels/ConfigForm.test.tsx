@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import regelwerk from "../../docu/001-ti-visualizer-baukasten/regelwerk.md?raw";
-import { IDLE } from "../engine/simulation";
+import { IDLE } from "../engine/flow/player";
 import { loadCatalog, type Node } from "../schema";
 import { useSettings, useSim, useTopology, useUi } from "../store";
 import { DetailPanel } from "./DetailPanel";

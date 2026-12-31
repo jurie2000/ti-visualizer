@@ -1,7 +1,7 @@
 import { Package, PackageX } from "lucide-react";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { stepDelayMs } from "../../engine/simulation";
+import { stepDelayMs } from "../../engine/flow/player";
 import { useSim } from "../../store";
 import type { CableRoute } from "./cables";
 

@@ -1,19 +1,10 @@
 import { create } from "zustand";
+import type { StoredSettings } from "../persistence";
 
-export type Theme = "light" | "dark";
-export type Mode = "simple" | "advanced";
+export type { Mode, Theme } from "../persistence";
 
-/** Einstellungen, die auf Wunsch in der Datei mitgespeichert werden (Architektur 3.1). */
-export interface SettingsState {
-  theme: Theme;
-  mode: Mode;
-  /** Schritte pro Sekunde der Simulation. */
-  simSpeed: number;
-  pinnedPanels: string[];
-  reduceMotion: boolean;
-  tutorialProgress: number;
-  saveSettingsWithFile: boolean;
-  set: (patch: Partial<Omit<SettingsState, "set">>) => void;
+interface SettingsState extends StoredSettings {
+  set: (patch: Partial<StoredSettings>) => void;
 }
 
 export const useSettings = create<SettingsState>((set) => ({

@@ -5,14 +5,10 @@ import {
   type Catalog,
   type Node,
 } from "../schema";
-import {
-  apNumber,
-  hasCapability,
-  isTerminal,
-  workplacesOf,
-} from "../engine/config";
-import { deviceName } from "../engine/names";
+import { apNumber, isTerminal, workplacesOf } from "../engine/network/config";
+import { deviceName } from "../engine/network/names";
 import { simLocked, useCatalog, useSim, useTopology } from "../store";
+import { deviceOf, hasCapability } from "../engine/network/devices";
 
 type Kind = "text" | "number" | "date" | "bool" | "radio";
 type Entry = Catalog["configDefaults"][number];
@@ -275,7 +271,7 @@ export function ConfigForm({ node }: { node: Node }) {
   const catalog = useCatalog((s) => s.catalog);
   const topology = useTopology((s) => s.topology);
   const locked = simLocked(useSim((s) => s.sim));
-  const type = catalog.deviceTypes.find((d) => d.id === node.type);
+  const type = deviceOf(node.type, catalog);
   const variant = type && configVariantOf(type.capabilities);
   if (!variant) return null;
   const terminal = isTerminal(node.type, catalog);
@@ -284,9 +280,7 @@ export function ConfigForm({ node }: { node: Node }) {
     (f) => f !== "workplace" || terminal || hasWorkplace,
   );
   const zugaenge = topology.nodes.filter((n) =>
-    catalog.deviceTypes
-      .find((d) => d.id === n.type)
-      ?.capabilities.includes("zugang"),
+    hasCapability(n.type, catalog, "zugang"),
   );
   return (
     <fieldset className="tiv-config" disabled={locked}>

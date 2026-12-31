@@ -1,16 +1,15 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
+  bisZumEnde,
+  gerät,
   schliesseBegleitkarte,
   schliessePalette,
+  spieler,
   starteAktion,
   öffneDetails,
   öffnePalette,
 } from "./leisten";
 
-const gerät = (page: Page, id: string) =>
-  page.locator(`.react-flow__node[data-id="${id}"]`);
-const spieler = (page: Page) =>
-  page.getByRole("group", { name: /^Simulation/ });
 const eintrag = (page: Page, name: string) =>
   page.getByRole("menuitem", { name: new RegExp(`^${name}`) });
 const abgebrochen = "Simulation abgebrochen.";
@@ -30,19 +29,6 @@ async function starte(page: Page, id: string, aktion: string) {
   await starteAktion(page, id, aktion);
   await expect(spieler(page)).toBeVisible();
   await page.getByRole("button", { name: "Pause" }).click();
-}
-
-/** Schritt für Schritt bis „Ablauf beendet“; die Schrittzahl steht im Titel. */
-async function bisZumEnde(page: Page) {
-  const titel = spieler(page).locator(".tiv-sim__title");
-  const n = Number(/von (\d+)/.exec(await titel.innerText())?.[1]);
-  expect(n).toBeGreaterThan(0);
-  for (let i = 2; i <= n; i++) {
-    await page.getByRole("button", { name: "Schritt", exact: true }).click();
-    await expect(titel).toContainText(`Schritt ${String(i)} von`);
-  }
-  await page.getByRole("button", { name: "Schritt", exact: true }).click();
-  await expect(spieler(page)).toContainText("Ablauf beendet.");
 }
 
 /** Wartet, bis das Element stillsteht. */

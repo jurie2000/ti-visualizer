@@ -3,7 +3,7 @@ import { act, render as mount, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { IDLE } from "../engine/simulation";
+import { IDLE } from "../engine/flow/player";
 import type { Topology } from "../schema";
 import { useSettings, useSim, useTopology, useUi } from "../store";
 import { ToastProvider } from "../ui/Toast";

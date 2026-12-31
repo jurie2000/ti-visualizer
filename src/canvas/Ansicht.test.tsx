@@ -13,7 +13,7 @@ import { loadCatalog } from "../schema";
 import { DEFAULT_VIEW, useSettings, useTopology, useUi } from "../store";
 import { ToastProvider } from "../ui/Toast";
 import { Canvas } from "./Canvas";
-import { DRAG_TYPE } from "./deviceStyle";
+import { DRAG_TYPE } from "../ui/deviceStyle";
 
 const praxis = (() => {
   const preset = loadCatalog().presets.find((p) => p.id === "praxis");

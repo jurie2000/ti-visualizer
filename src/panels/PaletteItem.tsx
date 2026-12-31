@@ -6,11 +6,11 @@ import {
   FALLBACK_ICON,
   ICONS,
   categoryColor,
-} from "../canvas/deviceStyle";
+} from "../ui/deviceStyle";
 import type { Catalog } from "../schema";
 import { useTouchDrag } from "./useTouchDrag";
 
-export type DeviceType = Catalog["deviceTypes"][number];
+type DeviceType = Catalog["deviceTypes"][number];
 
 interface Props {
   device: DeviceType;

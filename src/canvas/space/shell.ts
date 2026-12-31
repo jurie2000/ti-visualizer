@@ -5,14 +5,16 @@ import {
   levelsAbove,
   STOREY,
   type House,
-} from "../../engine/houses";
-import { rotate, type Spot } from "../../engine/space";
-import { SIDES } from "../../engine/street";
+} from "../../engine/plan/houses";
+import { rotate, type Spot } from "../../engine/plan/space";
+import { SIDES } from "../../engine/plan/street";
+import { middleOf } from "../../engine/plan/zones";
 import type { Facility, Point, Zone } from "../../schema";
-import { ACCESS_SIZE, zoneColor } from "../deviceStyle";
-import { colorOf, SLAB, WALL } from "./build";
+import { zoneColor } from "../../ui/deviceStyle";
+import { ACCESS_SIZE } from "../../engine/plan/sizes";
+import { SLAB, WALL } from "./build";
 import { box } from "./devices";
-import { isDark } from "./palette";
+import { colorOf, isDark } from "./palette";
 
 /** Höhe der Außenwand eines offenen Stockwerks samt Bodenplatte. */
 const RISE = WALL + SLAB;
@@ -243,8 +245,7 @@ export function buildShell({
         ? lambert(0xffcf80, { emissive: 0xe09a3c, emissiveIntensity: 0.8 })
         : lambert(0x8fa9b3),
     ];
-    const middle = ({ area }: Zone) =>
-      at({ x: area.x + area.w / 2, y: area.y + area.h / 2 });
+    const middle = ({ area }: Zone) => at(middleOf(area));
     const add = (
       floor: Zone,
       mesh: THREE.Mesh,

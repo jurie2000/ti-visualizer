@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { plugCard } from "../engine/cards";
-import { autoPorts, validateConnection } from "../engine/rules";
+import { plugCard } from "../engine/network/cards";
+import { autoPorts, validateConnection } from "../engine/network/rules";
 import { loadCatalog, TivFile, type Topology } from "../schema";
 import {
   fromFileSettings,

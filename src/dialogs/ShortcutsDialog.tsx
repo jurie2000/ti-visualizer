@@ -1,7 +1,6 @@
 import { Fragment, useEffect } from "react";
-import { label, OWN_KEYS, REDO } from "../app/keys";
+import { label, OWN_KEYS, REDO } from "../ui/keys";
 import { Dialog } from "../ui/Dialog";
-import "./window.css";
 
 /** Je Zeile: Tasten, Wirkung und das Wort zwischen den Tasten. */
 const GROUPS: { title: string; rows: [string[], string, string?][] }[] = [

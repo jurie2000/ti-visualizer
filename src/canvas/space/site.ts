@@ -1,15 +1,21 @@
-import { centreOf, facilitiesOf, houseAt, housesOf } from "../../engine/houses";
-import { spaceOf } from "../../engine/space";
-import { streetOf } from "../../engine/street";
+import {
+  centreOf,
+  facilitiesOf,
+  houseAt,
+  housesOf,
+} from "../../engine/plan/houses";
+import { spaceOf } from "../../engine/plan/space";
+import { streetOf } from "../../engine/plan/street";
 import type { Catalog, Topology, Zone } from "../../schema";
-import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
+import { ACCESS_SIZE, NODE_SIZE } from "../../engine/plan/sizes";
 import { serviceOf, type Service } from "./devices";
-import type { Outdoor } from "./ground";
+import type { Outdoor } from "./landscape/ground";
+import { deviceOf } from "../../engine/network/devices";
 
 /** Häuser mit ihrer Art, Betriebsgebäude der Dienste und Geräte im Freien. */
 export function siteOf(topology: Topology, catalog: Catalog) {
   const houses = housesOf(topology.zones);
-  const typeOf = (id: string) => catalog.deviceTypes.find((d) => d.id === id);
+  const typeOf = (id: string) => deviceOf(id, catalog);
   const services = new Map<string, Service>();
   const devices: Outdoor[] = [];
   /** Haus je Gerät, Raum und Stockwerk. */

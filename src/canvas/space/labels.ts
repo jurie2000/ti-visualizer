@@ -1,15 +1,16 @@
 import { Hospital, Server, Stethoscope, type LucideIcon } from "lucide-react";
 import * as THREE from "three";
-import type { Spot } from "../../engine/space";
-import { STOREY } from "../../engine/houses";
-import { floorsWith } from "../../engine/zones";
+import type { Spot } from "../../engine/plan/space";
+import { STOREY } from "../../engine/plan/houses";
+import { centerOf, floorsWith, KIND_NAME } from "../../engine/plan/zones";
 import type { Catalog, Facility, Point, Topology } from "../../schema";
 import type { Selection } from "../../store";
-import { FALLBACK_ICON, ICONS, NODE_SIZE } from "../deviceStyle";
-import { KIND_NAME } from "../toFlow";
+import { FALLBACK_ICON, ICONS } from "../../ui/deviceStyle";
+import { NODE_SIZE } from "../../engine/plan/sizes";
 import { WALL } from "./build";
-import { deviceName } from "../../engine/names";
+import { deviceName } from "../../engine/network/names";
 import { DEVICE, type Service } from "./devices";
+import { deviceOf } from "../../engine/network/devices";
 
 export interface SpaceLabel {
   id: string;
@@ -85,12 +86,9 @@ export function labelsOf(
     });
   }
   for (const n of topology.nodes) {
-    const device = catalog.deviceTypes.find((d) => d.id === n.type);
+    const device = deviceOf(n.type, catalog);
     if (!device || weight(n.id) < 1) continue;
-    const s = at({
-      x: n.position.x + NODE_SIZE.width / 2,
-      y: n.position.y + NODE_SIZE.height / 2,
-    });
+    const s = at(centerOf(n, NODE_SIZE));
     const name = deviceName(topology, catalog, n.id);
     labels.push({
       id: n.id,

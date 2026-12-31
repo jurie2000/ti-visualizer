@@ -8,10 +8,10 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { IDLE } from "../engine/simulation";
+import { IDLE } from "../engine/flow/player";
 import { ToastProvider } from "../ui/Toast";
 import { Canvas } from "../canvas/Canvas";
-import { DRAG_TYPE } from "../canvas/deviceStyle";
+import { DRAG_TYPE } from "../ui/deviceStyle";
 import { useCatalog, useSettings, useSim, useTopology, useUi } from "../store";
 import { ALL, Palette } from "./Palette";
 import { PalettePanel } from "./PalettePanel";

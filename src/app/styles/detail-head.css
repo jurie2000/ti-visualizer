@@ -1,0 +1,77 @@
+.tiv-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tiv-legend li {
+  display: flex;
+  gap: 11px;
+  padding: 9px 12px;
+  line-height: 1.4;
+}
+.tiv-legend svg {
+  flex: none;
+  margin-top: 4px;
+}
+.tiv-dactions {
+  margin-top: 12px;
+}
+.tiv-dactions a svg:last-child {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+.tiv-dactions .tiv-dactions__remove {
+  justify-content: center;
+  font-weight: 600;
+  color: var(--tiv-error-fg);
+}
+.tiv-dactions .tiv-dactions__remove:has(svg) {
+  justify-content: flex-start;
+}
+.tiv-dactions__remove svg {
+  color: inherit;
+}
+.tiv-dhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.tiv-dhead__tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--tile);
+  color: var(--color-bg);
+}
+.tiv-dhead__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  min-width: 0;
+}
+.tiv-dhead__kicker {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+.tiv-dhead h3 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.tiv-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--cat);
+  color: var(--color-bg);
+}

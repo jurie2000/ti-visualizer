@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import regelwerk from "../../docu/001-ti-visualizer-baukasten/regelwerk.md?raw";
 import { regelwerkRows } from "../../scripts/regelwerk.ts";
-import { checkReferences, type Selector } from "./catalog";
+import type { Selector } from "./catalog";
+import { checkReferences } from "./references";
 import { loadCatalog } from "./loadCatalog";
 
 const catalog = loadCatalog();

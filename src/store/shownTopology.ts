@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { Topology } from "../schema";
-import { useSettings, type Mode } from "./settingsStore";
+import type { Mode } from "../persistence";
+import { useSettings } from "./settingsStore";
 import { useTopology } from "./topologyStore";
 
 /** Räume und Stockwerke gibt es nur in Erweitert (B-16), die gespeicherte Topologie behält sie. */

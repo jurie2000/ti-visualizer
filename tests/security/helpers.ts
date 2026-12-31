@@ -1,31 +1,12 @@
 import { readFileSync } from "node:fs";
-import { readdir, readFile } from "node:fs/promises";
 import { expect, type Page } from "@playwright/test";
-import { catalogSchema } from "../../src/schema/catalog";
 
 /** Aktive Katalogversion; Dateien mit anderer Version lösen zusätzliche Regelprüfungen aus. */
-export const CATALOG_VERSION = (
+const CATALOG_VERSION = (
   JSON.parse(readFileSync("catalog/active.json", "utf8")) as {
     version: string;
   }
 ).version;
-
-/** Aktiver Katalog aus den Dateien (loadCatalog nutzt Vite-glob, das gibt es in Node nicht). */
-export async function katalog() {
-  const lies = async (pfad: string): Promise<unknown> =>
-    JSON.parse(await readFile(pfad, "utf8"));
-  const raw: Record<string, unknown> = {
-    active: await lies("catalog/active.json"),
-  };
-  const dir = `catalog/${CATALOG_VERSION}`;
-  for (const f of await readdir(dir)) {
-    const name = f
-      .replace(/\.json$/, "")
-      .replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
-    raw[name] = await lies(`${dir}/${f}`);
-  }
-  return catalogSchema.parse(raw);
-}
 
 /** Korpus nach OWASP XSS Filter Evasion; jede Nutzlast meldet sich in `window.__pwned`. */
 const ALARM = "window.__pwned.push(1)";

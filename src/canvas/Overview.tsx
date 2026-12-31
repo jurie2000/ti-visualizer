@@ -1,7 +1,7 @@
 import { MiniMap, useOnViewportChange } from "@xyflow/react";
 import { useEffect, useRef, useState } from "react";
 import { useUi } from "../store";
-import { categoryColor } from "./deviceStyle";
+import { categoryColor } from "../ui/deviceStyle";
 import type { DeviceFlowNode } from "./toFlow";
 
 const HIDE_MS = 1200;

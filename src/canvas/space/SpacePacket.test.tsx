@@ -1,7 +1,8 @@
 import { act, render } from "@testing-library/react";
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { IDLE, type BoundStep } from "../../engine/simulation";
+import type { BoundStep } from "../../engine/flow/bindFlow";
+import { IDLE } from "../../engine/flow/player";
 import { useSim } from "../../store";
 import type { CableRoute } from "./cables";
 import { pointAlong, SpacePacket } from "./SpacePacket";

@@ -354,19 +354,9 @@
   color: var(--tiv-error-fg);
   border-color: var(--tiv-error-bd);
 }
-/* Hinweisleiste (Autosave-Hinweis, ergänzt app.css) */
-.tiv-hint {
-  margin: 8px;
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  border: 1px solid var(--color-neutral-300);
-  color: var(--color-text);
-  font-size: 0.75rem;
-}
 
 /* Kontextmenü (T-404): Schloss und Text zeigen „ausgegraut“, nicht nur Farbe */
-/* Über den aufgeklappten Seitenleisten (app.css, z-index 20) */
+/* Über den aufgeklappten Seitenleisten (shell.css, z-index 20) */
 .tiv-menu {
   position: fixed;
   z-index: 22;
@@ -666,7 +656,7 @@
   gap: 6px;
   align-items: center;
 }
-/* Zwei Klassen, weil app.css später lädt und sonst der Innenrand die Symbole verschiebt */
+/* Zwei Klassen, weil buttons.css später lädt und sonst der Innenrand die Symbole verschiebt */
 .tiv-sim .tiv-sim__round {
   display: inline-grid;
   place-items: center;
@@ -743,7 +733,7 @@
   background: var(--color-neutral-100);
   box-shadow: var(--shadow-sm);
 }
-/* Knöpfe ohne eigenen Rahmen, die Leiste ist die Form; zwei Klassen, weil app.css später lädt */
+/* Knöpfe ohne eigenen Rahmen, die Leiste ist die Form; zwei Klassen, weil buttons.css später lädt */
 .tiv-zoom__bar .tiv-btn {
   border-color: transparent;
 }

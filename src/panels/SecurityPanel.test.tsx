@@ -2,7 +2,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { runChecks } from "../engine/checks";
+import { runChecks } from "../engine/network/checks";
 import { loadCatalog, type Topology } from "../schema";
 import { useOpen, useTopology, useUi } from "../store";
 import { SecurityPanel } from "./SecurityPanel";

@@ -1,12 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  gerät,
   schliesseBegleitkarte,
   schliessePalette,
   öffnePalette,
 } from "./leisten";
-
-const gerät = (page: Page, id: string) =>
-  page.locator(`.react-flow__node[data-id="${id}"]`);
 
 /** Verbinden per Tastatur: V an der Quelle, V am Ziel. */
 async function perTastatur(page: Page, quelle: string, ziel: string) {

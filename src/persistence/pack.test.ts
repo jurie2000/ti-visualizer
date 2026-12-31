@@ -83,6 +83,29 @@ describe("Projekt packen (H-6)", () => {
     expect(await unpack(content)).toBeUndefined();
   });
 
+  // Beides ließe sich entpacken, stammt aber aus keinem QR-Code
+  it("lehnt Ziffern in anderer Schreibweise und zu lange Ziffernfolgen ab", async () => {
+    const digits = 600328807250997400118501341542493743617n;
+    expect(await unpack(`2n.${String(digits)}`)).toBeDefined();
+    expect(await unpack(`2n.0x${digits.toString(16)}`)).toBeUndefined();
+
+    const bytes = (n: number) => {
+      const text = "ä".repeat(n);
+      // Ungepackter Deflate-Block, vorn die 1 wie in `toDigits`
+      const raw = new TextEncoder().encode(text);
+      const size = [raw.length & 255, raw.length >> 8];
+      const all = [1, 1, ...size, ...size.map((b) => b ^ 255), ...raw];
+      const hex = all.map((b) => b.toString(16).padStart(2, "0")).join("");
+      return { text, digits: BigInt(`0x${hex}`).toString() };
+    };
+    const fits = bytes(1400);
+    expect(fits.digits.length).toBeLessThanOrEqual(7089);
+    expect(await unpack(`1n.${fits.digits}`)).toBe(fits.text);
+    const long = bytes(1500);
+    expect(long.digits.length).toBeGreaterThan(7089);
+    expect(await unpack(`1n.${long.digits}`)).toBeUndefined();
+  });
+
   it("lehnt einen abgeschnittenen Link ab", async () => {
     const { link } = pack(JSON.stringify(presets[0]));
     expect(await unpack(link.slice(0, -40))).toBeUndefined();

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  catalogSchema,
-  checkReferences,
-  refsOf,
-  type Catalog,
-} from "./catalog";
+import { catalogSchema, refsOf, type Catalog } from "./catalog";
+import { checkReferences } from "./references";
 import { loadCatalog } from "./loadCatalog";
 
 const base = { source: ["arch"], status: "bestätigt" } as const;

@@ -1,10 +1,16 @@
 import { Play } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useStartAction } from "../canvas/useStartAction";
-import type { ActionState } from "../engine/actions";
+import { useStartAction } from "../canvas/simulation/useStartAction";
+import type { ActionState } from "../engine/flow/actions";
 import { simLocked, useSim } from "../store";
-import { Button } from "../ui/Button";
+import { Toggle } from "../ui/Toggle";
 import { ActionTopics, BlockedActions } from "./ActionList";
+
+/** Der Wert sagt, ob „Details“ offen ist. */
+const TABS: [boolean, string][] = [
+  [false, "Aktionen"],
+  [true, "Details"],
+];
 
 /** Bereiche „Aktionen“ und „Details“ eines Geräts im Menü „Auswahl“ (M-8). */
 export function DeviceTabs({
@@ -22,28 +28,13 @@ export function DeviceTabs({
   const enabled = actions.filter((a) => a.enabled);
   return (
     <>
-      <div
-        role="group"
-        aria-label="Bereich"
-        className="tiv-theme tiv-theme--wide"
-      >
-        <Button
-          aria-pressed={!details}
-          onClick={() => {
-            setDetails(false);
-          }}
-        >
-          Aktionen
-        </Button>
-        <Button
-          aria-pressed={details}
-          onClick={() => {
-            setDetails(true);
-          }}
-        >
-          Details
-        </Button>
-      </div>
+      <Toggle
+        wide
+        label="Bereich"
+        options={TABS}
+        value={details}
+        onChange={setDetails}
+      />
       {details ? (
         children
       ) : (

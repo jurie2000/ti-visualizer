@@ -17,10 +17,10 @@ import { useTopology } from "./topologyStore";
 const KEY_STAND = "autosave";
 /** Merkt, dass der Hinweis auf die Grenzen schon gezeigt wurde. */
 const KEY_HINWEIS = "autosave-hinweis";
-export const DEBOUNCE_MS = 500;
+const DEBOUNCE_MS = 500;
 
 /** Was der Start gefunden hat; die Oberfläche fragt entsprechend nach. */
-export type AutosaveStart =
+type AutosaveStart =
   | {
       kind: "wiederherstellen";
       topology: Topology;

@@ -1,16 +1,19 @@
 import { Cable, Network } from "lucide-react";
 import { useState, type CSSProperties } from "react";
-import { FALLBACK_ICON, ICONS, categoryColor } from "../canvas/deviceStyle";
-import { describeEdge } from "../canvas/edgeKind";
-import { deviceName, shortName } from "../engine/names";
-import { PORT_ICON } from "../panels/PortList";
-import { autoPorts, isFree, portPairs } from "../engine/rules";
+import {
+  FALLBACK_ICON,
+  ICONS,
+  categoryColor,
+  PORT_ICON,
+} from "../ui/deviceStyle";
+import { describeEdge } from "../engine/network/edgeKind";
+import { deviceName, shortName } from "../engine/network/names";
+import { autoPorts, isFree, portPairs } from "../engine/network/rules";
 import { useCatalog, useTopology } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { useToast } from "../ui/Toast";
-import "./portPicker.css";
-import "./window.css";
+import { deviceOf } from "../engine/network/devices";
 
 export interface PickPair {
   a: string;
@@ -54,7 +57,7 @@ function Form({ pair, onClose }: { pair: PickPair; onClose: () => void }) {
 
   const side = (id: string, side: "a" | "b", value: string | undefined) => {
     const node = topology.nodes.find((n) => n.id === id);
-    const device = catalog.deviceTypes.find((d) => d.id === node?.type);
+    const device = deviceOf(node?.type, catalog);
     const ids = new Set(
       side === "a"
         ? pairs.map((p) => p.a)

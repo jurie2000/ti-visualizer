@@ -1,24 +1,23 @@
 import type { Edge as FlowEdge, Node as FlowNode } from "@xyflow/react";
-import { containedNodes, corridorPaths } from "../engine/zones";
+import { containedNodes, corridorPaths, KIND_NAME } from "../engine/plan/zones";
 import type {
-  Access,
   Catalog,
   Node as TopoNode,
   Point,
-  Tone,
   Topology,
   Zone,
   ZoneKind,
 } from "../schema";
 import type { Selection } from "../store";
-import { isOwn, NODE_SIZE } from "./deviceStyle";
-import { deviceName, tileText } from "../engine/names";
-import { describeEdge, type EdgeKind } from "./edgeKind";
+import { isOwn, TONE_NAME } from "../ui/deviceStyle";
+import { NODE_SIZE } from "../engine/plan/sizes";
+import { deviceName, tileText } from "../engine/network/names";
+import { describeEdge, type EdgeKind } from "../engine/network/edgeKind";
+import { deviceOf } from "../engine/network/devices";
 
 type DeviceType = Catalog["deviceTypes"][number];
 
-export interface DeviceNodeData extends Record<string, unknown> {
-  /** Der Knoten der Topologie: Erweiterungen (Karten-Chips, T-205) lesen ihn von hier. */
+interface DeviceNodeData extends Record<string, unknown> {
   node: TopoNode;
   device: DeviceType;
   category: Catalog["categories"][number] | undefined;
@@ -26,10 +25,10 @@ export interface DeviceNodeData extends Record<string, unknown> {
   title: string;
   sub: string;
 }
-export interface ZoneNodeData extends Record<string, unknown> {
+interface ZoneNodeData extends Record<string, unknown> {
   zone: Zone;
 }
-export interface ConnectionEdgeData extends Record<string, unknown> {
+interface ConnectionEdgeData extends Record<string, unknown> {
   kind: EdgeKind;
   label: string;
   fault: boolean;
@@ -44,33 +43,6 @@ export type ZoneFlowNode = FlowNode<ZoneNodeData, "zone">;
 export type DeviceFlowNode = FlowNode<DeviceNodeData, "device">;
 export type ConnectionFlowEdge = FlowEdge<ConnectionEdgeData, "connection">;
 
-export const TONE_NAME: Record<Tone, string> = {
-  sage: "Salbei",
-  accent: "Terrakotta",
-  neutral: "Neutral",
-  blue: "Blau",
-  teal: "Petrol",
-  olive: "Oliv",
-  gold: "Gold",
-  rust: "Rost",
-  pink: "Rosa",
-  violet: "Violett",
-  slate: "Schiefer",
-  red: "Rot",
-  sky: "Himmel",
-};
-
-export const KIND_NAME: Record<ZoneKind, string> = {
-  raum: "Raum",
-  stockwerk: "Stockwerk",
-  gebaeude: "Gebäude",
-};
-export const zoneName = (zone: Zone) =>
-  zone.label ?? (zone.kind ? KIND_NAME[zone.kind] : "Zone");
-export const ACCESS_NAME: Record<Access, string> = {
-  treppenhaus: "Treppenhaus",
-  fahrstuhl: "Fahrstuhl",
-};
 /** Gebäude liegen unter Stockwerken, Stockwerke unter Räumen, Räume unter Zonen. React Flow hebt gewählte Knoten um 1000: der Abstand hält die Reihenfolge. */
 const KIND_Z: Record<ZoneKind, number> = {
   raum: -4000,
@@ -114,7 +86,7 @@ export function toFlow(
   }
   const multi = new Set(selection?.kind === "multi" ? selection.ids : []);
   for (const node of topology.nodes) {
-    const device = catalog.deviceTypes.find((d) => d.id === node.type);
+    const device = deviceOf(node.type, catalog);
     if (!device) continue;
     const title = deviceName(topology, catalog, node.id);
     const selected =

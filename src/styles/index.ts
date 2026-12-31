@@ -1,0 +1,35 @@
+// Alle Styles des Hauptbündels an einer Stelle: Ihre Reihenfolge bestimmt, welche Regel gewinnt.
+// Nur canvas/space/space.css lädt mit der 3D-Ansicht nach.
+import "@xyflow/react/dist/style.css";
+import "../dialogs/portPicker.css";
+import "../dialogs/window.css";
+import "../canvas/zones/zone.css";
+import "../learn/tutorial.css";
+import "../learn/guide.css";
+import "../learn/scenario.css";
+import "../canvas/canvas.css";
+import "../dialogs/share.css";
+import "../panels/actions.css";
+import "../panels/palette.css";
+import "../panels/security.css";
+import "../lexicon/lexicon.css";
+import "../app/styles/shell.css";
+import "../app/styles/buttons.css";
+import "../app/styles/dialog.css";
+import "../app/styles/header.css";
+import "../app/styles/start.css";
+import "../app/styles/save.css";
+import "../app/styles/detail.css";
+import "../app/styles/start-modes.css";
+import "../app/styles/ports-cards.css";
+import "../app/styles/plug-card.css";
+import "../app/styles/dropzone.css";
+import "../app/styles/phone.css";
+import "../app/styles/desktop.css";
+import "../app/styles/rail.css";
+import "../app/styles/sheet.css";
+import "../app/styles/zone-form.css";
+import "../app/styles/detail-head.css";
+import "../app/styles/sheet-scroll.css";
+import "../viewer/viewer.css";
+import "./global.css";

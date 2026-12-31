@@ -1,8 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { öffneDetails } from "./leisten";
+import { gerät, öffneDetails } from "./leisten";
 
-const gerät = (page: Page, id: string) =>
-  page.locator(`.react-flow__node[data-id="${id}"]`);
 const kanten = (page: Page) => page.locator(".react-flow__edge");
 
 test.describe("edit", { tag: "@edit" }, () => {

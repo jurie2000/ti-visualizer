@@ -43,7 +43,11 @@ beforeEach(async () => {
   sessionStorage.clear();
   location.hash = "";
   useAutosave.setState({ start: undefined, failed: false });
-  useOpen.setState({ guard: undefined });
+  useOpen.setState({
+    guard: undefined,
+    findings: undefined,
+    imported: undefined,
+  });
   useSettings.getState().set({ mode: "simple" });
   useTopology.getState().reset(emptyTopology());
 });
@@ -100,6 +104,36 @@ describe("Projekt teilen (H-6, H-7)", () => {
     await resolveGuard("discard");
     expect(useTopology.getState().topology).toEqual(preset("klinikum"));
     expect(useSettings.getState().mode).toBe("advanced");
+  });
+});
+
+describe("Kopie im Editor öffnen (H-7)", () => {
+  it("öffnet ohne eigenen Stand sofort, meldet Befunde und bleibt ohne Räume in Einfach", async () => {
+    const node = { type: "pc", fault: false, position: { x: 0, y: 0 } };
+    const topology = {
+      ...emptyTopology(),
+      name: "Kopie",
+      nodes: [
+        { ...node, id: "pc1" },
+        { ...node, id: "x", type: "gibtEsNicht" },
+      ],
+    };
+    const { link } = shareProject(topology, { space: false });
+    sessionStorage.setItem("tiv-kopie", link.split(VIEW_HASH)[1] ?? "");
+    const restored = vi.fn();
+    await openCopy(restored);
+    expect(restored).not.toHaveBeenCalled();
+    expect(useTopology.getState().topology.nodes.map((n) => n.id)).toEqual([
+      "pc1",
+    ]);
+    expect(useSettings.getState().mode).toBe("simple");
+    const { findings, imported } = useOpen.getState();
+    expect(findings).toMatchObject({
+      fileName: "kopie.tiv.json",
+      list: [{ code: "unbekannterTyp" }],
+    });
+    expect(imported).toBe(findings);
+    expect(sessionStorage.getItem("tiv-kopie")).toBeNull();
   });
 });
 

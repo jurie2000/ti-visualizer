@@ -7,8 +7,8 @@ import {
 } from "@xyflow/react";
 import { AlertTriangle, CircleCheck } from "lucide-react";
 import type { CSSProperties } from "react";
-import { FALLBACK_ICON, ICONS, categoryColor } from "./deviceStyle";
-import { CardMark } from "./CardChip";
+import { FALLBACK_ICON, ICONS, categoryColor } from "../ui/deviceStyle";
+import { CardMark } from "../ui/CardChip";
 import type { DeviceFlowNode } from "./toFlow";
 
 /**

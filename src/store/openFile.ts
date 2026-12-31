@@ -19,7 +19,6 @@ import { useSettings } from "./settingsStore";
 import { emptyTopology, useTopology } from "./topologyStore";
 import { useUi } from "./uiStore";
 
-export type { Finding };
 // Für Tests der Oberfläche, die Dateitext brauchen (Oberfläche importiert persistence/ nicht direkt)
 export { serialize, toFileSettings } from "../persistence";
 

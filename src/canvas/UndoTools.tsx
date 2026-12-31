@@ -1,7 +1,7 @@
 import { Panel } from "@xyflow/react";
 import { Redo2, SquareMousePointer, Undo2 } from "lucide-react";
-import { label, REDO } from "../app/keys";
-import { useNarrow } from "../app/narrow";
+import { label, REDO } from "../ui/keys";
+import { useNarrow } from "../ui/narrow";
 import { simLocked, useSim, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 

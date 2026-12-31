@@ -20,7 +20,8 @@ import {
   useUi,
 } from "../store";
 import { ToastProvider } from "../ui/Toast";
-import { Canvas, selectionFrom } from "./Canvas";
+import { Canvas } from "./Canvas";
+import { selectionFrom } from "./useNodeChanges";
 
 const praxis = (() => {
   const preset = loadCatalog().presets.find((p) => p.id === "praxis");

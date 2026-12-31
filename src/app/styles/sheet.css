@@ -1,0 +1,238 @@
+/* Inhalt der Karten: Kopf steht, der Rest rollt; Listen in Gruppen mit runden Ecken */
+.tiv-card__title.tiv-card__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.tiv-sheet {
+  font-size: 0.875rem;
+}
+.tiv-sheet section + section,
+.tiv-sheet .tiv-group + section,
+.tiv-palette__group + .tiv-palette__group {
+  margin-top: 14px;
+}
+.tiv-sheet h4 {
+  margin: 0;
+  padding: 0 8px 7px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text-muted);
+}
+.tiv-sheet h4 small {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.tiv-group,
+.tiv-dactions {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--tiv-group);
+}
+.tiv-group > * + *,
+.tiv-dactions > * + * {
+  position: relative;
+}
+.tiv-group > * + *::before,
+.tiv-dactions > * + *::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--tiv-line, 14px);
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+.tiv-group + p,
+.tiv-places + p {
+  margin: 0;
+  padding: 8px 14px 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.tiv-row,
+.tiv-switch,
+.tiv-arrange button,
+.tiv-dactions .tiv-btn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px 6px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.tiv-switch,
+.tiv-arrange button {
+  cursor: pointer;
+}
+:is(.tiv-switch, .tiv-arrange button, .tiv-dactions .tiv-btn):hover:not(
+    :disabled
+  ) {
+  background-color: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+:is(.tiv-arrange button, .tiv-dactions .tiv-btn):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Die Gruppe schneidet einen Rahmen außerhalb ab */
+.tiv-group :focus-visible,
+.tiv-dactions :focus-visible {
+  outline-offset: -3px;
+}
+.tiv-row > :first-child,
+.tiv-switch > :first-child {
+  flex: 1;
+}
+.tiv-switch__track {
+  width: 42px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--color-neutral-500);
+}
+.tiv-switch[aria-pressed="true"] .tiv-switch__track {
+  background: var(--color-accent);
+}
+.tiv-switch__knob {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: transform 0.15s;
+}
+.tiv-switch[aria-pressed="true"] .tiv-switch__knob {
+  transform: translateX(16px);
+}
+@media (forced-colors: active) {
+  .tiv-switch__track {
+    border: 1px solid ButtonText;
+  }
+  .tiv-switch[aria-pressed="true"] .tiv-switch__track {
+    background: Highlight;
+  }
+}
+.tiv-places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.tiv-places button {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--tiv-group);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow: hidden;
+  cursor: pointer;
+}
+.tiv-places button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+}
+.tiv-places button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.tiv-places img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tiv-places span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+}
+.tiv-segmented {
+  display: flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 9%, transparent);
+}
+.tiv-segmented button {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tiv-arrange svg,
+.tiv-dactions svg {
+  flex: none;
+  color: var(--color-accent);
+}
+.tiv-arrange button {
+  font-weight: 600;
+}
+.tiv-arrange button small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+/* Abschnitte der Auswahl wie die Gruppen der anderen Menüs */
+.tiv-sheet .tiv-config > legend {
+  margin-bottom: 7px;
+  padding-left: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text-muted);
+}
+.tiv-sheet .tiv-cards {
+  padding: 0;
+  border: 0;
+}
+.tiv-sheet .tiv-dbody {
+  margin-top: 4px;
+  padding: 0 8px;
+}
+/* Text neben den Feldern beginnt und endet wie die Überschriften */
+.tiv-sheet .tiv-card__body > p,
+.tiv-sheet .tiv-config__field > :where(label:not(:has(> input)), legend),
+.tiv-sheet .tiv-config__hint {
+  padding-inline: 8px;
+}
+.tiv-sheet .tiv-ports-list__head span {
+  padding-right: 8px;
+}
+.tiv-sheet
+  :is(
+    .tiv-port,
+    .tiv-select__button,
+    .tiv-cards .tiv-btn,
+    .tiv-config__field :is(input:not([type="checkbox"]), textarea),
+    .tiv-config__field > label:has(> input[type="checkbox"])
+  ) {
+  border-color: transparent;
+  background: var(--tiv-group);
+}
+.tiv-sheet .tiv-config__field [aria-invalid="true"] {
+  border-color: var(--tiv-error-bd);
+}

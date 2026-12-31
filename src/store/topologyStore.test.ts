@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { MESSAGES } from "../engine/cards";
+import { MESSAGES } from "../engine/network/cards";
 import { LIMITS } from "../schema";
 import { HISTORY_LIMIT, emptyTopology, useTopology } from "./topologyStore";
 

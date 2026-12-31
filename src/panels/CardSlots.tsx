@@ -1,16 +1,18 @@
-import { CardChip } from "../canvas/CardChip";
-import { missingKinds, plugCardDialog } from "../dialogs/PlugCardDialog";
+import { CardChip } from "../ui/CardChip";
+import { plugCardDialog } from "../dialogs/PlugCardDialog";
+import { missingKinds } from "../engine/network/cards";
 import type { AnyCard, Catalog, Node } from "../schema";
 import { useTopology, useUi } from "../store";
-import { deviceName } from "../engine/names";
+import { deviceName } from "../engine/network/names";
 import { Button } from "../ui/Button";
+import { deviceOf } from "../engine/network/devices";
 
 /**
  * Gesteckte Karten eines Geräts (Mockup `showCardSlots`, FR-8, K-2). Gilt in beiden Modi.
  * Stecken öffnet den vorhandenen Dialog (Ablaufdatum K-3, PIN K-4), Ziehen ist der Knopf am Chip.
  */
 export function CardSlots({ node, catalog }: { node: Node; catalog: Catalog }) {
-  const device = catalog.deviceTypes.find((d) => d.id === node.type);
+  const device = deviceOf(node.type, catalog);
   const caps = device?.capabilities ?? [];
   const nfc = caps.includes("nfcCard");
   const topology = useTopology((s) => s.topology);

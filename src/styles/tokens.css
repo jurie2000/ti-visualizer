@@ -32,21 +32,11 @@
 
   --color-accent-100: #fff2eb;
   --color-accent-200: #ffe1d0;
-  --color-accent-300: #ffc6a5;
-  --color-accent-400: #f6a06b;
-  --color-accent-500: #d67f48;
-  --color-accent-600: #b2622d;
   --color-accent-700: #8c491a;
   --color-accent-800: #643312;
-  --color-accent-900: #402310;
 
   --color-accent-2-100: #f0fae1;
-  --color-accent-2-200: #e1eecc;
   --color-accent-2-300: #ccdbb2;
-  --color-accent-2-400: #aebf92;
-  --color-accent-2-500: #8fa073;
-  --color-accent-2-600: #728157;
-  --color-accent-2-700: #56633f;
   --color-accent-2-800: #3d472b;
   --color-accent-2-900: #272e1b;
 
@@ -73,30 +63,20 @@
   --tiv-warn-bd: #a66a00;
   --tiv-warn-bg: #fbeed4;
 
-  /* Kategorien (CAT): Farbe + Form. Form nie nur über Farbe. */
+  /* Kategorien (CAT): nur die Farbe, die Form steht im Katalog. */
   --tiv-cat-primary: #0072b2;
   --tiv-cat-computer: #4f5d73;
-  --tiv-cat-computer-shape: box;
-  --tiv-cat-primary-shape: round;
   --tiv-cat-card: #a66a00;
   --tiv-card-fg: #5c3d00;
-  --tiv-cat-card-shape: pill;
   --tiv-cat-terminal: #b0568d;
-  --tiv-cat-terminal-shape: notch;
   --tiv-cat-lan: #5e6e2c;
-  --tiv-cat-lan-shape: box;
   --tiv-cat-network: #00795c;
-  --tiv-cat-network-shape: box;
   --tiv-cat-service: #2c6fa8;
-  --tiv-cat-service-shape: hex;
   --tiv-cat-ti2: #6a3fb5;
-  --tiv-cat-ti2-shape: slant;
   /* Neu, Okabe-Ito (Vermillion, Gelb); hell abgedunkelt auf >= 3:1 gegen surface. */
   --tiv-cat-central: #b04a00;
-  --tiv-cat-central-shape: tab;
   --tiv-cat-insured: #786e00;
   --tiv-zone-red: #a8322a;
-  --tiv-cat-insured-shape: oval;
 
   /* Kantenarten (EDGEKIND): Farbe, Strichstärke, Strichmuster */
   --tiv-edge-phys: #4a4439;
@@ -106,9 +86,6 @@
   --tiv-edge-usb: var(--tiv-edge-phys);
   --tiv-edge-usb-width: var(--tiv-edge-phys-width);
   --tiv-edge-usb-dash: var(--tiv-edge-phys-dash);
-  --tiv-edge-nfc: #b0568d;
-  --tiv-edge-nfc-width: 3;
-  --tiv-edge-nfc-dash: 1 6;
   --tiv-edge-tcp: #2c6fa8;
   --tiv-edge-tcp-width: 2.2;
   --tiv-edge-tcp-dash: none;
@@ -128,13 +105,6 @@
   --font-heading: "Caprasimo", system-ui, sans-serif;
   --font-heading-weight: 400;
   --font-body: "Figtree", system-ui, sans-serif;
-
-  --space-1: 4.4px;
-  --space-2: 8.8px;
-  --space-3: 13.2px;
-  --space-4: 17.6px;
-  --space-6: 26.4px;
-  --space-8: 35.2px;
 
   /* Inseln und ihre Karten (M-15): Breite, Platz der Insel samt Abstand, Rand der offenen Karte */
   --tiv-rail-w: 84px;
@@ -173,7 +143,6 @@
   --color-neutral-800: #d6cdbd;
   --color-neutral-900: #f4ede2;
   --color-accent-700: #f0b37f;
-  --color-accent-900: #f8d2ae;
   --color-accent-2-100: #2a3122;
   --color-accent-2-300: #4a5639;
   --color-accent-2-800: #c6d3ac; /* Mockup lässt 800 hell: 1,4:1 auf dunklem 100 */
@@ -206,7 +175,6 @@
   --tiv-cat-insured: #f0e442;
   --tiv-zone-red: #ef8a80;
   --tiv-edge-phys: #cec5b5;
-  --tiv-edge-nfc: #e79cc4;
   --tiv-edge-tcp: #7cbdea;
   --tiv-edge-vpn: #44d7ac;
   --tiv-edge-wlan: #b6c77a;

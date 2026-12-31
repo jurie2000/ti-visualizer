@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
-import { colorOf } from "./build";
+import { colorOf } from "./palette";
 
 /** Hebt Elemente der Szene hervor: Körper mit Umriss, Kabel dicker. `extra` nennt je Element die zusätzliche Breite in Pixeln, 0 ohne Hervorhebung. Gibt die Rücknahme zurück. */
 export function mark(scene: THREE.Group, extra: (id: string) => number) {

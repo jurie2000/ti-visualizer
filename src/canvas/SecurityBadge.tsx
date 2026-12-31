@@ -1,7 +1,7 @@
 import { Panel } from "@xyflow/react";
 import { ShieldAlert } from "lucide-react";
 import { useMemo } from "react";
-import { runChecks } from "../engine/checks";
+import { runChecks } from "../engine/network/checks";
 import { useCatalog, useTopology, useUi } from "../store";
 import { Button } from "../ui/Button";
 

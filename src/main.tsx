@@ -1,11 +1,11 @@
+import "./styles";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
-import { Viewer } from "./app/Viewer";
+import { Viewer } from "./viewer/Viewer";
 import { registerSW } from "virtual:pwa-register";
 import { surface, usePwa, watchInstall, watchSurface } from "./store";
 import { inTauri, installTauriFilePickers } from "./store/tauriFiles";
-import "./styles/global.css";
 
 if (inTauri()) installTauriFilePickers();
 

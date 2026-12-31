@@ -1,0 +1,156 @@
+.tiv-shell {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100dvh;
+  box-sizing: border-box;
+  /* Installierte App: Oben füllt die Kopfzeile den Rand, unten reicht die Fläche hindurch (M-13) */
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+.tiv-more {
+  display: none;
+}
+/* Feste Zeilen: der versteckte Hinweis belegt sonst keine Zelle und verschiebt main */
+.tiv-header {
+  grid-row: 1;
+}
+.tiv-smallhint {
+  grid-row: 2;
+}
+.tiv-main {
+  grid-row: 3;
+}
+.tiv-header {
+  /* iPadOS legt sonst einen Verlauf darüber: deckend und haftend bis hinter die Statuszeile (#536) */
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(52px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 14px 0;
+  background: var(--color-neutral-100);
+  border-bottom: 1px solid var(--color-divider);
+}
+.tiv-header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.tiv-main {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  min-height: 0;
+}
+.tiv-palette,
+.tiv-detail {
+  padding: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--color-neutral-100);
+}
+.tiv-palette,
+.tiv-detail,
+.tiv-main--start {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+/* Leisten unten: gleicher Abstand wie zur Seite, nur über dem Bedienstreifen mehr */
+.tiv-canvas .react-flow__panel.bottom {
+  margin-bottom: max(15px, calc(env(safe-area-inset-bottom) - 5px));
+}
+.tiv-canvas {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Die Tutorial-Karte steht über der Fläche; React Flow füllt den Rest. */
+.tiv-canvas > .react-flow {
+  flex: 1;
+  min-height: 0;
+}
+.tiv-palette {
+  border-right: 1px solid var(--color-divider);
+}
+.tiv-detail {
+  border-left: 1px solid var(--color-divider);
+}
+.tiv-overlaybar,
+.tiv-smallhint {
+  display: none;
+}
+.tiv-palette:focus,
+.tiv-detail:focus {
+  outline: none;
+}
+@media (max-width: 1100px) {
+  .tiv-main {
+    grid-template-columns: 1fr;
+    position: relative;
+  }
+  /* Unter 1100 px gibt es keine Schiene; die Seiten sind Überlagerungen */
+  .tiv-side {
+    display: contents;
+  }
+  /* Überlagerungen statt Spalten; geschlossen aus dem Baum genommen */
+  .tiv-palette,
+  .tiv-detail {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 5;
+    width: min(320px, 100%);
+    box-sizing: border-box;
+    background: var(--color-neutral-100);
+    box-shadow: var(--shadow-lg);
+  }
+  .tiv-palette[data-open="true"],
+  .tiv-detail[data-open="true"] {
+    display: block;
+  }
+  .tiv-palette {
+    left: 0;
+  }
+  .tiv-detail {
+    right: 0;
+  }
+  .tiv-overlaybar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 16px;
+  }
+  .tiv-overlaybar .tiv-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tiv-overlaybar .tiv-btn[aria-expanded="true"] {
+    border-color: transparent;
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+  .tiv-header {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: calc(4px + env(safe-area-inset-top)) 14px 4px;
+  }
+}
+/* Neben der offenen Palette bleibt Platz für die Karte, schmaler liegt die Palette unten (#552) */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .tiv-side--left:has(> [data-open="true"])
+    ~ .tiv-canvas
+    :is(.tiv-tutorial, .tiv-tutorial-mini) {
+    left: 334px;
+    max-width: calc(100% - 348px);
+  }
+}
+@media (max-width: 700px) {
+  .tiv-smallhint {
+    display: block;
+    margin: 0;
+    padding: 8px 16px;
+    background: var(--color-neutral-100);
+    border-bottom: 1px solid var(--color-divider);
+  }
+}

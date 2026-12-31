@@ -1,18 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  bisZumEnde,
+  gerät,
   räumePanelsAuf,
   schliessePalette,
+  spieler,
   starteAktion,
   öffneDetails,
   öffneKarteStecken,
   öffnePalette,
 } from "./leisten";
 
-const gerät = (page: Page, id: string) =>
-  page.locator(`.react-flow__node[data-id="${id}"]`);
 const karte = (page: Page) => page.getByRole("region", { name: "Tutorial" });
-const spieler = (page: Page) =>
-  page.getByRole("group", { name: /^Simulation/ });
 
 const hinzufügen = async (page: Page, name: RegExp) => {
   await öffnePalette(page);
@@ -56,11 +55,7 @@ async function spiele(page: Page, gerätId: string, aktion: string) {
   await starteAktion(page, gerätId, aktion);
   await expect(spieler(page)).toBeVisible();
   await page.getByRole("button", { name: "Pause" }).click();
-  const titel = spieler(page).locator(".tiv-sim__title");
-  const n = Number(/von (\d+)/.exec(await titel.innerText())?.[1]);
-  for (let i = 1; i <= n; i++)
-    await page.getByRole("button", { name: "Schritt", exact: true }).click();
-  await expect(spieler(page)).toContainText("Ablauf beendet.");
+  await bisZumEnde(page);
   await page.getByRole("button", { name: "Schließen", exact: true }).click();
 }
 

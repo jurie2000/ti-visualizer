@@ -193,8 +193,7 @@ export function useStage({
     return () => {
       stopFlight();
       size.disconnect();
-      s.controls.dispose();
-      s.gl.dispose();
+      s.close();
       stageRef.current = undefined;
     };
   }, [canvas, onFail]);

@@ -1,11 +1,10 @@
+import { useCatalog } from "../store";
 import { Dialog } from "../ui/Dialog";
-
-// Platzhalter, bis der Katalog die echte Version liefert.
-const KATALOG_VERSION = "0.0.0 (Platzhalter)";
 
 type Props = { open: boolean; onClose: () => void };
 
 export function ImpressumDialog({ open, onClose }: Props) {
+  const version = useCatalog((s) => s.catalog.meta.version);
   return (
     <Dialog open={open} title="Impressum und Datenschutz" onClose={onClose}>
       <div className="tiv-info">
@@ -30,7 +29,7 @@ export function ImpressumDialog({ open, onClose }: Props) {
               gematik GmbH. Die Darstellung ist vereinfacht und ersetzt nicht
               die Spezifikationen der gematik.
             </p>
-            <p>Katalogversion: {KATALOG_VERSION}</p>
+            <p>Katalogversion: {version}</p>
           </div>
         </section>
         <section>

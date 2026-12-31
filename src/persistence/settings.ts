@@ -7,8 +7,6 @@ export type Mode = "simple" | "advanced";
 export interface StoredSettings {
   theme: Theme;
   mode: Mode;
-  /** Schritte pro Sekunde der Simulation. */
-  simSpeed: number;
   pinnedPanels: string[];
   reduceMotion: boolean;
   tutorialProgress: number;
@@ -24,7 +22,6 @@ export function toFileSettings(s: StoredSettings): Settings {
   return {
     theme: themeOut[s.theme],
     mode: s.mode === "advanced" ? "erweitert" : "einfach",
-    simSpeed: Math.min(4, Math.max(0.25, s.simSpeed)),
     reducedMotion: s.reduceMotion,
     tutorialStep: s.tutorialProgress,
     pinnedPanels: s.pinnedPanels,
@@ -37,7 +34,6 @@ export function fromFileSettings(s: Settings): StoredSettings {
   return {
     theme: themeIn[s.theme],
     mode: s.mode === "erweitert" ? "advanced" : "simple",
-    simSpeed: s.simSpeed,
     pinnedPanels: s.pinnedPanels,
     reduceMotion: s.reducedMotion,
     tutorialProgress: s.tutorialStep,

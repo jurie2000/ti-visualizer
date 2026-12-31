@@ -188,7 +188,6 @@ classDiagram
     class Settings {
         theme: system | hell | dunkel
         mode: einfach | erweitert
-        simSpeed: number
         reducedMotion: boolean
         tutorialStep: number
         pinnedPanels: string[]
@@ -223,7 +222,6 @@ ausführlich in 3.2.
   "settings": {
     "theme": "dunkel",
     "mode": "erweitert",
-    "simSpeed": 1.5,
     "reducedMotion": false,
     "tutorialStep": 4,
     "pinnedPanels": ["palette"],

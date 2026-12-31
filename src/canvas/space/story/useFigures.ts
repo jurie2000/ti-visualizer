@@ -75,7 +75,8 @@ export function useFigures({
     if (!s || !story) return;
     const group = new THREE.Group();
     const actors = walks.map((way) => ({ way, figure: figureOf(way.who) }));
-    group.add(...actors.map((a) => a.figure.group));
+    // Ohne Figur im Kapitel meldet `add()` einen Fehler (#627)
+    for (const { figure } of actors) group.add(figure.group);
     const places = [...new Set(story.flatMap((c) => c.node ?? []))];
     places.forEach((node, i) => {
       const pc = centreOf(node, topology, NODE_SIZE);

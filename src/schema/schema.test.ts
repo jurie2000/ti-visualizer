@@ -49,7 +49,6 @@ const topology = {
 const settings = {
   theme: "dunkel",
   mode: "erweitert",
-  simSpeed: 1.5,
   reducedMotion: false,
   tutorialStep: 4,
 };
@@ -99,7 +98,7 @@ describe("TivFile", () => {
     expect(ok({ ...file, settings: { ...settings, theme: "<b>" } })).toBe(
       false,
     );
-    expect(ok({ ...file, settings: { ...settings, simSpeed: 100 } })).toBe(
+    expect(ok({ ...file, settings: { ...settings, tutorialStep: 5000 } })).toBe(
       false,
     );
   });

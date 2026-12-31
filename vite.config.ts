@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { appVersion } from "./scripts/version.ts";
 
 // Die Tauri-Brücke (Dateidialoge) läuft über ipc:, nur im Tauri-Build erlaubt.
 const connect = process.env["TAURI_ENV_PLATFORM"]
@@ -44,6 +45,7 @@ export default defineConfig({
   base:
     process.env["BASE_PATH"] ??
     (process.env["TAURI_ENV_PLATFORM"] ? "/" : "/ti-visualizer/"),
+  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
   plugins: [
     react(),
     haertung(),

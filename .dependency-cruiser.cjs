@@ -114,11 +114,12 @@ module.exports = {
       to: { path: "^src/(lexicon|viewer|app)/" },
     },
     {
-      name: "lexicon-ohne-app-viewer",
-      comment: "lexicon/ kennt weder Editor noch Ansicht.",
+      name: "lexicon-ohne-ansichten",
+      comment:
+        "lexicon/ kennt weder Fläche und Panels noch Editor und Ansicht.",
       severity: "error",
       from: { path: "^src/lexicon/", pathNot: "\\.test\\.tsx?$" },
-      to: { path: "^src/(viewer|app)/" },
+      to: { path: "^src/(learn|canvas|panels|viewer|app)/" },
     },
     {
       name: "app-nur-aus-main",

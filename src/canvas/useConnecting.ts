@@ -39,17 +39,26 @@ export function useConnecting() {
   const { connectionStore } = useReactFlowStoreApi();
   const connectPort = useUi((s) => s.connectPort);
 
+  const nameOf = currentName;
+  const cancelled = () => {
+    toast.show("Verbinden abgebrochen.", "done");
+  };
+  const askTarget = (id: string) => {
+    toast.show(
+      `Quelle ${nameOf(id)} gewählt. Jetzt das Zielgerät anklicken, Esc oder ein Klick auf die freie Fläche bricht ab.`,
+      "done",
+    );
+  };
+
   /** Bricht einen Klick-Zug ab (Punkt angeklickt, Ziel noch offen). */
   const cancelClick = () => {
     useUi.getState().setConnectPort(undefined);
     if (connectionStore.getState().connectionClickStartHandle === null)
       return false;
     connectionStore.setState({ connectionClickStartHandle: null });
-    toast.show("Verbinden abgebrochen.", "done");
+    cancelled();
     return true;
   };
-
-  const nameOf = currentName;
 
   const check = (a: string, b: string) =>
     validateConnection(
@@ -119,10 +128,7 @@ export function useConnecting() {
         `.react-flow__node[data-id="${CSS.escape(connectPort.node)}"]`,
       )
       ?.focus({ preventScroll: true });
-    toast.show(
-      `Quelle ${nameOf(connectPort.node)} gewählt. Jetzt das Zielgerät anklicken, Esc oder ein Klick auf die freie Fläche bricht ab.`,
-      "done",
-    );
+    askTarget(connectPort.node);
     // nur der gewählte Anschluss löst aus
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connectPort]);
@@ -155,11 +161,7 @@ export function useConnecting() {
     onClickConnectStart: ((_, { nodeId }) => {
       clickFrom.current = nodeId ?? undefined;
       clickConnected.current = false;
-      if (nodeId)
-        toast.show(
-          `Quelle ${nameOf(nodeId)} gewählt. Jetzt das Zielgerät anklicken, Esc oder ein Klick auf die freie Fläche bricht ab.`,
-          "done",
-        );
+      if (nodeId) askTarget(nodeId);
     }) satisfies OnConnectStart,
     /** Zweiter Klick ohne Verbindung (Zielfläche oder Punkt eines Geräts): Grund nennen. */
     onClickConnectEnd: ((event) => {
@@ -174,7 +176,7 @@ export function useConnecting() {
       const to = target?.closest(".react-flow__node")?.getAttribute("data-id");
       if (!from || !to) return;
       if (from === to) {
-        toast.show("Verbinden abgebrochen.", "done");
+        cancelled();
         return;
       }
       const r = check(from, to);
@@ -190,7 +192,7 @@ export function useConnecting() {
       if (!from) return;
       connectionStore.setState({ connectionClickStartHandle: null });
       clickFrom.current = undefined;
-      if (from === node.id) toast.show("Verbinden abgebrochen.", "done");
+      if (from === node.id) cancelled();
       else tryConnect(from, node.id);
       useUi.getState().setConnectPort(undefined);
     },
@@ -199,7 +201,7 @@ export function useConnecting() {
       if (e.key === "Escape" && cancelClick()) return;
       if (e.key === "Escape" && source) {
         setSource(undefined);
-        toast.show("Verbinden abgebrochen.", "done");
+        cancelled();
         return;
       }
       const el = e.target as HTMLElement;
@@ -219,7 +221,7 @@ export function useConnecting() {
         return;
       }
       setSource(undefined);
-      if (source === id) toast.show("Verbinden abgebrochen.", "done");
+      if (source === id) cancelled();
       else tryConnect(source, id);
     },
   };

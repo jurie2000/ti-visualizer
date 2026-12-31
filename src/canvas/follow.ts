@@ -6,7 +6,7 @@ import {
   type Viewport,
 } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import type { BoundStep } from "../engine/simulation";
+import type { BoundStep } from "../engine/bindFlow";
 import type { Point } from "../schema";
 import { useSettings, useShownTopology, useUi } from "../store";
 import { isNarrow } from "../ui/narrow";

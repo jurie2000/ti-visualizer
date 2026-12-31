@@ -50,7 +50,7 @@ import { SecurityBadge } from "./SecurityBadge";
 import { ViewFit, ZoomBar } from "./ZoomBar";
 import { SimPacket } from "./SimPacket";
 import { SimPlayer } from "./SimPlayer";
-import type { BoundStep } from "../engine/simulation";
+import type { BoundStep } from "../engine/bindFlow";
 import { containedNodes, containedZones, placeOf } from "../engine/zones";
 import { DRAG_TYPE } from "../ui/deviceStyle";
 import { NODE_SIZE } from "../engine/sizes";

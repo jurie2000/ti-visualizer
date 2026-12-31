@@ -4,7 +4,7 @@ import { loadCatalog } from "../schema/loadCatalog";
 import { availableActions, issueToken } from "./actions";
 import { runChecks } from "./checks";
 import { validateConnection } from "./rules";
-import { bindFlow } from "./simulation";
+import { bindFlow } from "./bindFlow";
 
 // KIM-Nachricht ablegen und abholen, Hebamme und Krankenhaus am selben TI-Gateway (Issue #256)
 const catalog = loadCatalog();

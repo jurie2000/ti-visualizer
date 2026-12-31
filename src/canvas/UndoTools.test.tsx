@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { IDLE } from "../engine/simulation";
+import { IDLE } from "../engine/player";
 import { emptyTopology, useSim, useTopology } from "../store";
 import { ToastProvider } from "../ui/Toast";
 import { Canvas } from "./Canvas";

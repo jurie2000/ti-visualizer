@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { chapterReady, NO_WARD, noLanding, wards } from "../engine/scenario";
-import { problemText } from "../engine/simulation";
+import { problemText } from "../engine/bindFlow";
 import {
   currentName,
   useCatalog,

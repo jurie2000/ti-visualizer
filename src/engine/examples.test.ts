@@ -3,7 +3,7 @@ import { loadCatalog, type Example, type Topology } from "../schema";
 import { availableActions } from "./actions";
 import { exampleTopology, withGateway } from "./examples";
 import { validateConnection } from "./rules";
-import { bindFlow } from "./simulation";
+import { bindFlow } from "./bindFlow";
 
 const catalog = loadCatalog();
 const cases = catalog.examples.flatMap((x) =>

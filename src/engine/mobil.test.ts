@@ -5,7 +5,7 @@ import { availableActions, issueToken } from "./actions";
 import { runChecks } from "./checks";
 import { resolvePath } from "./paths";
 import { validateConnection } from "./rules";
-import { bindFlow } from "./simulation";
+import { bindFlow } from "./bindFlow";
 
 // Hebamme mit Dienst-Smartphone, HSM-B im TI-Gateway (Issue #254)
 const catalog = loadCatalog();

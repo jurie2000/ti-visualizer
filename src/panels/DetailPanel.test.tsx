@@ -2,7 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Topology } from "../schema";
-import { IDLE } from "../engine/simulation";
+import { IDLE } from "../engine/player";
 import {
   openTopology,
   useSim,

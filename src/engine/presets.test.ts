@@ -5,7 +5,7 @@ import { plugCard } from "./cards";
 import { runChecks } from "./checks";
 import { autoPorts, validateConnection } from "./rules";
 import { tileSize } from "./layout";
-import { bindFlow } from "./simulation";
+import { bindFlow } from "./bindFlow";
 import { containedNodes, containedZones, CORRIDOR, SHAFT } from "./zones";
 
 const catalog = loadCatalog();

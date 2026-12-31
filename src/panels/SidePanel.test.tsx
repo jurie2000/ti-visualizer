@@ -2,7 +2,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Eye, Info, ShieldCheck } from "lucide-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { IDLE } from "../engine/simulation";
+import { IDLE } from "../engine/player";
 import { useSettings, useSim } from "../store";
 import { SidePanel } from "./SidePanel";
 

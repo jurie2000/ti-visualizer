@@ -24,7 +24,7 @@ import {
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { availableActions } from "../../engine/actions";
-import type { BoundStep } from "../../engine/simulation";
+import type { BoundStep } from "../../engine/bindFlow";
 import {
   freePlace,
   isFree,

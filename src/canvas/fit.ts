@@ -15,7 +15,7 @@ import {
   useUi,
 } from "../store";
 import { isNarrow } from "../ui/narrow";
-import type { BoundStep } from "../engine/simulation";
+import type { BoundStep } from "../engine/bindFlow";
 import { placeOf } from "../engine/zones";
 import type { Topology, Zone } from "../schema";
 import {

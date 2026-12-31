@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { issueToken } from "../engine/actions";
-import { bindFlow, stepDelayMs } from "../engine/simulation";
+import { bindFlow } from "../engine/bindFlow";
+import { stepDelayMs } from "../engine/player";
 import type { Catalog, Node } from "../schema";
 import { useCatalog, useSettings, useSim, useTopology, useUi } from "../store";
 

@@ -12,7 +12,7 @@ import {
   type PathResult,
 } from "./paths";
 import { deviceName } from "./names";
-import { bindFlow, problemText } from "./simulation";
+import { bindFlow, problemText } from "./bindFlow";
 import { deviceOf, capsOf, matches, hasCapability } from "./devices";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;

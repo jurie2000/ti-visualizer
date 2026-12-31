@@ -1,7 +1,7 @@
 import { ViewportPortal, useReactFlow } from "@xyflow/react";
 import { Package, PackageX } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { travelTimes } from "../engine/simulation";
+import { travelTimes } from "../engine/player";
 import type { Point } from "../schema";
 import { useSim, useTopology, useUi } from "../store";
 import { boxOf } from "./ConnectionEdge";

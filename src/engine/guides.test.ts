@@ -9,7 +9,7 @@ import { checkReferences } from "../schema/references";
 import { availableActions, issueToken } from "./actions";
 import { plugCard, unplugCard } from "./cards";
 import { taskDone, type GuideTask } from "./guideChecks";
-import { bindFlow } from "./simulation";
+import { bindFlow } from "./bindFlow";
 
 const catalog = loadCatalog();
 

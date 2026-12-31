@@ -7,7 +7,7 @@ import {
   noLanding,
   wards,
 } from "./scenario";
-import { bindFlow } from "./simulation";
+import { bindFlow } from "./bindFlow";
 
 const catalog = loadCatalog();
 const load = (id: string) => {

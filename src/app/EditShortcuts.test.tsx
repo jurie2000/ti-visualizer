@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { IDLE } from "../engine/simulation";
+import { IDLE } from "../engine/player";
 import { emptyTopology, useSim, useTopology, useUi } from "../store";
 import { ToastProvider } from "../ui/Toast";
 import { EditShortcuts } from "./EditShortcuts";

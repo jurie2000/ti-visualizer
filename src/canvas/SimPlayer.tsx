@@ -1,6 +1,7 @@
 import { Check, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import { problemText, TEMPO_MAX, TEMPO_MIN } from "../engine/simulation";
+import { problemText } from "../engine/bindFlow";
+import { TEMPO_MAX, TEMPO_MIN } from "../engine/player";
 import {
   simLocked,
   useCatalog,

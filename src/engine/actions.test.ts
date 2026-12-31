@@ -3,7 +3,7 @@ import type { AnyCard, Node, Topology } from "../schema";
 import { loadCatalog } from "../schema/loadCatalog";
 import { availableActions, issueToken } from "./actions";
 import { MESSAGES } from "./cards";
-import { bindFlow } from "./simulation";
+import { bindFlow } from "./bindFlow";
 
 const catalog = loadCatalog();
 

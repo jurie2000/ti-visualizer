@@ -217,6 +217,9 @@ describe("App-Shell", () => {
     expect(screen.getByText(/^Katalogversion:/)).toHaveTextContent(
       `Katalogversion: ${useCatalog.getState().catalog.meta.version}`,
     );
+    expect(screen.getByText(/^Version /)).toHaveTextContent(
+      /^Version \d+\.\d+\.\d+\S* · Stand \d{2}\.\d{2}\.\d{4} \([0-9a-f]{7,}\)$/,
+    );
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Hilfe" })).toHaveFocus();

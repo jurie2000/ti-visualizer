@@ -1,6 +1,9 @@
 import { useCatalog } from "../store";
 import { Dialog } from "../ui/Dialog";
 
+// Setzt der Build, siehe scripts/version.ts
+declare const __APP_VERSION__: string;
+
 type Props = { open: boolean; onClose: () => void };
 
 export function ImpressumDialog({ open, onClose }: Props) {
@@ -29,6 +32,7 @@ export function ImpressumDialog({ open, onClose }: Props) {
               gematik GmbH. Die Darstellung ist vereinfacht und ersetzt nicht
               die Spezifikationen der gematik.
             </p>
+            <p>{__APP_VERSION__}</p>
             <p>Katalogversion: {version}</p>
           </div>
         </section>

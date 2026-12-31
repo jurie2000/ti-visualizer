@@ -8,6 +8,7 @@ import {
 } from "../../engine/houses";
 import { rotate, type Spot } from "../../engine/space";
 import { SIDES } from "../../engine/street";
+import { middleOf } from "../../engine/zones";
 import type { Facility, Point, Zone } from "../../schema";
 import { zoneColor } from "../../ui/deviceStyle";
 import { ACCESS_SIZE } from "../../engine/sizes";
@@ -244,8 +245,7 @@ export function buildShell({
         ? lambert(0xffcf80, { emissive: 0xe09a3c, emissiveIntensity: 0.8 })
         : lambert(0x8fa9b3),
     ];
-    const middle = ({ area }: Zone) =>
-      at({ x: area.x + area.w / 2, y: area.y + area.h / 2 });
+    const middle = ({ area }: Zone) => at(middleOf(area));
     const add = (
       floor: Zone,
       mesh: THREE.Mesh,

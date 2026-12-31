@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { rotate, type Spot } from "../../engine/space";
 import type { House } from "../../engine/houses";
 import type { Street, Way } from "../../engine/street";
+import { middleOf } from "../../engine/zones";
 import type { Point } from "../../schema";
 import { ACCESS_SIZE } from "../../engine/sizes";
 import { colorOf, SLAB } from "./build";
@@ -160,9 +161,9 @@ export function buildGround({
       true,
     );
   for (const { house } of houses) {
-    const { x, y, w, h } = house.ground.area;
+    const { w, h } = house.ground.area;
     const extra = house.ground.access ? ACCESS_SIZE : 0;
-    const m = at({ x: x + w / 2, y: y + h / 2 });
+    const m = at(middleOf(house.ground.area));
     const d = rotate({ x: extra / 2, y: 0 }, m.turn);
     lay(
       pad(w + 260 + extra, h + 260, 50),

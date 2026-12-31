@@ -2,7 +2,7 @@ import { Hospital, Server, Stethoscope, type LucideIcon } from "lucide-react";
 import * as THREE from "three";
 import type { Spot } from "../../engine/space";
 import { STOREY } from "../../engine/houses";
-import { floorsWith, KIND_NAME } from "../../engine/zones";
+import { centerOf, floorsWith, KIND_NAME } from "../../engine/zones";
 import type { Catalog, Facility, Point, Topology } from "../../schema";
 import type { Selection } from "../../store";
 import { FALLBACK_ICON, ICONS } from "../../ui/deviceStyle";
@@ -88,10 +88,7 @@ export function labelsOf(
   for (const n of topology.nodes) {
     const device = deviceOf(n.type, catalog);
     if (!device || weight(n.id) < 1) continue;
-    const s = at({
-      x: n.position.x + NODE_SIZE.width / 2,
-      y: n.position.y + NODE_SIZE.height / 2,
-    });
+    const s = at(centerOf(n, NODE_SIZE));
     const name = deviceName(topology, catalog, n.id);
     labels.push({
       id: n.id,

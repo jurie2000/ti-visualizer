@@ -1,7 +1,13 @@
 import { centreOf, houseAt, STOREY, type House } from "../../engine/houses";
 import { rotate, type Spot } from "../../engine/space";
 import { SIDES, type Street, type Way } from "../../engine/street";
-import { corridorOf, DEFAULT_DOOR, DOOR, doorAt } from "../../engine/zones";
+import {
+  corridorOf,
+  DEFAULT_DOOR,
+  DOOR,
+  doorAt,
+  middleOf,
+} from "../../engine/zones";
 import type { Chapter, Point, Topology, Zone } from "../../schema";
 import { NODE_SIZE } from "../../engine/sizes";
 import { SLAB } from "./build";
@@ -156,8 +162,7 @@ export function pathsOf({ topology, houses, at, street, wayOf, pads }: Ground) {
   const roof = (to: Place | undefined) => {
     const top = landing(to)?.floors[0];
     if (!top) return undefined;
-    const { x, y, w, h } = top.area;
-    const middle = at({ x: x + w / 2, y: y + h / 2 });
+    const middle = at(middleOf(top.area));
     const { pad, lift } = roofOf(top);
     const spot = (p: Point, up: number): Step => {
       const d = rotate(p, middle.turn);

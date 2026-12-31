@@ -7,7 +7,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { isNarrow } from "../app/narrow";
+import { isNarrow } from "../ui/narrow";
 import { useShowNodes } from "../canvas/fit";
 import { runChecks, type Finding, type Severity } from "../engine/checks";
 import { deviceName } from "../engine/names";

@@ -11,9 +11,9 @@ import type {
   ZoneKind,
 } from "../schema";
 import type { Selection } from "../store";
-import { isOwn, NODE_SIZE } from "./deviceStyle";
+import { isOwn, NODE_SIZE } from "../ui/deviceStyle";
 import { deviceName, tileText } from "../engine/names";
-import { describeEdge, type EdgeKind } from "./edgeKind";
+import { describeEdge, type EdgeKind } from "../engine/edgeKind";
 
 type DeviceType = Catalog["deviceTypes"][number];
 

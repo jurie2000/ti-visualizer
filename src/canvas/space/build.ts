@@ -9,7 +9,7 @@ import {
   categoryColor,
   NODE_SIZE,
   zoneColor,
-} from "../deviceStyle";
+} from "../../ui/deviceStyle";
 
 /** Maße im Raum, in Plankoordinaten. */
 export const WALL = 96;

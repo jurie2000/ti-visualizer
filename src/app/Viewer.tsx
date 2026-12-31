@@ -16,7 +16,7 @@ import {
 } from "../store";
 import { Button } from "../ui/Button";
 import { ToastProvider } from "../ui/Toast";
-import { ThemeToggle } from "./ThemeToggle";
+import { ThemeToggle } from "../ui/ThemeToggle";
 import { EditNotice, ViewerStart } from "./ViewerStart";
 import { ViewerBar } from "./ViewerBar";
 

@@ -6,7 +6,7 @@ import {
   Spline,
   type LucideIcon,
 } from "lucide-react";
-import { ACCESS_SIZE, NODE_SIZE } from "../canvas/deviceStyle";
+import { ACCESS_SIZE, NODE_SIZE } from "../ui/deviceStyle";
 import { measuredSizes, useEditLocked, useFit } from "../canvas/fit";
 import { alignFloors, rowOfBuildings, straightenEdges } from "../engine/align";
 import { tileSize } from "../engine/layout";

@@ -14,7 +14,7 @@ import {
   useSim,
   useUi,
 } from "../store";
-import { isNarrow } from "../app/narrow";
+import { isNarrow } from "../ui/narrow";
 import type { BoundStep } from "../engine/simulation";
 import { placeOf } from "../engine/zones";
 import type { Topology, Zone } from "../schema";
@@ -24,7 +24,7 @@ import {
   FLOOR_NAME_WIDTH,
   LINKS_WIDTH,
   NODE_SIZE,
-} from "./deviceStyle";
+} from "../ui/deviceStyle";
 
 /** Rand beim Einpassen wie vor React Flow 13 (dort `0.1`), Zahlen gelten jetzt als Pixel (#257). */
 const FIT_PADDING = "4.5454%";

@@ -53,7 +53,7 @@ import {
 } from "../../store";
 import { Button } from "../../ui/Button";
 import { useToast } from "../../ui/Toast";
-import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
+import { ACCESS_SIZE, NODE_SIZE } from "../../ui/deviceStyle";
 import type { MenuEntry } from "../ContextMenu";
 import { ViewFitButton } from "../ZoomBar";
 import { BarUndo } from "../UndoTools";

@@ -15,8 +15,8 @@ import {
   NODE_SIZE,
   categoryColor,
   zoneColor,
-} from "../canvas/deviceStyle";
-import { describeEdge } from "../canvas/edgeKind";
+} from "../ui/deviceStyle";
+import { describeEdge } from "../engine/edgeKind";
 import { KIND_NAME, zoneName } from "../canvas/toFlow";
 import { containedNodes } from "../engine/zones";
 import { availableActions } from "../engine/actions";
@@ -24,7 +24,7 @@ import { runChecks } from "../engine/checks";
 import { matches } from "../engine/rules";
 import type { Catalog, Edge, Node, SourceRef, Topology, Zone } from "../schema";
 import { useCatalog, useTopology, useUi, type Selection } from "../store";
-import { LEXICON_HASH } from "../app/lexiconHash";
+import { LEXICON_HASH } from "../ui/lexiconHash";
 import { Actions, ZoneActions } from "./Actions";
 import { CardSlots } from "./CardSlots";
 import { ConfigForm } from "./ConfigForm";

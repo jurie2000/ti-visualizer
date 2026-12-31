@@ -1,6 +1,6 @@
 import { Check, Pipette } from "lucide-react";
 import { useState, type CSSProperties } from "react";
-import { isOwn, TONE_TOKEN, zoneColor } from "../canvas/deviceStyle";
+import { isOwn, TONE_TOKEN, zoneColor } from "../ui/deviceStyle";
 import { TONE_NAME } from "../canvas/toFlow";
 import { OwnColor, Tone, type Zone } from "../schema";
 

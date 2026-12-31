@@ -17,7 +17,7 @@ import {
   useUi,
 } from "../store";
 import { Button } from "../ui/Button";
-import { NODE_SIZE } from "./deviceStyle";
+import { NODE_SIZE } from "../ui/deviceStyle";
 import { measuredSizes, useEditLocked, useFit } from "./fit";
 import { BarUndo } from "./UndoTools";
 

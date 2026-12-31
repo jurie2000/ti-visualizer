@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useSettings, type Theme } from "../store";
-import { Button } from "../ui/Button";
+import { Button } from "./Button";
 
 const OPTIONS: { value: Theme; label: string }[] = [
   { value: "light", label: "Hell" },

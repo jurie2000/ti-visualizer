@@ -2,7 +2,7 @@ import { centreOf, facilitiesOf, houseAt, housesOf } from "../../engine/houses";
 import { spaceOf } from "../../engine/space";
 import { streetOf } from "../../engine/street";
 import type { Catalog, Topology, Zone } from "../../schema";
-import { ACCESS_SIZE, NODE_SIZE } from "../deviceStyle";
+import { ACCESS_SIZE, NODE_SIZE } from "../../ui/deviceStyle";
 import { serviceOf, type Service } from "./devices";
 import type { Outdoor } from "./ground";
 

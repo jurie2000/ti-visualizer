@@ -6,7 +6,7 @@ import {
   FALLBACK_ICON,
   ICONS,
   categoryColor,
-} from "../canvas/deviceStyle";
+} from "../ui/deviceStyle";
 import type { Catalog } from "../schema";
 import { useTouchDrag } from "./useTouchDrag";
 

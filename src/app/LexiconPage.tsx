@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCatalog } from "../store";
 import { LexiconActions } from "./LexiconActions";
-import { ACTION_HASH, LEXICON_HASH } from "./lexiconHash";
+import { ACTION_HASH, LEXICON_HASH } from "../ui/lexiconHash";
 import { LexiconGroup } from "./LexiconGroup";
 import { revealDetail } from "./revealDetail";
 

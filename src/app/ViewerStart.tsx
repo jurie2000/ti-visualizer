@@ -10,9 +10,9 @@ import { ImpressumDialog } from "../dialogs/ImpressumDialog";
 import { startEditor, useCatalog, viewFile, viewTopology } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
-import { InstallHint } from "./PwaHints";
-import { PresetCard } from "./PresetCard";
-import { ThemeToggle } from "./ThemeToggle";
+import { InstallHint } from "../ui/PwaHints";
+import { PresetCard } from "../ui/PresetCard";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
 /** Startseite auf dem Handy (H-8): ansehen zuerst, Modellieren nur mit Hinweis. */
 export function ViewerStart() {

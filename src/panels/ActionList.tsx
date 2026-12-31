@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { ACTION_HASH } from "../app/lexiconHash";
+import { ACTION_HASH } from "../ui/lexiconHash";
 import type { ActionState } from "../engine/actions";
 
 /** Symbole der Themen aus `actions.json`. */

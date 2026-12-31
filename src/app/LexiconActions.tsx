@@ -1,11 +1,11 @@
 import { Fragment, useMemo, useState, type ReactNode } from "react";
-import { describeEdge } from "../canvas/edgeKind";
+import { describeEdge } from "../engine/edgeKind";
 import { compareAction, type Comparison } from "../engine/compare";
 import { exampleTopology, exampleTypes } from "../engine/examples";
 import type { Catalog } from "../schema";
 import { useTopology } from "../store";
 import { ExampleDiagram } from "./ExampleDiagram";
-import { ACTION_HASH, LEXICON_HASH } from "./lexiconHash";
+import { ACTION_HASH, LEXICON_HASH } from "../ui/lexiconHash";
 import { deviceName } from "../engine/names";
 import { requirementsOf, type Option, type Requirement } from "./requirements";
 import { LexiconGroup } from "./LexiconGroup";

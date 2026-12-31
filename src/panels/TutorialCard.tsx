@@ -1,6 +1,6 @@
 import { useReactFlow } from "@xyflow/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { NODE_SIZE } from "../canvas/deviceStyle";
+import { NODE_SIZE } from "../ui/deviceStyle";
 import { APOTHEKEN_ZONE, stepDone } from "../engine/tutorialChecks";
 import { containedNodes } from "../engine/zones";
 import {

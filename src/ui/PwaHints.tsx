@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { applyUpdate, dismissInstall, usePwa } from "../store";
-import { Button } from "../ui/Button";
-import { useToast } from "../ui/Toast";
+import { Button } from "./Button";
+import { useToast } from "./Toast";
 
 /** Meldet eine neue Version und dass die App ohne Internet startet (#529). */
 export function UpdateHint() {

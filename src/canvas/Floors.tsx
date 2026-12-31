@@ -12,7 +12,7 @@ import {
   useUi,
 } from "../store";
 import { useToast } from "../ui/Toast";
-import { ACCESS_SIZE, NODE_SIZE } from "./deviceStyle";
+import { ACCESS_SIZE, NODE_SIZE } from "../ui/deviceStyle";
 import { useFit } from "./fit";
 import { shortName } from "../engine/names";
 import { KIND_NAME, type ConnectionFlowEdge } from "./toFlow";

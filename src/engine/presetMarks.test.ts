@@ -1,4 +1,4 @@
-import { useCatalog } from "../store";
+import { loadCatalog } from "../schema";
 import { presetMarks } from "./presetMarks";
 
 // Erwartete Marken je Preset, geprüft an Geräten, Karten und Beschreibungen (#378, #382).
@@ -24,7 +24,7 @@ const ERWARTET: Record<string, [string[], string | null, string[]]> = {
 
 describe("presetMarks (#378)", () => {
   it("leitet TI-Stufe, Zugang und Einrichtungsart für jedes Preset des Katalogs ab", () => {
-    const { presets, institutions } = useCatalog.getState().catalog;
+    const { presets, institutions } = loadCatalog();
     const types = institutions.types;
     expect(presets.map((p) => p.id).sort()).toEqual(
       Object.keys(ERWARTET).sort(),

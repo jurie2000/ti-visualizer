@@ -1,5 +1,5 @@
-import { isWlan } from "../engine/rules";
-import { shortName } from "../engine/names";
+import { isWlan } from "./rules";
+import { shortName } from "./names";
 import type { Catalog, Edge, Selector, Topology } from "../schema";
 
 /** Verbindungsarten mit eigenem Linienstil (Tokens `--tiv-edge-…`). */

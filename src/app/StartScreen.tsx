@@ -8,8 +8,8 @@ import {
   useUi,
 } from "../store";
 import { AutosaveHint } from "./AutosaveHint";
-import { InstallHint } from "./PwaHints";
-import { PresetCard } from "./PresetCard";
+import { InstallHint } from "../ui/PwaHints";
+import { PresetCard } from "../ui/PresetCard";
 import { PRESETS_HASH } from "./PresetLibrary";
 
 /**

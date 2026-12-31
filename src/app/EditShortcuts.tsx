@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useClipboard } from "../canvas/useClipboard";
 import { useTopology, useUi } from "../store";
-import { OWN_KEYS, OWN_UNDO } from "./keys";
+import { OWN_KEYS, OWN_UNDO } from "../ui/keys";
 
 /** Kürzel für Kopieren, Einfügen, Löschen und Rückgängig (FR-16, D10, U-3). */
 export function EditShortcuts() {

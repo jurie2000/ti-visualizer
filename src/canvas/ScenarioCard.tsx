@@ -23,7 +23,7 @@ import {
 } from "../store";
 import { Button } from "../ui/Button";
 import { useToast } from "../ui/Toast";
-import { NODE_SIZE } from "./deviceStyle";
+import { NODE_SIZE } from "../ui/deviceStyle";
 import { ScenarioEditor } from "./ScenarioEditor";
 import { currentName, useScenarioRun } from "./useScenarioRun";
 

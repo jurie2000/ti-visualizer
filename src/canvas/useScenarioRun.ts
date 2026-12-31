@@ -13,7 +13,7 @@ import {
   wayMs,
   wayShare,
 } from "../store";
-import { NODE_SIZE } from "./deviceStyle";
+import { NODE_SIZE } from "../ui/deviceStyle";
 
 /** Name eines Geräts im aktuellen Aufbau. */
 export const currentName = (id: string) =>

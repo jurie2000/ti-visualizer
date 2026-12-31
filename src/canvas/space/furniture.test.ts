@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadCatalog, type Zone } from "../../schema";
-import { NODE_SIZE } from "../deviceStyle";
+import { NODE_SIZE } from "../../ui/deviceStyle";
 import { DEVICE, shapeOf } from "./devices";
 import { furnish } from "./furniture";
 

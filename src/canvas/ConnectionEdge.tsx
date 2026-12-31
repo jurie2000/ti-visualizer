@@ -14,7 +14,7 @@ import {
 } from "react";
 import { LIMITS, type Point } from "../schema";
 import { useTopology, useUi } from "../store";
-import { NODE_SIZE } from "./deviceStyle";
+import { NODE_SIZE } from "../ui/deviceStyle";
 import { nearestSegment, polyline, routePath, type Box } from "./route";
 import type { ConnectionFlowEdge } from "./toFlow";
 

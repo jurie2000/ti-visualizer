@@ -3,7 +3,7 @@ import { rotate, type Spot } from "../../engine/space";
 import { SIDES, type Street, type Way } from "../../engine/street";
 import { corridorOf, DEFAULT_DOOR, DOOR, doorAt } from "../../engine/zones";
 import type { Chapter, Point, Topology, Zone } from "../../schema";
-import { NODE_SIZE } from "../deviceStyle";
+import { NODE_SIZE } from "../../ui/deviceStyle";
 import { SLAB } from "./build";
 import { flightAt, UNLOAD } from "./flight";
 import { GROUND } from "./ground";

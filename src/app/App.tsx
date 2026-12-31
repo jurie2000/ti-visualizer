@@ -59,15 +59,15 @@ import { ToastProvider } from "../ui/Toast";
 import { EditShortcuts } from "./EditShortcuts";
 import { HelpMenu } from "./HelpMenu";
 import { LexiconPage } from "./LexiconPage";
-import { LEXICON_HASH } from "./lexiconHash";
+import { LEXICON_HASH } from "../ui/lexiconHash";
 import { PRESETS_HASH, PresetLibrary } from "./PresetLibrary";
 import { ModeSwitch } from "./ModeSwitch";
-import { isNarrow } from "./narrow";
-import { OPEN_MS, SidePanel, usePressed } from "./SidePanel";
-import { UpdateHint } from "./PwaHints";
+import { isNarrow } from "../ui/narrow";
+import { OPEN_MS, SidePanel, usePressed } from "../panels/SidePanel";
+import { UpdateHint } from "../ui/PwaHints";
 import { SaveControls } from "./SaveControls";
 import { StartScreen } from "./StartScreen";
-import { ThemeToggle } from "./ThemeToggle";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
 /** Lädt wie die 3D-Bibliothek erst beim Öffnen der Ansicht (R-1). */
 const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));

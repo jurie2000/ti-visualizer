@@ -20,7 +20,7 @@ import {
 } from "../store";
 import { Button } from "../ui/Button";
 import { useToast } from "../ui/Toast";
-import { NODE_SIZE } from "./deviceStyle";
+import { NODE_SIZE } from "../ui/deviceStyle";
 import { currentName } from "./useScenarioRun";
 
 const ARRIVALS = [

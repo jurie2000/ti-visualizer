@@ -11,7 +11,7 @@ import { useTopology, useUi } from "../store";
 import { DEFAULT_DOOR, DOOR, doorAt, nextFloor } from "../engine/zones";
 import { LIMITS, type Access, type Door, type Zone } from "../schema";
 import { MIN_ZONE } from "./ZoneTools";
-import { ACCESS_SIZE, zoneColor } from "./deviceStyle";
+import { ACCESS_SIZE, zoneColor } from "../ui/deviceStyle";
 import { showFloor } from "./Floors";
 import { ACCESS_NAME, zoneName, type ZoneFlowNode } from "./toFlow";
 import { useEditLocked } from "./fit";

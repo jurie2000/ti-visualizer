@@ -9,7 +9,7 @@ import {
 import { rotate, type Spot } from "../../engine/space";
 import { SIDES } from "../../engine/street";
 import type { Facility, Point, Zone } from "../../schema";
-import { ACCESS_SIZE, zoneColor } from "../deviceStyle";
+import { ACCESS_SIZE, zoneColor } from "../../ui/deviceStyle";
 import { colorOf, SLAB, WALL } from "./build";
 import { box } from "./devices";
 import { isDark } from "./palette";

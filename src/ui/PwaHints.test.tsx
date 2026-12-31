@@ -4,7 +4,7 @@ import "fake-indexeddb/auto";
 import { clear } from "idb-keyval";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePwa, watchInstall } from "../store";
-import { ToastProvider } from "../ui/Toast";
+import { ToastProvider } from "./Toast";
 import { InstallHint, UpdateHint } from "./PwaHints";
 
 const media = (standalone: boolean) => {

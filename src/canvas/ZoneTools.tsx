@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useSettings, useTopology, useUi } from "../store";
 import type { ZoneTool } from "../store/uiStore";
 import { useToast } from "../ui/Toast";
-import { KIND_ICON } from "./deviceStyle";
+import { KIND_ICON } from "../ui/deviceStyle";
 import { useEditLocked } from "./fit";
 import { KIND_NAME } from "./toFlow";
 

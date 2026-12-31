@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useId, useState } from "react";
-import { NODE_SIZE } from "../canvas/deviceStyle";
+import { NODE_SIZE } from "../ui/deviceStyle";
 import { ACCESS_NAME, zoneName } from "../canvas/toFlow";
 import { levelBeyond, levelTaken, LEVELS } from "../engine/floors";
 import { guessFacility } from "../engine/houses";

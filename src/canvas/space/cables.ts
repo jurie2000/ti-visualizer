@@ -5,8 +5,8 @@ import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeome
 import type { Spot } from "../../engine/space";
 import { corridorPaths } from "../../engine/zones";
 import type { Catalog, Point, Topology } from "../../schema";
-import { NODE_SIZE } from "../deviceStyle";
-import { describeEdge } from "../edgeKind";
+import { NODE_SIZE } from "../../ui/deviceStyle";
+import { describeEdge } from "../../engine/edgeKind";
 import { colorOf } from "./build";
 
 /** Kabel liegen knapp über dem Boden, Funk läuft auf Höhe der Geräte. */

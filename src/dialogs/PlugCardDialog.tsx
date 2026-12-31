@@ -1,6 +1,6 @@
 import { Check, Circle, CreditCard, KeyRound } from "lucide-react";
 import { useState, type ReactNode, type SyntheticEvent } from "react";
-import { CARD_NAMES } from "../canvas/CardChip";
+import { CARD_NAMES } from "../ui/CardChip";
 import type { CardKind } from "../engine/cards";
 import type { AnyCard, Catalog, Node } from "../schema";
 import { useCatalog, useTopology, useUi } from "../store";

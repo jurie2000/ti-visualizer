@@ -5,9 +5,9 @@ import {
   ICONS,
   NODE_SIZE,
   categoryColor,
-} from "../canvas/deviceStyle";
+} from "../ui/deviceStyle";
 import { simLocked, useCatalog, useSim, useTopology } from "../store";
-import type { RailItem } from "../app/SidePanel";
+import type { RailItem } from "./SidePanel";
 import { useToast } from "../ui/Toast";
 import { ALL, Palette } from "./Palette";
 

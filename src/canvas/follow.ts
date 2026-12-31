@@ -9,8 +9,8 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { BoundStep } from "../engine/simulation";
 import type { Point } from "../schema";
 import { useSettings, useShownTopology, useUi } from "../store";
-import { isNarrow } from "../app/narrow";
-import { NODE_SIZE } from "./deviceStyle";
+import { isNarrow } from "../ui/narrow";
+import { NODE_SIZE } from "../ui/deviceStyle";
 import { margins, useFit } from "./fit";
 import type { ConnectionFlowEdge, DeviceFlowNode } from "./toFlow";
 

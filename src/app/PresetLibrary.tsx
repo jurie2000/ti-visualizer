@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { openTopology, useCatalog } from "../store";
-import { PresetCard } from "./PresetCard";
-import { presetMarks } from "./presetMarks";
+import { PresetCard } from "../ui/PresetCard";
+import { presetMarks } from "../engine/presetMarks";
 
 /** Adresse der Preset-Bibliothek (#225): zeigt alle Presets des Katalogs. */
 export const PRESETS_HASH = "#/presets";

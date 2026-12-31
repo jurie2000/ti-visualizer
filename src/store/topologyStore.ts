@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { NODE_SIZE } from "../canvas/deviceStyle";
+import { NODE_SIZE } from "../ui/deviceStyle";
 import { defaultConfig, workplaceLabel } from "../engine/config";
 import { plugCard, unplugCard, type CardKind } from "../engine/cards";
 import { autoPorts, validateConnection } from "../engine/rules";

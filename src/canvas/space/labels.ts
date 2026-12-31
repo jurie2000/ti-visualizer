@@ -5,7 +5,7 @@ import { STOREY } from "../../engine/houses";
 import { floorsWith } from "../../engine/zones";
 import type { Catalog, Facility, Point, Topology } from "../../schema";
 import type { Selection } from "../../store";
-import { FALLBACK_ICON, ICONS, NODE_SIZE } from "../deviceStyle";
+import { FALLBACK_ICON, ICONS, NODE_SIZE } from "../../ui/deviceStyle";
 import { KIND_NAME } from "../toFlow";
 import { WALL } from "./build";
 import { deviceName } from "../../engine/names";

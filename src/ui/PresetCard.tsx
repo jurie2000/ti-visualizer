@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { Topology } from "../schema";
-import type { PresetMarks } from "./presetMarks";
+import type { PresetMarks } from "../engine/presetMarks";
 
 const W = 160;
 const H = 100;

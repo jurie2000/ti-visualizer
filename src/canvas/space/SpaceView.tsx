@@ -22,7 +22,7 @@ import {
 } from "../../engine/space";
 import { centreOf, hasHelipad } from "../../engine/houses";
 import { wayOf } from "../../engine/street";
-import { containedNodes, containedZones, holds } from "../../engine/zones";
+import { containedNodes, containedZones } from "../../engine/zones";
 import type { Place, Point } from "../../schema";
 import {
   download,
@@ -35,7 +35,6 @@ import {
   useScenario,
   useTopology,
   useUi,
-  wayShare,
 } from "../../store";
 import { useToast } from "../../ui/Toast";
 import { ACCESS_SIZE, NODE_SIZE } from "../../engine/sizes";
@@ -62,15 +61,13 @@ import {
   type View,
   VIEW,
 } from "./stage";
-import { figureOf, staffOf } from "./figures";
-import { goalOf, landingOf, pathsOf, poseOf, walksOf } from "./story";
+import { goalOf, landingOf } from "./story";
 import { useScenery } from "./useScenery";
+import { useFigures } from "./useFigures";
 import "./space.css";
 import { deviceOf } from "../../engine/devices";
 
 const FLY_MS = 450;
-/** Räume, in denen Verwaltung statt Pflege sitzt. */
-const OFFICE = /verwaltung|anmeldung|empfang|patientenaufnahme/i;
 
 /** Räumliche Ansicht (R-1): drehbare Szene über der Fläche, nur Darstellung. */
 export default function SpaceView({
@@ -868,90 +865,20 @@ export default function SpaceView({
     // Nach dem Einpassen des Stockwerks, sonst gewänne dessen Flug
   }, [lit, hop, floor, ended, reduceMotion, fit, overview]);
 
-  // Figuren gehen den Weg des Kapitels, während der Aktion stehen sie am Ziel (R-19)
-  const chapterAt = run?.at;
-  const walks = useMemo(() => {
-    if (!story || chapterAt === undefined) return [];
-    const flat = spaceOf(topology.zones, 0);
-    const paths = pathsOf({
-      topology,
-      houses: site.houses,
-      at,
-      street,
-      wayOf: (house) => street && wayOf(house, flat, street),
-      pads: floor ? [] : pads,
-    });
-    const needsCard = (id: string) =>
-      JSON.stringify(
-        catalog.actions.find((a) => a.id === id)?.requires ?? "",
-      ).includes('"egk"');
-    return walksOf(story, chapterAt, paths, needsCard);
-  }, [story, chapterAt, topology, site, at, street, catalog, pads, floor]);
-  const going = run?.since !== undefined;
-  useEffect(() => {
-    const s = stage.current;
-    if (!s || !story) return;
-    const group = new THREE.Group();
-    const actors = walks.map((way) => ({ way, figure: figureOf(way.who) }));
-    group.add(...actors.map((a) => a.figure.group));
-    const places = [...new Set(story.flatMap((c) => c.node ?? []))];
-    places.forEach((node, i) => {
-      const pc = centreOf(node, topology, NODE_SIZE);
-      if (!pc) return;
-      const { x, y, up } = at({ x: pc.x + 6, y: pc.y + 72 });
-      const room = topology.zones.find(
-        (z) => z.kind === "raum" && holds(z.area, pc),
-      );
-      const staff = staffOf(OFFICE.test(room?.label ?? ""), i).group;
-      staff.position.set(x, up, y);
-      staff.rotation.y = 1.2;
-      group.add(staff);
-    });
-    s.scene.add(group);
-    // Die Kamera zeigt immer die Strecke, auf der gerade jemand geht
-    const main = walks.find(
-      (w) => w.to > w.from && w.who !== "wagen" && w.who !== "heli",
-    );
-    let shown: number | undefined;
-    const follow = (leg: number) => {
-      if (leg === shown || reduceMotion || steered.current) return;
-      shown = leg;
-      followed.current = true;
-      const points = (main?.legs[leg] ?? []).map(
-        (p) => new THREE.Vector3(p.x, p.up, p.y),
-      );
-      show([new THREE.Box3().setFromPoints(points).expandByScalar(90)], 1300);
-    };
-    let moving = 0;
-    const move = () => {
-      const { run } = useScenario.getState();
-      const share = run && !reduceMotion ? wayShare(run) : 1;
-      // Vor der Trage kommt der Wagen, die Kamera wartet schon an der Straße
-      if (main && onWay) follow(poseOf(main, share)?.leg ?? 0);
-      priority.current = { busy: true };
-      for (const { way, figure } of actors) {
-        const pose = poseOf(way, share);
-        if (pose && way.who === "wagen") priority.current.siren = pose;
-        figure.group.visible = !!pose;
-        if (!pose) continue;
-        figure.group.position.set(pose.x, pose.up, pose.y);
-        figure.group.rotation.set(0, pose.turn, pose.pitch ?? 0, "YXZ");
-        figure.group.scale.setScalar(Math.max(pose.size, 0.001));
-        figure.walk(pose.moving ? performance.now() : undefined, pose);
-      }
-      s.draw();
-      if (share < 1 && run?.since !== undefined)
-        moving = requestAnimationFrame(move);
-    };
-    move();
-    return () => {
-      cancelAnimationFrame(moving);
-      priority.current = {};
-      s.scene.remove(group);
-      dispose(group);
-      s.draw();
-    };
-  }, [story, walks, topology, at, onWay, going, reduceMotion, show, priority]);
+  useFigures({
+    stage,
+    story,
+    topology,
+    site,
+    at,
+    street,
+    pads,
+    reduceMotion,
+    steered,
+    followed,
+    priority,
+    show,
+  });
 
   const turnBy = (angleBy: number) => {
     steered.current = true;

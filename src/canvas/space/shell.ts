@@ -12,9 +12,9 @@ import { middleOf } from "../../engine/zones";
 import type { Facility, Point, Zone } from "../../schema";
 import { zoneColor } from "../../ui/deviceStyle";
 import { ACCESS_SIZE } from "../../engine/sizes";
-import { colorOf, SLAB, WALL } from "./build";
+import { SLAB, WALL } from "./build";
 import { box } from "./devices";
-import { isDark } from "./palette";
+import { colorOf, isDark } from "./palette";
 
 /** Höhe der Außenwand eines offenen Stockwerks samt Bodenplatte. */
 const RISE = WALL + SLAB;

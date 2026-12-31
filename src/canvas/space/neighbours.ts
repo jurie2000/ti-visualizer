@@ -1,10 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Point } from "../../schema";
-import { colorOf } from "./build";
 import { box } from "./devices";
 import { hash, tinted } from "./nature";
-import { isDark } from "./palette";
+import { colorOf, isDark, streetColors } from "./palette";
 import { pointOn, type Lot, type Road, type Style } from "./roads";
 
 const STOREY = 95;
@@ -150,21 +149,7 @@ export function buildStreets(
   middle: Point,
   reach: number,
 ) {
-  const color = isDark()
-    ? {
-        kerb: 0x5e574d,
-        road: 0x3a3733,
-        line: 0x8c8474,
-        path: 0x4a443c,
-        walk: 0x514b42,
-      }
-    : {
-        kerb: 0xb9b1a4,
-        road: 0xd9d0c1,
-        line: 0xfffaf0,
-        path: 0xe6dcc8,
-        walk: 0xe4d9c5,
-      };
+  const color = { ...streetColors(), walk: isDark() ? 0x514b42 : 0xe4d9c5 };
   const walks = hasWalks(style);
   const layers: THREE.BufferGeometry[][] = [[], [], [], []];
   const strip = (

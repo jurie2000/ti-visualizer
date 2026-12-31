@@ -12,21 +12,12 @@ import type { Point, Topology, Zone } from "../../schema";
 import { deviceShape, serviceShape, shapeOf, type Service } from "./devices";
 import { furnish } from "./furniture";
 import { categoryColor, zoneColor } from "../../ui/deviceStyle";
+import { colorOf } from "./palette";
 import { ACCESS_SIZE, NODE_SIZE } from "../../engine/sizes";
 
 /** Maße im Raum, in Plankoordinaten. */
 export const WALL = 96;
 export const SLAB = 18;
-
-/** Löst eine CSS-Farbe im aktuellen Farbschema auf. */
-export function colorOf(css: string) {
-  const probe = document.createElement("i");
-  probe.style.color = css;
-  document.body.append(probe);
-  const color = new THREE.Color(getComputedStyle(probe).color);
-  probe.remove();
-  return color;
-}
 
 export interface SpaceModel {
   topology: Topology;

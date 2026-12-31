@@ -7,7 +7,7 @@ import { centerOf, corridorPaths } from "../../engine/zones";
 import type { Catalog, Point, Topology } from "../../schema";
 import { NODE_SIZE } from "../../engine/sizes";
 import { describeEdge } from "../../engine/edgeKind";
-import { colorOf } from "./build";
+import { colorOf } from "./palette";
 
 /** Kabel liegen knapp über dem Boden, Funk läuft auf Höhe der Geräte. */
 const LAID = 9;

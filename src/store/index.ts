@@ -8,7 +8,6 @@ export * from "./autosave";
 export * from "./pwa";
 export * from "./openFile";
 export * from "./simStore";
-export * from "./edit";
 export * from "./scenarioStore";
 export * from "./share";
 export * from "./currentName";

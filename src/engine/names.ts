@@ -44,3 +44,11 @@ export function tileText(topology: Nodes, catalog: DeviceCatalog, node: Node) {
     sub: label.slice(known?.length ?? 0).trim(),
   };
 }
+
+/** Erste freie ID `prefix-n` unter Geräten, Verbindungen und Zonen. */
+export const freeId = (prefix: string, t: Topology) => {
+  const used = new Set([...t.nodes, ...t.edges, ...t.zones].map((e) => e.id));
+  let n = 1;
+  while (used.has(`${prefix}-${String(n)}`)) n++;
+  return `${prefix}-${String(n)}`;
+};

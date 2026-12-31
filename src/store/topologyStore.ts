@@ -3,6 +3,7 @@ import { clampCoord, NODE_SIZE } from "../engine/sizes";
 import { defaultConfig, workplaceLabel } from "../engine/config";
 import { plugCard, unplugCard, type CardKind } from "../engine/cards";
 import { autoPorts, validateConnection } from "../engine/rules";
+import { freeId } from "../engine/names";
 import { tileSize } from "../engine/layout";
 import {
   containedNodes,
@@ -168,13 +169,6 @@ const nextLevel = (area: Rect, floors: readonly Zone[]) => {
 /** Vorgabe für den Namen eines Gebäudes, damit die Leiste mehrere unterscheidet. */
 const buildingName = (zones: readonly Zone[]) =>
   `Gebäude ${String(zones.filter((z) => z.kind === "gebaeude").length + 1)}`;
-
-export const freeId = (prefix: string, t: Topology) => {
-  const used = new Set([...t.nodes, ...t.edges, ...t.zones].map((e) => e.id));
-  let n = 1;
-  while (used.has(`${prefix}-${String(n)}`)) n++;
-  return `${prefix}-${String(n)}`;
-};
 
 export const useTopology = create<TopologyState>((set, get) => {
   /** Übernimmt `next` als neuen Stand und merkt den alten für Rückgängig. */

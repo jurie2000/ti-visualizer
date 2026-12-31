@@ -1,6 +1,6 @@
-import { nextWorkplace, workplaceLabel } from "../engine/config";
-import { validateConnection } from "../engine/rules";
-import { clampCoord } from "../engine/sizes";
+import { nextWorkplace, workplaceLabel } from "./config";
+import { validateConnection } from "./rules";
+import { clampCoord } from "./sizes";
 import {
   LIMITS,
   type Catalog,
@@ -8,8 +8,8 @@ import {
   type Node,
   type Topology,
 } from "../schema";
-import { freeId } from "./topologyStore";
-import { hasCapability } from "../engine/devices";
+import { freeId } from "./names";
+import { hasCapability } from "./devices";
 
 /** Zwischenablage des Editors: gewählte Geräte und die Kanten zwischen ihnen. */
 export interface Clip {

@@ -1,14 +1,6 @@
 import { create } from "zustand";
-import {
-  copyNodes,
-  pasteClip,
-  simLocked,
-  useCatalog,
-  useSim,
-  useTopology,
-  useUi,
-  type Clip,
-} from "../store";
+import { copyNodes, pasteClip, type Clip } from "../engine/clipboard";
+import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import { useToast } from "../ui/Toast";
 
 /** Zuletzt Kopiertes und wie oft es eingefügt wurde (Versatz). */

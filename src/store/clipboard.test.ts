@@ -3,7 +3,7 @@ import { validateConnection } from "../engine/rules";
 import { LIMITS, type Topology } from "../schema";
 import { useCatalog } from "./catalogStore";
 import { arrange } from "../engine/layout";
-import { copyNodes, pasteClip } from "./edit";
+import { copyNodes, pasteClip } from "../engine/clipboard";
 import { emptyTopology, useTopology } from "./topologyStore";
 
 const s = () => useTopology.getState();

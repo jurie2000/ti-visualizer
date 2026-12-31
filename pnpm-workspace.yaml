@@ -5,8 +5,8 @@ minimumReleaseAgeExclude:
   - minimatch@11.0.28
 overrides:
   # GHSA-g3hv-75wg-m249 (DoS): ESLint zieht minimatch 10 transitiv. Entfernen,
-  # sobald eslint und typescript-eslint selbst minimatch >= 11.0.1 verlangen.
-  "minimatch@>=7.0.0 <11.0.1": "^11.0.1"
+  # sobald eslint und typescript-eslint selbst minimatch >= 11.0.25 verlangen (#618).
+  "minimatch@>=7.0.0 <11.0.25": "^11.0.25"
   # GHSA-3g3m-2fjr-6pw4 (glob) und passend zu minimatch 11, sonst findet workbox-build
   # keine Dateien. Entfernen, sobald workbox-build selbst glob >= 14 verlangt.
   "glob@>=9.0.0 <14.0.0": "^15.0.16"

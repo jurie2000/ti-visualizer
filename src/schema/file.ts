@@ -5,7 +5,6 @@ export const Settings = z.object({
   // „system“ nur für Dateien aus früheren Ständen, beim Laden wird es Hell
   theme: z.enum(["hell", "dunkel", "system"]),
   mode: z.enum(["einfach", "erweitert"]),
-  simSpeed: z.number().min(0.25).max(4),
   reducedMotion: z.boolean(),
   tutorialStep: z.number().int().min(0).max(1000),
   pinnedPanels: z.array(z.string().max(100)).max(20).default([]),

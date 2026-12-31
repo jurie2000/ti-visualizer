@@ -20,6 +20,8 @@ export interface Stage {
   draw: () => void;
   /** Zeichnet sofort. */
   paint: () => void;
+  /** Gibt die Bühne frei, danach zeichnet sie nicht mehr. */
+  close: () => void;
   /** Läuft nach jedem gezeichneten Bild. */
   drawn: () => void;
   /** Läuft vor jedem Bild, wenn die Kamera schon steht. */
@@ -85,6 +87,13 @@ export function createStage(canvas: HTMLCanvasElement): Stage | undefined {
       gl.render(scene, camera);
       stage.drawn();
       stage.painted = performance.now();
+    },
+    close: () => {
+      cancelAnimationFrame(asked);
+      // Umgebung und Figuren räumen erst nach der Bühne auf und wollen noch ein Bild (#627)
+      stage.draw = stage.paint = () => undefined;
+      controls.dispose();
+      gl.dispose();
     },
     painted: 0,
     drawn: () => undefined,

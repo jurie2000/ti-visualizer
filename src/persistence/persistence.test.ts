@@ -154,13 +154,12 @@ describe("Speichern und Öffnen", () => {
     const settings = toFileSettings({
       theme: "dark",
       mode: "advanced",
-      simSpeed: 9,
       pinnedPanels: [],
       reduceMotion: true,
       tutorialProgress: 3,
       saveSettingsWithFile: true,
     });
-    expect(settings).toMatchObject({ theme: "dunkel", simSpeed: 4 });
+    expect(settings).toMatchObject({ theme: "dunkel", tutorialStep: 3 });
     const r = ok(JSON.parse(serialize(t, catalog, { settings })));
     expect(r.settings).toEqual(settings);
     expect(fromFileSettings(settings)).toMatchObject({
@@ -758,7 +757,6 @@ describe("Importbefunde", () => {
     const s = toFileSettings({
       theme: "light",
       mode: "simple",
-      simSpeed: 1,
       pinnedPanels: [],
       reduceMotion: false,
       tutorialProgress: 0,
@@ -770,22 +768,23 @@ describe("Importbefunde", () => {
     ]);
   });
 
-  it("alte Datei mit settings.solvedChallenges lädt, das Feld wird ignoriert (#156)", () => {
+  it("alte Datei mit settings.solvedChallenges und simSpeed lädt, die Felder werden ignoriert (#156, #626)", () => {
     const s = {
       ...toFileSettings({
         theme: "light",
         mode: "simple",
-        simSpeed: 1,
         pinnedPanels: [],
         reduceMotion: false,
         tutorialProgress: 0,
         saveSettingsWithFile: false,
       }),
       solvedChallenges: ["c1"],
+      simSpeed: 1.5,
     };
     const r = ok(file(base(), { settings: s }));
     expect(r.settings).toBeDefined();
     expect(r.settings).not.toHaveProperty("solvedChallenges");
+    expect(r.settings).not.toHaveProperty("simSpeed");
   });
 });
 
@@ -992,7 +991,6 @@ describe("Theme in Dateien", () => {
       ...toFileSettings({
         theme: "dark",
         mode: "simple",
-        simSpeed: 1,
         pinnedPanels: [],
         reduceMotion: false,
         tutorialProgress: 0,

@@ -214,7 +214,9 @@ describe("App-Shell", () => {
     expect(
       screen.getByRole("dialog", { name: /Impressum/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Katalogversion/)).toBeInTheDocument();
+    expect(screen.getByText(/^Katalogversion:/)).toHaveTextContent(
+      `Katalogversion: ${useCatalog.getState().catalog.meta.version}`,
+    );
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Hilfe" })).toHaveFocus();

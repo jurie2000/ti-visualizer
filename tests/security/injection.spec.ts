@@ -167,7 +167,6 @@ test.describe("injection", { tag: "@security" }, () => {
         const gueltig = {
           theme: "dunkel",
           mode: "erweitert",
-          simSpeed: 1,
           reducedMotion: false,
           tutorialStep: 0,
           pinnedPanels: [p],

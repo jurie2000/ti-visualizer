@@ -873,6 +873,14 @@ describe("[R-15] Häuser öffnen und schließen", () => {
   });
 });
 
+it("nach dem Schließen wird nicht mehr gezeichnet (#627)", async () => {
+  await open();
+  fireEvent.click(screen.getByRole("button", { name: "Zum Plan" }));
+  shot.blank = true;
+  await frames();
+  expect(shot.blank).toBe(true);
+});
+
 it("[R-18] die Umgebung steht auch beim Planen, „Ohne“ schaltet sie ab (#564)", async () => {
   await open();
   const plants = () => {
@@ -971,6 +979,19 @@ describe("[R-19] Figuren im Szenario", () => {
     });
     await frames();
     expect(figures()).toBe(0);
+  });
+
+  it("ein Kapitel ohne Figur meldet keinen Fehler (#627)", async () => {
+    const error = vi.spyOn(console, "error");
+    await open(klinikum?.topology);
+    act(() => {
+      useScenario.getState().start(
+        chapters.filter((c) => c.id === "versicherung"),
+        0,
+      );
+    });
+    await frames();
+    expect(error).not.toHaveBeenCalled();
   });
 
   it("[S-6] für den Hubschrauber bleibt das Haus zu, danach öffnet es sich (#568)", async () => {

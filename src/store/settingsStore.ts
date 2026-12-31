@@ -10,7 +10,6 @@ interface SettingsState extends StoredSettings {
 export const useSettings = create<SettingsState>((set) => ({
   theme: "light",
   mode: "simple",
-  simSpeed: 1,
   pinnedPanels: [],
   reduceMotion: false,
   tutorialProgress: 0,

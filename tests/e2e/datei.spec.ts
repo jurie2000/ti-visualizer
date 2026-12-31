@@ -1,24 +1,8 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { parse } from "../../src/persistence";
-import { catalogSchema } from "../../src/schema/catalog";
+import { katalog } from "./katalog";
 import { öffnePalette } from "./leisten";
-
-/** Aktiver Katalog aus den Dateien (loadCatalog nutzt Vite-glob, das gibt es in Node nicht). */
-async function katalog() {
-  const lies = async (pfad: string): Promise<unknown> =>
-    JSON.parse(await readFile(pfad, "utf8"));
-  const active = (await lies("catalog/active.json")) as { version: string };
-  const raw: Record<string, unknown> = { active };
-  const dir = `catalog/${active.version}`;
-  for (const f of await readdir(dir)) {
-    const name = f
-      .replace(/\.json$/, "")
-      .replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
-    raw[name] = await lies(`${dir}/${f}`);
-  }
-  return catalogSchema.parse(raw);
-}
 
 /**
  * Neuer, leerer Kontext (eigener Speicher, eigene IndexedDB) wie ein zweiter

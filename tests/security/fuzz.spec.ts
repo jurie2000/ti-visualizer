@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import * as fc from "fast-check";
 import { parse } from "../../src/persistence";
 import { Topology } from "../../src/schema";
-import { datei, katalog, knoten, PAYLOADS } from "./helpers";
+import { katalog } from "../e2e/katalog";
+import { datei, knoten, PAYLOADS } from "./helpers";
 
 /**
  * Fuzzing von `parse` mit Texten aus dem Injection-Korpus und Unicode-Tricks.

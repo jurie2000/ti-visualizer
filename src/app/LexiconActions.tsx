@@ -10,13 +10,13 @@ import { deviceName } from "../engine/names";
 import { requirementsOf, type Option, type Requirement } from "./requirements";
 import { LexiconGroup } from "./LexiconGroup";
 import { revealDetail } from "./revealDetail";
+import { deviceOf } from "../engine/devices";
 
 const DEFAULT_ACTION = "erezept-ausstellen";
 
 /** Name ohne Zusatz in Klammern. */
 const shortName = (catalog: Catalog, id: string) =>
-  catalog.deviceTypes.find((t) => t.id === id)?.name.replace(/ \(.*\)$/, "") ??
-  id;
+  deviceOf(id, catalog)?.name.replace(/ \(.*\)$/, "") ?? id;
 
 /** Aktionen im Lexikon (#502): was jede auf dem Canvas braucht, mit Beispielaufbau. */
 export function LexiconActions({
@@ -224,8 +224,7 @@ function Needs({
   );
   const between = exampleTypes(example).filter((t) => !named.has(t));
 
-  const abbr = (id: string) =>
-    catalog.deviceTypes.find((t) => t.id === id)?.abbr ?? id;
+  const abbr = (id: string) => deviceOf(id, catalog)?.abbr ?? id;
 
   const links = (o: Option) =>
     [

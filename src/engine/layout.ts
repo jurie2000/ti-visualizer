@@ -1,4 +1,5 @@
 import { LIMITS, type Catalog, type Node, type Topology } from "../schema";
+import { deviceOf } from "./devices";
 import { tileText } from "./names";
 import { containedNodes } from "./zones";
 
@@ -71,9 +72,7 @@ export function arrange(
 ): Topology {
   if (t.nodes.length === 0) return t;
   const catOf = (id: string) =>
-    catalog.deviceTypes.find(
-      (d) => d.id === t.nodes.find((n) => n.id === id)?.type,
-    )?.category;
+    deviceOf(t.nodes.find((n) => n.id === id)?.type, catalog)?.category;
 
   // Mitglieder je Zone (auch bei Überlappung); für die Sortierung zählt die erste Zone.
   const members = t.zones.map((z) =>

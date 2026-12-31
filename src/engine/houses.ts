@@ -1,5 +1,6 @@
 import type { Catalog, Facility, Node, Point, Topology, Zone } from "../schema";
 import { buildingOf, floorsWith, groundOf, holds, middleOf } from "./zones";
+import { hasCapability } from "./devices";
 
 /** Ein Haus der 3D-Ansicht: ein Gebäude oder alle Stockwerke außerhalb eines Gebäudes (B-17). */
 export interface House {
@@ -108,10 +109,7 @@ export function guessFacility(
       facility: WARDS.includes(owner) ? "klinik" : "praxis",
       why: `Erkannt an der SMC-B: ${catalog.institutions.types.find((t) => t.id === owner)?.name ?? owner}`,
     };
-  const workplace = (n: Node) =>
-    catalog.deviceTypes
-      .find((d) => d.id === n.type)
-      ?.capabilities.includes("workplace");
+  const workplace = (n: Node) => hasCapability(n.type, catalog, "workplace");
   if (nodes.length > 0 && !nodes.some(workplace))
     return {
       facility: "rechenzentrum",

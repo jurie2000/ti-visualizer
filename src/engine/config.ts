@@ -5,20 +5,13 @@ import {
   type Node,
   type Topology,
 } from "../schema";
+import { deviceOf, hasCapability } from "./devices";
 
 type Config = NonNullable<Node["config"]>;
 
 // Regelwerk 8: das TI-Gateway hat kein SIS.
 const WITHOUT_SIS = new Set(["gateway"]);
 
-export const hasCapability = (
-  type: string,
-  catalog: Catalog,
-  capability: string,
-) =>
-  catalog.deviceTypes
-    .find((d) => d.id === type)
-    ?.capabilities.includes(capability) ?? false;
 /** Kartenterminal mit Arbeitsplatzwahl (nicht CardLink, nicht mobiles KT). */
 export const isTerminal = (type: string, catalog: Catalog) =>
   hasCapability(type, catalog, "cardSlots") &&
@@ -62,7 +55,7 @@ export function defaultConfig(
   topology: Topology,
   catalog: Catalog,
 ): Config | undefined {
-  const device = catalog.deviceTypes.find((d) => d.id === type);
+  const device = deviceOf(type, catalog);
   const variant = device && configVariantOf(device.capabilities);
   if (!variant) return undefined;
 
@@ -77,9 +70,7 @@ export function defaultConfig(
     config["lastTimeSync"] = topology.simDate;
 
   const zugaenge = topology.nodes.filter((n) =>
-    catalog.deviceTypes
-      .find((d) => d.id === n.type)
-      ?.capabilities.includes("zugang"),
+    hasCapability(n.type, catalog, "zugang"),
   );
   const zugang = zugaenge[0];
   if (hasCapability(type, catalog, "workplace"))
@@ -105,7 +96,7 @@ export function workplaceLabel(
     all.length > 3
       ? `${all[0] ?? ""} und ${String(all.length - 1)} weitere`
       : all.join(", ");
-  const name = catalog.deviceTypes.find((d) => d.id === type)?.name;
+  const name = deviceOf(type, catalog)?.name;
   return places &&
     name &&
     (isTerminal(type, catalog) || hasCapability(type, catalog, "workplace"))

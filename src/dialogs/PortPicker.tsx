@@ -13,6 +13,7 @@ import { useCatalog, useTopology } from "../store";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { useToast } from "../ui/Toast";
+import { deviceOf } from "../engine/devices";
 
 export interface PickPair {
   a: string;
@@ -56,7 +57,7 @@ function Form({ pair, onClose }: { pair: PickPair; onClose: () => void }) {
 
   const side = (id: string, side: "a" | "b", value: string | undefined) => {
     const node = topology.nodes.find((n) => n.id === id);
-    const device = catalog.deviceTypes.find((d) => d.id === node?.type);
+    const device = deviceOf(node?.type, catalog);
     const ids = new Set(
       side === "a"
         ? pairs.map((p) => p.a)

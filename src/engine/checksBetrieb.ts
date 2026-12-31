@@ -1,5 +1,6 @@
 import type { Catalog, Node, Topology } from "../schema";
 import { workplacesOf } from "./config";
+import { hasCapability, type DeviceCatalog } from "./devices";
 
 // Prüfregeln des Regelwerks 9, Teil Betrieb. Die Prädikate
 // stehen hier einmal und gelten für `runChecks` wie für `availableActions`
@@ -7,7 +8,6 @@ import { workplacesOf } from "./config";
 // nicht umgekehrt; `Rule` ist daher strukturell zu `checks.ts` kompatibel. Ungesetzte Felder gelten als Standardwert, nicht als
 // Verstoß (Regelwerk 8).
 
-type Cat = Pick<Catalog, "deviceTypes">;
 type Rule = (x: {
   t: Topology;
   c: Catalog;
@@ -25,10 +25,6 @@ const NTP_WARN_PERIOD = 30;
 const NTP_GRACE_PERIOD = 50;
 const CERT_WARN_DAYS = 180;
 
-const has = (c: Cat, n: Node, capability: string) =>
-  c.deviceTypes
-    .find((d) => d.id === n.type)
-    ?.capabilities.includes(capability) ?? false;
 const mode = (z: Node) => z.config?.mode ?? "reihe";
 const sorted = (xs: Iterable<string>) =>
   [...xs].sort((a, b) => a.localeCompare(b));
@@ -40,7 +36,12 @@ const standard = (c: Catalog, field: string) =>
  * `viaFw` auch über Firewalls, nie über Router. Grenzgeräte (Zugang, Router)
  * zählen als Mitglied, die Suche endet dort.
  */
-function segment(start: string, t: Topology, c: Cat, viaFw = false): Node[] {
+function segment(
+  start: string,
+  t: Topology,
+  c: DeviceCatalog,
+  viaFw = false,
+): Node[] {
   const byId = new Map(t.nodes.map((n) => [n.id, n]));
   const seen = new Set([start]);
   for (const id of seen) {
@@ -48,7 +49,10 @@ function segment(start: string, t: Topology, c: Cat, viaFw = false): Node[] {
     if (
       !n ||
       (id !== start &&
-        !(has(c, n, "netConfig:infra") && (viaFw || n.type !== "fw")))
+        !(
+          hasCapability(n.type, c, "netConfig:infra") &&
+          (viaFw || n.type !== "fw")
+        ))
     )
       continue;
     for (const e of t.edges) {
@@ -61,8 +65,8 @@ function segment(start: string, t: Topology, c: Cat, viaFw = false): Node[] {
   return [...seen].map((id) => byId.get(id) as Node);
 }
 
-const zugaengeIm = (n: Node, t: Topology, c: Cat) =>
-  segment(n.id, t, c).filter((x) => has(c, x, "zugang"));
+const zugaengeIm = (n: Node, t: Topology, c: DeviceCatalog) =>
+  segment(n.id, t, c).filter((x) => hasCapability(x.type, c, "zugang"));
 
 const tageSeitSync = (z: Node, t: Topology) =>
   z.config?.lastTimeSync === undefined
@@ -72,7 +76,7 @@ const tageSeitSync = (z: Node, t: Topology) =>
       );
 
 /** Router, die der Zugang erreicht (auch hinter einer Firewall), mit gesperrtem IPsec. Das TI-Gateway baut keinen IPsec-Tunnel auf (#241). */
-const ipsecGesperrt = (z: Node, t: Topology, c: Cat) =>
+const ipsecGesperrt = (z: Node, t: Topology, c: DeviceCatalog) =>
   z.type === "gateway"
     ? []
     : segment(z.id, t, c, true).filter(
@@ -80,7 +84,11 @@ const ipsecGesperrt = (z: Node, t: Topology, c: Cat) =>
       );
 
 /** Grund, warum der Zugang keinen VPN-Tunnel aufbaut (P-16, P-17, P-17a ab 50 Tagen, P-21). */
-export function tunnelGrund(z: Node, t: Topology, c: Cat): string | undefined {
+export function tunnelGrund(
+  z: Node,
+  t: Topology,
+  c: DeviceCatalog,
+): string | undefined {
   if (z.config?.updateOk === false)
     return "Ein kritisches Update fehlt. Der Zugang baut keinen VPN-Tunnel auf (P-16).";
   if (Math.abs(z.config?.timeOffset ?? 0) > NTP_MAX_TIMEDIFFERENCE)
@@ -147,7 +155,9 @@ export const BETRIEB: Record<string, Rule> = {
     const vlan = (n: Node) => n.config?.vlan ?? standard(c, "vlan");
     return t.nodes
       .filter(
-        (n) => has(c, n, "netConfig:client") || has(c, n, "netConfig:terminal"),
+        (n) =>
+          hasCapability(n.type, c, "netConfig:client") ||
+          hasCapability(n.type, c, "netConfig:terminal"),
       )
       .flatMap((n) => {
         const z = zugaengeIm(n, t, c);
@@ -165,7 +175,7 @@ export const BETRIEB: Record<string, Rule> = {
       : t.nodes
           .filter(
             (n) =>
-              has(c, n, "workplace") &&
+              hasCapability(n.type, c, "workplace") &&
               !workplacesOf(n).some((w) => plaetze.has(w)),
           )
           .map((n) => ({ subject: n.id, nodes: [n.id] }));
@@ -178,7 +188,9 @@ export const BETRIEB: Record<string, Rule> = {
 
   // Gegenstück zu P-29; nur wenn es überhaupt einen Arbeitsplatz-Rechner gibt.
   "P-34": ({ t, c, terminals }) => {
-    const rechner = t.nodes.filter((n) => has(c, n, "workplace"));
+    const rechner = t.nodes.filter((n) =>
+      hasCapability(n.type, c, "workplace"),
+    );
     const plaetze = new Set(rechner.flatMap(workplacesOf));
     return rechner.length === 0
       ? []

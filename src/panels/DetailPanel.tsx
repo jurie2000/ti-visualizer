@@ -20,7 +20,6 @@ import { describeEdge } from "../engine/edgeKind";
 import { containedNodes, KIND_NAME, zoneName } from "../engine/zones";
 import { availableActions } from "../engine/actions";
 import { runChecks } from "../engine/checks";
-import { matches } from "../engine/rules";
 import type { Catalog, Edge, Node, SourceRef, Topology, Zone } from "../schema";
 import { useCatalog, useTopology, useUi, type Selection } from "../store";
 import { LEXICON_HASH } from "../ui/lexiconHash";
@@ -31,6 +30,7 @@ import { DeviceTabs } from "./DeviceTabs";
 import { PortList } from "./PortList";
 import { deviceName } from "../engine/names";
 import { ZoneForm } from "./ZoneForm";
+import { deviceOf, matches } from "../engine/devices";
 
 /** Quellen mit Link (nur https laut Schema), Texte nie als HTML (D10). */
 function Sources({
@@ -146,7 +146,7 @@ function DeviceDetail({
   catalog: Catalog;
   topology: Topology;
 }) {
-  const type = catalog.deviceTypes.find((d) => d.id === node.type);
+  const type = deviceOf(node.type, catalog);
   return (
     <>
       {type?.description && <p className="tiv-dbody">{type.description}</p>}
@@ -246,7 +246,7 @@ function ZoneMembers({
       <h4>Geräte darin</h4>
       <div className="tiv-group">
         {inside.map((n) => {
-          const type = catalog.deviceTypes.find((d) => d.id === n.type);
+          const type = deviceOf(n.type, catalog);
           const Icon = ICONS[type?.icon ?? ""] ?? FALLBACK_ICON;
           return (
             <button
@@ -299,7 +299,7 @@ function Body({ sel }: { sel: Selection }) {
     const node = topology.nodes.find((n) => n.id === sel.id);
     if (node) {
       found = true;
-      const type = catalog.deviceTypes.find((d) => d.id === node.type);
+      const type = deviceOf(node.type, catalog);
       title = deviceName(topology, catalog, node.id);
       head = {
         Icon: ICONS[type?.icon ?? ""] ?? FALLBACK_ICON,

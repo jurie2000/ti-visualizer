@@ -4,7 +4,6 @@ import { tunnelGrund } from "./checksBetrieb";
 import {
   hsmbGateways,
   isHostEdge,
-  offers,
   ownIds,
   resolvePath,
   softwareOn,
@@ -14,6 +13,7 @@ import {
 } from "./paths";
 import { deviceName } from "./names";
 import { bindFlow, problemText } from "./simulation";
+import { deviceOf, capsOf, matches, hasCapability } from "./devices";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;
 type ActionCat = Cat & Pick<Catalog, "institutions" | "flows">;
@@ -52,10 +52,7 @@ interface Ctx {
 // Arbeitsplätze (PC, Tablet) bieten die Aktionen dieser Software an (Regelwerk 6.2, 6.7).
 const HOSTS = ["pvs", "kis", "avs"];
 
-const caps = (c: Cat, n: Node) =>
-  c.deviceTypes.find((d) => d.id === n.type)?.capabilities ?? [];
-const typeName = (c: Cat, id: string) =>
-  c.deviceTypes.find((d) => d.id === id)?.name ?? id;
+const typeName = (c: Cat, id: string) => deviceOf(id, c)?.name ?? id;
 
 function nameOf(topology: Topology, catalog: Cat, id: string): string {
   if (topology.nodes.some((x) => x.id === id))
@@ -86,7 +83,7 @@ const ofType = (ctx: Ctx, type: string) =>
 function needZugang(ctx: Ctx): string | undefined {
   if (!ctx.zugang)
     return ctx.topology.nodes.some((n) =>
-      caps(ctx.catalog, n).includes("zugang"),
+      hasCapability(n.type, ctx.catalog, "zugang"),
     )
       ? "Konnektor oder TI-Gateway ist nicht erreichbar."
       : "Im Netz fehlt ein Konnektor oder TI-Gateway.";
@@ -100,7 +97,7 @@ function needZugang(ctx: Ctx): string | undefined {
 
 const canHold = (ctx: Ctx) =>
   ctx.terminals.length > 0 ||
-  caps(ctx.catalog, ctx.trigger).some(
+  capsOf(ctx.trigger.type, ctx.catalog).some(
     (c) => c === "cardSlots" || c === "nfcCard",
   );
 
@@ -108,7 +105,7 @@ const canHold = (ctx: Ctx) =>
 const readersOf = (ctx: Ctx) =>
   ctx.topology.nodes.filter(
     (n) =>
-      caps(ctx.catalog, n).includes("egkReader") &&
+      hasCapability(n.type, ctx.catalog, "egkReader") &&
       ctx.topology.edges.some(
         (e) =>
           e.ends.some((x) => x.node === n.id) &&
@@ -255,7 +252,7 @@ function unmet(ctx: Ctx, e: Expr): string | undefined {
       case "hsmb": {
         // Regelwerk 6.1: HSM-B im TI-Gateway, der Software zugeordnet, Gateway erreichbar (K-10, #254)
         const holders = ctx.topology.nodes.filter((n) =>
-          caps(ctx.catalog, n).includes("hsmSlot"),
+          hasCapability(n.type, ctx.catalog, "hsmSlot"),
         );
         const states = holders.map((n) =>
           cardState(ctx.topology, n.id, "hsmb"),
@@ -343,9 +340,7 @@ export function availableActions(
   topology: Topology,
   catalog: ActionCat,
 ): ActionState[] {
-  const category = catalog.deviceTypes.find(
-    (d) => d.id === node.type,
-  )?.category;
+  const category = deviceOf(node.type, catalog)?.category;
   // Aktionen starten am Rechner, die Software ist Knoten im Ablauf (T-724b).
   if (
     topology.edges.some(
@@ -357,7 +352,7 @@ export function availableActions(
   )
     return [];
   // Rechner ohne Fähigkeit `trigger` (Cloud-Server) lösen nichts aus: der PC startet (T-724c).
-  if (category === "computer" && !caps(catalog, node).includes("trigger"))
+  if (category === "computer" && !hasCapability(node.type, catalog, "trigger"))
     return [];
   const types =
     category === "computer"
@@ -371,7 +366,7 @@ export function availableActions(
         ]
       : [node.type];
   // Je Zugang eine Auswertung: Terminals nach `zugangOf` gruppiert (6.0, 6.1).
-  const own = caps(catalog, node).includes("cardSlots");
+  const own = hasCapability(node.type, catalog, "cardSlots");
   const choice = own ? undefined : terminalFor(topology, node.id, catalog);
   const ids =
     choice?.status === "one"
@@ -390,11 +385,11 @@ export function availableActions(
   const unpaired = topology.nodes.filter((n) => unpairedIds.has(n.id));
   if (groups.size === 0)
     for (const n of topology.nodes)
-      if (caps(catalog, n).includes("zugang")) groups.set(n.id, []);
+      if (hasCapability(n.type, catalog, "zugang")) groups.set(n.id, []);
   if (groups.size === 0) groups.set(undefined, []);
 
   return catalog.actions
-    .filter((a) => types.some((t) => offers(a.offeredBy, catalog, t)))
+    .filter((a) => types.some((t) => matches(a.offeredBy, t, catalog)))
     .map((a): ActionState => {
       const base = {
         id: a.id,

@@ -1,6 +1,7 @@
 import type { Comparison } from "../engine/compare";
 import { exampleTypes } from "../engine/examples";
 import type { Catalog, Example } from "../schema";
+import { deviceOf } from "../engine/devices";
 
 const H = 44;
 const ROW = 70;
@@ -48,10 +49,10 @@ export function ExampleDiagram({
   own?: Comparison;
 }) {
   const nodes = exampleTypes(example).map((id) => {
-    const t = catalog.deviceTypes.find((d) => d.id === id);
+    const t = deviceOf(id, catalog);
     const category = t?.category ?? "";
     const cards = (example.cards[id] ?? []).map(
-      (c) => catalog.deviceTypes.find((d) => d.id === c)?.abbr ?? c,
+      (c) => deviceOf(c, catalog)?.abbr ?? c,
     );
     return {
       id,

@@ -13,6 +13,7 @@ import { isOwn, TONE_NAME } from "../ui/deviceStyle";
 import { NODE_SIZE } from "../engine/sizes";
 import { deviceName, tileText } from "../engine/names";
 import { describeEdge, type EdgeKind } from "../engine/edgeKind";
+import { deviceOf } from "../engine/devices";
 
 type DeviceType = Catalog["deviceTypes"][number];
 
@@ -85,7 +86,7 @@ export function toFlow(
   }
   const multi = new Set(selection?.kind === "multi" ? selection.ids : []);
   for (const node of topology.nodes) {
-    const device = catalog.deviceTypes.find((d) => d.id === node.type);
+    const device = deviceOf(node.type, catalog);
     if (!device) continue;
     const title = deviceName(topology, catalog, node.id);
     const selected =

@@ -1,4 +1,4 @@
-import { hasCapability, nextWorkplace, workplaceLabel } from "../engine/config";
+import { nextWorkplace, workplaceLabel } from "../engine/config";
 import { validateConnection } from "../engine/rules";
 import {
   LIMITS,
@@ -8,6 +8,7 @@ import {
   type Topology,
 } from "../schema";
 import { freeId } from "./topologyStore";
+import { hasCapability } from "../engine/devices";
 
 /** Zwischenablage des Editors: gewählte Geräte und die Kanten zwischen ihnen. */
 export interface Clip {

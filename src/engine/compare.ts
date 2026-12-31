@@ -1,7 +1,7 @@
 import type { Catalog, Example, Expr, Node, Topology } from "../schema";
 import { availableActions, type ActionState } from "./actions";
 import { exampleTypes, withGateway } from "./examples";
-import { matches } from "./rules";
+import { deviceOf, matches } from "./devices";
 
 type Action = Catalog["actions"][number];
 
@@ -76,8 +76,7 @@ export function compareAction(
       missingConnections: new Set(),
     };
 
-  const category = (type: string) =>
-    catalog.deviceTypes.find((t) => t.id === type)?.category;
+  const category = (type: string) => deviceOf(type, catalog)?.category;
   /** Geräte im eigenen Aufbau, die dieselbe Aufgabe haben wie der Typ im Beispiel. */
   const alike = (type: string) =>
     topology.nodes.filter((n) => {

@@ -4,6 +4,7 @@ import type { Catalog, Edge, Node, Topology } from "../schema";
 import { useUi, useEditLocked } from "../store";
 import { shortName } from "../engine/names";
 import { PORT_ICON } from "../ui/deviceStyle";
+import { deviceOf } from "../engine/devices";
 
 /**
  * Anschlüsse eines Geräts mit Art und Belegung (Mockup `showPorts`, FR-14).
@@ -21,14 +22,14 @@ export function PortList({
   catalog: Catalog;
 }) {
   const locked = useEditLocked();
-  const ports = catalog.deviceTypes.find((d) => d.id === node.type)?.ports;
+  const ports = deviceOf(node.type, catalog)?.ports;
   if (!ports?.length) return null;
   const free = ports.filter((p) => isFree(topology, node.id, p)).length;
   /** Gegenstelle als „Abkürzung · Anschluss“ (Mockup). */
   const peerText = (e: Edge, port: string) => {
     const o = e.ends.find((x) => x.node !== node.id || x.port !== port);
     const type = topology.nodes.find((n) => n.id === o?.node)?.type;
-    const d = catalog.deviceTypes.find((x) => x.id === type);
+    const d = deviceOf(type, catalog);
     return `${shortName(topology, catalog, o?.node ?? "")} · ${d?.ports.find((q) => q.id === o?.port)?.name ?? "?"}`;
   };
   return (

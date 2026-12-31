@@ -13,8 +13,8 @@ import {
   terminalFor,
   zugangOf,
   hsmbGateways,
-  offers,
 } from "./paths";
+import { deviceOf, capsOf, matches, hasCapability } from "./devices";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;
 type Flow = Catalog["flows"][number];
@@ -57,9 +57,6 @@ export function problemText(step: BoundStep, nameOf: (id: string) => string) {
         : "";
   }
 }
-
-const caps = (c: Cat, n: Node) =>
-  c.deviceTypes.find((d) => d.id === n.type)?.capabilities ?? [];
 
 type Path = { nodes: string[]; edges: string[] };
 
@@ -149,8 +146,7 @@ function viaTi(
   catalog: Cat,
 ): Path | undefined {
   const isService = (n: Node) =>
-    !n.fault &&
-    catalog.deviceTypes.find((d) => d.id === n.type)?.category === "service";
+    !n.fault && deviceOf(n.type, catalog)?.category === "service";
   if (!isService(a) || !isService(b)) return undefined;
   const link = (n: Node, hub: Node) =>
     topology.edges.find(
@@ -179,7 +175,7 @@ function roleBinder(
   terminal: string | undefined,
   flowId: string,
 ): (role: string) => string | undefined {
-  const own = caps(catalog, trigger);
+  const own = capsOf(trigger.type, catalog);
   const choice = terminalFor(topology, trigger.id, catalog);
   const term =
     own.includes("cardSlots") ||
@@ -198,9 +194,8 @@ function roleBinder(
       )
       .find((id) =>
         ["primary", "computer"].includes(
-          catalog.deviceTypes.find(
-            (d) => d.id === topology.nodes.find((n) => n.id === id)?.type,
-          )?.category ?? "",
+          deviceOf(topology.nodes.find((n) => n.id === id)?.type, catalog)
+            ?.category ?? "",
         ),
       );
   // Das Gerät mit direkter Kante zu P geht vor (z. B. KIM-Clientmodul beim Gateway, #256).
@@ -222,7 +217,7 @@ function roleBinder(
   const hsmbFlow = ["zetaHsmb", "epaGateway"].includes(flowId);
   const zugaenge = hsmbFlow
     ? hsmbGateways(topology, trigger, catalog)
-    : topology.nodes.filter((n) => caps(catalog, n).includes("zugang"));
+    : topology.nodes.filter((n) => hasCapability(n.type, catalog, "zugang"));
   const k =
     (!hsmbFlow && term && zugangOf(topology, term, catalog)) ||
     reached(zugaenge, [trigger.id])?.id;
@@ -256,7 +251,7 @@ function senderOn(
   const offered = catalog.actions.filter((a) => a.flow === flowId);
   const sender =
     software.find((s) =>
-      offered.some((a) => offers(a.offeredBy, catalog, s.node.type)),
+      offered.some((a) => matches(a.offeredBy, s.node.type, catalog)),
     ) ?? software[0];
   return sender?.node.id ?? trigger.id;
 }
@@ -280,9 +275,9 @@ export function bindFlow(
   const choosing = !terminal && choice.status === "choose";
   const p = bind("P");
   // NFC geht vor Cloud: ein Smartphone liest die eGK selbst, auch wenn seine Software im Rechenzentrum läuft.
-  const nfc = caps(catalog, trigger).includes("nfcCard");
+  const nfc = hasCapability(trigger.type, catalog, "nfcCard");
   const t = topology.nodes.find((n) => n.id === bind("T"));
-  const reader = t && caps(catalog, t).includes("egkReader");
+  const reader = t && hasCapability(t.type, catalog, "egkReader");
   const cloud = p !== undefined && isCloudHosted(topology, p, catalog);
   // Karten auf mehrere Terminals verteilt: der Schritt läuft zu dem einen mit seiner Karte (#370).
   const holder = (card: Flow["steps"][number]["card"]) => {

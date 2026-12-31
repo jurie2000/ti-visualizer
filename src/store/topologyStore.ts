@@ -36,6 +36,7 @@ import {
   type ZoneShape,
 } from "../schema";
 import { useCatalog } from "./catalogStore";
+import { deviceOf, hasCapability } from "../engine/devices";
 
 /** D25: so viele Schritte merkt sich Rückgängig. */
 export const HISTORY_LIMIT = 80;
@@ -207,7 +208,7 @@ export const useTopology = create<TopologyState>((set, get) => {
 
     addNode: (type, position) => {
       const t = get().topology;
-      const device = catalog().deviceTypes.find((d) => d.id === type);
+      const device = deviceOf(type, catalog());
       if (!device?.placeable) return fail("Dieses Gerät gibt es nicht.");
       if (t.nodes.length >= LIMITS.nodes)
         return fail(
@@ -603,7 +604,7 @@ export const useTopology = create<TopologyState>((set, get) => {
       const t = get().topology;
       const c = catalog();
       const node = t.nodes.find((n) => n.id === nodeId);
-      const type = c.deviceTypes.find((d) => d.id === node?.type);
+      const type = deviceOf(node?.type, c);
       const variant = type && configVariantOf(type.capabilities);
       if (!node || !variant)
         return fail("Dieses Gerät hat keine Einstellungen.");
@@ -628,11 +629,7 @@ export const useTopology = create<TopologyState>((set, get) => {
       if (
         typeof partner === "string" &&
         !t.nodes.some(
-          (n) =>
-            n.id === partner &&
-            c.deviceTypes
-              .find((d) => d.id === n.type)
-              ?.capabilities.includes("zugang"),
+          (n) => n.id === partner && hasCapability(n.type, c, "zugang"),
         )
       )
         return fail(

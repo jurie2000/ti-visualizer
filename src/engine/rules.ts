@@ -1,6 +1,7 @@
-import type { Catalog, Edge, Selector, Topology } from "../schema";
+import type { Catalog, Edge, Topology } from "../schema";
 import { deviceName } from "./names";
 import { systemOf } from "./paths";
+import { deviceOf, matches } from "./devices";
 
 // Regel-Engine nach Regelwerk 4.0. Reine Funktionen, ungerichtet (D15), der
 // Modus spielt keine Rolle (D36).
@@ -24,20 +25,6 @@ export const MESSAGES = {
   notFound: "Gerät nicht gefunden.",
   noPort: "Anschluss nicht gefunden.",
 } as const;
-
-export const matches = (
-  s: Selector,
-  type: string,
-  catalog: Catalog,
-): boolean =>
-  "types" in s
-    ? s.types.includes(type)
-    : (catalog.deviceTypes
-        .find((t) => t.id === type)
-        ?.capabilities.includes(s.capability) ?? false);
-
-const deviceOf = (type: string, catalog: Catalog) =>
-  catalog.deviceTypes.find((t) => t.id === type);
 
 /** Zwei Ports sind verträglich, wenn ihre Arten in `portKinds.compatible` stehen (A-1, A-2), in beliebiger Reihenfolge. */
 function compatible(catalog: Catalog, x: string, y: string): boolean {

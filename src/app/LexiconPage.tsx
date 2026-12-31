@@ -5,6 +5,7 @@ import { LexiconActions } from "./LexiconActions";
 import { ACTION_HASH, LEXICON_HASH } from "../ui/lexiconHash";
 import { LexiconGroup } from "./LexiconGroup";
 import { revealDetail } from "./revealDetail";
+import { deviceOf } from "../engine/devices";
 
 const DEFAULT_ENTRY = "kon";
 const GLOSSARY = "glossar";
@@ -43,7 +44,7 @@ export function LexiconPage({ entry }: { entry?: string }) {
 
   const categories = [...catalog.categories].sort((a, b) => a.order - b.order);
   const entries = catalog.lexicon.flatMap((e) => {
-    const type = catalog.deviceTypes.find((t) => t.id === e.id);
+    const type = deviceOf(e.id, catalog);
     return type ? [{ ...e, type }] : [];
   });
   const byId = (id: string) => entries.find((e) => e.id === id);

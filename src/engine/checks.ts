@@ -2,7 +2,7 @@ import type { Catalog, Node, Topology } from "../schema";
 import { cardState } from "./cards";
 import { resolvePath, systemOf, zugangOf } from "./paths";
 import { BETRIEB } from "./checksBetrieb";
-import { matches } from "./rules";
+import { hasCapability, matches } from "./devices";
 
 // Prüfregeln des Regelwerks 9, Teil Zustand (P-1 bis P-7, P-18, P-22,
 // P-31 bis P-33). Die Logik steht hier, Name, Schwere und Erklärtext im
@@ -237,9 +237,7 @@ const RANK: Record<Severity, number> = { Fehler: 0, Warnung: 1, Hinweis: 2 };
  */
 export function runChecks(topology: Topology, catalog: Catalog): Finding[] {
   const has = (n: Node, capability: string) =>
-    catalog.deviceTypes
-      .find((d) => d.id === n.type)
-      ?.capabilities.includes(capability) ?? false;
+    hasCapability(n.type, catalog, capability);
   const ctx: Ctx = {
     t: topology,
     c: catalog,

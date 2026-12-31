@@ -75,6 +75,7 @@ import { SpacePacket } from "./SpacePacket";
 import { figureOf, staffOf } from "./figures";
 import { goalOf, landingOf, pathsOf, poseOf, walksOf } from "./story";
 import "./space.css";
+import { deviceOf } from "../../engine/devices";
 
 /** Blick beim Öffnen und bei „Übersicht“: schräg von vorn oben. */
 const VIEW = { around: 0.45, down: 0.95 };
@@ -830,7 +831,7 @@ export default function SpaceView({
     const group = buildSpace({
       topology: plan,
       at,
-      look: (type) => catalog.deviceTypes.find((d) => d.id === type),
+      look: (type) => deviceOf(type, catalog),
       weight: seen,
       services: site.services,
       wallOf,

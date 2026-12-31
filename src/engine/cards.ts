@@ -1,4 +1,5 @@
 import type { AnyCard, Catalog, Node, Topology } from "../schema";
+import { deviceOf } from "./devices";
 
 export type CardKind = AnyCard["kind"];
 export type CardResult =
@@ -54,7 +55,7 @@ export function plugCard(
 ): CardResult {
   const node = topology.nodes.find((n) => n.id === nodeId);
   if (!node) return { ok: false, message: "Gerät nicht gefunden." };
-  const type = catalog.deviceTypes.find((t) => t.id === node.type);
+  const type = deviceOf(node.type, catalog);
   const caps = type?.capabilities ?? [];
   const slots = caps.includes("cardSlots");
   // K-10: HSM-B nur im TI-Gateway, dort nur das HSM-B

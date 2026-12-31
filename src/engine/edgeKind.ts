@@ -1,6 +1,7 @@
 import { isWlan } from "./rules";
 import { shortName } from "./names";
-import type { Catalog, Edge, Selector, Topology } from "../schema";
+import type { Catalog, Edge, Topology } from "../schema";
+import { deviceOf, matches } from "./devices";
 
 /** Verbindungsarten mit eigenem Linienstil (Tokens `--tiv-edge-…`). */
 export type EdgeKind =
@@ -24,28 +25,20 @@ const KIND_NAME: Record<EdgeKind, string> = {
   host: "läuft auf",
 };
 
-const selects = (s: Selector, type: string, catalog: Catalog) =>
-  "types" in s
-    ? s.types.includes(type)
-    : (catalog.deviceTypes
-        .find((d) => d.id === type)
-        ?.capabilities.includes(s.capability) ?? false);
-
 /**
  * Kabel zwischen Endgeräten, für die das Regelwerk (3) ein TLS-Protokoll kennt,
  * ist eine TCP/TLS-Verbindung. Kabel zu Netzgeräten (Switch, Router)
  * bleiben physisch.
  */
 function carriesTls(types: [string, string], catalog: Catalog): boolean {
-  const category = (t: string) =>
-    catalog.deviceTypes.find((d) => d.id === t)?.category;
+  const category = (t: string) => deviceOf(t, catalog)?.category;
   if (types.some((t) => category(t) === "lan")) return false;
   const [x, y] = types;
   return catalog.protocols.protocols.some(
     (p) =>
       p.tls === true &&
-      ((selects(p.a, x, catalog) && selects(p.b, y, catalog)) ||
-        (selects(p.a, y, catalog) && selects(p.b, x, catalog))),
+      ((matches(p.a, x, catalog) && matches(p.b, y, catalog)) ||
+        (matches(p.a, y, catalog) && matches(p.b, x, catalog))),
   );
 }
 
@@ -58,7 +51,7 @@ export function describeEdge(
 ): Described {
   const ends = edge.ends.map((end) => {
     const node = topology.nodes.find((n) => n.id === end.node);
-    const device = catalog.deviceTypes.find((d) => d.id === node?.type);
+    const device = deviceOf(node?.type, catalog);
     const port = device?.ports.find((p) => p.id === end.port);
     return {
       device: shortName(topology, catalog, end.node),

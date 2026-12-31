@@ -5,11 +5,12 @@ import type { Catalog, Topology, Zone } from "../../schema";
 import { ACCESS_SIZE, NODE_SIZE } from "../../engine/sizes";
 import { serviceOf, type Service } from "./devices";
 import type { Outdoor } from "./ground";
+import { deviceOf } from "../../engine/devices";
 
 /** Häuser mit ihrer Art, Betriebsgebäude der Dienste und Geräte im Freien. */
 export function siteOf(topology: Topology, catalog: Catalog) {
   const houses = housesOf(topology.zones);
-  const typeOf = (id: string) => catalog.deviceTypes.find((d) => d.id === id);
+  const typeOf = (id: string) => deviceOf(id, catalog);
   const services = new Map<string, Service>();
   const devices: Outdoor[] = [];
   /** Haus je Gerät, Raum und Stockwerk. */

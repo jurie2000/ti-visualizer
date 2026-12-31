@@ -1,7 +1,7 @@
-import type { Catalog, Node, Topology } from "../schema";
+import type { Node, Topology } from "../schema";
+import { deviceOf, type DeviceCatalog } from "./devices";
 
 type Nodes = Pick<Topology, "nodes">;
-type Types = Pick<Catalog, "deviceTypes">;
 
 /** „ 2“, sobald es mehrere gleichartige Geräte ohne eigenen Namen gibt, sonst leer. */
 function numberOf({ nodes }: Nodes, node: Node) {
@@ -12,15 +12,19 @@ function numberOf({ nodes }: Nodes, node: Node) {
 }
 
 /** Name eines Geräts, überall gleich (#560). Interne IDs erscheinen nie. */
-export function deviceName(topology: Nodes, catalog: Types, id: string) {
+export function deviceName(
+  topology: Nodes,
+  catalog: DeviceCatalog,
+  id: string,
+) {
   const node = topology.nodes.find((n) => n.id === id);
   if (!node) return "Gerät";
-  const type = catalog.deviceTypes.find((d) => d.id === node.type);
+  const type = deviceOf(node.type, catalog);
   return node.label ?? `${type?.name ?? "Gerät"}${numberOf(topology, node)}`;
 }
 
 /** Kurzname in einer Zeile für enge Stellen, etwa „eHealth-KT AP-1“. */
-export function shortName(topology: Nodes, catalog: Types, id: string) {
+export function shortName(topology: Nodes, catalog: DeviceCatalog, id: string) {
   const node = topology.nodes.find((n) => n.id === id);
   if (!node) return "Gerät";
   const { title, sub } = tileText(topology, catalog, node);
@@ -28,8 +32,8 @@ export function shortName(topology: Nodes, catalog: Types, id: string) {
 }
 
 /** Zeilen der Kachel: Kurzname, darunter der Rest des Namens, etwa der Arbeitsplatz (#561). */
-export function tileText(topology: Nodes, catalog: Types, node: Node) {
-  const type = catalog.deviceTypes.find((d) => d.id === node.type);
+export function tileText(topology: Nodes, catalog: DeviceCatalog, node: Node) {
+  const type = deviceOf(node.type, catalog);
   const abbr = type?.abbr ?? "Gerät";
   const label = node.label ?? "";
   const known = [type?.name ?? abbr, abbr].find((x) =>

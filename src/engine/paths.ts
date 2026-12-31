@@ -1,6 +1,7 @@
-import type { Catalog, Node, Selector, Topology } from "../schema";
+import type { Node, Topology } from "../schema";
 import { cardState } from "./cards";
 import { workplacesOf } from "./config";
+import { deviceOf, capsOf, hasCapability, type DeviceCatalog } from "./devices";
 
 // Pfadregel nach Regelwerk 6.0:
 // Auslöser → LAN → Zugang → Router/Internet → VPN → Zentrales Netz → Dienst.
@@ -38,8 +39,6 @@ export type PathResult =
       edges: string[];
     };
 
-type Catalogue = Pick<Catalog, "deviceTypes">;
-
 const LAN = 0; // vor dem Zugang
 const POST = 1; // hinter dem Zugang: Router und Internet
 const VPN = 2; // am VPN-Zugangsdienst
@@ -61,8 +60,8 @@ type Role =
 const HOME_ROLES: Role[] = ["local", "cloud", "net", "zugang"];
 const SEPARATORS: Role[] = ["internet", "vpn", "zentral", "zeta"];
 
-function roleOf(node: Node, catalog: Catalogue): Role {
-  const t = catalog.deviceTypes.find((d) => d.id === node.type);
+function roleOf(node: Node, catalog: DeviceCatalog): Role {
+  const t = deviceOf(node.type, catalog);
   if (!t) return "end";
   if (t.capabilities.includes("zugang")) return "zugang";
   if (
@@ -87,7 +86,7 @@ function roleOf(node: Node, catalog: Catalogue): Role {
 export function systemOf(
   topology: Topology,
   ids: string[],
-  catalog: Catalogue,
+  catalog: DeviceCatalog,
 ): Set<string> {
   const byId = new Map(topology.nodes.map((n) => [n.id, n]));
   const adj = new Map<string, string[]>();
@@ -119,7 +118,7 @@ export function systemOf(
 export function zugangOf(
   topology: Topology,
   terminalId: string,
-  catalog: Catalogue,
+  catalog: DeviceCatalog,
 ): string | undefined {
   const byId = new Map(topology.nodes.map((n) => [n.id, n]));
   const isZugang = (id: string | undefined) => {
@@ -151,7 +150,7 @@ function search(
   topology: Topology,
   trigger: string,
   target: string,
-  catalog: Catalogue,
+  catalog: DeviceCatalog,
   kind: PathKind,
   ignoreFaults: boolean,
   origin: string,
@@ -172,12 +171,12 @@ function search(
   const lokalOhneZugang =
     lokal &&
     ![...home].some((id) => roleOf(byId.get(id) as Node, catalog) === "zugang");
-  const capsOf = (n: Node) =>
-    catalog.deviceTypes.find((d) => d.id === n.type)?.capabilities ?? [];
   // Ein Kartenterminal oder CardLink (Ziel bei `local`, Auslöser bei `ti`)
   // nutzt nur seinen Zugang.
   const hasSlots = (n: Node) =>
-    capsOf(n).some((c) => c === "cardSlots" || c === "netConfig:terminal");
+    capsOf(n.type, catalog).some(
+      (c) => c === "cardSlots" || c === "netConfig:terminal",
+    );
   const internetOnly =
     kind === "ti" &&
     (goal.type === "popp" ||
@@ -185,7 +184,8 @@ function search(
       (hasSlots(start) && roleOf(goal, catalog) === "zugang"));
   const viaCloud = internetOnly && hasSlots(start);
   const isNetTerminal = (n: Node) =>
-    capsOf(n).includes("cardSlots") && capsOf(n).includes("netConfig:terminal");
+    hasCapability(n.type, catalog, "cardSlots") &&
+    hasCapability(n.type, catalog, "netConfig:terminal");
   const terminal =
     kind === "local" ? goal : hasSlots(start) ? start : undefined;
   const fixedZugang = terminal
@@ -366,7 +366,7 @@ export function resolvePath(
   topology: Topology,
   trigger: string,
   target: string,
-  catalog: Catalogue,
+  catalog: DeviceCatalog,
   kind: PathKind = "ti",
   origin: string = trigger,
 ): PathResult {
@@ -419,7 +419,7 @@ export type TerminalChoice =
 export function terminalFor(
   topology: Topology,
   trigger: string,
-  catalog: Catalogue,
+  catalog: DeviceCatalog,
 ): TerminalChoice {
   const slots = new Set(
     catalog.deviceTypes
@@ -461,7 +461,7 @@ export function terminalFor(
 export function isCloudHosted(
   topology: Topology,
   id: string,
-  catalog: Catalogue,
+  catalog: DeviceCatalog,
 ): boolean {
   const cloud = new Set(
     topology.nodes
@@ -480,14 +480,13 @@ export function isCloudHosted(
 export function isHostEdge(
   e: Topology["edges"][number],
   topology: Topology,
-  catalog: Catalogue,
+  catalog: DeviceCatalog,
 ): boolean {
   return e.ends.every((end) => {
     const node = topology.nodes.find((n) => n.id === end.node);
     return (
-      catalog.deviceTypes
-        .find((d) => d.id === node?.type)
-        ?.ports.find((p) => p.id === end.port)?.kind === "host"
+      deviceOf(node?.type, catalog)?.ports.find((p) => p.id === end.port)
+        ?.kind === "host"
     );
   });
 }
@@ -502,10 +501,10 @@ export function isHostEdge(
 export function softwareOn(
   topology: Topology,
   machine: string,
-  catalog: Catalogue,
+  catalog: DeviceCatalog,
 ): { node: Node; own: boolean }[] {
   const byId = new Map(topology.nodes.map((n) => [n.id, n]));
-  const type = (n: Node) => catalog.deviceTypes.find((d) => d.id === n.type);
+  const type = (n: Node) => deviceOf(n.type, catalog);
   const neighbours = (id: string) =>
     topology.edges.flatMap((e) => {
       if (e.fault) return [];
@@ -553,7 +552,7 @@ export function softwareOn(
 export const ownIds = (
   topology: Topology,
   trigger: Node,
-  catalog: Catalogue,
+  catalog: DeviceCatalog,
 ) => [
   trigger.id,
   ...softwareOn(topology, trigger.id, catalog).map((s) => s.node.id),
@@ -563,24 +562,17 @@ export const ownIds = (
 export function hsmbGateways(
   topology: Topology,
   trigger: Node,
-  catalog: Catalogue,
+  catalog: DeviceCatalog,
 ): Node[] {
   const software = ownIds(topology, trigger, catalog);
   return topology.nodes.filter((n) => {
     const { plugged, card } = cardState(topology, n.id, "hsmb");
     return (
       plugged &&
-      offers({ capability: "hsmSlot" }, catalog, n.type) &&
+      hasCapability(n.type, catalog, "hsmSlot") &&
       card?.kind === "hsmb" &&
       card.software !== undefined &&
       software.includes(card.software)
     );
   });
 }
-
-export const offers = (s: Selector, c: Catalogue, type: string) =>
-  "types" in s
-    ? s.types.includes(type)
-    : (c.deviceTypes.find((d) => d.id === type)?.capabilities ?? []).includes(
-        s.capability,
-      );

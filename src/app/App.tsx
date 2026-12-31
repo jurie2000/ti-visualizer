@@ -20,7 +20,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ComponentProps,
 } from "react";
 import { flushSync } from "react-dom";
@@ -31,7 +30,7 @@ import { OpenDialog } from "../dialogs/OpenDialog";
 import { ShareDialog } from "../dialogs/ShareDialog";
 import { UnsavedGuardDialog } from "../dialogs/UnsavedGuardDialog";
 import { ShortcutsDialog } from "../dialogs/ShortcutsDialog";
-import { PlugCardDialog } from "../dialogs/PlugCardDialog";
+import { PlugCardDialog, plugCardNode } from "../dialogs/PlugCardDialog";
 import { ImpressumDialog } from "../dialogs/ImpressumDialog";
 import { LegendDialog } from "../dialogs/LegendDialog";
 import { availableActions } from "../engine/actions";
@@ -68,6 +67,7 @@ import { UpdateHint } from "../ui/PwaHints";
 import { SaveControls } from "./SaveControls";
 import { StartScreen } from "./StartScreen";
 import { ThemeToggle } from "../ui/ThemeToggle";
+import { useHash } from "../ui/useHash";
 
 /** Lädt wie die 3D-Bibliothek erst beim Öffnen der Ansicht (R-1). */
 const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));
@@ -75,18 +75,11 @@ const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));
 /** Menüs der rechten Leiste (M-2). */
 const DETAIL_MENUS = ["Auswahl", "Ansicht", "Sicherheit prüfen"] as const;
 
-const onHash = (cb: () => void) => {
-  window.addEventListener("hashchange", cb);
-  return () => {
-    window.removeEventListener("hashchange", cb);
-  };
-};
-
 export function App() {
   const [help, setHelp] = useState<"legend" | "keys" | "impressum" | null>(
     null,
   );
-  const hash = useSyncExternalStore(onHash, () => location.hash);
+  const hash = useHash();
   const lexicon = hash === LEXICON_HASH || hash.startsWith(`${LEXICON_HASH}/`);
   const library = hash === PRESETS_HASH;
   const [started, setStarted] = useState(false);
@@ -131,7 +124,7 @@ export function App() {
     !multi && (!space || idle || selection?.kind === "edge")
       ? selection
       : undefined;
-  const plugging = useUi((s) => s.dialog?.startsWith("plugCard:") ?? false);
+  const plugging = useUi((s) => plugCardNode(s.dialog) !== undefined);
   const paletteRail = usePaletteRail();
   // Unter 1100 px sind Palette und Detailpanel Überlagerungen (T-703)
   const [overlay, setOverlay] = useState<

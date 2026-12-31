@@ -4,6 +4,7 @@ import { useCatalog } from "../store";
 import { LexiconActions } from "./LexiconActions";
 import { ACTION_HASH, LEXICON_HASH } from "../ui/lexiconHash";
 import { LexiconGroup } from "./LexiconGroup";
+import { LexiconSources } from "./LexiconSources";
 import { revealDetail } from "./revealDetail";
 import { deviceOf } from "../engine/devices";
 
@@ -346,25 +347,7 @@ export function LexiconPage({ entry }: { entry?: string }) {
                         </div>
                       )}
                     </div>
-                    <div className="tiv-lex__sources">
-                      <span className="tiv-lex__label">Quelle</span>
-                      {sel.source.map((id) => {
-                        const s = catalog.sources.find((x) => x.id === id);
-                        return s ? (
-                          <a
-                            key={id}
-                            href={s.url}
-                            title={s.title}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {id}
-                          </a>
-                        ) : (
-                          <span key={id}>{id}</span>
-                        );
-                      })}
-                    </div>
+                    <LexiconSources ids={sel.source} catalog={catalog} />
                   </article>
                 )}
               </div>

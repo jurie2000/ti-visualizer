@@ -16,7 +16,7 @@ import {
   zoneColor,
 } from "../ui/deviceStyle";
 import { NODE_SIZE } from "../engine/sizes";
-import { describeEdge } from "../engine/edgeKind";
+import { describeEdge, protocolsBetween } from "../engine/edgeKind";
 import { containedNodes, KIND_NAME, zoneName } from "../engine/zones";
 import { availableActions } from "../engine/actions";
 import { runChecks } from "../engine/checks";
@@ -30,7 +30,7 @@ import { DeviceTabs } from "./DeviceTabs";
 import { PortList } from "./PortList";
 import { deviceName } from "../engine/names";
 import { ZoneForm } from "./ZoneForm";
-import { deviceOf, matches } from "../engine/devices";
+import { deviceOf } from "../engine/devices";
 
 /** Quellen mit Link (nur https laut Schema), Texte nie als HTML (D10). */
 function Sources({
@@ -184,13 +184,7 @@ function EdgeDetail({
 }) {
   const [x, y] = endsOf(edge, topology);
   const kind = describeEdge(edge, topology, catalog).kind;
-  const rows = catalog.protocols.protocols.filter(
-    (p) =>
-      x !== undefined &&
-      y !== undefined &&
-      ((matches(p.a, x.type, catalog) && matches(p.b, y.type, catalog)) ||
-        (matches(p.a, y.type, catalog) && matches(p.b, x.type, catalog))),
-  );
+  const rows = x && y ? protocolsBetween(x.type, y.type, catalog) : [];
   return (
     <>
       <p className="tiv-dbody">

@@ -10,8 +10,14 @@ import { deviceName } from "../engine/names";
 import { useToast } from "../ui/Toast";
 import { deviceOf } from "../engine/devices";
 
+const PREFIX = "plugCard:";
+
 /** Name des Dialogs in `useUi.dialog`; so öffnet ihn der Knopf am Terminal. */
-export const plugCardDialog = (nodeId: string) => `plugCard:${nodeId}`;
+export const plugCardDialog = (nodeId: string) => PREFIX + nodeId;
+
+/** Gerät, für das der Dialog offen ist. */
+export const plugCardNode = (dialog: string | undefined) =>
+  dialog?.startsWith(PREFIX) ? dialog.slice(PREFIX.length) : undefined;
 
 /** Karte stecken (K-2): Kartenart, Ablaufdatum (K-3), PIN-Status (K-4, K-7, K-11), Sperrstatus (K-12). */
 export function PlugCardDialog() {
@@ -19,7 +25,7 @@ export function PlugCardDialog() {
   const close = () => {
     useUi.getState().openDialog(undefined);
   };
-  const nodeId = dialog?.startsWith("plugCard:") ? dialog.slice(9) : undefined;
+  const nodeId = plugCardNode(dialog);
   return (
     <Dialog open={nodeId !== undefined} title="Karte stecken" onClose={close}>
       {nodeId !== undefined && <Form nodeId={nodeId} onDone={close} />}

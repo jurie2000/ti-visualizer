@@ -9,6 +9,7 @@ import { ACTION_HASH, LEXICON_HASH } from "../ui/lexiconHash";
 import { deviceName } from "../engine/names";
 import { requirementsOf, type Option, type Requirement } from "./requirements";
 import { LexiconGroup } from "./LexiconGroup";
+import { LexiconSources } from "./LexiconSources";
 import { revealDetail } from "./revealDetail";
 import { deviceOf } from "../engine/devices";
 
@@ -156,23 +157,7 @@ export function LexiconActions({
                 example={example}
                 own={own}
               />
-              <div className="tiv-lex__sources">
-                <span className="tiv-lex__label">Quelle</span>
-                {sel.source.map((id) => {
-                  const s = catalog.sources.find((x) => x.id === id);
-                  return (
-                    <a
-                      key={id}
-                      href={s?.url}
-                      title={s?.title}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {id}
-                    </a>
-                  );
-                })}
-              </div>
+              <LexiconSources ids={sel.source} catalog={catalog} />
             </article>
           )}
         </div>

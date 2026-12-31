@@ -7,7 +7,7 @@ import {
   SkipForward,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useScenarioRun } from "../canvas/useScenarioRun";
+import { useScenarioRun } from "../learn/useScenarioRun";
 import { useSimRun } from "../canvas/useSimRun";
 import { chapterTitle, showcases } from "../engine/scenario";
 import { problemText } from "../engine/simulation";

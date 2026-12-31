@@ -12,7 +12,7 @@ import {
 } from "../store";
 import { ToastProvider } from "../ui/Toast";
 import { ScenarioCard } from "./ScenarioCard";
-import { SimPlayer } from "./SimPlayer";
+import { SimPlayer } from "../canvas/SimPlayer";
 
 const chapters: Chapter[] = [
   { id: "1", kind: "zufuss", text: "Eine Patientin kommt." },

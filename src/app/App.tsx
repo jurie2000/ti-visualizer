@@ -28,6 +28,7 @@ import {
   openCopy,
   startAutosave,
   useCatalog,
+  useIntro,
   useOpen,
   useScenario,
   useSettings,
@@ -46,10 +47,12 @@ import { SidePanel } from "../panels/SidePanel";
 import { UpdateHint } from "../ui/PwaHints";
 import { StartScreen } from "./StartScreen";
 import { useOverlay } from "./useOverlay";
+import { useIntroStart } from "./useIntroStart";
 import { useHash } from "../ui/useHash";
 
 /** Lädt wie die 3D-Bibliothek erst beim Öffnen der Ansicht (R-1). */
 const ActionsPanel = lazy(() => import("../panels/ActionsPanel"));
+const Intro = lazy(() => import("../intro/Intro"));
 
 export function App() {
   const [help, setHelp] = useState<"legend" | "keys" | "impressum" | null>(
@@ -85,6 +88,8 @@ export function App() {
     detail,
     space,
   });
+  useIntroStart(started && !lexicon && !library);
+  const intro = useIntro((s) => s.intro !== undefined);
   // Beim Ansichtswechsel verschwindet der bediente Button: Fokus auf den neuen Hauptbereich (D10)
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -161,7 +166,11 @@ export function App() {
             if (lexicon || library) location.hash = "";
             setStarted(false);
           }}
-          onHelp={setHelp}
+          onHelp={(key) => {
+            if (key === "tour" || key === "overview")
+              useIntro.getState().open(key);
+            else setHelp(key);
+          }}
         />
         <p className="tiv-smallhint" role="note">
           Der Baukasten ist für größere Bildschirme gedacht. Presets und Dateien
@@ -258,6 +267,11 @@ export function App() {
           </ReactFlowProvider>
         </div>
         <UpdateHint />
+        {intro && (
+          <Suspense>
+            <Intro />
+          </Suspense>
+        )}
         <PlugCardDialog />
         <OpenDialog />
         <ShareDialog />

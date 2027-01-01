@@ -53,6 +53,10 @@ const test = base.extend<{
 test.use({ serviceWorkers: "allow" });
 
 const install = async (page: Page, url: string) => {
+  // Eigener Port, der Merker aus der Konfiguration gilt hier nicht (M-24)
+  await page.addInitScript(() => {
+    localStorage.setItem("tiv.intro", "1");
+  });
   await page.goto(url);
   await expect(page.getByText(/^Offline bereit/)).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => null));

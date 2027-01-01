@@ -1,5 +1,5 @@
 import { Fragment, useEffect } from "react";
-import { label, OWN_KEYS, REDO } from "../ui/keys";
+import { label, OVERVIEW_KEY, OWN_KEYS, REDO } from "../ui/keys";
 import { Dialog } from "../ui/Dialog";
 
 /** Je Zeile: Tasten, Wirkung und das Wort zwischen den Tasten. */
@@ -9,6 +9,7 @@ const GROUPS: { title: string; rows: [string[], string, string?][] }[] = [
     rows: [
       [[label("S")], "Als Datei speichern (Teilen)"],
       [["?"], "Diese Übersicht öffnen"],
+      [[OVERVIEW_KEY], "Hinweise zur Oberfläche (auf der Fläche)"],
       [["Esc"], "Dialog, Menü oder Verbinden abbrechen"],
     ],
   },

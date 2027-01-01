@@ -18,7 +18,14 @@ import {
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
-import { simLocked, useScenario, useSettings, useSim, useUi } from "../store";
+import {
+  simLocked,
+  useIntro,
+  useScenario,
+  useSettings,
+  useSim,
+  useUi,
+} from "../store";
 
 export interface RailItem {
   /** Name unter dem Symbol, zugleich Schlüssel des Menüs. */
@@ -253,9 +260,12 @@ export function SidePanel({
   };
 
   const open = pinned || (shown && !away) || !!hold;
+  // Die Einführung zeigt die Leiste ausgeklappt (M-24)
+  const toured = useIntro((s) => s.rail === side);
   // Rechts neben einer angehefteten Karte oder dem Dialog „Karte stecken“ bliebe sonst zu wenig Fläche
   const besideMenu = viaRail && !hold && (side === "left" || !pinned);
-  const expanded = !locked && ((open && besideMenu) || (wide && !away));
+  const expanded =
+    !locked && (toured || (open && besideMenu) || (wide && !away));
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Escape" || e.defaultPrevented || pinned) return;

@@ -2,6 +2,9 @@ const MAC = /Mac|iPhone|iPad/.test(navigator.userAgent);
 /** Anzeige des Kürzels; D10: auf macOS ⌘ statt Strg. */
 export const label = (k: string) => (MAC ? `⌘${k}` : `Strg+${k}`);
 
+/** Hilfe-Übersicht (M-25): auf dem Mac ⌃, denn ⌘H blendet das Fenster aus. */
+export const OVERVIEW_KEY = MAC ? "⌃H" : "Strg+H";
+
 /** Wiederherstellen: Safari öffnet mit ⌘Y den Verlauf. */
 export const REDO = MAC ? "⌘⇧Z" : "Strg+Y";
 

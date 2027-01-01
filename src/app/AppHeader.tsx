@@ -122,7 +122,7 @@ export function AppHeader({
           </a>
         )}
         <ThemeToggle />
-        <HelpMenu onOpen={onHelp} />
+        <HelpMenu canvas={started && !lexicon} onOpen={onHelp} />
       </div>
     </header>
   );

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { clampCoord, NODE_SIZE } from "../engine/plan/sizes";
 import { defaultConfig, workplaceLabel } from "../engine/network/config";
 import { plugCard, unplugCard, type CardKind } from "../engine/network/cards";
-import { autoPorts, validateConnection } from "../engine/network/rules";
+import { autoPorts, validateNewConnection } from "../engine/network/rules";
 import { freeId } from "../engine/network/names";
 import { tileSize } from "../engine/plan/layout";
 import { mirrorZone } from "../engine/plan/zones";
@@ -179,7 +179,7 @@ export const useTopology = create<TopologyState>((set, get) => {
     connect: (a, b, ports) => {
       const t = get().topology;
       const c = catalog();
-      const check = validateConnection(t, a, ports?.a, b, ports?.b, c);
+      const check = validateNewConnection(t, a, ports?.a, b, ports?.b, c);
       if (!check.ok)
         return {
           ok: false,

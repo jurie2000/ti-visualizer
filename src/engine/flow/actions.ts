@@ -5,6 +5,7 @@ import { zugangOf } from "../network/systems";
 import { bindFlow, bindRun, healed, problemText } from "./bindFlow";
 import { targetsOf } from "./tokens";
 import {
+  causeOf,
   nameOf,
   notAdmitted,
   unmet,
@@ -122,6 +123,10 @@ function stateOf(
       if (hasCapability(n.type, catalog, "zugang")) groups.set(n.id, []);
   if (groups.size === 0) groups.set(undefined, []);
 
+  // „… nicht erreichbar“ nennt die bekannte Ursache (#671)
+  const explain = (reason: string) =>
+    (/erreichbar\./.test(reason) && causeOf(topology, catalog, node)) || reason;
+
   return catalog.actions
     .filter((a) => types.some((t) => matches(a.offeredBy, t, catalog)))
     .map((a): ActionState => {
@@ -155,7 +160,7 @@ function stateOf(
         return {
           ...base,
           enabled: false,
-          disabledReason: results[0]?.reason ?? "",
+          disabledReason: explain(results[0]?.reason ?? ""),
         };
       const choose = [...new Set(ok.fits.filter((f) => f.length > 1).flat())];
       const all = new Set(ok.fits.flat());

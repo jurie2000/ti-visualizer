@@ -1,12 +1,15 @@
-import { Pin } from "lucide-react";
+import { Crosshair, Pin } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { compareAction, type Comparison } from "../engine/flow/compare";
 import type { Catalog } from "../schema";
-import { useLexicon, useTopology } from "../store";
+import { useLexicon, useTopology, useUi } from "../store";
+import { softwareOn } from "../engine/network/software";
+import { houseName } from "../engine/plan/houses";
+import { NODE_SIZE } from "../engine/plan/sizes";
 import { Button } from "../ui/Button";
 import { ExampleDiagram } from "./ExampleDiagram";
 import { ACTION_HASH } from "../ui/lexiconHash";
-import { deviceName } from "../engine/network/names";
+import { deviceName, shortName } from "../engine/network/names";
 import { LexiconGroup } from "./LexiconGroup";
 import { LexiconNeeds } from "./LexiconNeeds";
 import { LexiconSources } from "./LexiconSources";
@@ -190,9 +193,11 @@ function PinButton({ action }: { action: string }) {
 
 /** Ergebnis des Abgleichs mit dem eigenen Aufbau (#504). */
 function Verdict({ catalog, own }: { catalog: Catalog; own: Comparison }) {
-  const { state, trigger } = own;
+  const { state, trigger, offers } = own;
   const topology = useTopology((s) => s.topology);
   const at = trigger && deviceName(topology, catalog, trigger.id);
+  // Bei mehreren Geräten je eines mit seinem Grund, sonst bleibt ein Fehler am anderen Gerät unsichtbar (#671)
+  const each = !state?.enabled && offers.length > 1;
   return (
     <div
       className="tiv-lex__verdict"
@@ -206,8 +211,55 @@ function Verdict({ catalog, own }: { catalog: Catalog; own: Comparison }) {
       </strong>{" "}
       {state?.enabled
         ? `Die Aktion startet an: ${at ?? ""}.${state.outage ? ` Sie läuft bis zum Ausfall: ${state.outage}.` : ""}`
-        : (state?.disabledReason ??
-          "Es gibt kein Gerät, das diese Aktion anbietet.")}
+        : each
+          ? `Keines der ${String(offers.length)} Geräte kann die Aktion gerade starten.`
+          : (state?.disabledReason ??
+            "Es gibt kein Gerät, das diese Aktion anbietet.")}
+      {each && (
+        <ul className="tiv-lex__devices">
+          {offers.map((o) => (
+            <DeviceReason key={o.node.id} catalog={catalog} offer={o} />
+          ))}
+        </ul>
+      )}
     </div>
+  );
+}
+
+/** Ein Gerät mit seinem Grund und dem Sprung in den Plan (#671). */
+function DeviceReason({
+  catalog,
+  offer: { node, state },
+}: {
+  catalog: Catalog;
+  offer: Comparison["offers"][number];
+}) {
+  const topology = useTopology((s) => s.topology);
+  const house = houseName(node.id, topology, NODE_SIZE);
+  const software = softwareOn(topology, node.id, catalog)[0]?.node;
+  const mailMissing = state.disabledReason?.startsWith("Keine KIM-Nachricht");
+  return (
+    <li>
+      <b>
+        {[shortName(topology, catalog, node.id), house]
+          .filter(Boolean)
+          .join(" · ")}
+      </b>
+      <Button
+        onClick={() => {
+          useUi.getState().select({ kind: "node", id: node.id });
+          location.hash = "";
+        }}
+      >
+        <Crosshair size={15} aria-hidden="true" />
+        Im Plan zeigen
+      </Button>
+      <span>
+        {state.disabledReason}
+        {mailMissing && software && (
+          <small>{`Sende zuerst eine Nachricht an ${shortName(topology, catalog, software.id)}.`}</small>
+        )}
+      </span>
+    </li>
   );
 }

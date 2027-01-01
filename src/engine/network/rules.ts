@@ -1,5 +1,6 @@
 import type { Catalog, Edge, Topology } from "../../schema";
-import { deviceName } from "./names";
+import { deviceName, shortName } from "./names";
+import { isHostEdge } from "./software";
 import { systemOf } from "./systems";
 import { deviceOf, matches } from "./devices";
 
@@ -304,4 +305,42 @@ export function validateConnection(
   }
   const top = best(free.rules);
   return { ok: true, ...(top && { ruleId: top.id }) };
+}
+
+/** `validateConnection` für neu gezogene Verbindungen: Dateien mit gemischtem „läuft auf“ öffnen weiterhin (P-38, #671). */
+export function validateNewConnection(
+  ...args: Parameters<typeof validateConnection>
+): ValidationResult {
+  const result = validateConnection(...args);
+  const [topology, a, , b, , catalog] = args;
+  if (!result.ok) return result;
+  const pair = [a, b].map((id) => topology.nodes.find((n) => n.id === id));
+  const category = pair.map((n) => deviceOf(n?.type, catalog)?.category);
+  const s = category.indexOf("primary");
+  const [software, machine] = [pair[s], pair[1 - s]];
+  if (!software || !machine || category[1 - s] !== "computer") return result;
+  const hosts = topology.edges
+    .filter(
+      (e) =>
+        isHostEdge(e, topology, catalog) &&
+        e.ends.some((x) => x.node === software.id),
+    )
+    .flatMap((e) =>
+      topology.nodes.filter(
+        (n) => n.id !== software.id && e.ends.some((x) => x.node === n.id),
+      ),
+    );
+  const name = (id: string) => shortName(topology, catalog, id);
+  const own = hosts.find((n) => n.type !== "cloud");
+  if (machine.type === "cloud" && own)
+    return {
+      ok: false,
+      reason: `${name(software.id)} läuft schon auf ${name(own.id)}. Entferne diese Verbindung, bevor die Software in die Cloud zieht.`,
+    };
+  if (machine.type !== "cloud" && hosts.some((n) => n.type === "cloud"))
+    return {
+      ok: false,
+      reason: `${name(software.id)} läuft in der Cloud. ${name(machine.id)} erreicht es über das Internet.`,
+    };
+  return result;
 }

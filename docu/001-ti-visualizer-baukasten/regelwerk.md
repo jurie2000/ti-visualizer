@@ -1273,6 +1273,7 @@ Standardwert (Regelwerk 8), nicht als Verstoß.
 | P-34 | Kartenterminal keinem Arbeitsplatz-Rechner (Fähigkeit `workplace`) zugeordnet | `workplace` | Hinweis | plausibel | gemILF_PS |
 | P-36 | Zertifikat der gSMC-K läuft in weniger als 180 Tagen ab | `certExpires`, `simDate` | Warnung | bestätigt | gemSpec_Kon |
 | P-37 | Verbindung zum Zugang ohne TLS | `tlsClients` | Warnung | bestätigt | gemILF_PS, gemSpec_Kon |
+| P-38 | Software läuft in der Cloud und auf einem eigenen Rechner. Neu lässt sich die Verbindung nicht ziehen, Dateien damit öffnen weiterhin (Issue #671) | Kanten | Fehler | Vereinfachung | gemILF_PS |
 
 Auslegung (2026-11-19, Issue #211): P-34 spiegelt P-29. Es meldet jedes
 Kartenterminal, dessen Arbeitsplatz (ungesetzt = keinem zugeordnet) kein

@@ -166,3 +166,29 @@ describe("Abgleich mit dem eigenen Aufbau (#504)", () => {
     );
   });
 });
+
+describe("Gründe je Gerät (#671)", () => {
+  it("startet die Aktion nirgends, steht jedes Gerät mit Grund und „Im Plan zeigen“ da", async () => {
+    const t = catalog.presets.find((p) => p.id === "zwei-kliniken")?.topology;
+    if (!t) throw new Error("Preset fehlt");
+    useTopology.getState().reset(structuredClone(t));
+    await open("#/lexikon/aktion/kim-abholen");
+    const verdict = screen
+      .getByText(/Keines der/)
+      .closest<HTMLElement>("[role=status]") as HTMLElement;
+    const devices = within(verdict).getAllByRole("listitem");
+    expect(devices.length).toBeGreaterThan(1);
+    expect(verdict).toHaveTextContent(
+      `Keines der ${String(devices.length)} Geräte kann die Aktion gerade starten.`,
+    );
+    for (const d of devices)
+      expect(
+        within(d).getByRole("button", { name: "Im Plan zeigen" }),
+      ).toBeVisible();
+    await userEvent.click(
+      within(devices[0] as HTMLElement).getByRole("button"),
+    );
+    expect(location.hash).toBe("");
+    useTopology.getState().reset(emptyTopology());
+  });
+});

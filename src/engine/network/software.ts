@@ -122,3 +122,23 @@ export function hsmbGateways(
     );
   });
 }
+
+/** Software, die in der Cloud und zugleich auf einem eigenen Rechner „läuft“ (P-38, #671). */
+export function mixedHosting(topology: Topology, catalog: DeviceCatalog) {
+  const byId = new Map(topology.nodes.map((n) => [n.id, n]));
+  const hosts = topology.edges
+    .filter((e) => isHostEdge(e, topology, catalog))
+    .flatMap((edge) => {
+      const [a, b] = edge.ends.map((x) => byId.get(x.node));
+      if (!a || !b) return [];
+      return deviceOf(a.type, catalog)?.category === "computer"
+        ? [{ software: b, machine: a, edge }]
+        : [{ software: a, machine: b, edge }];
+    });
+  const inCloud = new Set(
+    hosts.filter((h) => h.machine.type === "cloud").map((h) => h.software),
+  );
+  return hosts.filter(
+    (h) => h.machine.type !== "cloud" && inCloud.has(h.software),
+  );
+}

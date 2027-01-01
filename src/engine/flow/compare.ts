@@ -11,6 +11,8 @@ export interface Comparison {
   /** Gerät, an dem die Aktion startet oder am ehesten starten könnte. */
   trigger?: Node;
   state?: ActionState;
+  /** Alle Geräte, die die Aktion anbieten, in Reihenfolge des Plans (#671). */
+  offers: { node: Node; state: ActionState }[];
   /** Grund, warum eine Voraussetzung nicht erfüllt ist. */
   reasonFor: (e: Expr) => string | undefined;
   /** Gerätetypen und Verbindungen (Index) des Beispiels, die im eigenen Aufbau fehlen. */
@@ -42,15 +44,18 @@ export function compareAction(
     })[0];
   const parts = "all" in action.requires ? action.requires.all : [];
   const own = { ...catalog, actions: [action] };
-  const [best] = topology.nodes
-    .flatMap((node) => {
-      const [state] = availableActions(node, topology, own);
-      if (!state) return [];
-      const open = state.enabled
+  const offers = topology.nodes.flatMap((node) => {
+    const [state] = availableActions(node, topology, own);
+    return state ? [{ node, state }] : [];
+  });
+  const [best] = offers
+    .map(({ node, state }) => ({
+      node,
+      state,
+      open: state.enabled
         ? -1
-        : parts.filter((e) => !evaluate(node, e)?.enabled).length;
-      return [{ node, state, open }];
-    })
+        : parts.filter((e) => !evaluate(node, e)?.enabled).length,
+    }))
     .sort((a, b) => a.open - b.open);
 
   // „Gerät vorhanden“ prüft den ganzen Ablauf mit (#500). Das zählt erst, wenn alles andere erfüllt ist,
@@ -68,6 +73,7 @@ export function compareAction(
     example,
     ...(best && { trigger: best.node, state: best.state }),
     reasonFor,
+    offers,
   };
   if (best?.state.enabled)
     return {

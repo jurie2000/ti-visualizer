@@ -8,6 +8,22 @@ import {
   type SimEvent,
 } from "./player";
 
+describe("Halt an der Störung (#652)", () => {
+  const halt = (...evs: Parameters<typeof simStep>[1][]) =>
+    evs.reduce<Sim>((s, e) => simStep(s, e, 5, 2), IDLE);
+
+  it("weiter am Ausfall pausiert statt weiterzugehen", () => {
+    expect(halt("start", "next", "next", "next")).toMatchObject({
+      status: "paused",
+      step: 2,
+    });
+  });
+
+  it("ein Sprung dahinter endet am Ausfall", () => {
+    expect(halt("start", { goto: 4 }).step).toBe(2);
+  });
+});
+
 describe("Zustandsautomat (FR-9, FR-10)", () => {
   const run = (...evs: SimEvent[]) =>
     evs.reduce<Sim>((s, e) => simStep(s, e, 3), IDLE);

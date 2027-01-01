@@ -89,6 +89,7 @@ export function StartScreen({ onResume }: { onResume: () => void }) {
           <PresetCard
             key={p.id}
             topology={p.topology}
+            mode={p.mode}
             onOpen={() => {
               openTopology(p.topology, p.id);
             }}

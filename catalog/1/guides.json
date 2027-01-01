@@ -283,7 +283,7 @@
     ],
     "faults": [
       {
-        "text": "Simuliere einen Ausfall des Routers in Haus A und sieh dir die Aktionen an beiden PCs an. Warum bietet AP-1 keine Aktion mehr an, während AP-2 weiterarbeitet?",
+        "text": "Simuliere einen Ausfall des Routers in Haus A und sieh dir die Aktionen an beiden PCs an. Warum scheitern die Aktionen an AP-1, während AP-2 weiterarbeitet?",
         "done": { "reported": "P-1" }
       },
       {

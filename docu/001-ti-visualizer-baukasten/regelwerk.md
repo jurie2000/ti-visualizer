@@ -805,6 +805,14 @@ Ohne eGK am CardLink lautet der Grund „Keine eGK am CardLink.“
 Gerät fehlt oder ausgefallen ist, das ihr Ablauf braucht. „Gerät vorhanden“
 verlangt deshalb ein Gerät ohne Störung.
 
+**Auslegung (2027-01-01, #652, ändert #496):** Ein simulierter Ausfall (Gerät
+ausgefallen, Verbindung getrennt) sperrt nicht, wenn die Aktion ohne ihn
+möglich wäre und ihr Ablauf das ausgefallene Element berührt. Sie läuft bis zum
+ersten Schritt, den der Ausfall trifft, und bleibt dort stehen. Fehlendes und
+nicht Verbundenes sperrt weiter, ebenso ein ausgefallener Auslöser. Trifft der
+Ausfall nur eine Voraussetzung abseits des Ablaufs, bleibt die Aktion mit Grund
+gesperrt.
+
 **Auslegung (2026-12-26, #500, ersetzt (a)):** Eine Aktion ist auch gesperrt,
 solange ein Schritt ihres Ablaufs keinen Weg hat. Bei „Gerät vorhanden“
 entscheidet das der Ablauf (Abschnitt 7), weil die Quellen keine feste
@@ -1065,6 +1073,8 @@ anzeigen.
 **Simulation und Bearbeitung:** Während eine Simulation läuft oder
 pausiert, ist die Topologie gesperrt. Öffnen einer Datei, Moduswechsel,
 Störungen und jede Änderung der Topologie brechen die Simulation ab.
+Läuft ein Ablauf in einen Ausfall, endet die Simulation an diesem Schritt als
+„Gestört“; die späteren Schritte bleiben offen (#652).
 
 Auslegung (2026-11-29, Issue #260): Die Timeline im Player zeigt je Schritt
 einen Knoten. Ein Klick darauf springt zu diesem Schritt: Läuft der Ablauf,
@@ -1389,6 +1399,9 @@ Auslegung (2026-12-24, #405), Modus: Jedes Preset gehört zu einem Modus
 (`mode` in `presets.json`). Beim Öffnen gilt
 dieser Modus, danach lässt er sich frei wechseln. Erweitert ist ein Preset mit
 Stockwerken, Räumen oder Gebäuden (B-16). Alle anderen sind Einfach (Issue #551).
+
+Auslegung (2027-01-01, Issue #651), Modus: Jede Preset-Karte in Startansicht und
+Bibliothek nennt ihren Modus, die Bibliothek filtert auch danach.
 
 Auslegung (2027-01-01, Issue #649): Die Bibliothek ordnet nach `group` in
 `presets.json`: Praxis, Apotheke, Pflege, Krankenhaus, Klinikum und Szenarien

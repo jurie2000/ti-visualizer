@@ -3,7 +3,7 @@ import { useStartAction } from "../canvas/simulation/useStartAction";
 import type { ActionState } from "../engine/flow/actions";
 import { simLocked, useSim } from "../store";
 import { Toggle } from "../ui/Toggle";
-import { ActionTopics, BlockedActions } from "./ActionList";
+import { ActionTopics, BlockedActions, Outage } from "./ActionList";
 
 /** Der Wert sagt, ob „Details“ offen ist. */
 const TABS: [boolean, string][] = [
@@ -60,6 +60,7 @@ export function DeviceTabs({
                   <Icon size={12} aria-hidden="true" />
                   {a.name}
                 </button>
+                <Outage at={a.outage} />
                 {!locked && choice(nodeId, a)}
               </>
             )}

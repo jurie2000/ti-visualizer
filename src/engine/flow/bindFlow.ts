@@ -64,11 +64,7 @@ const DIRECT: Record<string, string[]> = {
 
 /** Der Teil des Wegs bis zur Störung: Gerät bis einschließlich, bei einer Kante bis zu ihr. */
 function reachedPath(full: Path, topology: Topology): Path {
-  const down = new Set(
-    [...topology.nodes, ...topology.edges]
-      .filter((x) => x.fault)
-      .map((x) => x.id),
-  );
+  const down = downIds(topology);
   const order = full.nodes.flatMap((n, i) => [n, full.edges[i]]);
   const i = order.findIndex((id) => id !== undefined && down.has(id));
   const nodes = full.nodes.slice(0, Math.floor(i / 2) + 1);
@@ -347,3 +343,63 @@ export function bindFlow(
     },
   ];
 }
+
+/**
+ * Ablauf für die Simulation (#652): steht nur ein simulierter Ausfall im Weg,
+ * läuft er wie ohne Störung bis zum ersten Schritt, den sie trifft.
+ * `fault` ist das ausgefallene Element.
+ */
+export function bindRun(
+  flow: Flow,
+  trigger: Node,
+  topology: Topology,
+  catalog: Cat,
+  terminal?: string,
+  target?: string,
+): { steps: BoundStep[]; fault?: string } {
+  const steps = bindFlow(flow, trigger, topology, catalog, terminal, target);
+  const down = downIds(topology);
+  if (trigger.fault || down.size === 0 || !steps.some((s) => s.problem))
+    return { steps };
+  const intakt = bindFlow(
+    flow,
+    trigger,
+    healed(topology),
+    catalog,
+    terminal,
+    target,
+  );
+  if (intakt.some((s) => s.problem)) return { steps };
+  const orderOf = (s: BoundStep) => [
+    ...s.nodes.flatMap((n, i) => [n, s.edges[i]]),
+    s.anchor,
+  ];
+  for (const [i, step] of intakt.entries()) {
+    const at = orderOf(step).find((id) => id !== undefined && down.has(id));
+    if (at === undefined) continue;
+    const reached = reachedPath(step, topology);
+    return {
+      steps: intakt.with(i, {
+        ...step,
+        ...reached,
+        problem: { kind: "ausgefallen", at, reached },
+      }),
+      fault: at,
+    };
+  }
+  return { steps };
+}
+
+const downIds = (topology: Topology) =>
+  new Set(
+    [...topology.nodes, ...topology.edges]
+      .filter((x) => x.fault)
+      .map((x) => x.id),
+  );
+
+/** Die Topologie ohne simulierte Ausfälle. */
+export const healed = (topology: Topology): Topology => ({
+  ...topology,
+  nodes: topology.nodes.map((n) => (n.fault ? { ...n, fault: false } : n)),
+  edges: topology.edges.map((e) => (e.fault ? { ...e, fault: false } : e)),
+});

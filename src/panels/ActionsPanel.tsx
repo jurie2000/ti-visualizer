@@ -9,6 +9,7 @@ import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import {
   ActionTopics,
   BlockedActions,
+  Outage,
   TOPIC_ICON,
   byTopic,
 } from "./ActionList";
@@ -211,6 +212,17 @@ export default function ActionsPanel({
                           <Icon size={12} aria-hidden="true" />
                           {a.name}
                         </button>
+                        <Outage
+                          at={
+                            // Ohne Auswahl nur, wenn es an keinem Gerät durchläuft
+                            pickedId ||
+                            [...(offers.get(a.id)?.at.values() ?? [])].every(
+                              (x) => x.outage,
+                            )
+                              ? a.outage
+                              : undefined
+                          }
+                        />
                         {pickedId && !locked && choice(pickedId, a)}
                         {now && aim.waiting && (
                           <p role="status">

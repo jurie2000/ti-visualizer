@@ -1,6 +1,7 @@
 import {
   Pin,
   PinOff,
+  Play,
   Shapes,
   SlidersHorizontal,
   type LucideIcon,
@@ -42,6 +43,8 @@ interface Props {
   autoOpen?: unknown;
   /** Bleibt offen, solange etwas daraus Geöffnetes läuft (Dialog „Karte stecken“). */
   hold?: boolean | undefined;
+  /** Die eingeklappte Insel klappt nicht aus (R-20). */
+  locked?: boolean;
   /** Inhalt des Menüs mit diesem Namen. */
   children: (menu: string, close: () => void) => ReactNode;
 }
@@ -50,11 +53,10 @@ export const OPEN_MS = 150;
 const CLOSE_MS = 280;
 /** Der Finger kann eine Leiste nicht verlassen, sie klappt nach dieser Zeit ohne Berührung ein (M-20). */
 const TOUCH_CLOSE_MS = 3000;
-/** Leisten, die eingeklappt nur eine kleine Insel sind (M-20). */
-const ISLANDS: Partial<
-  Record<Props["id"], { name: string; icon: LucideIcon }>
-> = {
+/** Eingeklappt ist jede Leiste nur eine kleine Insel (M-20). */
+const ISLANDS: Record<Props["id"], { name: string; icon: LucideIcon }> = {
   palette: { name: "Komponenten", icon: Shapes },
+  actions: { name: "Aktionen", icon: Play },
   detail: { name: "Auswahl und Ansicht", icon: SlidersHorizontal },
 };
 /** So weit reichen „Zone zeichnen“ und darunter der Knopf mit den Befunden herab, samt Abstand. */
@@ -96,11 +98,12 @@ export function SidePanel({
   rail,
   autoOpen,
   hold,
+  locked = false,
   children,
 }: Props) {
   const pinned = useSettings((s) => s.pinnedPanels.includes(id));
   const first = rail[0].label;
-  // Rechts öffnen auch eine Auswahl oder ein Knopf auf der Fläche das Menü
+  // Auch eine Auswahl oder ein Knopf auf der Fläche öffnet das Menü
   const [{ menu, shown, viaRail }, setState] = useState({
     menu: first,
     shown: false,
@@ -252,11 +255,11 @@ export function SidePanel({
   const open = pinned || (shown && !away) || !!hold;
   // Rechts neben einer angehefteten Karte oder dem Dialog „Karte stecken“ bliebe sonst zu wenig Fläche
   const besideMenu = viaRail && !hold && (side === "left" || !pinned);
-  const expanded = (open && besideMenu) || (wide && !away);
+  const expanded = !locked && ((open && besideMenu) || (wide && !away));
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Escape" || e.defaultPrevented || pinned) return;
-    if (shown && island && !expanded) {
+    if (shown && !expanded) {
       hideMenu();
       islandRef.current?.focus();
     } else if (shown) {
@@ -274,7 +277,8 @@ export function SidePanel({
 
   const hover = {
     onPointerEnter: (e: ReactPointerEvent) => {
-      if (e.pointerType !== "touch" && !pressed.current) widen(true, OPEN_MS);
+      if (e.pointerType !== "touch" && !pressed.current && !locked)
+        widen(true, OPEN_MS);
     },
     onPointerLeave: (e: ReactPointerEvent) => {
       if (e.pointerType !== "touch") widen(false, CLOSE_MS);
@@ -352,34 +356,33 @@ export function SidePanel({
       data-panel={id}
       data-open={open}
       data-pinned={pinned}
-      data-expanded={island ? expanded : undefined}
+      data-expanded={expanded}
       onKeyDown={onKeyDown}
       onDragStart={onDragStart}
-      {...(island ? leave : {})}
+      {...leave}
     >
-      {island && (
-        <button
-          ref={islandRef}
-          type="button"
-          className="tiv-island"
-          {...hover}
-          aria-label={island.name}
-          aria-expanded={expanded}
-          onClick={() => {
-            // Erst sichtbar nimmt die Leiste den Fokus an
-            flushSync(() => {
-              setWide(true);
-            });
-            railRef.current?.querySelector("button")?.focus();
-          }}
-        >
-          <island.icon size={26} aria-hidden="true" />
-        </button>
-      )}
+      <button
+        ref={islandRef}
+        type="button"
+        className="tiv-island"
+        {...hover}
+        aria-label={island.name}
+        aria-expanded={expanded}
+        disabled={locked}
+        onClick={() => {
+          // Erst sichtbar nimmt die Leiste den Fokus an
+          flushSync(() => {
+            setWide(true);
+          });
+          railRef.current?.querySelector("button")?.focus();
+        }}
+      >
+        <island.icon size={26} aria-hidden="true" />
+      </button>
       <div
         ref={railRef}
         className="tiv-rail"
-        {...(island ? hover : {})}
+        {...hover}
         role="group"
         aria-label={`${label}, Schiene`}
       >

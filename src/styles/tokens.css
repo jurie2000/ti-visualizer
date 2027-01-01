@@ -107,7 +107,6 @@
   --font-body: "Figtree", system-ui, sans-serif;
 
   /* Inseln und ihre Karten (M-15): Breite, Platz der Insel samt Abstand, Rand der offenen Karte */
-  --tiv-rail-w: 84px;
   --tiv-card-w: 328px;
   --tiv-inset: 106px;
   --tiv-card-edge: calc(var(--tiv-inset) + var(--tiv-card-w) + 10px);

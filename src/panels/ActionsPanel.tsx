@@ -127,6 +127,7 @@ export default function ActionsPanel({
       id="actions"
       label="Aktionen"
       overlay={overlayOpen ? ALL : undefined}
+      locked={locked}
       autoOpen={locked ? undefined : picked}
       rail={[
         { label: ALL, icon: LayoutGrid },

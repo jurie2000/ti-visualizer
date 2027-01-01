@@ -2,14 +2,23 @@ import * as THREE from "three";
 import { isNarrow } from "../../ui/narrow";
 import { margins } from "../fit";
 
+/** So breit ist eine Leiste in den Rändern aus `margins` schon enthalten. */
+const RAIL = 84;
+
 /** Freie Fläche neben Begleitkarte (#363), Inseln, offenen Menüs (M-15) und den Leisten, `x` und `y` ihre Mitte neben der Bildmitte. */
 export function freeArea(canvas: HTMLElement) {
   const { clientWidth, clientHeight } = canvas;
   const at = canvas.getBoundingClientRect();
   const find = (selector: string) =>
     document.querySelector<HTMLElement>(selector);
-  const panel = (side: string) =>
-    find(`.tiv-side--${side}[data-open="true"] > aside`)?.offsetWidth ?? 0;
+  const panel = (side: string) => {
+    const bar = find(`.tiv-side--${side}[data-open="true"]`);
+    const card = bar?.querySelector("aside")?.offsetWidth ?? 0;
+    // Neben der ausgeklappten Leiste steht die Karte weiter innen (M-20)
+    return bar?.dataset["expanded"] === "true"
+      ? card + bar.offsetWidth - RAIL
+      : card;
+  };
   const free = margins();
   const left = free.left + panel("left");
   const right = free.right + panel("right");

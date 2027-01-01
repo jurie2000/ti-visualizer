@@ -51,7 +51,7 @@ test.describe("edit Sortieren", { tag: "@edit" }, () => {
   for (const [preset, name] of [
     ["Arztpraxis", /^Arztpraxis Dr/],
     ["Apotheke", /^Apotheke am/],
-    ["Reha-Klinik", /^Reha/],
+    ["Pflegeheim", /^Pflegeheim/],
     // Krankenhäuser und MVZ haben Räume, dort ist „Sortieren“ gesperrt (B-6)
     ["Hebamme und Krankenhaus", /^KIM: Hebamme/],
   ] as const) {

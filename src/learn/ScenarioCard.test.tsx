@@ -185,16 +185,16 @@ describe("[S-3] Szenario hält mit Grund an", () => {
     expect(run()?.at).toBe(1);
   });
 
-  it("wenn die Aktion durch eine Störung nicht möglich ist", () => {
+  it("wenn der Ablauf in eine Störung läuft, hält er dort an (#652)", () => {
     setup();
     const dienst = mvz?.nodes.find((n) => n.type === "vsdm");
     act(() => {
       useTopology.getState().toggleFault(dienst?.id ?? "");
     });
     press(/VSDM-Prüfung/);
-    wait(5600);
+    for (let i = 0; i < 8; i++) wait(4100);
     expect(card().getByText(/Angehalten: .*ausgefallen/)).toBeInTheDocument();
-    expect(useSim.getState().sim.status).toBe("idle");
+    expect(useSim.getState().sim.status).toBe("paused");
   });
 
   it("wenn ein Schritt nicht weiterkommt, der Player bleibt dort stehen", () => {

@@ -2,7 +2,7 @@ import type { Node, Topology } from "../../schema";
 import { terminalFor } from "../network/paths";
 import { isHostEdge, softwareOn } from "../network/software";
 import { zugangOf } from "../network/systems";
-import { bindFlow, problemText } from "./bindFlow";
+import { bindFlow, bindRun, healed, problemText } from "./bindFlow";
 import { targetsOf } from "./tokens";
 import {
   nameOf,
@@ -18,6 +18,8 @@ export interface ActionState {
   name: string;
   category: string;
   enabled: boolean;
+  /** Name des ausgefallenen Elements, an dem der Ablauf stehen bleibt (#652). */
+  outage?: string;
   /** Erste nicht erfüllte Bedingung (Regelwerk 6.1). */
   disabledReason?: string;
   /** „Terminal wählen“: mehrere passende Terminals ohne Zuordnung (Regelwerk 6.0). */
@@ -32,11 +34,42 @@ export interface ActionState {
 const HOSTS = ["pvs", "kis", "avs"];
 
 /**
+ * Wie `stateOf`, aber ein simulierter Ausfall auf dem Weg sperrt nicht: die
+ * Aktion läuft bis dorthin (#652). Fehlendes sperrt weiter.
+ */
+export function availableActions(
+  node: Node,
+  topology: Topology,
+  catalog: ActionCat,
+): ActionState[] {
+  const real = stateOf(node, topology, catalog);
+  if (
+    node.fault ||
+    ![...topology.nodes, ...topology.edges].some((x) => x.fault)
+  )
+    return real;
+  const intakt = healed(topology);
+  const byId = new Map(real.map((a) => [a.id, a]));
+  return stateOf({ ...node, fault: false }, intakt, catalog).flatMap((a) => {
+    const now = byId.get(a.id);
+    if (now?.enabled || !a.enabled) return now ?? [];
+    const flowId = catalog.actions.find((x) => x.id === a.id)?.flow;
+    const flow = catalog.flows.find((f) => f.id === flowId);
+    const terminal = a.terminal ?? a.chooseTerminal?.[0];
+    const fault =
+      flow && bindRun(flow, node, topology, catalog, terminal).fault;
+    return fault
+      ? { ...a, outage: nameOf(topology, catalog, fault) }
+      : (now ?? []);
+  });
+}
+
+/**
  * Aktionen des Geräts mit `enabled` und Begründung (FR-6, FR-7). Der Katalog
  * führt PC und Tablet in keinem `offeredBy`, sie erben die Aktionen ihres
  * Primärsystems (Auslegung 2026-11-10, T-402).
  */
-export function availableActions(
+function stateOf(
   node: Node,
   topology: Topology,
   catalog: ActionCat,

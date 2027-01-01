@@ -176,7 +176,7 @@ function Verdict({ catalog, own }: { catalog: Catalog; own: Comparison }) {
           : "In deinem Aufbau fehlt noch etwas."}
       </strong>{" "}
       {state?.enabled
-        ? `Die Aktion startet an: ${at ?? ""}.`
+        ? `Die Aktion startet an: ${at ?? ""}.${state.outage ? ` Sie läuft bis zum Ausfall: ${state.outage}.` : ""}`
         : (state?.disabledReason ??
           "Es gibt kein Gerät, das diese Aktion anbietet.")}
     </div>

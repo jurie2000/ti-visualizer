@@ -120,6 +120,8 @@ export interface Showcase {
   action: string;
   name: string;
   category: string;
+  /** Läuft in einen Ausfall (#652). */
+  outage?: boolean;
   /** Passen mehrere Terminals, gilt wie in S-3 das erste. */
   terminal?: string;
 }
@@ -132,7 +134,9 @@ export function showcases(
   const found = new Map<string, Showcase>();
   for (const node of topology.nodes)
     for (const a of availableActions(node, topology, catalog)) {
-      if (!a.enabled || found.has(a.id)) continue;
+      // Ein Gerät, an dem der Ablauf durchläuft, geht vor (#652)
+      const first = found.get(a.id);
+      if (!a.enabled || (first && (!first.outage || a.outage))) continue;
       const terminal = a.terminal ?? a.chooseTerminal?.[0];
       found.set(a.id, {
         node: node.id,
@@ -140,6 +144,7 @@ export function showcases(
         name: a.name,
         category: a.category,
         ...(terminal && { terminal }),
+        ...(a.outage && { outage: true }),
       });
     }
   return catalog.actions.flatMap(({ id }) => found.get(id) ?? []);

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { issueToken, partnerOf } from "../../engine/flow/tokens";
 import { houseName } from "../../engine/plan/houses";
 import { NODE_SIZE } from "../../engine/plan/sizes";
-import { bindFlow } from "../../engine/flow/bindFlow";
+import { bindRun } from "../../engine/flow/bindFlow";
 import { stepDelayMs } from "../../engine/flow/player";
 import type { Catalog, Node } from "../../schema";
 import {
@@ -54,7 +54,7 @@ export function useSimRun() {
         ? `${action.name}, ${partner.word} ${houseName(partner.id, topology, NODE_SIZE) ?? currentName(partner.id)}`
         : action.name,
       node.id,
-      bindFlow(flow, node, topology, catalog, terminal, target),
+      bindRun(flow, node, topology, catalog, terminal, target).steps,
     );
   }, [pending, topology, catalog, begin]);
 

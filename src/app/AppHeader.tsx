@@ -7,9 +7,9 @@ import {
   Share2,
 } from "lucide-react";
 import { useEffect, useState, type ComponentProps } from "react";
-import { isPhone, leaveEditor, useUi } from "../store";
+import { isPhone, leaveEditor, useLexicon, useUi } from "../store";
 import { Button } from "../ui/Button";
-import { LEXICON_HASH } from "../ui/lexiconHash";
+import { lexiconHref } from "../ui/lexiconHash";
 import { ThemeToggle } from "../ui/ThemeToggle";
 import { EditShortcuts } from "./EditShortcuts";
 import { HelpMenu } from "./HelpMenu";
@@ -29,6 +29,7 @@ export function AppHeader({
 }) {
   // Auf dem Handy liegen die Knöpfe der Kopfzeile in einem Menü (M-11)
   const [more, setMore] = useState(false);
+  const { view, tab, entry, patch } = useLexicon();
   useEffect(() => {
     if (!more) return;
     const onClick = (e: MouseEvent) => {
@@ -104,8 +105,21 @@ export function AppHeader({
             <ArrowLeft size={16} aria-hidden="true" />
             {started ? "Zurück zum Canvas" : "Zurück zur Startansicht"}
           </a>
+        ) : started ? (
+          // Auf der Arbeitsfläche öffnet das Lexikon als Karte (#656)
+          <Button
+            className={view === "open" ? "tiv-btn--primary" : "tiv-btn--ghost"}
+            data-lexicon
+            aria-expanded={view === "open"}
+            onClick={() => {
+              patch({ view: view === "open" ? "closed" : "open" });
+            }}
+          >
+            <BookOpen size={16} aria-hidden="true" />
+            Lexikon
+          </Button>
         ) : (
-          <a className="tiv-btn tiv-btn--ghost" href={LEXICON_HASH}>
+          <a className="tiv-btn tiv-btn--ghost" href={lexiconHref(tab, entry)}>
             <BookOpen size={16} aria-hidden="true" />
             Lexikon
           </a>

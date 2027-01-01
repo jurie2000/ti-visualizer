@@ -1,6 +1,6 @@
 import { Play } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useStartAction } from "../canvas/simulation/useStartAction";
+import { useStartAction } from "../ui/useStartAction";
 import type { ActionState } from "../engine/flow/actions";
 import { simLocked, useSim } from "../store";
 import { Toggle } from "../ui/Toggle";

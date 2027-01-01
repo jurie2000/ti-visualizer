@@ -21,8 +21,14 @@ import { containedNodes, KIND_NAME, zoneName } from "../engine/plan/zones";
 import { availableActions } from "../engine/flow/actions";
 import { runChecks } from "../engine/network/checks";
 import type { Catalog, Node, Topology, Zone } from "../schema";
-import { useCatalog, useTopology, useUi, type Selection } from "../store";
-import { LEXICON_HASH } from "../ui/lexiconHash";
+import {
+  useCatalog,
+  useLexicon,
+  useTopology,
+  useUi,
+  type Selection,
+} from "../store";
+import { Button } from "../ui/Button";
 import { Actions, ZoneActions } from "./Actions";
 import { CardSlots } from "./CardSlots";
 import { ConfigForm } from "./ConfigForm";
@@ -115,14 +121,16 @@ function DeviceDetail({
       {type?.description && <p className="tiv-dbody">{type.description}</p>}
       {type && (
         <div className="tiv-dactions">
-          <a
-            className="tiv-btn tiv-btn--ghost"
-            href={`${LEXICON_HASH}/${type.id}`}
+          <Button
+            className="tiv-btn--ghost"
+            onClick={() => {
+              useLexicon.getState().show("komponenten", type.id);
+            }}
           >
             <BookOpen size={18} aria-hidden="true" />
             Im Lexikon nachlesen
             <ChevronRight size={16} aria-hidden="true" />
-          </a>
+          </Button>
         </div>
       )}
       <PortList node={node} topology={topology} catalog={catalog} />

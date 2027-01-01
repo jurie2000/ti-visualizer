@@ -2,7 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../schema";
-import { useTopology } from "../store";
+import { useLexicon, useTopology } from "../store";
 import { emptyTopology } from "../store/topologyStore";
 import { App } from "../app/App";
 import { requirementsOf } from "./requirements";
@@ -21,6 +21,7 @@ const region = (name: string) => screen.getByRole("region", { name });
 
 afterEach(() => {
   location.hash = "";
+  useLexicon.setState({ query: "", entry: "", tab: "komponenten" });
 });
 
 describe("Aktionen im Lexikon (#502)", () => {

@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { fireEvent, act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Topology } from "../schema";
@@ -12,6 +12,7 @@ import {
   useTopology,
   useUi,
   DEFAULT_VIEW,
+  useLexicon,
 } from "../store";
 import { ToastProvider } from "../ui/Toast";
 import { DetailPanel as Panel } from "./DetailPanel";
@@ -124,13 +125,18 @@ describe("T-406 Detailpanel (FR-11)", () => {
   it("verlinkt ein Gerät auf seinen Lexikon-Eintrag, die Quelle bleibt (#191)", () => {
     render(<DetailPanel />);
     select("node", "kon1");
-    expect(
-      screen.getByRole("link", { name: "Im Lexikon nachlesen" }),
-    ).toHaveAttribute("href", "#/lexikon/kon");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Im Lexikon nachlesen" }),
+    );
+    expect(useLexicon.getState()).toMatchObject({
+      view: "open",
+      tab: "komponenten",
+      entry: "kon",
+    });
     expect(screen.getByRole("list", { name: "Quellen" })).toBeInTheDocument();
     select("edge", "e2");
     expect(
-      screen.queryByRole("link", { name: "Im Lexikon nachlesen" }),
+      screen.queryByRole("button", { name: "Im Lexikon nachlesen" }),
     ).toBeNull();
   });
 

@@ -12,3 +12,4 @@ export * from "./scenarioStore";
 export * from "./share";
 export * from "./currentName";
 export * from "./useEditLocked";
+export * from "./lexiconStore";

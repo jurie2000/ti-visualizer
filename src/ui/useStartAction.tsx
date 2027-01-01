@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { ActionState } from "../../engine/flow/actions";
-import { houseName } from "../../engine/plan/houses";
-import { NODE_SIZE } from "../../engine/plan/sizes";
-import { useCatalog, useTopology, useUi } from "../../store";
-import { deviceName, shortName } from "../../engine/network/names";
+import type { ActionState } from "../engine/flow/actions";
+import { houseName } from "../engine/plan/houses";
+import { NODE_SIZE } from "../engine/plan/sizes";
+import { useCatalog, useTopology, useUi } from "../store";
+import { deviceName, shortName } from "../engine/network/names";
 import { StartChoice } from "./StartChoice";
 
 const asks = (a: ActionState) => Boolean(a.chooseTerminal ?? a.targets);

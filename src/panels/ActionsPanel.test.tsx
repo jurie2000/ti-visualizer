@@ -2,7 +2,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCatalog } from "../schema";
-import { useSettings, useSim, useTopology, useUi } from "../store";
+import { useSettings, useSim, useTopology, useUi, useLexicon } from "../store";
 import { ToastProvider } from "../ui/Toast";
 import ActionsPanel from "./ActionsPanel";
 
@@ -168,7 +168,13 @@ describe("[R-20] Leiste „Aktionen“ (#493)", () => {
     // #503
     const links = screen.getAllByText("Was brauche ich dafür?");
     expect(links).toHaveLength(6);
-    expect(links[0]?.getAttribute("href")).toMatch(/^#\/lexikon\/aktion\//);
+    const first = links[0];
+    if (!first) throw new Error("kein Knopf");
+    fireEvent.click(first);
+    expect(useLexicon.getState()).toMatchObject({
+      view: "open",
+      tab: "aktion",
+    });
     expect(
       screen.getByText("ZETA Guard fehlt in der Topologie."),
     ).toBeInTheDocument();

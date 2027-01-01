@@ -13,6 +13,7 @@ import "../panels/actions.css";
 import "../panels/palette.css";
 import "../panels/security.css";
 import "../lexicon/lexicon.css";
+import "../lexicon/card.css";
 import "../app/styles/shell.css";
 import "../app/styles/buttons.css";
 import "../app/styles/dialog.css";

@@ -37,6 +37,8 @@ import {
 import { ToastProvider } from "../ui/Toast";
 import { AppHeader } from "./AppHeader";
 import { OverlayBar } from "./OverlayBar";
+import { BuildHint } from "../lexicon/BuildHint";
+import { LexiconCard } from "../lexicon/LexiconCard";
 import { LexiconPage } from "../lexicon/LexiconPage";
 import { LEXICON_HASH } from "../ui/lexiconHash";
 import { PRESETS_HASH, PresetLibrary } from "./PresetLibrary";
@@ -222,6 +224,8 @@ export function App() {
                     setOverlay={setOverlay}
                   />
                   <Canvas />
+                  <BuildHint />
+                  <LexiconCard />
                 </section>
                 <SidePanel
                   side="right"

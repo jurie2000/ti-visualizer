@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useCatalog } from "../store";
+import { useCatalog, useLexicon } from "../store";
 import { LexiconActions } from "./LexiconActions";
 import { ACTION_HASH, LEXICON_HASH } from "../ui/lexiconHash";
 import { LexiconDot } from "./LexiconDot";
@@ -33,12 +33,25 @@ const pick = (id: string) => {
 export function LexiconPage({ entry }: { entry?: string }) {
   const catalog = useCatalog((s) => s.catalog);
   const ref = useRef<HTMLElement>(null);
-  const [q, setQ] = useState("");
+  // Suche und Stand teilt die Seite mit der Karte (#656)
+  const q = useLexicon((s) => s.query);
+  const patch = useLexicon((s) => s.patch);
+  const setQ = (query: string) => {
+    patch({ query });
+  };
   const [cat, setCat] = useState("all");
   // Fokus auf die neue Seite, damit Screenreader den Wechsel bemerken (D10)
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
   }, []);
+  useEffect(() => {
+    const [first = "", action = ""] = (entry ?? "").split("/");
+    patch(
+      first === "aktion"
+        ? { tab: "aktion", entry: action }
+        : { tab: "komponenten", entry: first },
+    );
+  }, [entry, patch]);
 
   const categories = [...catalog.categories].sort((a, b) => a.order - b.order);
   const entries = catalog.lexicon.flatMap((e) => {

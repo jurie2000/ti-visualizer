@@ -1,10 +1,10 @@
 import { Play, Plus } from "lucide-react";
 import { useState } from "react";
-import type { ActionState } from "../../engine/flow/actions";
-import { houseName } from "../../engine/plan/houses";
-import { NODE_SIZE } from "../../engine/plan/sizes";
-import { useCatalog, useScenario, useTopology, useUi } from "../../store";
-import { deviceName, shortName } from "../../engine/network/names";
+import type { ActionState } from "../engine/flow/actions";
+import { houseName } from "../engine/plan/houses";
+import { NODE_SIZE } from "../engine/plan/sizes";
+import { useCatalog, useScenario, useTopology, useUi } from "../store";
+import { deviceName, shortName } from "../engine/network/names";
 import { StartChoice } from "./StartChoice";
 
 /** Startet eine Aktion. Gibt es Ziel (#631) oder Terminal (Regelwerk 6.0) zu wählen, klappt vorher die Auswahl auf. */

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadCatalog } from "../schema";
 import { App } from "../app/App";
+import { useLexicon } from "../store";
 
 const catalog = loadCatalog();
 
@@ -20,6 +21,7 @@ const open = async (hash = "#/lexikon") => {
 
 afterEach(() => {
   location.hash = "";
+  useLexicon.setState({ query: "", entry: "", tab: "komponenten" });
 });
 
 describe("Lexikon-Seite (#188)", () => {

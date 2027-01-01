@@ -12,7 +12,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { ACTION_HASH } from "../ui/lexiconHash";
+import { useLexicon } from "../store";
+import { Button } from "../ui/Button";
 import type { ActionState } from "../engine/flow/actions";
 
 /** Symbole der Themen aus `actions.json`. */
@@ -84,12 +85,14 @@ export function BlockedActions({
           <li key={a.id}>
             {a.name}
             <small>{a.disabledReason || "Nicht ausführbar."}</small>
-            <a
-              href={`${ACTION_HASH}/${a.id}`}
+            <Button
               aria-label={`Was brauche ich für „${a.name}“?`}
+              onClick={() => {
+                useLexicon.getState().show("aktion", a.id);
+              }}
             >
               Was brauche ich dafür?
-            </a>
+            </Button>
           </li>
         ))}
       </ul>

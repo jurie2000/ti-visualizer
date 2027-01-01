@@ -3,7 +3,7 @@ import { serialize, toFileSettings } from "../persistence";
 import type { Topology } from "../schema";
 import { useCatalog } from "./catalogStore";
 import { useSettings } from "./settingsStore";
-import { inTauri } from "./tauriFiles";
+import { inTauri } from "./inTauri";
 import { useTopology } from "./topologyStore";
 
 /** Der benutzte Ausschnitt der File System Access API (nicht in der DOM-Typbibliothek). */

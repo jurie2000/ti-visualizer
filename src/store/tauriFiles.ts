@@ -5,9 +5,6 @@ const FILTER = { name: "TI-Visualizer-Topologie", extensions: ["json"] };
 
 const abbruch = () => new DOMException("Abgebrochen", "AbortError");
 
-/** Läuft die App im Tauri-Fenster (Mac, Windows)? */
-export const inTauri = () => "__TAURI_INTERNALS__" in window;
-
 function handleFor(path: string): OpenHandle {
   const name = path.split(/[\\/]/).pop() ?? path;
   return {

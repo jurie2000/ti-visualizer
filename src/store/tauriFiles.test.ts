@@ -7,7 +7,8 @@ const readTextFile = vi.fn();
 vi.mock("@tauri-apps/plugin-dialog", () => ({ save, open }));
 vi.mock("@tauri-apps/plugin-fs", () => ({ writeTextFile, readTextFile }));
 
-const { inTauri, installTauriFilePickers } = await import("./tauriFiles");
+const { inTauri } = await import("./inTauri");
+const { installTauriFilePickers } = await import("./tauriFiles");
 
 type W = {
   showSaveFilePicker: (o: { suggestedName: string }) => Promise<{

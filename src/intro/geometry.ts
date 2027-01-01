@@ -7,21 +7,23 @@ export interface Box {
   h: number;
 }
 
-const union = (a: Box, b: Box): Box => {
-  const x = Math.min(a.x, b.x);
-  const y = Math.min(a.y, b.y);
-  return {
-    x,
-    y,
-    w: Math.max(a.x + a.w, b.x + b.w) - x,
-    h: Math.max(a.y + a.h, b.y + b.h) - y,
-  };
-};
-
 const boxOf = (el: Element): Box => {
   const r = el.getBoundingClientRect();
   return { x: r.x, y: r.y, w: r.width, h: r.height };
 };
+
+/** Umschließendes Rechteck, ohne Rechtecke keines. */
+export function around(list: Box[]): Box | undefined {
+  if (!list.length) return;
+  const x = Math.min(...list.map((b) => b.x));
+  const y = Math.min(...list.map((b) => b.y));
+  return {
+    x,
+    y,
+    w: Math.max(...list.map((b) => b.x + b.w)) - x,
+    h: Math.max(...list.map((b) => b.y + b.h)) - y,
+  };
+}
 
 /** Die drei Geräte nächst der Mitte, ohne Geräte die Mitte selbst. */
 function canvasBox(): Box | undefined {
@@ -35,9 +37,14 @@ function canvasBox(): Box | undefined {
     .map(boxOf)
     .sort((a, b) => far(a) - far(b))
     .slice(0, 3);
-  return near.length
-    ? near.reduce(union)
-    : { x: mid.x - c.w / 6, y: mid.y - c.h / 6, w: c.w / 3, h: c.h / 3 };
+  return (
+    around(near) ?? {
+      x: mid.x - c.w / 6,
+      y: mid.y - c.h / 6,
+      w: c.w / 3,
+      h: c.h / 3,
+    }
+  );
 }
 
 /** Rechtecke der sichtbaren Ziele. */
@@ -50,9 +57,6 @@ export function boxes(targets: string[]): Box[] {
     )
     .filter((b): b is Box => !!b && b.w > 0 && b.h > 0);
 }
-
-export const around = (list: Box[]) =>
-  list.length ? list.reduce(union) : undefined;
 
 /** Abdeckung mit runden Löchern, für `clip-path`. */
 export function holes(list: Box[]) {

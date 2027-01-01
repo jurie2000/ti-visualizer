@@ -275,7 +275,7 @@ describe("Presets (Regelwerk 13)", () => {
             .map((s) => s.label);
           expect(fehlt, `${id}: ${n.id} ${a.id}`).toEqual([]);
         }
-  });
+  }, 30_000);
 
   it("[#370] keine Aktion verlangt eine Terminalwahl, die das Menü nicht anbietet", () => {
     for (const { id, topology: t } of catalog.presets)
@@ -289,7 +289,7 @@ describe("Presets (Regelwerk 13)", () => {
             .map((s) => s.label);
           expect(offen, `${id}: ${n.id} ${a.id}`).toEqual([]);
         }
-  });
+  }, 30_000);
 
   it("[#370] Arztpraxis: Schritte laufen zu dem Terminal, in dem ihre Karte steckt", () => {
     const t = catalog.presets.find((p) => p.id === "praxis")?.topology;

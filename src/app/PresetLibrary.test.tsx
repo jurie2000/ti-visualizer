@@ -18,7 +18,7 @@ describe("PresetLibrary (#378)", () => {
     expect(within(praxis).getByText("Konnektor")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Konnektor" }));
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
 
     await user.click(screen.getByRole("button", { name: "Konnektor" }));
     await user.click(screen.getByRole("button", { name: "TI 2.0" }));
@@ -67,6 +67,9 @@ describe("PresetLibrary (#378)", () => {
       "Klinikum St. Anna",
       "MVZ Stadtmitte, Cloud-PVS",
       "Universitätsklinikum, On-Premises",
+      "Zwei Kliniken im Austausch",
+      "Klinik mit Diagnostikzentrum",
+      "Onkologische Praxis und Apotheke",
     ]);
     await user.type(screen.getByRole("searchbox"), "Klinikum St");
     expect(screen.queryByRole("region", { name: "Einfach" })).toBeNull();

@@ -342,5 +342,82 @@
     ],
     "source": ["gemILF_PS_eRp", "gemSpec_PoPP_Service"],
     "status": "Vereinfachung"
+  },
+  {
+    "preset": "zwei-kliniken",
+    "focus": "Jedes Haus hat ein eigenes KIS und ein eigenes TI-Gateway. Gemeinsam sind nur die Dienste der TI, darüber läuft der Austausch.",
+    "devices": ["kis1", "gw1", "a_kis1", "a_gw1", "kim1"],
+    "tasks": [
+      {
+        "text": "Sende an AP-1 eine KIM-Nachricht und wähle das Klinikum St. Anna als Ziel.",
+        "done": { "played": "kim-senden" }
+      },
+      {
+        "text": "Hole die Nachricht an AP-3 im Klinikum ab.",
+        "done": { "played": "kim-abholen" }
+      },
+      {
+        "text": "Schicke aus dem Kreiskrankenhaus eine TI-Messenger-Nachricht ins Klinikum. Sie kommt ohne Abholen an.",
+        "done": { "played": "tim-senden" }
+      }
+    ],
+    "faults": [
+      {
+        "text": "Simuliere einen Ausfall des TI-Gateways im Klinikum St. Anna. Kann AP-3 noch eine KIM-Nachricht senden, und wie sieht es im anderen Haus aus?",
+        "done": { "locked": "kim-senden", "node": "a_pc1" }
+      }
+    ],
+    "source": ["gemSpec_CM_KOMLE", "gemSpec_TI-M_Basis"],
+    "status": "Vereinfachung"
+  },
+  {
+    "preset": "klinik-campus",
+    "focus": "Radiologie und Labor stehen in einem eigenen Haus, hängen aber am selben Netz. KIS und TI-Gateway gibt es nur einmal.",
+    "devices": ["kis1", "gw1", "rad_ris", "lab_lis"],
+    "tasks": [
+      {
+        "text": "Lade im Diagnostikzentrum einen Befund in die ePA hoch.",
+        "done": { "played": "befund-epa-hochladen" }
+      },
+      {
+        "text": "Sieh dir den Befund im Haupthaus in der ePA an.",
+        "done": { "played": "epa-dokumente-einsehen" }
+      }
+    ],
+    "faults": [
+      {
+        "text": "Simuliere einen Ausfall des TI-Gateways. Warum sind jetzt beide Häuser betroffen?",
+        "done": { "locked": "befund-epa-hochladen", "node": "rad_pc" }
+      }
+    ],
+    "source": ["gemILF_PS_ePA"],
+    "status": "Vereinfachung"
+  },
+  {
+    "preset": "onkologie-apotheke",
+    "focus": "Anwendungsfertige Zytostatika stellt die Apotheke für eine bestimmte Patientin her. Deshalb darf die Praxis das Rezept hier direkt zuweisen.",
+    "devices": ["p_pvs", "p_kimcm1", "kim1", "a_avs"],
+    "tasks": [
+      {
+        "text": "Weise in der Praxis ein E-Rezept direkt zu und wähle die Apotheke als Ziel.",
+        "done": { "played": "erezept-zuweisen" }
+      },
+      {
+        "text": "Hole die Zuweisung in der Apotheke als KIM-Nachricht ab.",
+        "done": { "played": "kim-abholen" }
+      },
+      {
+        "text": "Löse das zugewiesene E-Rezept ein.",
+        "done": { "played": "erezept-zugewiesen-einloesen" }
+      }
+    ],
+    "faults": [
+      {
+        "text": "Simuliere einen Ausfall des KIM-Fachdienstes. Lässt sich das Rezept noch zuweisen?",
+        "done": { "locked": "erezept-zuweisen", "node": "p_pc1" }
+      }
+    ],
+    "source": ["gemILF_PS_eRp"],
+    "status": "Vereinfachung"
   }
 ]

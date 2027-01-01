@@ -10,7 +10,7 @@ const cases = catalog.examples.flatMap((x) =>
   x.actions.map((id) => [id, x] as const),
 );
 
-/** Was andere Aktionen hinterlassen: Token des Tages und die KIM-Nachricht eines fremden Systems. */
+/** Was andere Aktionen hinterlassen: Token des Tages, KIM-Nachricht und abgeholtes Rezept eines fremden Systems. */
 const afterOthers = (t: Topology): Topology => ({
   ...t,
   tokens: {
@@ -19,6 +19,11 @@ const afterOthers = (t: Topology): Topology => ({
       (n.cards ?? []).flatMap((c) => (c.kind === "egk" && c.id ? [c.id] : [])),
     ),
     kim: ["fremd"],
+    mails: t.nodes.flatMap((n) =>
+      n.type === "avs"
+        ? [{ from: "fremd", to: n.id, rezept: true, fetched: true }]
+        : [],
+    ),
   },
   nodes: [
     ...t.nodes,

@@ -732,7 +732,8 @@ Status: Vereinfachung.
 | **Dienst X** | Dienst X ist über einen TI-Pfad erreichbar | Arch |
 | **HSM-B** | Ein gültiges HSM-B (K-3) steckt in einem TI-Gateway, ist einer Software des Auslösers zugeordnet (K-10), und das Gateway ist als Zugang erreichbar (6.0, nicht ausgefallen) | gemF_TI-Gateway, Info_VSDM2_ZETA_PoPP (plausibel) |
 | **Prüfungsnachweis** | VSDM-Prüfung mit eGK und SMC-B über die TI ist möglich, der VSDM-Fachdienst ist erreichbar | gemSysL_VSDM, FP eHealth-CardLink |
-| **KIM-Nachricht** | Auf dem KIM-Fachdienst liegt eine Nachricht, deren Absender keine Software des Auslösers ist. Stand in der Topologie: `tokens.kim` (Absender-IDs, je Absender höchstens eine Nachricht) | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE (plausibel) |
+| **KIM-Nachricht** | Auf dem KIM-Fachdienst liegt eine Nachricht an eine Software des Auslösers oder eine Nachricht ohne Ziel, deren Absender keine Software des Auslösers ist. Stand in der Topologie: `tokens.mails` (Absender und Ziel) und `tokens.kim` (Absender-IDs der Nachrichten ohne Ziel, je Absender höchstens eine) | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE (plausibel) |
+| **Zugewiesenes E-Rezept** | Eine Software des Auslösers hat eine KIM-Nachricht mit einer E-Rezept-Zuweisung abgeholt und das Rezept noch nicht eingelöst. Stand in der Topologie: `tokens.mails` mit `rezept` und `fetched` | gemILF_PS_eRp (Kap. 5.2.2.1, 5.3.14) (plausibel) |
 | **Gerät vorhanden** | Ein Gerät des Typs existiert in der Topologie und ist nicht ausgefallen. Braucht der Ablauf eine Verbindung zu ihm, muss auch sie bestehen (Auslegung #500; betrifft Aktionen mit KIM-Clientmodul, CardLink, Krankenkasse und Primärsystem am mobilen KT) | Arch |
 | **ZETA-Token** | Ein Access Token wurde am `simDate` ausgestellt. Er gilt bis Tagesende von `simDate` und ist nach dem Tageswechsel nicht mehr erfüllt. Stand in der Topologie: `tokens.zeta` (Ausstellungstag) | gemSpec_ZETA, Info_VSDM2_ZETA_PoPP (Vereinfachung: gemSpec_VSDM_2 A_26746 nennt für VSDM 2.0 standardmäßig 5 Minuten, gemSpec_ZETA A_28527 keine feste Dauer) |
 | **PoPP-Token** | Für eine eGK im Terminal des Zugangs oder im Auslöser wurde ein PoPP-Token ausgestellt (Vereinfachung: irgendeine dieser eGK genügt). Er gilt für den Behandlungsfall dieser eGK und hängt an ihrer `id`. Stand in der Topologie: `tokens.popp` (eGK-IDs), eine eGK ohne `id` trägt erst nach der Ausstellung einen Token (Auslegung TI-2.0-Aktionen, 6.2) | gemSpec_PoPP_Service, gemSpec_VSDM_2 (plausibel) |
@@ -808,12 +809,14 @@ der sektorale IDP als Teil der Versicherten-App (Vereinfachung).
 | Aktion | Voraussetzungen | Ablauf | Quelle |
 |---|---|---|---|
 | eRezept ausstellen | Zugang, TI, HBA (QES), SMC-B, IDP, E-Rezept | `erezept` | gemILF_PS_eRp, gemSpec_FD_eRp, KH (HBA für QES) |
+| E-Rezept direkt zuweisen (Zytostatika) | wie eRezept ausstellen, dazu KIM-Clientmodul\*, KIM, VZD. Ziel: AVS | `erezeptZuweisen` | gemILF_PS_eRp (Kap. 5.2.2.1, A_21400, A_21723, A_21870) |
 | eAU ausstellen und per KIM senden | Zugang, TI, HBA (QES), SMC-B, KIM-Clientmodul\*, KIM, VZD, Krankenkasse | `eau` | PM eAU, gemSpec_CM_KOMLE |
-| eArztbrief per KIM senden | Zugang, TI, HBA (QES), SMC-B, KIM-Clientmodul\*, KIM, VZD | `kim` | gemSpec_CM_KOMLE, KIM-DK |
-| KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM, VZD. Legt die Nachricht ab (6.1 „KIM-Nachricht“) | `kim` | gemSpec_CM_KOMLE, gemF_TI-Gateway |
+| eArztbrief per KIM senden | Zugang, TI, HBA (QES), SMC-B, KIM-Clientmodul\*, KIM, VZD. Ziel: PVS, KIS, Pflege-Software. Legt die Nachricht ab | `kim` | gemSpec_CM_KOMLE, KIM-DK |
+| KIM-Nachricht senden | Zugang, TI, SMC-B oder HSM-B, KIM-Clientmodul\*, KIM, VZD. Ziel: PVS, KIS, Pflege-Software, AVS. Legt die Nachricht ab (6.1 „KIM-Nachricht“) | `kim` | gemSpec_CM_KOMLE, gemF_TI-Gateway |
 | KIM-Nachricht abholen | wie Senden, aber ohne VZD, dazu KIM-Nachricht eines anderen Absenders. Löscht sie auf dem Fachdienst | `kimAbholen` | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 | eAU-Kopie in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemILF_PS_ePA (Kap. 6.1.6), KBV (nur auf Wunsch) |
 | Befund in die ePA hochladen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemILF_PS_ePA |
+| Dokumente in der ePA einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA. Nennt das Haus, das zuletzt einen Befund hochgeladen hat | `epa` | gemILF_PS_ePA (Kap. 3.9, 3.11.4) |
 | ePA-Medikationsliste einsehen | Zugang, TI, SMC-B, Befugnis, IDP, ePA | `epa` | gemSpec_Aktensystem_ePAfueralle, gemILF_PS_ePA |
 | Notfalldatensatz schreiben | Zugang, eGK, HBA (QES) | `notfalldatenSchreiben` | gemSpec_FM_NFDM (NFDM-A_2113, NFDM-A_2115), gemILF_PS_NFDM (NFDM-A_2298), KH |
 | Persönliche Erklärungen schreiben | Zugang, eGK, SMC-B oder HBA | `notfalldaten` | gemILF_PS_NFDM (Kap. 5.2.6), KH (Schreiben mit SMC-B) |
@@ -882,6 +885,8 @@ KH).
 |---|---|---|---|
 | eRezept einlösen (eGK einlesen) | Zugang, TI, SMC-B, eGK, Prüfungsnachweis, IDP, E-Rezept | `erezeptEinloesen` | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink, gemILF_PS_eRp (Kap. 5.3.1) |
 | eRezept einlösen (Rezeptcode scannen) | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptEinloesenCode` | FP E-Rezept Apotheken, gemILF_PS_eRp (Kap. 5.3.3) |
+| Zugewiesenes E-Rezept einlösen | Zugang, TI, SMC-B, IDP, E-Rezept, zugewiesenes E-Rezept (6.1) | `erezeptEinloesenZugewiesen` | gemILF_PS_eRp (Kap. 5.3.14, 5.4.1) |
+| KIM-Nachricht abholen | wie in 6.2 | `kimAbholen` | gemSpec_CM_KOMLE, gemILF_PS_eRp (Kap. 5.3.14) |
 | eRezept per CardLink einlösen (Fernversorgung) | Zugang, TI, CardLink am Zugang, eGK per NFC, SMC-B, Prüfungsnachweis, E-Rezept | `cardlinkErp` | FP eHealth-CardLink, gemSpec_eHealth-CardLink |
 | E-Rezept einlösen (PoPP-Token) | Zugang, TI, SMC-B, PoPP-Token, IDP, E-Rezept | `erezeptEinloesenPopp` | gemILF_PS_eRp (A_22434-02, A_22437-02) |
 | Quittung zum E-Rezept abrufen | Zugang, TI, SMC-B, IDP, E-Rezept | `erezeptQuittung` | gemILF_PS_eRp (A_19287-02) |
@@ -923,7 +928,7 @@ gemSpec_VSDM_2 (A_26743) die Pflege nicht zulässt. Status: plausibel.
 | Mobiles KT | eGK offline einlesen | eGK, dazu HBA oder SMC-B im mobilen KT | `mobkt` | gemSpec_MobKT (bestätigt, Kap. 2.1.1 und 2.1.2) |
 | Mobiles KT | Daten ans Primärsystem übergeben | USB-Verbindung zum Primärsystem | `mobkt` | gemSpec_MobKT |
 | CardLink | eGK per Smartphone prüfen (VSDM) | eGK per NFC, CardLink am Zugang, SMC-B, VSDM | `cardlinkVsdm` | gemSpec_eHealth-CardLink |
-| TI-Messenger-Client | TIM-Nachricht senden | TI-Messenger-FD erreichbar (direkt oder über das Internet). Die Organisation gilt als per SMC-B registriert (Vereinfachung) | `tim` | gemSpec_TI-M_Basis, FP TI-Messenger |
+| TI-Messenger-Client | TIM-Nachricht senden | TI-Messenger-FD erreichbar (direkt oder über das Internet). Die Organisation gilt als per SMC-B registriert (Vereinfachung). Ziel: TI-Messenger-Client | `tim`, mit Ziel `timZiel` | gemSpec_TI-M_Basis, FP TI-Messenger |
 
 Auslegung (2026-11-21, Issue #219): Das eHealth-KT löst keine Aktion selbst
 aus. Aufrufe kommen vom Arbeitsplatz (gemILF_PS, Aufrufkontext). Am KT bleibt
@@ -975,8 +980,11 @@ verständlich, Protokolle und Wege stehen im Feld `tech`.
 | `kimAbholen` | P→CM Abruf (POP3) · KIM→CM Nachricht durch den VPN-Tunnel, der Fachdienst löscht sie (Vereinfachung, belegt ist nur das Löschen nach Fristablauf: gemSpec_FD_KOMLE Kap. 3.8) · CM→K Entschlüsseln mit SMC-B oder HSM-B · CM→P Übergabe | plausibel | gemSpec_CM_KOMLE, gemSpec_FD_KOMLE |
 | `epa` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Token · Befugnis prüfen (Prüfungsnachweis oder PoPP) · P→ePA Dokument bzw. Abfrage (VAU, FHIR, über K→V) · ePA→P | Vereinfachung | gemILF_PS_ePA, gemSpec_Aktensystem_ePAfueralle |
 | `tim` | Client→TI-Messenger-FD (Matrix, Internet) · FD→FD des Empfängers (Föderationsliste, regelmäßig vom VZD bezogen: AF_10064-02, A_25637-01) · Zustellung | plausibel | gemSpec_TI-M_Basis |
+| `timZiel` | Client→TI-Messenger-FD · FD prüft den Empfänger (Föderationsliste) · FD→Client des Ziels, sofort und ohne Abholen | Vereinfachung | gemSpec_TI-M_Basis |
 | `erezeptEinloesen` | eGK-Weg: P→K ReadVSD mit eGK · K→V→VSDM Prüfungsnachweis · P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Abruf mit Prüfungsnachweis (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemF_eRp_Autorisierung_Apo, FP eHealth-CardLink, gemILF_PS_eRp (Kap. 5.1.4) |
 | `erezeptEinloesenCode` | Rezeptcode-Weg: wie `erezeptEinloesen` ohne eGK und ohne VSDM, also ab P→K Authentisierung mit der SMC-B | Vereinfachung | FP E-Rezept Apotheken, gemILF_PS_eRp (Kap. 5.1.4) |
+| `erezeptZuweisen` | Anmeldung wie bei `erezept` · P→E-Rezept-FD Rezept anlegen (Workflow 169 oder 209), Rezept-ID und Zugriffscode · K→T QES mit dem HBA · P→E-Rezept-FD aktivieren · P→CM KIM-Nachricht mit Rezept-ID und Zugriffscode (Dienstkennung `eRezept;Zuweisung;V1.0`) · CM→VZD Apotheke · CM→K signieren und verschlüsseln · CM→KIM | Vereinfachung | gemILF_PS_eRp (Kap. 5.2.2.1, A_21723, A_21870), gemSpec_CM_KOMLE |
+| `erezeptEinloesenZugewiesen` | wie `erezeptEinloesenCode`, der Zugriffscode kommt aus der KIM-Nachricht | Vereinfachung | gemILF_PS_eRp (Kap. 5.3.3, 5.3.14) |
 | `erezeptEinloesenPopp` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Abruf mit PoPP-Token (über K→V) · E-Rezept-FD→P Verordnung | Vereinfachung | gemILF_PS_eRp (A_22434-02, A_22437-02) |
 | `erezeptQuittung` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Quittung anfordern (über K→V) · E-Rezept-FD→P Quittung | Vereinfachung | gemILF_PS_eRp (A_19287-02) |
 | `erezeptZurueckgeben` | P→K Authentisierung mit der SMC-B · P→IDP Signatur vorlegen (über K→V) · IDP→P Access Token · P→E-Rezept-FD Rezept zurückgeben (über K→V) · E-Rezept-FD→P Bestätigung | Vereinfachung | gemILF_PS_eRp (A_19249) |
@@ -1066,13 +1074,15 @@ ob ein Rezept ausgestellt oder ein Medikationsplan geschrieben wurde.
 Das Tutorial führt die Schritte in der richtigen Reihenfolge: „Weiter“
 und „Tutorial beenden“ sind gesperrt, solange die Aufgabe des Schritts
 nicht erledigt ist; „Zurück“ bleibt frei. Auslegung (2026-11-15): Issue #160.
-Ausnahmen sind die Token (6.1) und die KIM-Nachricht (Issue #256).
+Ausnahmen sind die Token (6.1), die KIM-Nachricht (Issue #256), das zugewiesene
+E-Rezept (Issue #635) und der letzte Befund in der ePA (Issue #634).
 
 **Auslegung (2026-11-26, Issue #256), KIM senden und abholen:**
 
 - Zwei Aktionen, verknüpft über `tokens.kim`: Senden legt die Nachricht der
   ersten Software des Auslösers ab, Abholen ist offen, wenn eine Nachricht eines
-  anderen Absenders liegt, und löscht sie (POP3). Keine KIM-Adressen, je
+  anderen Absenders liegt, und löscht sie (POP3). Nachrichten mit Ziel regelt
+  die Auslegung zum Austausch unten. Keine KIM-Adressen, je
   Absender höchstens eine Nachricht, ein gelöschter Absender zählt nicht.
   Status: Vereinfachung.
 - KIM gilt mit SMC-B oder HSM-B (gemF_TI-Gateway); eAU und eArztbrief bleiben
@@ -1083,6 +1093,27 @@ Ausnahmen sind die Token (6.1) und die KIM-Nachricht (Issue #256).
   zum TI-Gateway (Regel 2c). Die Zuordnung zum Primärsystem läuft über die
   direkte Kante (4.2, A-6). Die Bevorzugung der direkten Kante gilt für alle
   Rollen. Status: Vereinfachung.
+
+**Auslegung (2027-01-01, Issues #631 bis #635 und #639), Austausch zwischen Einrichtungen:**
+
+- Aktionen mit Ziel fragen vor dem Start, an welches System im Plan es geht. „Ohne
+  Ziel“ ist vorgewählt. Steht kein passendes System im Plan, entfällt die Frage.
+  Eigene Software ist kein Ziel. Passen auch mehrere Kartenterminals, fragt
+  dasselbe Fenster danach.
+- KIM: Eine Nachricht mit Ziel holt nur dieses System ab, und zwar vor Nachrichten
+  ohne Ziel. Eine Nachricht ohne Ziel kann jedes andere System abholen. Auch der
+  eArztbrief liegt nach dem Senden auf dem Fachdienst. RIS und LIS senden, sind aber
+  kein Ziel. Status: Vereinfachung.
+- TI-Messenger: Beide Seiten nutzen denselben Fachdienst und sind schon in einem
+  gemeinsamen Chatraum. In Wirklichkeit steht vor der ersten Nachricht eine
+  Einladung (gemSpec_TI-M_Basis AF_10061-04, AF_10062-03). Status: Vereinfachung.
+- ePA: Es gibt keinen Empfänger. Jede Einrichtung braucht eine eigene Befugnis nach
+  dem Einlesen der eGK (gemILF_PS_ePA Kap. 3.9). Alle eGK im Plan gelten als dieselbe
+  versicherte Person. Status: Vereinfachung.
+- E-Rezept: Die Praxis darf nur im Sonderfall selbst zuweisen (Workflow 169 und 209,
+  zum Beispiel anwendungsfertige Zytostatika; gemILF_PS_eRp Kap. 5.2.2.1). Ohne Ziel
+  geht die Zuweisung an eine Apotheke außerhalb des Plans. Einlösen geht erst nach
+  dem Abholen und nur einmal. Status: Vereinfachung.
 
 ## 8. Konfiguration
 
@@ -1322,6 +1353,9 @@ Grundlage ist das Mockup, Abweichungen sind markiert.
 | Reha-Klinik | Reha-Klinik Seeblick | 1 Server mit 1 KIS, 1 PC (AP-1), 1 KIM-Clientmodul, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway. Dienste: VSDM, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Zwei Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset (#361). VSDM 1.0 ist plausibel, VSDM 2.0 nicht zugelassen (Auslegung unten) |
 | Uniklinik | Universitätsklinikum, On-Premises | Zwei Bereiche mit je 1 PC (AP-1, AP-2), 1 eHealth-KT, 1 Switch. Eigenes Rechenzentrum: 1 Switch, 2 Server (KIS, RIS), 1 KIM-Clientmodul, 1 Router, 1 TI-Gateway mit der Beschriftung „Highspeed-Konnektor (Eigenbetrieb)“. Dienste: VSDM, E-Rezept, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Drei Stockwerke: UG mit dem eigenen Rechenzentrum (Serverraum, Netzwerkraum), EG (Ambulanz, Etagenverteiler), 1. OG (Station, Etagenverteiler). Eine Zone für die TI. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#361). TI-Gateway statt Highspeed-Konnektor (Auslegung unten). Aufteilung in Stockwerke und Räume angenommen (#389) |
 | Apotheke TI 2.0 | Apotheke, E-Rezept mit PoPP (TI 2.0) | 1 PC (AP-1) mit 1 AVS, 1 Standardkartenleser, 1 eHealth-KT, 1 Switch, 1 Router, Internet, 1 TI-Gateway. Dienste: E-Rezept, ePA, IDP (TI 1.0), ZETA, PoPP (TI 2.0). Drei Zonen. Nur in der Bibliothek | Leser: eGK. KT: SMC-B | kein Mockup-Preset (#361). Ohne Token |
+| Zwei Kliniken | Zwei Kliniken im Austausch | Zwei Häuser wie das Preset Krankenhaus (AP-1, AP-2 und AP-3, AP-4), jedes mit eigenem KIS, KIM-Clientmodul, TI-Messenger-Client, Router und TI-Gateway. Gemeinsam: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP, Zentrales Netz mit VZD, Krankenkasse. Zwei Gebäude. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#636). Szenario „Verlegung“. Aufteilung in Stockwerke und Räume angenommen |
+| Klinik mit Diagnostikzentrum | Klinik mit Diagnostikzentrum | Haupthaus wie das Preset Krankenhaus. Diagnostikzentrum mit Radiologie (AP-3, RIS) und Labor (AP-4, LIS), je 1 Server, 1 eHealth-KT, 1 Switch, dazu 1 TI-Messenger-Client. Ein Netz, ein KIS, ein TI-Gateway. Dienste wie im Krankenhaus. Zwei Gebäude. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#637). Szenario „Untersuchung im Nachbarhaus“. Aufteilung in Stockwerke und Räume angenommen |
+| Onkologische Praxis und Apotheke | Onkologische Praxis und Apotheke | Praxis: 1 PC (AP-1) mit 1 PVS. Apotheke: 1 PC (AP-2) mit 1 AVS. Je 1 KIM-Clientmodul, 1 eHealth-KT, 1 Switch, 1 Router, 1 Konnektor. Gemeinsam: 1 VPN-Zugangsdienst, VSDM, E-Rezept, KIM, ePA, IDP, Zentrales Netz mit VZD. Zwei Gebäude. Nur in der Bibliothek | KT der Praxis: eGK, HBA, SMC-B. KT der Apotheke: SMC-B | kein Mockup-Preset (#638). Szenario „Infusion aus der Apotheke“ |
 
 Auslegung (2026-11-21, #225), Startansicht und Bibliothek: Die Startansicht
 zeigt „Leer starten“, die ersten drei Presets aus `presets.json` und die
@@ -1502,6 +1536,7 @@ Neu 2026-12-25. Ein Szenario verbindet Aktionen zu einer Geschichte.
 | S-6 | Der Hubschrauber landet auf dem Dach der Klinik, in der der Patient behandelt wird, sonst auf der ersten Klinik mit Landeplatz. Einen Landeplatz hat eine große Klinik mit mindestens drei Stockwerken ab dem Erdgeschoss. Ohne ihn ist die Ankunft im Editor gesperrt, beim Abspielen hält das Szenario an, beides nennt den Grund. In 3D bleibt das Haus bis nach dem Abflug geschlossen (R-15). Die Trage geht zum Aufzug auf dem Dach und kommt im nächsten Kapitel auf der Station aus dem Aufzug. Der Hubschrauber blinkt nicht. |
 | S-7 | Im Modus Erweitert steht im Plan neben dem Logo der Knopf „Szenario“, er öffnet die Karte. Auf dem Handy öffnet sie der Eintrag in der Leiste (M-2), in der 3D-Ansicht der Knopf unten. |
 | S-8 | Die stationäre Aufnahme nennt ein Zimmer in einem Haus der Art Klinik (B-21). Gibt es keines, ist die Wahl gesperrt, fehlt das Zimmer beim Abspielen, hält das Szenario an, beides nennt den Grund. In 3D wird der Patient im Bett in das Zimmer gebracht und bleibt dort. |
+| S-9 | Ein Kapitel kann ein Ziel haben, wenn seine Aktion eines zulässt (Abschnitt 7, Austausch). Das geöffnete Kapitel bietet dafür das Feld „Ziel“ an, ohne Angabe gilt „Ohne Ziel“. Die Liste nennt das Ziel hinter dem Arbeitsplatz. Fehlt das Ziel im Plan, hält das Szenario an und nennt den Grund. |
 
 Personen und Wege sind Erzählung und haben keinen Einfluss auf die Regeln. Die Karte weist darauf hin.
 

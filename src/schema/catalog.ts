@@ -50,7 +50,8 @@ export type Expr =
         | "zetaToken"
         | "poppToken"
         | "hsmb"
-        | "kimNachricht";
+        | "kimNachricht"
+        | "zuweisung";
     }
   | { service: string }
   | { present: string }
@@ -85,6 +86,7 @@ export const Expr: z.ZodType<Expr> = z.lazy(() =>
         "poppToken",
         "hsmb",
         "kimNachricht",
+        "zuweisung",
       ]),
     }),
     z.strictObject({ service: Id }),
@@ -225,8 +227,23 @@ const actions = z.array(
     offeredBy: Selector,
     requires: Expr,
     flow: Id,
-    /** Token oder KIM-Nachricht, die die Aktion nach dem Ablauf ausstellt, ablegt bzw. abholt (Regelwerk 6.2). */
-    issues: z.enum(["zeta", "popp", "kimAblegen", "kimAbholen"]).optional(),
+    /** Geräte, an die sich die Aktion richten kann, und der Ablauf mit Ziel, falls er abweicht (#631). */
+    target: z
+      .strictObject({ types: z.array(Id).min(1), flow: Id.optional() })
+      .optional(),
+    /** Token, Nachricht oder Dokument, das die Aktion nach dem Ablauf ausstellt, ablegt, abholt oder zeigt (Regelwerk 6.2). */
+    issues: z
+      .enum([
+        "zeta",
+        "popp",
+        "kimAblegen",
+        "kimAbholen",
+        "rezeptZuweisen",
+        "rezeptEinloesen",
+        "epaAblegen",
+        "epaEinsehen",
+      ])
+      .optional(),
     ...sourced,
   }),
 );

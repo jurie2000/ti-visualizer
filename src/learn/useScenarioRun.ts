@@ -64,6 +64,7 @@ export function useScenarioRun() {
           nodeId: chapter.node ?? "",
           actionId: chapter.action ?? "",
           ...(ready.terminal && { terminal: ready.terminal }),
+          ...(ready.target && { target: ready.target }),
         });
       },
       reason ? 0 : (1 - wayShare(run)) * wayMs(run),

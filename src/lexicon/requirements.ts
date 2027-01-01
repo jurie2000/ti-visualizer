@@ -40,6 +40,10 @@ const NEEDS: Record<Need, Option[]> = {
   kimNachricht: [
     { actions: ["kim-senden"], note: "vorher von einem anderen System aus" },
   ],
+  zuweisung: [
+    { actions: ["erezept-zuweisen"], note: "mit dieser Apotheke als Ziel" },
+    { actions: ["kim-abholen"], note: "danach in der Apotheke" },
+  ],
 };
 
 function optionsOf(e: Expr): Option[] {

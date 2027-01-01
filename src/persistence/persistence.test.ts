@@ -380,7 +380,15 @@ describe("Importbefunde", () => {
   });
 
   it("[#203] der Token-Zustand übersteht Speichern und Laden", () => {
-    const t = { ...base(), tokens: { zeta: "2026-11-01", popp: ["egk-1"] } };
+    const t = {
+      ...base(),
+      tokens: {
+        zeta: "2026-11-01",
+        popp: ["egk-1"],
+        mails: [{ from: "a", to: "b", rezept: true, fetched: true }],
+        epa: ["a"],
+      },
+    };
     expect(ok(JSON.parse(serialize(t, catalog))).topology).toEqual(t);
   });
 

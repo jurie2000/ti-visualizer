@@ -42,6 +42,47 @@ describe("[M-8] Aktionen und Details im Menü „Auswahl“ (#527)", () => {
     });
   });
 
+  describe("Ziel im Plan (#631)", () => {
+    const open = async () => {
+      const preset = useCatalog
+        .getState()
+        .catalog.presets.find((p) => p.id === "zwei-kliniken");
+      if (!preset) throw new Error("Preset fehlt");
+      act(() => {
+        useTopology.getState().reset(preset.topology);
+      });
+      show("pc1");
+      await userEvent.click(
+        screen.getByRole("button", { name: "KIM-Nachricht senden" }),
+      );
+      expect(
+        screen.getByRole("dialog", { name: "Ziel wählen" }),
+      ).toBeInTheDocument();
+    };
+    const start = () =>
+      userEvent.click(screen.getByRole("button", { name: "Starten" }));
+
+    it("startet ohne Ziel, wenn man nichts wählt", async () => {
+      await open();
+      expect(screen.getByRole("radio", { name: /^Ohne Ziel/ })).toBeChecked();
+      await start();
+      const { pendingAction } = useUi.getState();
+      expect(pendingAction).toMatchObject({ actionId: "kim-senden" });
+      expect(pendingAction).not.toHaveProperty("target");
+    });
+
+    it("nennt das Haus und startet mit dem gewählten Ziel", async () => {
+      await open();
+      await userEvent.click(
+        screen.getByRole("radio", { name: /^Klinikum St. Anna.*KIS 2/ }),
+      );
+      await start();
+      expect(useUi.getState().pendingAction).toMatchObject({
+        target: "a_kis1",
+      });
+    });
+  });
+
   describe("mehrere passende Kartenterminals (Regelwerk 6.0)", () => {
     beforeEach(async () => {
       const { topology } = useTopology.getState();
@@ -77,7 +118,7 @@ describe("[M-8] Aktionen und Details im Menü „Auswahl“ (#527)", () => {
       expect(dialog()).toBeInTheDocument();
       expect(useUi.getState().pendingAction).toBeUndefined();
       await userEvent.click(screen.getByRole("radio", { name: /Zweites/ }));
-      await userEvent.click(screen.getByRole("button", { name: "Weiter" }));
+      await userEvent.click(screen.getByRole("button", { name: "Starten" }));
       expect(useUi.getState().pendingAction).toMatchObject({
         nodeId: "pc1",
         actionId: "erezept-ausstellen",

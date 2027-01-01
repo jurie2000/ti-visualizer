@@ -174,6 +174,18 @@ const cases: [
     "Keine HBA gesteckt.",
   ],
   [
+    "erezept-zuweisen",
+    "pvs",
+    (t) => without(t, "kimcm"),
+    "KIM-Clientmodul fehlt in der Topologie.",
+  ],
+  [
+    "epa-dokumente-einsehen",
+    "pvs",
+    (t) => without(t, "epa"),
+    /fehlt in der Topologie/,
+  ],
+  [
     "eau-senden",
     "pvs",
     (t) => without(t, "kimcm"),
@@ -337,7 +349,7 @@ const cases: [
 
 describe("T-402 availableActions: je Aktion aktiv und ausgegraut", () => {
   it("deckt jede Katalogaktion ab", () => {
-    // `vsdm2-pruefen` und `erezept-popp-einloesen` brauchen Token und haben eigene Tests unten; die Aktionen des Dienst-Smartphones stehen in mobil.test.ts, KIM abholen braucht eine Nachricht (kim.test.ts)
+    // `vsdm2-pruefen` und `erezept-popp-einloesen` brauchen Token und haben eigene Tests unten; die Aktionen des Dienst-Smartphones stehen in mobil.test.ts, KIM abholen und das zugewiesene Rezept brauchen eine Nachricht (kim.test.ts, austausch.test.ts)
     expect(cases.map((c) => c[0]).sort()).toEqual(
       catalog.actions
         .map((a) => a.id)
@@ -349,6 +361,7 @@ describe("T-402 availableActions: je Aktion aktiv und ausgegraut", () => {
               "zeta-anmelden-hsmb",
               "epa-gateway",
               "kim-abholen",
+              "erezept-zugewiesen-einloesen",
             ].includes(id),
         )
         .sort(),
@@ -1145,7 +1158,13 @@ describe("Aktive Aktionen scheitern nicht im Ablauf (#496, #500)", () => {
         const issues = catalog.actions.find((a) => a.id === id)?.issues;
         return node && issues ? issueToken(issues, node, t, catalog) : t;
       },
-      { ...start, tokens: { kim: ["kis"] } },
+      {
+        ...start,
+        tokens: {
+          kim: ["kis"],
+          mails: [{ from: "pvs", to: "avs", rezept: true, fetched: true }],
+        },
+      },
     );
   const szenen: [string, Topology][] = [
     ["am Konnektor", mitTokens(full())],

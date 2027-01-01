@@ -27,6 +27,36 @@
     ]
   },
   {
+    "id": "erezept-zuweisen",
+    "name": "E-Rezept direkt zuweisen (Zytostatika)",
+    "category": "Verordnung & Bescheinigung",
+    "offeredBy": { "types": ["pvs", "kis"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "need": "ti" },
+        { "card": "hba", "unlocked": true },
+        { "card": "smcb", "unlocked": true },
+        { "service": "idp" },
+        { "service": "erp" },
+        { "present": "kimcm" },
+        { "service": "kim" },
+        { "service": "vzd" }
+      ]
+    },
+    "flow": "erezeptZuweisen",
+    "target": { "types": ["avs"] },
+    "issues": "rezeptZuweisen",
+    "source": ["gemILF_PS_eRp"],
+    "status": "plausibel",
+    "refs": [
+      {
+        "source": "gemILF_PS_eRp",
+        "at": "Kap. 5.2.2.1, A_21400, A_21723, A_21870"
+      }
+    ]
+  },
+  {
     "id": "eau-senden",
     "name": "eAU ausstellen und per KIM senden",
     "category": "Verordnung & Bescheinigung",
@@ -70,6 +100,8 @@
       ]
     },
     "flow": "kim",
+    "target": { "types": ["pvs", "kis", "pflege"] },
+    "issues": "kimAblegen",
     "source": ["gemSpec_CM_KOMLE", "KIM-DK", "KH"],
     "status": "plausibel",
     "refs": [
@@ -95,6 +127,7 @@
       ]
     },
     "flow": "kim",
+    "target": { "types": ["pvs", "kis", "pflege", "avs"] },
     "issues": "kimAblegen",
     "source": ["gemSpec_CM_KOMLE", "Pflege-FAQ"],
     "status": "plausibel",
@@ -109,7 +142,7 @@
     "id": "kim-abholen",
     "name": "KIM-Nachricht abholen",
     "category": "KIM",
-    "offeredBy": { "types": ["pvs", "kis", "pflege"] },
+    "offeredBy": { "types": ["pvs", "kis", "pflege", "avs"] },
     "requires": {
       "all": [
         { "need": "zugang" },
@@ -180,6 +213,7 @@
       ]
     },
     "flow": "epa",
+    "issues": "epaAblegen",
     "source": ["gemILF_PS_ePA", "KH"],
     "status": "plausibel",
     "refs": [
@@ -188,6 +222,27 @@
         "at": "Kap. 3.11.3"
       }
     ]
+  },
+  {
+    "id": "epa-dokumente-einsehen",
+    "name": "Dokumente in der ePA einsehen",
+    "category": "ePA",
+    "offeredBy": { "types": ["pvs", "kis"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "need": "ti" },
+        { "card": "smcb", "unlocked": true },
+        { "need": "befugnis" },
+        { "service": "idp" },
+        { "service": "epa" }
+      ]
+    },
+    "flow": "epa",
+    "issues": "epaEinsehen",
+    "source": ["gemILF_PS_ePA"],
+    "status": "plausibel",
+    "refs": [{ "source": "gemILF_PS_ePA", "at": "Kap. 3.9, 3.11.4" }]
   },
   {
     "id": "epa-medikationsliste-einsehen",
@@ -486,6 +541,27 @@
     ]
   },
   {
+    "id": "erezept-zugewiesen-einloesen",
+    "name": "Zugewiesenes E-Rezept einlösen",
+    "category": "E-Rezept einlösen",
+    "offeredBy": { "types": ["avs"] },
+    "requires": {
+      "all": [
+        { "need": "zugang" },
+        { "need": "ti" },
+        { "card": "smcb", "unlocked": true },
+        { "service": "idp" },
+        { "service": "erp" },
+        { "need": "zuweisung" }
+      ]
+    },
+    "flow": "erezeptEinloesenZugewiesen",
+    "issues": "rezeptEinloesen",
+    "source": ["gemILF_PS_eRp"],
+    "status": "plausibel",
+    "refs": [{ "source": "gemILF_PS_eRp", "at": "Kap. 5.3.14, 5.4.1" }]
+  },
+  {
     "id": "erezept-cardlink-einloesen",
     "name": "E-Rezept per CardLink einlösen (Fernversorgung)",
     "category": "E-Rezept einlösen",
@@ -705,6 +781,7 @@
     "offeredBy": { "types": ["timc"] },
     "requires": { "service": "tim" },
     "flow": "tim",
+    "target": { "types": ["timc"], "flow": "timZiel" },
     "source": ["gemSpec_TI-M_Basis", "FP_TIM"],
     "status": "plausibel",
     "refs": [

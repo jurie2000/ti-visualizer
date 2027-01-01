@@ -1,7 +1,7 @@
 import type { Catalog, Expr, Selector, SourceRef } from "./catalog";
 
 // Rollen in Abläufen (Regelwerk 7): Auslöser, Zugang, Terminal, E = außerhalb der Topologie (Empfängerseite, Smartphone der versicherten Person). Sonst steht dort eine Gerätetyp-ID.
-const FLOW_ROLES = ["P", "K", "T", "E"];
+const FLOW_ROLES = ["P", "K", "T", "E", "Z"];
 
 function exprTypes(e: Expr, out: string[]) {
   if ("all" in e)
@@ -147,6 +147,10 @@ export function checkReferences(c: Catalog): string[] {
     sel(`Aktion ${a.id}`, a.offeredBy);
     expr(`Aktion ${a.id}`, a.requires);
     ref(`Aktion ${a.id}`, a.flow, flowIds, "Ablauf");
+    if (a.target?.flow) ref(`Aktion ${a.id}`, a.target.flow, flowIds, "Ablauf");
+    a.target?.types.forEach((t) => {
+      ref(`Aktion ${a.id}`, t, types, "Gerätetyp");
+    });
   }
   for (const l of c.institutions.limits)
     l.actions.forEach((a) => {

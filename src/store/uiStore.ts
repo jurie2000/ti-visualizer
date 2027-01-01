@@ -16,6 +16,8 @@ export interface PendingAction {
   actionId: string;
   /** Wahl der Nutzer, wenn mehrere Terminals passen (Regelwerk 6.0). */
   terminal?: string;
+  /** Gewählter Empfänger im Plan (#631). */
+  target?: string;
 }
 
 /** Aktion der linken Leiste in 3D und die Geräte, an denen sie möglich ist (R-20). */

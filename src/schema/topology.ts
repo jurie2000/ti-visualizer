@@ -226,6 +226,8 @@ export const Chapter = z
     action: key.optional(),
     /** Zimmer der stationären Aufnahme. */
     room: key.optional(),
+    /** Empfänger der Aktion (S-9), ohne Angabe „Ohne Ziel“. */
+    target: key.optional(),
     /** Der Patient geht mit zum Arbeitsplatz. */
     along: z.boolean().optional(),
   })
@@ -248,11 +250,25 @@ export const Scenario = z
     error: "Ein Kapitel ist doppelt",
   });
 
-/** Zustand der Simulation (Regelwerk 6.1): ZETA-Token mit Ausstellungstag, PoPP-Token je eGK-ID, KIM-Nachrichten je Absender-ID. */
+/** Zustand der Simulation (Regelwerk 6.1): ZETA-Token mit Ausstellungstag, PoPP-Token je eGK-ID, KIM-Nachrichten ohne Ziel je Absender-ID. */
 export const Tokens = z.object({
   zeta: date.optional(),
   popp: z.array(key).max(LIMITS.nodes).optional(),
   kim: z.array(key).max(LIMITS.nodes).optional(),
+  /** KIM-Nachrichten mit Ziel (#639). Ein zugewiesenes Rezept bleibt nach dem Abholen bis zum Einlösen. */
+  mails: z
+    .array(
+      z.object({
+        from: key,
+        to: key,
+        rezept: z.boolean().optional(),
+        fetched: z.boolean().optional(),
+      }),
+    )
+    .max(LIMITS.nodes)
+    .optional(),
+  /** Software, die zuletzt ein Dokument in die ePA geladen hat (#634). */
+  epa: z.array(key).max(LIMITS.nodes).optional(),
 });
 
 /** Umgebung der 3D-Ansicht (R-18). */

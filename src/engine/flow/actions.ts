@@ -3,6 +3,7 @@ import { terminalFor } from "../network/paths";
 import { isHostEdge, softwareOn } from "../network/software";
 import { zugangOf } from "../network/systems";
 import { bindFlow, problemText } from "./bindFlow";
+import { targetsOf } from "./tokens";
 import {
   nameOf,
   notAdmitted,
@@ -23,6 +24,8 @@ export interface ActionState {
   chooseTerminal?: string[];
   /** Das eine Terminal, in dem die Karten stecken; der Player bindet T daran (Issue #70). */
   terminal?: string;
+  /** Mögliche Ziele im Plan; die Aktion läuft auch ohne Ziel (#631). */
+  targets?: string[];
 }
 
 // Arbeitsplätze (PC, Tablet) bieten die Aktionen dieser Software an (Regelwerk 6.2, 6.7).
@@ -89,10 +92,12 @@ export function availableActions(
   return catalog.actions
     .filter((a) => types.some((t) => matches(a.offeredBy, t, catalog)))
     .map((a): ActionState => {
+      const targets = targetsOf(a, node, topology, catalog);
       const base = {
         id: a.id,
         name: a.name,
         category: a.category,
+        ...(targets.length > 0 && { targets }),
       };
       const results = [...groups].map(([zugang, terminals]) => {
         const ctx: Ctx = {

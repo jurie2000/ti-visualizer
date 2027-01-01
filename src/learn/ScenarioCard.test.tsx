@@ -408,7 +408,7 @@ describe("[S-4] Szenario-Editor", () => {
     fireEvent.change(card().getByLabelText("Aktion"), {
       target: { value: option?.value },
     });
-    expect(card().getByText(/hält hier an/)).toBeInTheDocument();
+    expect(card().getByText(/hält\s+das Szenario hier an/)).toBeInTheDocument();
   });
 
   it("[S-1] begrenzt die Zahl der Szenarien und Kapitel", () => {
@@ -431,5 +431,65 @@ describe("[S-4] Szenario-Editor", () => {
     });
     expect(useTopology.getState().topology).not.toHaveProperty("scenarios");
     expect(card().getByText("Noch kein Szenario")).toBeInTheDocument();
+  });
+});
+
+describe("[S-9] Ziel eines Kapitels (#632)", () => {
+  const kliniken = loadCatalog().presets.find(
+    (p) => p.id === "zwei-kliniken",
+  )?.topology;
+  const brief: Chapter = {
+    id: "1",
+    kind: "aktion",
+    node: "pc1",
+    action: "kim-senden",
+  };
+  const mit = (chapter: Chapter) => {
+    setup([chapter]);
+    act(() => {
+      if (kliniken)
+        useTopology.getState().reset({
+          ...kliniken,
+          scenarios: [{ id: "s", name: "Brief", chapters: [chapter] }],
+        });
+    });
+  };
+
+  it("das Feld „Ziel“ setzt und löscht den Empfänger", () => {
+    mit(brief);
+    press("Bearbeiten");
+    press(/^KIM-Nachricht senden ?Notaufnahme/);
+    const waehle = (value: string) => {
+      fireEvent.change(card().getByLabelText("Ziel"), { target: { value } });
+    };
+    waehle("a_kis1");
+    expect(stored()?.[0]?.chapters[0]?.target).toBe("a_kis1");
+    expect(card().getByText(/, an Klinikum St. Anna$/)).toBeInTheDocument();
+    waehle("");
+    expect(stored()?.[0]?.chapters[0]?.target).toBeUndefined();
+  });
+
+  it("spielt mit Ziel, nennt es im Player und legt die Nachricht dort ab", () => {
+    mit({ ...brief, target: "a_kis1" });
+    press("Abspielen");
+    wait(6000);
+    expect(
+      screen.getByText("KIM-Nachricht senden, an Klinikum St. Anna"),
+    ).toBeInTheDocument();
+    for (let i = 0; i < 60; i++) wait(1000);
+    expect(run()?.phase).toBe("ende");
+    expect(useTopology.getState().topology.tokens?.mails).toEqual([
+      { from: "kis1", to: "a_kis1" },
+    ]);
+  });
+
+  it("hält an, wenn das Ziel gelöscht ist", () => {
+    mit({ ...brief, target: "weg" });
+    expect(card().getByText(/Ziel fehlt/)).toBeInTheDocument();
+    press("Abspielen");
+    wait(6000);
+    expect(
+      card().getByText(/Angehalten: Das Ziel dieses Kapitels fehlt/),
+    ).toBeInTheDocument();
   });
 });

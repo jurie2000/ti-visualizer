@@ -101,13 +101,6 @@ export function PresetLibrary() {
           }}
         />
         <Filter
-          label="Modus"
-          options={MODI}
-          value={mode}
-          text={(o) => (o === "advanced" ? "Erweitert" : "Einfach")}
-          onChange={setMode}
-        />
-        <Filter
           label="Einrichtungsart"
           options={arten}
           value={art}
@@ -127,6 +120,13 @@ export function PresetLibrary() {
           value={stufe}
           text={(o) => `TI ${o}`}
           onChange={setStufe}
+        />
+        <Filter
+          label="Modus"
+          options={MODI}
+          value={mode}
+          text={(o) => (o === "advanced" ? "Erweitert" : "Einfach")}
+          onChange={setMode}
         />
       </div>
       <p role="status" className="tiv-filters__count">

@@ -275,6 +275,61 @@ describe("Gelände und Umgebung", () => {
     expect(car.side).toBeGreaterThan(55);
   });
 
+  it("[R-24] der Himmel beginnt am Rand des Geländes, von oben ist keiner zu sehen (#666)", () => {
+    const { group } = buildScenery(model("klinikum"), "ort");
+    const sky = group.getObjectByName("sky") as THREE.Mesh;
+    const { horizon } = (sky.material as THREE.ShaderMaterial).uniforms;
+    const camera = new THREE.PerspectiveCamera(28, 1.6, 20, 60_000);
+    const renderer = {
+      getSize: (v: THREE.Vector2) => v.set(1440, 900),
+      getDrawingBufferSize: (v: THREE.Vector2) => v.set(2880, 1800),
+    } as unknown as THREE.WebGLRenderer;
+    const look = (y: number, z: number) => {
+      camera.position.set(1000, y, z);
+      camera.lookAt(1000, 0, 500);
+      camera.updateMatrixWorld();
+      sky.onBeforeRender(
+        renderer,
+        new THREE.Scene(),
+        camera,
+        sky.geometry,
+        sky.material as THREE.Material,
+        group,
+      );
+      return horizon?.value as number;
+    };
+    const flat = look(2000, 9000);
+    expect(flat).toBeGreaterThan(0);
+    expect(flat).toBeLessThan(900);
+    expect(look(9000, 600)).toBeGreaterThan(900);
+  });
+
+  it.each(styles)(
+    "[R-24] %s: Wolken stehen weit hinten unter dem flachsten Blick und ziehen (#666)",
+    (style) => {
+      const m = model("klinikum");
+      const { group, move } = buildScenery(m, style);
+      const clouds = group.getObjectByName("clouds") as THREE.InstancedMesh;
+      const core = coreOf(m);
+      const half = Math.hypot(core.r - core.l, core.b - core.t) / 2;
+      const at = new THREE.Matrix4();
+      const place = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      expect(clouds.count).toBeGreaterThan(50);
+      for (let i = 0; i < clouds.count; i++) {
+        clouds.getMatrixAt(i, at);
+        place.setFromMatrixPosition(at);
+        size.setFromMatrixScale(at);
+        // Der Blick endet bei etwa 13 Grad über dem Boden (R-1)
+        const free = Math.hypot(place.x, place.z) - half;
+        expect(place.y + size.y).toBeLessThan(free * Math.tan(0.22));
+      }
+      const before = clouds.rotation.y;
+      move(0.1);
+      expect(clouds.rotation.y).toBeGreaterThan(before);
+    },
+  );
+
   it.each(["praxis-parallel", "leer"])(
     "[R-18] auch ohne Häuser gibt es eine Umgebung: %s",
     (id) => {

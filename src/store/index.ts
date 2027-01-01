@@ -13,3 +13,4 @@ export * from "./share";
 export * from "./currentName";
 export * from "./useEditLocked";
 export * from "./lexiconStore";
+export * from "./introStore";

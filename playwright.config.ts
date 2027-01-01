@@ -22,6 +22,16 @@ export default defineConfig({
     baseURL: externeUrl ?? `${origin}${basePath}`,
     // Der Service Worker meldet sich sonst in jedem Test; pwa.spec.ts schaltet ihn ein
     serviceWorkers: "block",
+    // Die Einführung (M-24) läge sonst über der Fläche
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(externeUrl ?? origin).origin,
+          localStorage: [{ name: "tiv.intro", value: "1" }],
+        },
+      ],
+    },
     trace: "retain-on-failure",
     video: "retain-on-failure",
     screenshot: "only-on-failure",

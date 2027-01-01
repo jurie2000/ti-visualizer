@@ -1,5 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 
+// Die Einführung (M-24) läge sonst über jedem Test mit offener Fläche
+localStorage.setItem("tiv.intro", "1");
+
 // jsdom kennt showModal/close von <dialog> nicht, daher ein einfacher Ersatz
 // (setzt `open` und fokussiert wie der Browser das erste bedienbare Element).
 function showModal(this: HTMLDialogElement) {
@@ -24,6 +27,7 @@ Object.defineProperty(HTMLDialogElement.prototype, "close", {
 
 // jsdom blendet Popover aus, kann sie aber nicht schließen; der Browser
 // gibt den Fokus dabei an den Auslöser zurück.
+HTMLElement.prototype.showPopover = () => {};
 HTMLElement.prototype.hidePopover = function () {
   document.querySelector<HTMLElement>(`[popovertarget="${this.id}"]`)?.focus();
 };

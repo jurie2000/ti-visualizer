@@ -26,6 +26,7 @@ import {
 import { ToastProvider } from "../../ui/Toast";
 import { Canvas } from "../Canvas";
 import { NODE_SIZE } from "../../engine/plan/sizes";
+import { withoutDataCentre } from "../../test/withoutDataCentre";
 
 /** Letztes Bild: jsdom hat kein WebGL, der Ersatz merkt sich Szene und Kamera. */
 const shot = vi.hoisted(
@@ -105,7 +106,7 @@ beforeEach(() => {
     view: { ...DEFAULT_VIEW, space: true },
   });
   const haus = loadCatalog().presets.find((p) => p.id === "krankenhaus");
-  if (haus) useTopology.getState().reset(haus.topology);
+  if (haus) useTopology.getState().reset(withoutDataCentre(haus.topology));
 });
 afterEach(() => {
   vi.restoreAllMocks();

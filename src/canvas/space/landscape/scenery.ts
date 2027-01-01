@@ -5,6 +5,7 @@ import { buildLife } from "./life";
 import { hash, patch, PLANTS, farFrom, type Plant } from "./nature";
 import { buildNeighbours, buildStreets, hasWalks } from "./neighbours";
 import { isDark } from "../palette";
+import { buildSky } from "./sky";
 import {
   awayFrom,
   coreOf,
@@ -30,7 +31,7 @@ const SPARSE: Record<Style, number> = {
   berge: 0.5,
 };
 
-/** Umgebung um alles Eigene: Gelände, Straßen, Nachbarhäuser, Pflanzen, Menschen und Autos (R-18). */
+/** Umgebung um alles Eigene: Gelände, Straßen, Nachbarhäuser, Pflanzen, Menschen, Autos (R-18) und Himmel (R-24). */
 export function buildScenery(model: SceneryModel, style: Style) {
   const group = new THREE.Group();
   group.position.y = GROUND;
@@ -147,6 +148,15 @@ export function buildScenery(model: SceneryModel, style: Style) {
     });
 
   const life = buildLife(model, style, roads, lots, middle, reach);
-  group.add(life.group);
-  return { group, move: life.move };
+  const sky = buildSky(
+    middle,
+    reach,
+    Math.hypot(core.r - core.l, core.b - core.t) / 2,
+  );
+  group.add(life.group, ...sky.parts);
+  const move: typeof life.move = (seconds, priority) => {
+    life.move(seconds, priority);
+    sky.drift(seconds);
+  };
+  return { group, move };
 }

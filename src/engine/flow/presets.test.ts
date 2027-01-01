@@ -36,7 +36,13 @@ describe("Presets (Regelwerk 13)", () => {
     expect(catalog.presets.filter((p) => p.mode === "advanced")).toEqual(built);
   });
 
-  it.each(["krankenhaus", "klinikum", "zwei-kliniken", "onkologie-apotheke"])(
+  it.each([
+    "krankenhaus",
+    "klinikum",
+    "zwei-kliniken",
+    "onkologie-apotheke",
+    "krankenhaus-cloud",
+  ])(
     "[B-1, B-4] %s: Räume lassen Flur und Schacht frei, Kacheln liegen einzeln in ihrem Raum",
     (id) => {
       const t = catalog.presets.find((p) => p.id === id)?.topology;
@@ -73,6 +79,32 @@ describe("Presets (Regelwerk 13)", () => {
       }
     },
   );
+
+  it("[#665] im Modus Erweitert stehen die Dienste der TI in einem Rechenzentrum", () => {
+    const dienste = [
+      ...["vsdm", "erp", "kim", "tim", "epa", "idp"],
+      ...["zentral", "vzd", "gateway", "vpn"],
+    ];
+    for (const p of catalog.presets.filter((p) => p.mode === "advanced")) {
+      const { zones, nodes } = p.topology;
+      const haus = zones.filter((z) => z.label === "Rechenzentrum TI");
+      expect(haus.length, p.id).toBe(1);
+      const drin = new Set(
+        haus.flatMap((z) => containedNodes(z, nodes, SIZE)).map((n) => n.id),
+      );
+      const draussen = nodes.filter(
+        (n) =>
+          dienste.includes(n.type) &&
+          !drin.has(n.id) &&
+          // Im MVZ gehört das Gateway dem Anbieter der Cloud
+          !(p.id === "mvz-cloud" && n.type === "gateway"),
+      );
+      expect(
+        draussen.map((n) => n.id),
+        p.id,
+      ).toEqual([]);
+    }
+  });
 
   it("[A-5] jede Kante jedes Presets besteht validateConnection ohne Doppelbelegung", () => {
     expect(catalog.presets.map((p) => p.id)).toEqual([

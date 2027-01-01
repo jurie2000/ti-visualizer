@@ -913,8 +913,8 @@
           "id": "gw1",
           "type": "gateway",
           "position": {
-            "x": 1721,
-            "y": 1050
+            "x": 1900,
+            "y": 590
           },
           "fault": false
         },
@@ -922,8 +922,8 @@
           "id": "vsdm1",
           "type": "vsdm",
           "position": {
-            "x": 2061,
-            "y": 1052
+            "x": 2180,
+            "y": 730
           },
           "fault": false
         },
@@ -931,8 +931,8 @@
           "id": "erp1",
           "type": "erp",
           "position": {
-            "x": 2061,
-            "y": 895
+            "x": 2400,
+            "y": 730
           },
           "fault": false
         },
@@ -940,8 +940,8 @@
           "id": "kim1",
           "type": "kim",
           "position": {
-            "x": 2061,
-            "y": 424
+            "x": 2400,
+            "y": 590
           },
           "fault": false
         },
@@ -949,8 +949,8 @@
           "id": "tim1",
           "type": "tim",
           "position": {
-            "x": 2061,
-            "y": 110
+            "x": 2180,
+            "y": 590
           },
           "fault": false
         },
@@ -958,8 +958,8 @@
           "id": "epa1",
           "type": "epa",
           "position": {
-            "x": 2061,
-            "y": 738
+            "x": 2180,
+            "y": 870
           },
           "fault": false
         },
@@ -967,8 +967,8 @@
           "id": "idp1",
           "type": "idp",
           "position": {
-            "x": 2061,
-            "y": 581
+            "x": 2400,
+            "y": 870
           },
           "fault": false
         },
@@ -1003,8 +1003,8 @@
           "id": "zentral1",
           "type": "zentral",
           "position": {
-            "x": 1721,
-            "y": 800
+            "x": 2680,
+            "y": 590
           },
           "fault": false
         },
@@ -1012,8 +1012,8 @@
           "id": "vzd1",
           "type": "vzd",
           "position": {
-            "x": 1721,
-            "y": 550
+            "x": 2680,
+            "y": 730
           },
           "fault": false
         },
@@ -1438,6 +1438,72 @@
           "tone": "neutral",
           "kind": "raum",
           "withContents": true
+        },
+        {
+          "id": "z-ti-haus",
+          "kind": "gebaeude",
+          "label": "Rechenzentrum TI",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 1800,
+            "y": 490,
+            "w": 1280,
+            "h": 660
+          }
+        },
+        {
+          "id": "z-ti-eg",
+          "kind": "stockwerk",
+          "level": 0,
+          "label": "EG",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 1840,
+            "y": 530,
+            "w": 1200,
+            "h": 580
+          }
+        },
+        {
+          "id": "z-ti-zug",
+          "kind": "raum",
+          "label": "TI-Zugang",
+          "tone": "accent",
+          "withContents": true,
+          "area": {
+            "x": 1860,
+            "y": 550,
+            "w": 260,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-fd",
+          "kind": "raum",
+          "label": "Fachdienste",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 2140,
+            "y": 550,
+            "w": 480,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-zd",
+          "kind": "raum",
+          "label": "Zentrale Dienste",
+          "tone": "sage",
+          "withContents": true,
+          "area": {
+            "x": 2640,
+            "y": 550,
+            "w": 260,
+            "h": 470
+          }
         }
       ]
     },
@@ -1740,8 +1806,8 @@
           "id": "gw1",
           "type": "gateway",
           "position": {
-            "x": 2140,
-            "y": 1500
+            "x": 2280,
+            "y": 1040
           },
           "fault": false
         },
@@ -1758,8 +1824,8 @@
           "id": "vsdm1",
           "type": "vsdm",
           "position": {
-            "x": 2480,
-            "y": 1502
+            "x": 2560,
+            "y": 1180
           },
           "fault": false
         },
@@ -1767,8 +1833,8 @@
           "id": "erp1",
           "type": "erp",
           "position": {
-            "x": 2480,
-            "y": 1345
+            "x": 2780,
+            "y": 1180
           },
           "fault": false
         },
@@ -1776,8 +1842,8 @@
           "id": "kim1",
           "type": "kim",
           "position": {
-            "x": 2480,
-            "y": 874
+            "x": 2780,
+            "y": 1040
           },
           "fault": false
         },
@@ -1785,8 +1851,8 @@
           "id": "tim1",
           "type": "tim",
           "position": {
-            "x": 2480,
-            "y": 560
+            "x": 2560,
+            "y": 1040
           },
           "fault": false
         },
@@ -1794,8 +1860,8 @@
           "id": "epa1",
           "type": "epa",
           "position": {
-            "x": 2480,
-            "y": 1188
+            "x": 2560,
+            "y": 1320
           },
           "fault": false
         },
@@ -1803,8 +1869,8 @@
           "id": "idp1",
           "type": "idp",
           "position": {
-            "x": 2480,
-            "y": 1031
+            "x": 2780,
+            "y": 1320
           },
           "fault": false
         },
@@ -1993,8 +2059,8 @@
           "id": "zentral1",
           "type": "zentral",
           "position": {
-            "x": 2140,
-            "y": 1250
+            "x": 3060,
+            "y": 1040
           },
           "fault": false
         },
@@ -2002,8 +2068,8 @@
           "id": "vzd1",
           "type": "vzd",
           "position": {
-            "x": 2140,
-            "y": 1000
+            "x": 3060,
+            "y": 1180
           },
           "fault": false
         },
@@ -2788,6 +2854,72 @@
           "tone": "neutral",
           "kind": "raum",
           "withContents": true
+        },
+        {
+          "id": "z-ti-haus",
+          "kind": "gebaeude",
+          "label": "Rechenzentrum TI",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 2180,
+            "y": 940,
+            "w": 1280,
+            "h": 660
+          }
+        },
+        {
+          "id": "z-ti-eg",
+          "kind": "stockwerk",
+          "level": 0,
+          "label": "EG",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 2220,
+            "y": 980,
+            "w": 1200,
+            "h": 580
+          }
+        },
+        {
+          "id": "z-ti-zug",
+          "kind": "raum",
+          "label": "TI-Zugang",
+          "tone": "accent",
+          "withContents": true,
+          "area": {
+            "x": 2240,
+            "y": 1000,
+            "w": 260,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-fd",
+          "kind": "raum",
+          "label": "Fachdienste",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 2520,
+            "y": 1000,
+            "w": 480,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-zd",
+          "kind": "raum",
+          "label": "Zentrale Dienste",
+          "tone": "sage",
+          "withContents": true,
+          "area": {
+            "x": 3020,
+            "y": 1000,
+            "w": 260,
+            "h": 470
+          }
         }
       ],
       "scenarios": [
@@ -4351,8 +4483,8 @@
           "id": "vsdm1",
           "type": "vsdm",
           "position": {
-            "x": 3500,
-            "y": 50
+            "x": 3580,
+            "y": 100
           },
           "fault": false
         },
@@ -4360,8 +4492,8 @@
           "id": "erp1",
           "type": "erp",
           "position": {
-            "x": 3728,
-            "y": 50
+            "x": 3800,
+            "y": 100
           },
           "fault": false
         },
@@ -4369,8 +4501,8 @@
           "id": "kim1",
           "type": "kim",
           "position": {
-            "x": 3500,
-            "y": 230
+            "x": 3580,
+            "y": 240
           },
           "fault": false
         },
@@ -4378,8 +4510,8 @@
           "id": "epa1",
           "type": "epa",
           "position": {
-            "x": 3500,
-            "y": 410
+            "x": 3580,
+            "y": 380
           },
           "fault": false
         },
@@ -4387,8 +4519,8 @@
           "id": "idp1",
           "type": "idp",
           "position": {
-            "x": 3728,
-            "y": 410
+            "x": 3800,
+            "y": 380
           },
           "fault": false
         },
@@ -4396,8 +4528,8 @@
           "id": "zentral1",
           "type": "zentral",
           "position": {
-            "x": 3500,
-            "y": 590
+            "x": 4080,
+            "y": 380
           },
           "fault": false
         },
@@ -4405,8 +4537,8 @@
           "id": "vzd1",
           "type": "vzd",
           "position": {
-            "x": 3728,
-            "y": 590
+            "x": 4080,
+            "y": 240
           },
           "fault": false
         },
@@ -4414,7 +4546,7 @@
           "id": "kk1",
           "type": "kk",
           "position": {
-            "x": 3976,
+            "x": 4640,
             "y": 230
           },
           "fault": false
@@ -5049,16 +5181,57 @@
           "label": "TI-Zugang"
         },
         {
-          "id": "z-ti",
-          "shape": "rect",
-          "tone": "sage",
+          "id": "z-ti-haus",
+          "kind": "gebaeude",
+          "label": "Rechenzentrum TI",
+          "tone": "neutral",
+          "withContents": true,
           "area": {
             "x": 3480,
             "y": 0,
-            "w": 416,
-            "h": 720
-          },
-          "label": "TI"
+            "w": 1000,
+            "h": 660
+          }
+        },
+        {
+          "id": "z-ti-eg",
+          "kind": "stockwerk",
+          "level": 0,
+          "label": "EG",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 3520,
+            "y": 40,
+            "w": 920,
+            "h": 580
+          }
+        },
+        {
+          "id": "z-ti-fd",
+          "kind": "raum",
+          "label": "Fachdienste",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 3540,
+            "y": 60,
+            "w": 480,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-zd",
+          "kind": "raum",
+          "label": "Zentrale Dienste",
+          "tone": "sage",
+          "withContents": true,
+          "area": {
+            "x": 4040,
+            "y": 60,
+            "w": 260,
+            "h": 470
+          }
         }
       ]
     },
@@ -6152,8 +6325,8 @@
           "id": "tim1",
           "type": "tim",
           "position": {
-            "x": 2120,
-            "y": 110
+            "x": 2000,
+            "y": 1760
           },
           "fault": false
         },
@@ -6170,8 +6343,8 @@
           "id": "kim1",
           "type": "kim",
           "position": {
-            "x": 2120,
-            "y": 424
+            "x": 2220,
+            "y": 1760
           },
           "fault": false
         },
@@ -6179,8 +6352,8 @@
           "id": "idp1",
           "type": "idp",
           "position": {
-            "x": 2120,
-            "y": 581
+            "x": 2000,
+            "y": 1900
           },
           "fault": false
         },
@@ -6188,8 +6361,8 @@
           "id": "epa1",
           "type": "epa",
           "position": {
-            "x": 2120,
-            "y": 738
+            "x": 2220,
+            "y": 1900
           },
           "fault": false
         },
@@ -6197,8 +6370,8 @@
           "id": "erp1",
           "type": "erp",
           "position": {
-            "x": 2120,
-            "y": 895
+            "x": 2000,
+            "y": 2040
           },
           "fault": false
         },
@@ -6206,8 +6379,8 @@
           "id": "vsdm1",
           "type": "vsdm",
           "position": {
-            "x": 2120,
-            "y": 1052
+            "x": 2220,
+            "y": 2040
           },
           "fault": false
         },
@@ -6215,8 +6388,8 @@
           "id": "zentral1",
           "type": "zentral",
           "position": {
-            "x": 2120,
-            "y": 1209
+            "x": 2500,
+            "y": 2040
           },
           "fault": false
         },
@@ -6224,8 +6397,8 @@
           "id": "vzd1",
           "type": "vzd",
           "position": {
-            "x": 2120,
-            "y": 1366
+            "x": 2500,
+            "y": 1760
           },
           "fault": false
         },
@@ -6233,8 +6406,8 @@
           "id": "gw1",
           "type": "gateway",
           "position": {
-            "x": 1780,
-            "y": 1050
+            "x": 1720,
+            "y": 2040
           },
           "fault": false
         },
@@ -6242,8 +6415,8 @@
           "id": "a_gw1",
           "type": "gateway",
           "position": {
-            "x": 2460,
-            "y": 1050
+            "x": 1720,
+            "y": 1760
           },
           "fault": false
         },
@@ -7068,6 +7241,72 @@
           "tone": "neutral",
           "kind": "raum",
           "withContents": true
+        },
+        {
+          "id": "z-ti-haus",
+          "kind": "gebaeude",
+          "label": "Rechenzentrum TI",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 1620,
+            "y": 1660,
+            "w": 1280,
+            "h": 660
+          }
+        },
+        {
+          "id": "z-ti-eg",
+          "kind": "stockwerk",
+          "level": 0,
+          "label": "EG",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 1660,
+            "y": 1700,
+            "w": 1200,
+            "h": 580
+          }
+        },
+        {
+          "id": "z-ti-zug",
+          "kind": "raum",
+          "label": "TI-Zugang",
+          "tone": "accent",
+          "withContents": true,
+          "area": {
+            "x": 1680,
+            "y": 1720,
+            "w": 260,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-fd",
+          "kind": "raum",
+          "label": "Fachdienste",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 1960,
+            "y": 1720,
+            "w": 480,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-zd",
+          "kind": "raum",
+          "label": "Zentrale Dienste",
+          "tone": "sage",
+          "withContents": true,
+          "area": {
+            "x": 2460,
+            "y": 1720,
+            "w": 260,
+            "h": 470
+          }
         }
       ],
       "scenarios": [
@@ -7339,8 +7578,8 @@
           "id": "vpn1",
           "type": "vpn",
           "position": {
-            "x": 2120,
-            "y": 150
+            "x": 1720,
+            "y": 740
           },
           "fault": false
         },
@@ -7348,8 +7587,8 @@
           "id": "erp1",
           "type": "erp",
           "position": {
-            "x": 1880,
-            "y": 560
+            "x": 2220,
+            "y": 740
           },
           "fault": false
         },
@@ -7357,8 +7596,8 @@
           "id": "idp1",
           "type": "idp",
           "position": {
-            "x": 2120,
-            "y": 560
+            "x": 2000,
+            "y": 1020
           },
           "fault": false
         },
@@ -7366,8 +7605,8 @@
           "id": "kim1",
           "type": "kim",
           "position": {
-            "x": 2360,
-            "y": 560
+            "x": 2000,
+            "y": 880
           },
           "fault": false
         },
@@ -7375,8 +7614,8 @@
           "id": "vsdm1",
           "type": "vsdm",
           "position": {
-            "x": 1760,
-            "y": 720
+            "x": 2000,
+            "y": 740
           },
           "fault": false
         },
@@ -7384,8 +7623,8 @@
           "id": "epa1",
           "type": "epa",
           "position": {
-            "x": 2240,
-            "y": 720
+            "x": 2220,
+            "y": 880
           },
           "fault": false
         },
@@ -7393,8 +7632,8 @@
           "id": "zentral1",
           "type": "zentral",
           "position": {
-            "x": 2480,
-            "y": 720
+            "x": 2500,
+            "y": 740
           },
           "fault": false
         },
@@ -7402,7 +7641,7 @@
           "id": "vzd1",
           "type": "vzd",
           "position": {
-            "x": 2480,
+            "x": 2500,
             "y": 880
           },
           "fault": false
@@ -7812,6 +8051,72 @@
           "tone": "neutral",
           "kind": "raum",
           "withContents": true
+        },
+        {
+          "id": "z-ti-haus",
+          "kind": "gebaeude",
+          "label": "Rechenzentrum TI",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 1620,
+            "y": 640,
+            "w": 1280,
+            "h": 660
+          }
+        },
+        {
+          "id": "z-ti-eg",
+          "kind": "stockwerk",
+          "level": 0,
+          "label": "EG",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 1660,
+            "y": 680,
+            "w": 1200,
+            "h": 580
+          }
+        },
+        {
+          "id": "z-ti-zug",
+          "kind": "raum",
+          "label": "TI-Zugang",
+          "tone": "accent",
+          "withContents": true,
+          "area": {
+            "x": 1680,
+            "y": 700,
+            "w": 260,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-fd",
+          "kind": "raum",
+          "label": "Fachdienste",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 1960,
+            "y": 700,
+            "w": 480,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-zd",
+          "kind": "raum",
+          "label": "Zentrale Dienste",
+          "tone": "sage",
+          "withContents": true,
+          "area": {
+            "x": 2460,
+            "y": 700,
+            "w": 260,
+            "h": 470
+          }
         }
       ],
       "scenarios": [
@@ -8524,8 +8829,8 @@
           "id": "gw1",
           "type": "gateway",
           "position": {
-            "x": 1721,
-            "y": 1050
+            "x": 1900,
+            "y": 590
           },
           "fault": false
         },
@@ -8533,8 +8838,8 @@
           "id": "vsdm1",
           "type": "vsdm",
           "position": {
-            "x": 2061,
-            "y": 1052
+            "x": 2180,
+            "y": 730
           },
           "fault": false
         },
@@ -8542,8 +8847,8 @@
           "id": "erp1",
           "type": "erp",
           "position": {
-            "x": 2061,
-            "y": 895
+            "x": 2400,
+            "y": 730
           },
           "fault": false
         },
@@ -8551,8 +8856,8 @@
           "id": "kim1",
           "type": "kim",
           "position": {
-            "x": 2061,
-            "y": 424
+            "x": 2400,
+            "y": 590
           },
           "fault": false
         },
@@ -8560,8 +8865,8 @@
           "id": "tim1",
           "type": "tim",
           "position": {
-            "x": 2061,
-            "y": 110
+            "x": 2180,
+            "y": 590
           },
           "fault": false
         },
@@ -8569,8 +8874,8 @@
           "id": "epa1",
           "type": "epa",
           "position": {
-            "x": 2061,
-            "y": 738
+            "x": 2180,
+            "y": 870
           },
           "fault": false
         },
@@ -8578,8 +8883,8 @@
           "id": "idp1",
           "type": "idp",
           "position": {
-            "x": 2061,
-            "y": 581
+            "x": 2400,
+            "y": 870
           },
           "fault": false
         },
@@ -8605,8 +8910,8 @@
           "id": "zentral1",
           "type": "zentral",
           "position": {
-            "x": 1721,
-            "y": 800
+            "x": 2680,
+            "y": 590
           },
           "fault": false
         },
@@ -8614,8 +8919,8 @@
           "id": "vzd1",
           "type": "vzd",
           "position": {
-            "x": 1721,
-            "y": 550
+            "x": 2680,
+            "y": 730
           },
           "fault": false
         },
@@ -9099,6 +9404,72 @@
           },
           "tone": "accent",
           "shape": "rect"
+        },
+        {
+          "id": "z-ti-haus",
+          "kind": "gebaeude",
+          "label": "Rechenzentrum TI",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 1800,
+            "y": 490,
+            "w": 1280,
+            "h": 660
+          }
+        },
+        {
+          "id": "z-ti-eg",
+          "kind": "stockwerk",
+          "level": 0,
+          "label": "EG",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 1840,
+            "y": 530,
+            "w": 1200,
+            "h": 580
+          }
+        },
+        {
+          "id": "z-ti-zug",
+          "kind": "raum",
+          "label": "TI-Zugang",
+          "tone": "accent",
+          "withContents": true,
+          "area": {
+            "x": 1860,
+            "y": 550,
+            "w": 260,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-fd",
+          "kind": "raum",
+          "label": "Fachdienste",
+          "tone": "neutral",
+          "withContents": true,
+          "area": {
+            "x": 2140,
+            "y": 550,
+            "w": 480,
+            "h": 470
+          }
+        },
+        {
+          "id": "z-ti-zd",
+          "kind": "raum",
+          "label": "Zentrale Dienste",
+          "tone": "sage",
+          "withContents": true,
+          "area": {
+            "x": 2640,
+            "y": 550,
+            "w": 260,
+            "h": 470
+          }
         }
       ]
     },

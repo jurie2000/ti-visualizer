@@ -20,6 +20,7 @@ import { buildScenery } from "./scenery";
 import { buildShell } from "../shell";
 import { roadOf, siteOf } from "../site";
 import { heightOf } from "./terrain";
+import { withoutDataCentre } from "../../../test/withoutDataCentre";
 
 const catalog = loadCatalog();
 const preset = (id: string): Topology => {
@@ -77,7 +78,10 @@ describe("[R-15] Hülle der Häuser", () => {
 
 describe("[R-17] Dienste", () => {
   it("stehen außerhalb der Häuser als Gebäude, Geräte vor Ort nicht", () => {
-    const { services, devices } = siteOf(preset("klinikum"), catalog);
+    const { services, devices } = siteOf(
+      withoutDataCentre(preset("klinikum")),
+      catalog,
+    );
     expect(services.size).toBeGreaterThan(5);
     const sites = sitesOf(devices);
     const biggest = Math.max(...sites.map((s) => s.length));

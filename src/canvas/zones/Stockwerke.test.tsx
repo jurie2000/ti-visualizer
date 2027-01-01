@@ -23,11 +23,12 @@ import {
 } from "../../store";
 import { ToastProvider } from "../../ui/Toast";
 import { Canvas } from "../Canvas";
+import { withoutDataCentre } from "../../test/withoutDataCentre";
 
 const preset = (id: string) => {
   const p = loadCatalog().presets.find((x) => x.id === id);
   if (!p) throw new Error(`Preset ${id} fehlt`);
-  return p.topology;
+  return withoutDataCentre(p.topology);
 };
 
 const wrapper = ({ children }: { children: ReactNode }) => (

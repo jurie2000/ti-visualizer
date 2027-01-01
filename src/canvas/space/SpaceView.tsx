@@ -434,8 +434,12 @@ export default function SpaceView({
     });
     const cables = showEdges
       ? buildCables(
-          // Kabel innerhalb eines geschlossenen Hauses sieht niemand
-          routes.filter(({ edge }) => edge.ends.some((e) => seen(e.node) > 0)),
+          // Kabel innerhalb eines geschlossenen Hauses sieht niemand, die zwischen zwei Häusern schon (#665)
+          routes.filter(
+            ({ edge }) =>
+              edge.ends.some((e) => seen(e.node) > 0) ||
+              new Set(edge.ends.map((e) => site.homes.get(e.node))).size > 1,
+          ),
           weight,
         ).children
       : [];

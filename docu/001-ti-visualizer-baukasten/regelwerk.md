@@ -1400,6 +1400,15 @@ Auslegung (2026-12-24, #405), Modus: Jedes Preset gehört zu einem Modus
 dieser Modus, danach lässt er sich frei wechseln. Erweitert ist ein Preset mit
 Stockwerken, Räumen oder Gebäuden (B-16). Alle anderen sind Einfach (Issue #551).
 
+Auslegung (2027-01-01, Issue #665), Rechenzentrum TI: Jedes Preset im Modus
+Erweitert stellt die Dienste der TI in das Gebäude „Rechenzentrum TI“ mit den
+Räumen TI-Zugang (TI-Gateway, VPN-Zugangsdienst), Fachdienste und Zentrale
+Dienste. Das ersetzt die Angaben zu diesen Geräten in der Tabelle. Im MVZ bleibt
+das TI-Gateway beim Anbieter der Cloud. Internet und Krankenkasse bleiben
+außerhalb. Status: Vereinfachung, die Dienste haben in Wirklichkeit
+verschiedene Betreiber und Standorte. In der 3D-Ansicht sind Kabel zwischen zwei
+Häusern auch zu sehen, wenn beide geschlossen sind (R-6, R-15).
+
 Auslegung (2027-01-01, Issue #651), Modus: Jede Preset-Karte in Startansicht und
 Bibliothek nennt ihren Modus, die Bibliothek filtert auch danach.
 

@@ -1254,7 +1254,7 @@ Standardwert (Regelwerk 8), nicht als Verstoß.
 | P-16 | Kritisches Update nicht eingespielt, deshalb kein VPN-Tunnel | `updateOk` | Fehler | bestätigt | Arch, gemSpec_Kon |
 | P-17 | Zeitabweichung des Zugangs über 3600 s (NTP_MAX_TIMEDIFFERENCE) führt zum Fehlerzustand | `timeOffset` | Fehler | bestätigt | gemSpec_Kon |
 | P-17a | Keine Zeitsynchronisation seit 30 Tagen (Warnung) bzw. 50 Tagen (Fehler) | `lastTimeSync`, `simDate` | Warnung / Fehler | bestätigt | gemSpec_Kon |
-| P-19 | Lokales Netz ohne Firewall: Konnektor im Parallelbetrieb, oder TI-Gateway bei einem lokalen Netz mit Router. Der Zugang schützt das LAN dann nicht vor dem Internet | `mode`, Router-Knoten, Firewall-Knoten | Warnung | bestätigt | Betriebsarten, gemF_TI-Gateway (Kap. 2) |
+| P-19 | Lokales Netz ohne Firewall: Konnektor im Parallelbetrieb, oder TI-Gateway bei einem lokalen Netz mit Router. Der Zugang schützt das LAN dann nicht vor dem Internet | `mode`, Router-Knoten, Firewall-Knoten | Warnung | bestätigt | Betriebsarten, gemF_TI-Gateway |
 | P-20 | Parallelbetrieb ohne Router | `mode`, Router-Knoten | Fehler | bestätigt | Betriebsarten |
 | P-21 | Router-Firewall blockiert IPsec (UDP 500, UDP 4500, ESP), deshalb kein VPN-Tunnel (nicht für das TI-Gateway, Auslegung 2026-11-23, #241) | `ipsecAllowed` | Fehler | bestätigt | gemSpec_VPN_ZugD |
 | P-24 | Gerät in anderem VLAN als der Zugang (braucht eine Route) | `vlan` | Hinweis | Vereinfachung | DVO, gemSpec_Kon |

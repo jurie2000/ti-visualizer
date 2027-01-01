@@ -116,7 +116,8 @@ test.describe("actions-sim", { tag: "@actions-sim" }, () => {
       .filter({ hasText: /^KIM-Nachricht senden/ });
     await zeige();
     await expect(kim).toContainText("KIM-Clientmodul fehlt in der Topologie.");
-    await expect(kim.getByRole("button")).toHaveCount(0);
+    // Kein Startknopf, nur der Weg ins Lexikon
+    await expect(kim.getByRole("button")).toHaveAccessibleName(/^Was brauche/);
 
     await öffnePalette(page);
     await page

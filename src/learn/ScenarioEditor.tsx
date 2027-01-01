@@ -41,6 +41,9 @@ export function ScenarioEditor({
   const [actionId, setActionId] = useState<string>();
   const toast = useToast();
   const { chapters } = scenario;
+  const arrived = chapters.some((c) =>
+    ARRIVALS.some(([kind]) => kind === c.kind),
+  );
   const ending = chapters.findIndex(
     (c) => c.kind === "heimweg" || c.kind === "stationaer",
   );
@@ -79,15 +82,6 @@ export function ScenarioEditor({
   const action =
     place?.actions.find((a) => a.id === actionId) ?? place?.actions[0];
 
-  // Nach dem Hinzufügen und dem Wählen ist die Auswahl des nächsten Schritts im Bild
-  const end = useRef<HTMLDivElement>(null);
-  const added = chapters.at(-1)?.id === openId ? openId : undefined;
-  const placeId = place?.id;
-  useEffect(() => {
-    if (added !== undefined || placeId !== undefined)
-      end.current?.scrollIntoView({ block: "nearest" });
-  }, [added, placeId]);
-
   const save = (patch: Partial<Scenario>) => {
     const r = useTopology.getState().saveScenario({ ...scenario, ...patch });
     if (!r.ok) toast.show(r.reason, "error");
@@ -110,6 +104,32 @@ export function ScenarioEditor({
     const last = ending < 0 ? chapters.length : ending;
     insert(chapter, open < 0 ? last : Math.min(open + 1, last));
   };
+
+  // Die Aktionslisten nehmen ihre Klicks hier auf, mit dem jeweils neuesten Stand
+  const record = useRef(add);
+  useEffect(() => {
+    record.current = add;
+  });
+  useEffect(() => {
+    useScenario.setState({
+      record: (chapter) => {
+        record.current(chapter);
+      },
+    });
+    return () => {
+      useScenario.setState({ record: undefined });
+    };
+  }, []);
+
+  // Nach dem Hinzufügen und dem Wählen ist die Auswahl des nächsten Schritts im Bild
+  const end = useRef<HTMLDivElement>(null);
+  const added = chapters.at(-1)?.id === openId ? openId : undefined;
+  const placeId = place?.id;
+  useEffect(() => {
+    if (added !== undefined || placeId !== undefined)
+      end.current?.scrollIntoView({ block: "nearest" });
+  }, [added, placeId]);
+
   const finish = (chapter: Omit<Chapter, "id">) => {
     setEnds(undefined);
     insert(chapter, chapters.length);
@@ -131,6 +151,34 @@ export function ScenarioEditor({
             stored={scenario.name}
             onCommit={(name) => save({ name })}
           />
+          {!arrived && (
+            <>
+              <h3>Wie kommt der Patient?</h3>
+              <div className="tiv-scenario__add">
+                {ARRIVALS.map(([kind, label]) => (
+                  <Button
+                    key={kind}
+                    disabled={kind === "hubschrauber" && !!grounded}
+                    aria-describedby={
+                      kind === "hubschrauber" && grounded
+                        ? "no-landing"
+                        : undefined
+                    }
+                    onClick={() => {
+                      insert({ kind }, 0);
+                    }}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+              {grounded && (
+                <p id="no-landing" className="tiv-config__hint">
+                  {grounded}
+                </p>
+              )}
+            </>
+          )}
           <ol className="tiv-scenario__list">
             {chapters.map((c, i) => (
               <ChapterRow
@@ -152,36 +200,13 @@ export function ScenarioEditor({
               />
             ))}
           </ol>
-          {chapters.length === 0 ? (
-            <>
-              <h3>Wie kommt der Patient?</h3>
-              <div className="tiv-scenario__add">
-                {ARRIVALS.map(([kind, label]) => (
-                  <Button
-                    key={kind}
-                    disabled={kind === "hubschrauber" && !!grounded}
-                    aria-describedby={
-                      kind === "hubschrauber" && grounded
-                        ? "no-landing"
-                        : undefined
-                    }
-                    onClick={() => {
-                      add({ kind });
-                    }}
-                  >
-                    {label}
-                  </Button>
-                ))}
-              </div>
-              {grounded && (
-                <p id="no-landing" className="tiv-config__hint">
-                  {grounded}
-                </p>
-              )}
-            </>
-          ) : (
+          {chapters.length > 0 && (
             <>
               <h3>Aktion hinzufügen</h3>
+              <p className="tiv-config__hint">
+                Auch ein Klick auf eine Aktion in der Liste „Aktionen“ fügt sie
+                hinzu.
+              </p>
               {chapters.some((c) => c.id === openId) && (
                 <p className="tiv-config__hint">
                   Sie kommt hinter das geöffnete Kapitel.

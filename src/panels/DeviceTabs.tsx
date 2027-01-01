@@ -1,4 +1,3 @@
-import { Play } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useStartAction } from "../canvas/simulation/useStartAction";
 import type { ActionState } from "../engine/flow/actions";
@@ -24,7 +23,7 @@ export function DeviceTabs({
 }) {
   const [details, setDetails] = useState(false);
   const locked = useSim((s) => simLocked(s.sim));
-  const { start, expanded, choice } = useStartAction();
+  const { Icon, start, expanded, choice } = useStartAction();
   const enabled = actions.filter((a) => a.enabled);
   return (
     <>
@@ -58,7 +57,7 @@ export function DeviceTabs({
                     start(nodeId, a);
                   }}
                 >
-                  <Play size={12} aria-hidden="true" />
+                  <Icon size={12} aria-hidden="true" />
                   {a.name}
                 </button>
                 {!locked && choice(nodeId, a)}

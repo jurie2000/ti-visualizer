@@ -1,6 +1,8 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { availableActions } from "../engine/flow/actions";
+import { DeviceTabs } from "../panels/DeviceTabs";
 import { loadCatalog, type Chapter } from "../schema";
 import {
   simLocked,
@@ -306,7 +308,7 @@ describe("[S-4] Szenario-Editor", () => {
     ).toBeInTheDocument();
   });
 
-  it("[S-4] fragt die Ankunft nur im leeren Szenario", () => {
+  it("[S-4] fragt nach der Ankunft, solange sie fehlt, und setzt sie an den Anfang (#654)", () => {
     setup([]);
     expect(card().getByText(/noch keine Kapitel/)).toBeInTheDocument();
     press("Bearbeiten");
@@ -314,8 +316,54 @@ describe("[S-4] Szenario-Editor", () => {
     expect(card().queryByLabelText("Arbeitsplatz")).toBeNull();
     press("Zu Fuß");
     expect(card().queryByText("Wie kommt der Patient?")).toBeNull();
-    expect(card().queryByRole("button", { name: "Zu Fuß" })).toBeNull();
     expect(card().getByLabelText("Arbeitsplatz")).toBeInTheDocument();
+    act(() => {
+      useUi.getState().select({ kind: "node", id: "pc1" });
+    });
+    press("Aktion hinzufügen");
+    press("Ankunft zu Fuß entfernen");
+    expect(card().getByLabelText("Arbeitsplatz")).toBeInTheDocument();
+    press("Rettungswagen");
+    expect(stored()?.[0]?.chapters.map((c) => c.kind)).toEqual([
+      "rettungswagen",
+      "aktion",
+    ]);
+  });
+
+  it("[S-4] ein Klick auf eine Aktion der Liste fügt ein Kapitel hinzu und startet nichts (#653)", () => {
+    setup(chapters.slice(0, 1));
+    const topology = useTopology.getState().topology;
+    const pc = topology.nodes.find((n) => n.id === "pc1");
+    if (!pc) throw new Error("pc1");
+    act(() => {
+      useUi.getState().select({ kind: "node", id: "pc1" });
+    });
+    render(
+      <DeviceTabs
+        nodeId="pc1"
+        actions={availableActions(pc, topology, loadCatalog())}
+      >
+        {null}
+      </DeviceTabs>,
+    );
+    const liste = () =>
+      screen.getByRole("button", { name: "E-Rezept ausstellen" });
+    press("Bearbeiten");
+    fireEvent.click(liste());
+    expect(simLocked(useSim.getState().sim)).toBe(false);
+    expect(stored()?.[0]?.chapters[1]).toMatchObject({
+      kind: "aktion",
+      node: "pc1",
+      action: "erezept-ausstellen",
+      along: true,
+    });
+    press("Fertig");
+    fireEvent.click(liste());
+    expect(simLocked(useSim.getState().sim)).toBe(true);
+    expect(stored()?.[0]?.chapters).toHaveLength(2);
+    act(() => {
+      useSim.getState().close();
+    });
   });
 
   it("[S-4] „Beenden“ hängt das Ende an, neue Aktionen kommen davor", () => {

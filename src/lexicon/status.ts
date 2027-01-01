@@ -49,6 +49,12 @@ export function diagramStatus(
     const somewhere = topology.nodes.some((n) =>
       n.cards?.some((c) => c.kind === e.card),
     );
+    // Fehlt anderes, ist eine gesteckte Karte nur deshalb unerreichbar
+    if (
+      somewhere &&
+      (own.missingTypes.size > 0 || own.missingConnections.size > 0)
+    )
+      continue;
     const note = `${deviceOf(e.card, catalog)?.abbr ?? e.card} ${somewhere ? "prüfen" : "fehlt"}`;
     for (const [type, cards] of Object.entries(own.example.cards))
       if (nodes.has(type) && (cards as string[]).includes(e.card))

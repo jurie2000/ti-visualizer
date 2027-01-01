@@ -88,6 +88,19 @@ describe("Lexikon-Karte (#656, #657)", () => {
     expect(screen.queryByRole("button", { name: /ausführen/ })).toBeNull();
   });
 
+  it("[M-23] ohne Konnektor bleibt das Terminal mit gesteckten Karten grün", () => {
+    const kon = full.nodes.find((n) => n.type === "kon")?.id;
+    load({
+      ...full,
+      nodes: full.nodes.filter((n) => n.id !== kon),
+      edges: full.edges.filter((e) => e.ends.every((x) => x.node !== kon)),
+    });
+    useLexicon.getState().show("aktion", action);
+    render(<LexiconCard />);
+    expect(graph()).toHaveAccessibleName(/Konnektor fehlt/);
+    expect(graph()).toHaveAccessibleName(/eHealth-KT vorhanden/);
+  });
+
   it("[M-23] ein Ausfall steht im Schaubild", () => {
     load({
       ...full,

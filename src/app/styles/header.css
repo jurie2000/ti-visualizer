@@ -45,6 +45,9 @@ a {
   background: var(--color-accent);
   color: var(--color-bg);
 }
+.tiv-header__actions > .tiv-btn--primary:hover {
+  background: var(--color-accent-700);
+}
 a.tiv-btn {
   display: inline-flex;
   align-items: center;

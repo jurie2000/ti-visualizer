@@ -1,5 +1,5 @@
 import type { Node, Topology } from "../../schema";
-import { deviceOf, type DeviceCatalog } from "./devices";
+import { deviceOf, hasCapability, type DeviceCatalog } from "./devices";
 
 type Role =
   | "local"
@@ -99,4 +99,21 @@ export function zugangOf(
       ? inSystem
       : topology.nodes.filter((n) => roleOf(n, catalog) === "zugang");
   return only.length === 1 ? only[0]?.id : undefined;
+}
+
+/** Kartenterminals, die bei mehreren Zugängen zu keinem gehören (P-39, #671). */
+export function unassignedTerminals(
+  topology: Topology,
+  catalog: DeviceCatalog,
+): Node[] {
+  const zugaenge = topology.nodes.filter(
+    (n) => roleOf(n, catalog) === "zugang",
+  );
+  if (zugaenge.length < 2) return [];
+  return topology.nodes.filter(
+    (n) =>
+      hasCapability(n.type, catalog, "cardSlots") &&
+      hasCapability(n.type, catalog, "netConfig:terminal") &&
+      zugangOf(topology, n.id, catalog) === undefined,
+  );
 }

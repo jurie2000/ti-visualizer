@@ -801,3 +801,29 @@
   stroke-width: 2;
   stroke-dasharray: 5 4;
 }
+
+/* Ein Gerät je Zeile mit Grund und „Im Plan zeigen“ (#671) */
+.tiv-lex__devices {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tiv-lex__devices li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--lex-fault-bd);
+}
+.tiv-lex__devices .tiv-btn {
+  grid-row: span 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tiv-lex__devices small {
+  display: block;
+  opacity: 0.85;
+}

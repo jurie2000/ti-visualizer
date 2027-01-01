@@ -11,7 +11,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
-import { portPairs, validateConnection } from "../../engine/network/rules";
+import { portPairs, validateNewConnection } from "../../engine/network/rules";
 import { refsOf } from "../../schema";
 import { useCatalog, useTopology, useUi, currentName } from "../../store";
 import type { PickPair } from "../../dialogs/PortPicker";
@@ -61,7 +61,7 @@ export function useConnecting() {
   };
 
   const check = (a: string, b: string) =>
-    validateConnection(
+    validateNewConnection(
       useTopology.getState().topology,
       a,
       undefined,

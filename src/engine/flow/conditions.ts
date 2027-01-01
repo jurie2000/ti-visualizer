@@ -2,9 +2,11 @@ import type { Catalog, Expr, Node, Topology } from "../../schema";
 import { CARD_NAMES, cardState, type CardKind } from "../network/cards";
 import { tunnelGrund } from "../network/checksBetrieb";
 import { capsOf, deviceOf, hasCapability } from "../network/devices";
-import { deviceName } from "../network/names";
+import { deviceName, shortName } from "../network/names";
 import { resolvePath, type PathResult } from "../network/paths";
-import { hsmbGateways } from "../network/software";
+import { hsmbGateways, mixedHosting, ownIds } from "../network/software";
+import { unassignedTerminals } from "../network/systems";
+import { workplacesOf } from "../network/config";
 import { mailFor, rezeptFor } from "./tokens";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;
@@ -68,6 +70,29 @@ function needZugang(ctx: Ctx): string | undefined {
     ctx.trigger.id,
     [ctx.zugang],
     "Konnektor oder TI-Gateway ist nicht erreichbar.",
+  );
+}
+
+/** Bekannte Ursache hinter „nicht erreichbar“, beim Namen genannt (#671). */
+export function causeOf(
+  topology: Topology,
+  catalog: Cat,
+  trigger: Node,
+): string | undefined {
+  const name = (id: string) => shortName(topology, catalog, id);
+  const used = ownIds(topology, trigger, catalog);
+  const mixed = mixedHosting(topology, catalog).find((h) =>
+    used.includes(h.software.id),
+  );
+  if (mixed)
+    return `${name(mixed.software.id)} läuft in der Cloud und zugleich auf ${name(mixed.machine.id)}. Entferne „läuft auf“ zu ${name(mixed.machine.id)}.`;
+  const places = workplacesOf(trigger);
+  const lost = unassignedTerminals(topology, catalog).find((k) =>
+    workplacesOf(k).some((w) => places.includes(w)),
+  );
+  return (
+    lost &&
+    `${name(lost.id)} ist mit keinem Konnektor oder TI-Gateway gekoppelt. Wähle eines unter „Pairing mit“.`
   );
 }
 

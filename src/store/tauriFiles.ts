@@ -5,9 +5,6 @@ const FILTER = { name: "TI-Visualizer-Topologie", extensions: ["json"] };
 
 const abbruch = () => new DOMException("Abgebrochen", "AbortError");
 
-/** Läuft die App im Tauri-Fenster (Mac, Windows)? */
-export const inTauri = () => "__TAURI_INTERNALS__" in window;
-
 function handleFor(path: string): OpenHandle {
   const name = path.split(/[\\/]/).pop() ?? path;
   return {
@@ -35,7 +32,7 @@ function handleFor(path: string): OpenHandle {
 /**
  * Stellt `showSaveFilePicker` und `showOpenFilePicker` mit den Systemdialogen
  * von Tauri bereit. `fileStore` und `openFile` brauchen dann keinen eigenen
- * Zweig: Strg+S schreibt wie in Chrome in dieselbe Datei zurück.
+ * Zweig: Strg+S schreibt in dieselbe Datei zurück.
  */
 export function installTauriFilePickers() {
   const w = window as {

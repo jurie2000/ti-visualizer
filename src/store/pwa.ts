@@ -6,7 +6,7 @@ import {
   saveNow,
   useAutosave,
 } from "./autosave";
-import { inTauri } from "./tauriFiles";
+import { inTauri } from "./inTauri";
 
 /** Merkt über das Neuladen hinweg, dass der Stand ohne Rückfrage zurückkommt. */
 const KEY_UPDATE = "tiv-update";

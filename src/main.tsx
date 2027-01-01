@@ -5,7 +5,8 @@ import { App } from "./app/App";
 import { Viewer } from "./viewer/Viewer";
 import { registerSW } from "virtual:pwa-register";
 import { surface, usePwa, watchInstall, watchSurface } from "./store";
-import { inTauri, installTauriFilePickers } from "./store/tauriFiles";
+import { inTauri } from "./store/inTauri";
+import { installTauriFilePickers } from "./store/tauriFiles";
 
 if (inTauri()) installTauriFilePickers();
 

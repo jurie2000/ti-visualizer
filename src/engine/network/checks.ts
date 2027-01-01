@@ -2,6 +2,7 @@ import type { Catalog, Node, Topology } from "../../schema";
 import { cardState } from "./cards";
 import { resolvePath } from "./paths";
 import { systemOf, zugangOf } from "./systems";
+import { mixedHosting } from "./software";
 import { BETRIEB, sorted } from "./checksBetrieb";
 import { hasCapability, matches } from "./devices";
 
@@ -225,6 +226,13 @@ const RULES: Record<string, Rule> = {
       })
       .map((z) => ({ subject: z.id, nodes: [z.id] }));
   },
+
+  "P-38": ({ t, c }) =>
+    mixedHosting(t, c).map(({ software, machine, edge }) => ({
+      subject: edge.id,
+      nodes: sorted([software.id, machine.id]),
+      edges: [edge.id],
+    })),
 };
 
 const RANK: Record<Severity, number> = { Fehler: 0, Warnung: 1, Hinweis: 2 };

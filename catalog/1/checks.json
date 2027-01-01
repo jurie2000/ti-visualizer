@@ -35,7 +35,7 @@
     "id": "P-5",
     "name": "Kartenterminal erreicht seinen Zugang nicht",
     "severity": "Warnung",
-    "explanation": "Ohne Weg zum Konnektor oder TI-Gateway sind die Karten im Kartenterminal für die TI unsichtbar. Verbinde das Kartenterminal mit dem Switch oder direkt mit dem Konnektor.",
+    "explanation": "Ohne Weg zum Konnektor oder TI-Gateway sind die Karten im Kartenterminal für die TI unsichtbar. Verbinde das Kartenterminal mit dem Switch oder direkt mit dem Konnektor. Gibt es mehrere Konnektoren oder TI-Gateways, wähle am Kartenterminal unter „Pairing mit“, zu welchem es gehört.",
     "source": ["gemSpec_KT"],
     "status": "bestätigt"
   },
@@ -248,5 +248,13 @@
         "at": "Kap. 4.1.1.1"
       }
     ]
+  },
+  {
+    "id": "P-38",
+    "name": "Software läuft in der Cloud und auf einem eigenen Rechner",
+    "severity": "Fehler",
+    "explanation": "Software in der Cloud erreicht ein Rechner über das Internet. Ein zusätzliches „läuft auf“ zu einem eigenen Rechner macht daraus eine lokale Installation. Entferne diese Verbindung.",
+    "source": ["gemILF_PS"],
+    "status": "Vereinfachung"
   }
 ]

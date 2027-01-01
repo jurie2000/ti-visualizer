@@ -58,9 +58,11 @@
     pointer-events: none;
   }
   .tiv-side--left {
+    --tiv-rail-w: 250px;
     right: auto;
   }
   .tiv-side--right {
+    --tiv-rail-w: 208px;
     left: auto;
   }
   .tiv-side[data-open="true"] {
@@ -109,11 +111,7 @@
   }
 
   /* Eingeklappt nur die Insel, von dort wächst die Leiste nach oben und unten (M-20) */
-  .tiv-side[data-panel="palette"] {
-    --tiv-rail-w: 250px;
-  }
-  .tiv-side[data-panel="detail"] {
-    --tiv-rail-w: 208px;
+  .tiv-side--right {
     --closed: inset(
       calc(50% - 28px) 0 calc(50% - 28px) calc(100% - 56px) round 28px
     );
@@ -145,6 +143,10 @@
   }
   .tiv-side--right > .tiv-island {
     justify-self: end;
+  }
+  .tiv-island:disabled {
+    color: var(--color-text-muted);
+    cursor: default;
   }
   .tiv-side[data-expanded="true"] > .tiv-island {
     visibility: hidden;
@@ -198,7 +200,7 @@
     margin: 6px 10px;
   }
 
-  /* So hoch wie der Inhalt; links bündig mit der Insel, rechts mittig neben ihr */
+  /* So hoch wie der Inhalt; die Palette bündig mit der Leiste, sonst mittig neben der Insel */
   .tiv-side > aside {
     position: absolute;
     grid-row: 2 / -1;
@@ -213,6 +215,8 @@
     opacity: 0;
     transform: translateX(var(--from)) scale(0.94);
     transition:
+      left 0s linear 0.18s,
+      right 0s linear 0.18s,
       transform 0.18s ease,
       opacity 0.15s ease,
       visibility 0s linear 0.18s;
@@ -225,13 +229,18 @@
   .tiv-side[data-panel="palette"] > aside {
     grid-row: 2 / 3;
   }
-  .tiv-side--right > aside {
-    --from: 36px;
+  .tiv-side:not([data-panel="palette"]) > aside {
     grid-row: 1 / -1;
-    right: 66px;
     bottom: 0;
     height: fit-content;
     margin-block: auto;
+  }
+  .tiv-side--left[data-expanded="false"] > aside {
+    left: 66px;
+  }
+  .tiv-side--right > aside {
+    --from: 36px;
+    right: 66px;
     transform-origin: right center;
   }
   .tiv-side--right[data-expanded="true"] > aside {
@@ -242,6 +251,7 @@
     opacity: 1;
     transform: none;
     transition:
+      left 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
       right 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
       transform 0.38s cubic-bezier(0.2, 1.2, 0.3, 1),
       opacity 0.15s ease;
@@ -277,14 +287,14 @@
   /* M-19: Die Leisten oben weichen einer Karte rechts nur, wenn sie bis zu ihnen hinaufreicht */
   .tiv-main {
     --tiv-top-r: 12px;
-    --tiv-left-edge: var(--tiv-card-edge);
+    --tiv-left-edge: calc(var(--tiv-card-w) + 88px);
     --tiv-right-edge: calc(var(--tiv-card-w) + 88px);
   }
   .tiv-main:has(> .tiv-side--right[data-expanded="true"]) {
     --tiv-right-edge: calc(var(--tiv-card-w) + 240px);
   }
-  .tiv-main:has(> [data-panel="palette"]) {
-    --tiv-left-edge: calc(var(--tiv-card-edge) + 166px);
+  .tiv-main:has(> .tiv-side--left[data-expanded="true"]) {
+    --tiv-left-edge: calc(var(--tiv-card-w) + 282px);
   }
   .tiv-main:is(
     :has(.tiv-side--right[data-open="true"][data-reach="top"]),

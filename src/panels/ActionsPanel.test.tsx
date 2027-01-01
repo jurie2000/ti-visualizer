@@ -2,7 +2,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCatalog } from "../schema";
-import { useSettings, useTopology, useUi } from "../store";
+import { useSettings, useSim, useTopology, useUi } from "../store";
 import { ToastProvider } from "../ui/Toast";
 import ActionsPanel from "./ActionsPanel";
 
@@ -40,6 +40,42 @@ beforeEach(() => {
 });
 
 describe("[R-20] Leiste „Aktionen“ (#493)", () => {
+  it("[M-20] startet als Insel, neben der Auswahl bleibt sie eingeklappt (#640)", () => {
+    vi.useFakeTimers();
+    open("klinikum");
+    expect(side()).toHaveAttribute("data-expanded", "false");
+    fireEvent.click(item("Aktionen"));
+    fireEvent.click(item("KIM"));
+    expect(side()).toHaveAttribute("data-expanded", "true");
+    select(
+      useTopology.getState().topology.nodes.find((n) => n.type === "pc")?.id,
+    );
+    fireEvent.pointerLeave(document.querySelector(".tiv-rail") as Element, {
+      pointerType: "mouse",
+    });
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(side()).toHaveAttribute("data-open", "true");
+    expect(side()).toHaveAttribute("data-expanded", "false");
+    vi.useRealTimers();
+  });
+
+  it("[M-20] während der Simulation öffnet die Insel nicht, auch angeheftet (#640)", () => {
+    useSettings.setState({ pinnedPanels: ["actions"] });
+    open("klinikum");
+    expect(side()).toHaveAttribute("data-expanded", "true");
+    act(() => {
+      useSim.setState({ sim: { status: "running" } as never });
+    });
+    expect(item("Aktionen")).toBeDisabled();
+    expect(side()).toHaveAttribute("data-expanded", "false");
+    act(() => {
+      useSim.setState(useSim.getInitialState());
+    });
+    expect(item("Aktionen")).toBeEnabled();
+  });
+
   it("[M-1] öffnet erst auf Klick", () => {
     open("klinikum");
     expect(side()).toHaveAttribute("data-open", "false");
@@ -53,7 +89,9 @@ describe("[R-20] Leiste „Aktionen“ (#493)", () => {
     const search = screen.getByRole("searchbox", { name: "Aktionen suchen" });
     fireEvent.change(search, { target: { value: "rezept" } });
     expect(
-      within(screen.getByLabelText("Aktionen")).queryByRole("button", {
+      within(
+        screen.getByRole("complementary", { name: "Aktionen" }),
+      ).queryByRole("button", {
         name: /KIM/,
       }),
     ).toBeNull();

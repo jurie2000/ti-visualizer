@@ -7,7 +7,7 @@ export const gerät = (page: Page, id: string) =>
 export const spieler = (page: Page) =>
   page.getByRole("group", { name: /^Simulation/ });
 
-/** Eingeklappt sind die Leisten nur Inseln (M-20), „Aktionen“ in 3D steht offen. */
+/** Eingeklappt sind die Leisten nur Inseln (M-20). */
 export async function klappeAus(page: Page, seite: "left" | "right" = "left") {
   const insel = page.locator(`.tiv-side--${seite} .tiv-island`);
   if (await insel.isVisible()) await insel.click();
@@ -22,10 +22,11 @@ export async function öffneMenü(
   const symbol = page
     .locator(`.tiv-side--${seite} .tiv-rail`)
     .getByRole("button", { name, exact: true });
-  await klappeAus(page, seite);
   await expect(async () => {
-    if ((await symbol.getAttribute("aria-expanded")) !== "true")
-      await symbol.click();
+    // Beim Wechsel nach 3D kommt die Leiste „Aktionen“ erst nach
+    await klappeAus(page, seite);
+    const offen = await symbol.getAttribute("aria-expanded", { timeout: 1000 });
+    if (offen !== "true") await symbol.click();
     await expect(symbol).toHaveAttribute("aria-expanded", "true", {
       timeout: 400,
     });

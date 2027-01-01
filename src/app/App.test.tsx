@@ -47,7 +47,9 @@ describe("App-Shell", () => {
       useUi.getState().setView({ space: true });
     });
     expect(screen.queryByLabelText("Palette")).toBeNull();
-    expect(await screen.findByLabelText("Aktionen")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("complementary", { name: "Aktionen" }),
+    ).toBeInTheDocument();
     act(() => {
       useUi.getState().setView({ space: false });
     });
@@ -61,7 +63,7 @@ describe("App-Shell", () => {
     act(() => {
       useUi.getState().setView({ space: true });
     });
-    await screen.findByLabelText("Aktionen");
+    await screen.findByRole("complementary", { name: "Aktionen" });
     const right = document.querySelector(".tiv-side--right");
     const pick = async (type: string) => {
       const { nodes } = useTopology.getState().topology;

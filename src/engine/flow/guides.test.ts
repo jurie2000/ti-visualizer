@@ -37,6 +37,22 @@ const ziehe =
 
 /** Handgriffe zu den Fehlern, in der Reihenfolge der Karte. */
 const FAULTS: Record<string, ((t: Topology) => Topology)[]> = {
+  "praxis-tiaas": [
+    (t) => ({
+      ...t,
+      nodes: t.nodes.filter((n) => n.id !== "fw1"),
+      edges: t.edges
+        .filter((e) => !e.ends.some((x) => x.node === "fw1"))
+        .concat({
+          id: "e-sw1-rt1",
+          fault: false,
+          ends: [
+            { node: "sw1", port: "p4" },
+            { node: "rt1", port: "lan1" },
+          ],
+        }),
+    }),
+  ],
   praxis: [
     ziehe("kt1", "hba"),
     (t) =>
@@ -46,17 +62,9 @@ const FAULTS: Record<string, ((t: Topology) => Topology)[]> = {
     (t) => patch(t, "st_ap", { config: { vlan: "WLAN" } }),
     ausfall("gw1"),
   ],
-  "hebamme-mobil": [
-    (t) =>
-      swap(t, "gateway-1", {
-        kind: "hsmb",
-        expires: "2029-11-23",
-        software: "pvs-1",
-        revoked: true,
-      }),
-  ],
   apotheke: [ausfall("vsdm1")],
   krankenhaus: [ausfall("kt1"), ausfall("gw1")],
+  "krankenhaus-cloud": [ausfall("kt1"), ausfall("rt1")],
   "praxis-parallel": [
     ausfall("vsdm-1"),
     (t) =>
@@ -71,12 +79,58 @@ const FAULTS: Record<string, ((t: Topology) => Topology)[]> = {
   "kim-hebamme-krankenhaus": [ziehe("kt-1", "smcb"), ausfall("kim-1")],
   "mvz-cloud": [ausfall("rt1"), ausfall("gw1")],
   pflegeheim: [ziehe("kt1", "smcb")],
-  "reha-klinik": [ziehe("kt1", "hba"), ausfall("vsdm1")],
-  uniklinik: [ausfall("gw1")],
   "apotheke-popp": [ausfall("zeta1")],
   "zwei-kliniken": [ausfall("a_gw1")],
-  "klinik-campus": [ausfall("gw1")],
   "onkologie-apotheke": [ausfall("kim1")],
+};
+
+/** Umbauten der Begleitkarten, nach der Nummer der Aufgabe (#648). */
+const UMBAU: Record<string, Record<number, (t: Topology) => Topology>> = {
+  "praxis-tiaas": {
+    1: (t) => ({
+      ...t,
+      nodes: t.nodes.filter((n) => n.id !== "kon1"),
+      edges: t.edges.filter((e) => !e.ends.some((x) => x.node === "kon1")),
+    }),
+    2: (t) => ({
+      ...t,
+      nodes: [
+        ...t.nodes,
+        {
+          id: "gw1",
+          type: "gateway",
+          fault: false,
+          position: { x: 900, y: 170 },
+        },
+      ],
+      edges: [
+        ...t.edges,
+        {
+          id: "e-rt1-gw1",
+          fault: false,
+          ends: [
+            { node: "rt1", port: "lan2" },
+            { node: "gw1", port: "lan" },
+          ],
+        },
+        {
+          id: "e-gw1-zentral1",
+          fault: false,
+          ends: [
+            { node: "gw1", port: "ti" },
+            { node: "zentral1", port: "netz" },
+          ],
+        },
+      ],
+    }),
+    3: (t) =>
+      ["kt1", "kt2"].reduce((acc, id) => {
+        const kt = acc.nodes.find((n) => n.id === id);
+        return patch(acc, id, {
+          config: { ...kt?.config, pairedWith: "gw1" },
+        });
+      }, t),
+  },
 };
 
 /** Spielt die Aktion am ersten Gerät, das sie ohne Problem ausführt. */
@@ -113,9 +167,15 @@ describe("Begleitkarten (#363)", () => {
       expect(tasks.filter(done)).toEqual([]);
 
       for (const t of guide.tasks) {
-        if (!("played" in t.done)) throw new Error("Handgriff fehlt");
-        topology = play(topology, t.done.played);
-        played.push(t.done.played);
+        if ("played" in t.done) {
+          topology = play(topology, t.done.played);
+          const { played: id, via } = t.done;
+          played.push(id, ...(via ? [`${id}@${via}`] : []));
+        } else {
+          expect(done(t), `vorher: ${t.text}`).toBe(false);
+          topology =
+            UMBAU[preset]?.[guide.tasks.indexOf(t)]?.(topology) ?? topology;
+        }
         expect(done(t), t.text).toBe(true);
       }
       expect(FAULTS[preset]).toHaveLength(guide.faults.length);

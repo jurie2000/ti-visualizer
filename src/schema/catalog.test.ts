@@ -140,6 +140,7 @@ const valid = {
   presets: [
     {
       id: "praxis",
+      group: "praxis",
       mode: "simple",
       topology: {
         name: "Praxis",

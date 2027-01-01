@@ -18,20 +18,20 @@ describe("PresetLibrary (#378)", () => {
     expect(within(praxis).getByText("Konnektor")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Konnektor" }));
-    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
 
     await user.click(screen.getByRole("button", { name: "Konnektor" }));
     await user.click(screen.getByRole("button", { name: "TI 2.0" }));
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
     await user.click(screen.getByRole("button", { name: "TI-Gateway" }));
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
 
     await user.click(screen.getByRole("button", { name: "TI 2.0" }));
     await user.click(screen.getByRole("button", { name: "TI-Gateway" }));
     await user.type(screen.getByRole("searchbox"), "hebamme");
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByRole("status")).toHaveTextContent(
-      `2 von ${String(n)} Presets`,
+      `1 von ${String(n)} Presets`,
     );
   });
 
@@ -45,7 +45,7 @@ describe("PresetLibrary (#378)", () => {
     await user.click(
       screen.getByRole("button", { name: "Geburtshilfe (Hebamme)" }),
     );
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(
       screen.getByRole("button", { name: /^KIM: Hebamme/ }),
     ).toBeInTheDocument();
@@ -53,26 +53,31 @@ describe("PresetLibrary (#378)", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
   });
 
-  it("ordnet nach Modus, eine leere Gruppe entfällt (#405)", async () => {
+  it("ordnet nach Art und Szenario, eine leere Gruppe entfällt (#649)", async () => {
     const user = userEvent.setup();
     render(<PresetLibrary />);
     const names = (group: string) =>
       within(screen.getByRole("region", { name: group }))
         .getAllByRole("button")
         .map((b) => b.querySelector(".tiv-preset__title")?.textContent);
-    expect(names("Einfach")).toHaveLength(9);
-    expect(names("Einfach")).toContain("Arztpraxis Dr. Behrens");
-    expect(names("Erweitert")).toEqual([
-      "Kreiskrankenhaus Nord mit TI-Gateway",
-      "Klinikum St. Anna",
-      "MVZ Stadtmitte, Cloud-PVS",
-      "Universitätsklinikum, On-Premises",
+    expect(
+      screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
+    ).toEqual([
+      "Praxis",
+      "Apotheke",
+      "Pflege",
+      "Krankenhaus",
+      "Klinikum",
+      "Szenarien",
+    ]);
+    expect(names("Praxis")).toContain("Arztpraxis mit TIaaS");
+    expect(names("Szenarien")).toEqual([
+      "KIM: Hebamme und Krankenhaus",
       "Zwei Kliniken im Austausch",
-      "Klinik mit Diagnostikzentrum",
       "Onkologische Praxis und Apotheke",
     ]);
     await user.type(screen.getByRole("searchbox"), "Klinikum St");
-    expect(screen.queryByRole("region", { name: "Einfach" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Praxis" })).toBeNull();
   });
 
   it("ein Preset öffnet in seinem Modus (#405)", async () => {

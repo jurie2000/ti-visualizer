@@ -210,8 +210,21 @@ export function checkReferences(c: Catalog): string[] {
       ref(w, d, nodes, "Gerät");
     });
     for (const { done } of [...g.tasks, ...g.faults]) {
-      if ("played" in done) ref(w, done.played, actionIds, "Aktion");
-      else if ("locked" in done) {
+      const types = ids(c.deviceTypes);
+      if ("played" in done) {
+        ref(w, done.played, actionIds, "Aktion");
+        if (done.via) ref(w, done.via, types, "Gerätetyp");
+      } else if ("removed" in done) ref(w, done.removed, nodes, "Gerät");
+      else if ("linked" in done)
+        done.linked.forEach((t) => {
+          ref(w, t, types, "Gerätetyp");
+        });
+      else if ("paired" in done) {
+        done.paired.forEach((n) => {
+          ref(w, n, nodes, "Gerät");
+        });
+        ref(w, done.with, types, "Gerätetyp");
+      } else if ("locked" in done) {
         ref(w, done.locked, actionIds, "Aktion");
         ref(w, done.node, nodes, "Gerät");
       } else

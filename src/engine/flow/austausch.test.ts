@@ -6,6 +6,7 @@ import { availableActions } from "./actions";
 import { bindFlow } from "./bindFlow";
 import { chapterPlace, chapterReady } from "./scenario";
 import { issueToken, partnerOf } from "./tokens";
+import campus from "./fixtures/klinik-campus.json";
 
 // Austausch zwischen Einrichtungen (Issues #631 bis #639)
 const catalog = loadCatalog();
@@ -114,7 +115,7 @@ describe("Gemeinsamer Blick in die ePA (#634)", () => {
   });
 
   it("ein Befund aus der Radiologie trägt das Haus der Radiologie", () => {
-    const t = preset("klinik-campus");
+    const t = campus as unknown as Topology;
     const { epa } = play(t, "rad_pc", "befund-epa-hochladen").t.tokens ?? {};
     expect(epa).toEqual(["rad_ris"]);
     expect(houseName("rad_ris", t, NODE_SIZE)).toBe("Diagnostikzentrum");

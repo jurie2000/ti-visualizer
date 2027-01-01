@@ -3,12 +3,13 @@ import { presetMarks } from "./presetMarks";
 
 // Erwartete Marken je Preset, geprüft an Geräten, Karten und Beschreibungen (#378, #382).
 const ERWARTET: Record<string, [string[], string | null, string[]]> = {
+  "krankenhaus-cloud": [["1.0"], "TI-Gateway", ["Krankenhaus"]],
+  "praxis-tiaas": [["1.0"], "Konnektor", ["Arztpraxis"]],
   praxis: [["1.0"], "Konnektor", ["Arztpraxis"]],
   apotheke: [["1.0"], "Konnektor", ["Öffentliche Apotheke"]],
   krankenhaus: [["1.0"], "TI-Gateway", ["Krankenhaus"]],
   klinikum: [["1.0"], "TI-Gateway", ["Krankenhaus"]],
   "praxis-parallel": [["1.0", "2.0"], "TI-Gateway", ["Arztpraxis"]],
-  "hebamme-mobil": [["2.0"], "TI-Gateway", ["Geburtshilfe (Hebamme)"]],
   "pflege-mobil": [["1.0", "2.0"], "TI-Gateway", ["Pflege"]],
   "kim-hebamme-krankenhaus": [
     ["1.0"],
@@ -17,11 +18,8 @@ const ERWARTET: Record<string, [string[], string | null, string[]]> = {
   ],
   "mvz-cloud": [["1.0"], "TI-Gateway", ["Arztpraxis"]],
   pflegeheim: [["1.0"], "TI-Gateway", ["Pflege"]],
-  "reha-klinik": [["1.0"], "TI-Gateway", ["Vorsorge und Rehabilitation"]],
-  uniklinik: [["1.0"], "TI-Gateway", ["Krankenhaus"]],
   "apotheke-popp": [["1.0", "2.0"], "TI-Gateway", ["Öffentliche Apotheke"]],
   "zwei-kliniken": [["1.0"], "TI-Gateway", ["Krankenhaus"]],
-  "klinik-campus": [["1.0"], "TI-Gateway", ["Krankenhaus"]],
   "onkologie-apotheke": [
     ["1.0"],
     "Konnektor",

@@ -109,6 +109,7 @@ P-18). Quelle: Arch, gemSpec_KT.
 | Schlüssel | Name | Status | Quelle |
 |---|---|---|---|
 | `kon` | Konnektor | bestätigt | gemSpec_Kon |
+| `konrz` | Einbox-Konnektor im Rechenzentrum (TIaaS), neu | plausibel | gemSpec_Kon |
 | `gateway` | TI-Gateway (Zugangsmodul + HSK-Instanz) | bestätigt | gemF_TI-Gateway |
 | `vpn` | VPN-Zugangsdienst | bestätigt | Arch, gemSpec_VPN_ZugD |
 | `internet` | Internet (Transportnetz), neu | bestätigt | Arch |
@@ -1370,16 +1371,14 @@ Grundlage ist das Mockup, Abweichungen sind markiert.
 | Klinikum | Klinikum St. Anna | 3 Server (je einer für KIS, RIS und LIS), 6 Arbeitsplatz-PCs, 1 Visite-Tablet (AP-1 bis AP-7), 7 eHealth-KT (eines je Arbeitsplatz), 6 Switches, 1 Access Point, 1 Router, 1 TI-Gateway, 1 TI-Messenger-Client, 1 KIM-Clientmodul. Dienste: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Vier Stockwerke: UG (Serverraum, Netzwerkraum), EG (Notaufnahme, Patientenaufnahme, Verwaltung), 1. OG (Radiologie, Labor), 2. OG (Station Innere mit Dienstzimmer, Patientenzimmer, Etagenverteiler) | je KT eGK, HBA, SMC-B | Das TI-Gateway hängt per LAN am Router und direkt an den Diensten, ohne VPN-Zugangsdienst (#241). TI-Messenger-Client ergänzt. Je Arbeitsplatz ein KT ergänzt (4 neue) und Karten je KT ergänzt, damit die Aktionen jedes Arbeitsplatzes möglich bleiben (#213). KIM-Clientmodul, Zentrales Netz mit VZD und Krankenkasse ergänzt, damit KIM und eAU laufen (#359) |
 | Pflege mobil | Ambulante Pflege, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 Pflege-Software, 1 KIM-Clientmodul, Internet, 1 TI-Gateway (nur WAN, HSM-B für die Pflege-Software), KIM, ePA und IDP (am TI-Gateway), Zentrales Netz mit VZD, ZETA Guard, PoPP-Service. Vier Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#362). Ohne Token, `simDate` 2026-11-01 |
 | Praxis TI 2.0 | Praxis, TI 2.0 im Parallelbetrieb | 1 PC (AP-1) mit 1 PVS, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway (LAN an Router und Cloud), Cloud. Dienste: VSDM, E-Rezept, ePA, IDP (TI 1.0), ZETA, PoPP, VSDM 2 (TI 2.0). Vier Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset, im Editor gebaut (#244). `simDate` und ZETA-Token auf 2026-11-01 gesetzt. E-Rezept, ePA und IDP ergänzt (#359) |
-| Hebamme mobil | Hebamme, mobiler Zugriff (TI 2.0) | 1 Dienst-Smartphone mit 1 PVS, Internet, 1 TI-Gateway (nur WAN, HSM-B für das PVS), ePA und IDP (am TI-Gateway), ZETA Guard, PoPP-Service. Drei Zonen. Nur in der Bibliothek | eGK im Smartphone (NFC), HSM-B im TI-Gateway | kein Mockup-Preset (#254). Ohne VSDM 2.0, weil die Geburtshilfe dafür nicht zugelassen ist (gemSpec_VSDM_2 A_26743, #360). Ohne Token, `simDate` 2026-11-01 |
 | KIM Hebamme–Krankenhaus | KIM: Hebamme und Krankenhaus | Hebamme: 1 Dienst-Smartphone mit 1 PVS, 1 KIM-Clientmodul (am PVS), Internet. Rechenzentrum: 1 TI-Gateway (WAN am Internet, HSM-B für das PVS). Krankenhaus: 1 PC (AP-1), 1 KT (SMC-B), 1 Switch, 1 Router (WAN am Internet), 1 Server mit KIS, 1 KIM-Clientmodul (am KIS). TI: KIM-Fachdienst am TI-Gateway, Zentrales Netz mit VZD. Vier Zonen. Nur in der Bibliothek | SMC-B im KT, HSM-B im TI-Gateway, eGK im Smartphone (NFC) | kein Mockup-Preset (#256). Ohne Token und Nachricht, `simDate` 2026-11-01 |
 | MVZ | MVZ Stadtmitte, Cloud-PVS | Zwei Standorte mit je 1 PC (AP-1, AP-2), 1 eHealth-KT, 1 Switch, 1 Router. Internet. Rechenzentrum: 1 Cloud-Server mit 1 PVS, 1 KIM-Clientmodul, 1 TI-Gateway (LAN am Cloud-Server, WAN am Internet). Dienste: VSDM, E-Rezept, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Drei Gebäude: Haus A mit UG (Technik, Lager) und EG (Anmeldung, Behandlung, Wartezimmer, Labor), Haus B mit EG (Anmeldung, Behandlung, Wartezimmer, Technik), Rechenzentrum mit EG (Serverraum, TI-Zugang). Eine Zone für die TI. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#361). Beide KT sind mit dem TI-Gateway gepairt. Aufteilung in Gebäude, Stockwerke und Räume angenommen (#431) |
 | Pflegeheim | Pflegeheim Lindenhof | 1 PC (AP-1) mit 1 Pflege-Software, 1 KIM-Clientmodul, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway. Dienste: VSDM, KIM, ePA, IDP. Zentrales Netz mit VZD. Zwei Zonen. Nur in der Bibliothek | KT: eGK, SMC-B | kein Mockup-Preset (#361). VSDM dient nur als Nachweis für die ePA-Befugnis (plausibel) |
-| Reha-Klinik | Reha-Klinik Seeblick | 1 Server mit 1 KIS, 1 PC (AP-1), 1 KIM-Clientmodul, 1 eHealth-KT, 1 Switch, 1 Router, 1 TI-Gateway. Dienste: VSDM, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Zwei Zonen. Nur in der Bibliothek | KT: eGK, HBA, SMC-B | kein Mockup-Preset (#361). VSDM 1.0 ist plausibel, VSDM 2.0 nicht zugelassen (Auslegung unten) |
-| Uniklinik | Universitätsklinikum, On-Premises | Zwei Bereiche mit je 1 PC (AP-1, AP-2), 1 eHealth-KT, 1 Switch. Eigenes Rechenzentrum: 1 Switch, 2 Server (KIS, RIS), 1 KIM-Clientmodul, 1 Router, 1 TI-Gateway mit der Beschriftung „Highspeed-Konnektor (Eigenbetrieb)“. Dienste: VSDM, E-Rezept, KIM, ePA, IDP. Zentrales Netz mit VZD, Krankenkasse. Drei Stockwerke: UG mit dem eigenen Rechenzentrum (Serverraum, Netzwerkraum), EG (Ambulanz, Etagenverteiler), 1. OG (Station, Etagenverteiler). Eine Zone für die TI. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#361). TI-Gateway statt Highspeed-Konnektor (Auslegung unten). Aufteilung in Stockwerke und Räume angenommen (#389) |
 | Apotheke TI 2.0 | Apotheke, E-Rezept mit PoPP (TI 2.0) | 1 PC (AP-1) mit 1 AVS, 1 Standardkartenleser, 1 eHealth-KT, 1 Switch, 1 Router, Internet, 1 TI-Gateway. Dienste: E-Rezept, ePA, IDP (TI 1.0), ZETA, PoPP (TI 2.0). Drei Zonen. Nur in der Bibliothek | Leser: eGK. KT: SMC-B | kein Mockup-Preset (#361). Ohne Token |
 | Zwei Kliniken | Zwei Kliniken im Austausch | Zwei Häuser wie das Preset Krankenhaus (AP-1, AP-2 und AP-3, AP-4), jedes mit eigenem KIS, KIM-Clientmodul, TI-Messenger-Client, Router und TI-Gateway. Gemeinsam: VSDM, E-Rezept, KIM, TI-Messenger, ePA, IDP, Zentrales Netz mit VZD, Krankenkasse. Zwei Gebäude. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#636). Szenario „Verlegung“. Aufteilung in Stockwerke und Räume angenommen |
-| Klinik mit Diagnostikzentrum | Klinik mit Diagnostikzentrum | Haupthaus wie das Preset Krankenhaus. Diagnostikzentrum mit Radiologie (AP-3, RIS) und Labor (AP-4, LIS), je 1 Server, 1 eHealth-KT, 1 Switch, dazu 1 TI-Messenger-Client. Ein Netz, ein KIS, ein TI-Gateway. Dienste wie im Krankenhaus. Zwei Gebäude. Nur in der Bibliothek | je KT eGK, HBA, SMC-B | kein Mockup-Preset (#637). Szenario „Untersuchung im Nachbarhaus“. Aufteilung in Stockwerke und Räume angenommen |
 | Onkologische Praxis und Apotheke | Onkologische Praxis und Apotheke | Praxis: 1 PC (AP-1) mit 1 PVS. Apotheke: 1 PC (AP-2) mit 1 AVS. Je 1 KIM-Clientmodul, 1 eHealth-KT, 1 Switch, 1 Router, 1 Konnektor. Gemeinsam: 1 VPN-Zugangsdienst, VSDM, E-Rezept, KIM, ePA, IDP, Zentrales Netz mit VZD. Zwei Gebäude. Nur in der Bibliothek | KT der Praxis: eGK, HBA, SMC-B. KT der Apotheke: SMC-B | kein Mockup-Preset (#638). Szenario „Infusion aus der Apotheke“ |
+| Praxis TIaaS | Arztpraxis mit TIaaS | Wie Praxis, der Konnektor steht als `konrz` im Rechenzentrum: Switch, Firewall, Router, per VPN in sein LAN. Dienste hängen am Zentralen Netz. Drei Zonen | wie Praxis, beide KT mit dem Konnektor gepairt | kein Mockup-Preset (#646). Begleitkarte führt zum TI-Gateway (#648) |
+| Krankenhaus mit KIS beim Anbieter | Kreiskrankenhaus mit KIS beim Anbieter | Wie Krankenhaus, KIS und KIM-Clientmodul auf einem Cloud-Server, TI-Gateway am Cloud-Server und am Internet | wie Krankenhaus | kein Mockup-Preset (#647) |
 
 Auslegung (2026-11-21, #225), Startansicht und Bibliothek: Die Startansicht
 zeigt „Leer starten“, die ersten drei Presets aus `presets.json` und die
@@ -1387,10 +1386,18 @@ Kachel „Preset-Bibliothek“. Die Bibliothek unter `#/presets` zeigt alle
 Presets. Neue Presets werden hinten angehängt und erscheinen nur dort.
 
 Auslegung (2026-12-24, #405), Modus: Jedes Preset gehört zu einem Modus
-(`mode` in `presets.json`). Die Bibliothek ordnet danach, beim Öffnen gilt
+(`mode` in `presets.json`). Beim Öffnen gilt
 dieser Modus, danach lässt er sich frei wechseln. Erweitert ist ein Preset mit
-Stockwerken, Räumen oder Gebäuden (B-16): Krankenhaus, Klinikum, Uniklinik und
-MVZ. Alle anderen sind Einfach (Issue #551).
+Stockwerken, Räumen oder Gebäuden (B-16). Alle anderen sind Einfach (Issue #551).
+
+Auslegung (2027-01-01, Issue #649): Die Bibliothek ordnet nach `group` in
+`presets.json`: Praxis, Apotheke, Pflege, Krankenhaus, Klinikum und Szenarien
+zwischen Einrichtungen. Klinik-Campus, Uniklinik, Hebamme mobil und Reha-Klinik
+sind entfallen.
+
+Auslegung (2027-01-01, Issue #648): Eine Aufgabe gilt auch als erledigt, wenn ein
+Gerät entfernt ist, zwei Gerätetypen verbunden sind, Kartenterminals mit einem
+Zugangstyp gepairt sind oder eine Aktion über einen Zugangstyp lief.
 
 Auslegung (2026-12-24, #363), Begleitkarte: Beim Öffnen eines Presets mit
 Eintrag in `guides.json` erscheint eine Karte mit Mittelpunkt, Aufgaben und
@@ -1405,20 +1412,9 @@ Mittelpunkt, die wichtigen Geräte, mindestens eine Aufgabe und mindestens einen
 Fehler. Die Handgriffe zu den Fehlern stehen in `guides.test.ts`. Ohne Eintrag
 schlägt die CI fehl. Nicht ausdrücklich Belegtes kennzeichnet der Text.
 
-Auslegung (2026-12-24, Issue #361), Reha-Klinik: VSDM 2.0 ist nur für die
-Einrichtungsarten in gemSpec_VSDM_2 (A_26743) zugelassen, Vorsorge und
-Rehabilitation fehlen dort. Bei VSDM 1.0 widersprechen sich die Quellen
-(Abschnitt 5, Einrichtungsart), das Preset zeigt es deshalb ungesperrt.
-
 Auslegung (2026-12-24, Issue #376): Jede SMC-B und jedes HSM-B in einem Preset
 trägt die passende Einrichtungsart (K-14). Das MVZ zählt als Arztpraxis
 (Vereinfachung).
-
-Auslegung (2026-12-24, Issue #361), Uniklinik: Ein Krankenhaus darf den
-Highspeed-Konnektor als Ausnahme zur Eigennutzung selbst betreiben
-(gemF_Highspeed-Konnektor Kap. 4.2.2, A_24073). Er hat im Katalog kein eigenes
-Gerät (#211), daher steht das TI-Gateway für ihn. In Wirklichkeit entfallen das
-Zugangsmodul und sein VPN. Status: Vereinfachung.
 
 Quelle: Mockup (`design/mockup/TI Visualizer.dc.html`, `PRESETS`). Belege
 für die einzelnen Verbindungen siehe Abschnitt 4.2.

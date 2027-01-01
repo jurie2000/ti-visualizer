@@ -437,11 +437,11 @@ describe("Nur im Modus Erweitert (B-16)", () => {
   });
 
   it("[B-16] einfache Zonen bleiben in Einfach sichtbar", () => {
-    useTopology.getState().reset(preset("uniklinik"));
+    useTopology.getState().reset(preset("zwei-kliniken"));
     setMode("simple");
     render(<Canvas />, { wrapper });
     expect(zoneIds()).toEqual(
-      preset("uniklinik")
+      preset("zwei-kliniken")
         .zones.filter((z) => !z.kind)
         .map((z) => z.id),
     );

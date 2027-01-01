@@ -196,8 +196,8 @@ describe("Topology", () => {
     expect(withCard({ ...hsmb, expires: "morgen" })).toBe(false);
   });
 
-  it("[K-10] das Preset hebamme-mobil übersteht parse, serialize, parse unverändert", () => {
-    const preset = loadCatalog().presets.find((p) => p.id === "hebamme-mobil");
+  it("[K-10] das Preset pflege-mobil übersteht parse, serialize, parse unverändert", () => {
+    const preset = loadCatalog().presets.find((p) => p.id === "pflege-mobil");
     const first = Topology.parse(preset?.topology);
     const again = Topology.parse(JSON.parse(JSON.stringify(first)));
     expect(again).toEqual(first);
@@ -205,9 +205,9 @@ describe("Topology", () => {
     expect(gateway?.cards).toEqual([
       {
         kind: "hsmb",
-        institution: "oid_institution-geburtshilfe",
-        expires: "2029-11-23",
-        software: "pvs-1",
+        institution: "oid_institution-pflege",
+        expires: "2029-12-31",
+        software: "pflege-1",
       },
     ]);
   });

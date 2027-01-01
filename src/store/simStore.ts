@@ -3,6 +3,7 @@ import { create } from "zustand";
 import type { BoundStep } from "../engine/flow/bindFlow";
 import { IDLE, simStep, type Sim, type SimEvent } from "../engine/flow/player";
 import { useCatalog } from "./catalogStore";
+import { useTopology } from "./topologyStore";
 import { useUi } from "./uiStore";
 
 /** Laufende oder pausierte Simulation: die Topologie ist gesperrt (Regelwerk 7). */
@@ -57,7 +58,15 @@ export function useMarkPlayed() {
         const id = useCatalog
           .getState()
           .catalog.actions.find((a) => a.name === s.name)?.id;
-        if (id) useUi.getState().markPlayed(id);
+        if (!id) return;
+        useUi.getState().markPlayed(id);
+        // Begleitkarten unterscheiden, über welchen Zugang die Aktion lief (#648).
+        const nodes = useTopology.getState().topology.nodes;
+        for (const step of s.steps)
+          for (const n of step.nodes) {
+            const type = nodes.find((x) => x.id === n)?.type;
+            if (type) useUi.getState().markPlayed(`${id}@${type}`);
+          }
       }),
     [],
   );

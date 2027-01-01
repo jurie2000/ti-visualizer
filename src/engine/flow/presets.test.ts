@@ -36,14 +36,7 @@ describe("Presets (Regelwerk 13)", () => {
     expect(catalog.presets.filter((p) => p.mode === "advanced")).toEqual(built);
   });
 
-  it.each([
-    "krankenhaus",
-    "klinikum",
-    "uniklinik",
-    "zwei-kliniken",
-    "klinik-campus",
-    "onkologie-apotheke",
-  ])(
+  it.each(["krankenhaus", "klinikum", "zwei-kliniken", "onkologie-apotheke"])(
     "[B-1, B-4] %s: Räume lassen Flur und Schacht frei, Kacheln liegen einzeln in ihrem Raum",
     (id) => {
       const t = catalog.presets.find((p) => p.id === id)?.topology;
@@ -88,17 +81,15 @@ describe("Presets (Regelwerk 13)", () => {
       "krankenhaus",
       "klinikum",
       "praxis-parallel",
-      "hebamme-mobil",
       "pflege-mobil",
       "kim-hebamme-krankenhaus",
       "mvz-cloud",
       "pflegeheim",
-      "reha-klinik",
-      "uniklinik",
       "apotheke-popp",
       "zwei-kliniken",
-      "klinik-campus",
       "onkologie-apotheke",
+      "praxis-tiaas",
+      "krankenhaus-cloud",
     ]);
     for (const { id, topology } of catalog.presets) {
       expect(topology.simDate, id).toBe("2026-11-01");
@@ -194,12 +185,6 @@ describe("Presets (Regelwerk 13)", () => {
       ["erezept-ausstellen", "eau-senden", ...kim, epa],
     ],
     ["pflegeheim", ["pc1"], ["kim-senden", "epa-dokument-pflege"]],
-    ["reha-klinik", ["pc1"], [...kim, epa, "vsdm-pruefen"]],
-    [
-      "uniklinik",
-      ["pc1", "pc2"],
-      ["erezept-ausstellen", "eau-senden", ...kim, epa],
-    ],
     // Reihenfolge zählt: jede Aktion stellt den Token für die nächste aus
     [
       "apotheke-popp",

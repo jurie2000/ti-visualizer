@@ -29,6 +29,8 @@ export const useScenario = create<{
   /** Gewähltes Szenario, ohne Wahl das erste. */
   id: string | undefined;
   run: ScenarioRun | undefined;
+  /** Solange der Editor offen ist: nimmt eine Aktion als Kapitel auf, statt sie zu starten (S-4). */
+  record: ((chapter: Omit<Chapter, "id">) => void) | undefined;
   /** Schließen beendet auch das laufende Szenario. */
   setOpen: (open: boolean) => void;
   choose: (id: string | undefined) => void;
@@ -44,6 +46,7 @@ export const useScenario = create<{
   open: false,
   id: undefined,
   run: undefined,
+  record: undefined,
   setOpen: (open) => {
     if (!open) get().stop();
     set({ open });

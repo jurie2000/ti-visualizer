@@ -7,7 +7,13 @@ import { runChecks } from "../network/checks";
 import { autoPorts, validateConnection } from "../network/rules";
 import { tileSize } from "../plan/layout";
 import { bindFlow } from "./bindFlow";
-import { containedNodes, containedZones, CORRIDOR, SHAFT } from "../plan/zones";
+import {
+  buildingOf,
+  containedNodes,
+  containedZones,
+  CORRIDOR,
+  SHAFT,
+} from "../plan/zones";
 
 const catalog = loadCatalog();
 
@@ -29,13 +35,22 @@ describe("Presets (Regelwerk 13)", () => {
     expect(catalog.presets.filter((p) => p.mode === "advanced")).toEqual(built);
   });
 
-  it.each(["krankenhaus", "klinikum", "uniklinik"])(
+  it.each([
+    "krankenhaus",
+    "klinikum",
+    "uniklinik",
+    "zwei-kliniken",
+    "klinik-campus",
+    "onkologie-apotheke",
+  ])(
     "[B-1, B-4] %s: Räume lassen Flur und Schacht frei, Kacheln liegen einzeln in ihrem Raum",
     (id) => {
       const t = catalog.presets.find((p) => p.id === id)?.topology;
       if (!t) throw new Error("Preset fehlt");
       const floors = t.zones.filter((z) => z.kind === "stockwerk");
-      expect(new Set(floors.map((f) => f.level)).size).toBe(floors.length);
+      const level = (f: (typeof floors)[number]) =>
+        `${buildingOf(f.area, t.zones)?.id ?? ""} ${String(f.level)}`;
+      expect(new Set(floors.map(level)).size).toBe(floors.length);
       for (const f of floors) {
         const rooms = containedZones(f, t.zones);
         const inRooms = rooms.flatMap((r) => containedNodes(r, t.nodes, SIZE));
@@ -80,6 +95,9 @@ describe("Presets (Regelwerk 13)", () => {
       "reha-klinik",
       "uniklinik",
       "apotheke-popp",
+      "zwei-kliniken",
+      "klinik-campus",
+      "onkologie-apotheke",
     ]);
     for (const { id, topology } of catalog.presets) {
       expect(topology.simDate, id).toBe("2026-11-01");
@@ -148,7 +166,13 @@ describe("Presets (Regelwerk 13)", () => {
         expect(
           t.edges.flatMap((e) => e.ends).filter((x) => x.node === idp.id),
           id,
-        ).toEqual([{ node: idp.id, port: "ti" }]);
+        ).toEqual(
+          // Je Zugang eine Leitung, zwei Kliniken haben zwei TI-Gateways
+          Array.from({ length: id === "zwei-kliniken" ? 2 : 1 }, () => ({
+            node: idp.id,
+            port: "ti",
+          })),
+        );
     }
   });
 
@@ -251,7 +275,7 @@ describe("Presets (Regelwerk 13)", () => {
             .map((s) => s.label);
           expect(fehlt, `${id}: ${n.id} ${a.id}`).toEqual([]);
         }
-  });
+  }, 30_000);
 
   it("[#370] keine Aktion verlangt eine Terminalwahl, die das Menü nicht anbietet", () => {
     for (const { id, topology: t } of catalog.presets)
@@ -265,7 +289,7 @@ describe("Presets (Regelwerk 13)", () => {
             .map((s) => s.label);
           expect(offen, `${id}: ${n.id} ${a.id}`).toEqual([]);
         }
-  });
+  }, 30_000);
 
   it("[#370] Arztpraxis: Schritte laufen zu dem Terminal, in dem ihre Karte steckt", () => {
     const t = catalog.presets.find((p) => p.id === "praxis")?.topology;

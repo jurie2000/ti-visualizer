@@ -228,7 +228,8 @@ export function ScenarioEditor({
                     </select>
                     {!action.enabled && (
                       <p className="tiv-config__hint">
-                        {action.disabledReason} Das Szenario hält hier an.
+                        {action.disabledReason} Ändert das kein früheres
+                        Kapitel, hält das Szenario hier an.
                       </p>
                     )}
                   </div>

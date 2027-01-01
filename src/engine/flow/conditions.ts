@@ -5,7 +5,7 @@ import { capsOf, deviceOf, hasCapability } from "../network/devices";
 import { deviceName } from "../network/names";
 import { resolvePath, type PathResult } from "../network/paths";
 import { hsmbGateways } from "../network/software";
-import { fremdeKim } from "./tokens";
+import { mailFor, rezeptFor } from "./tokens";
 
 type Cat = Pick<Catalog, "deviceTypes" | "actions">;
 export type ActionCat = Cat & Pick<Catalog, "institutions" | "flows">;
@@ -249,11 +249,15 @@ export function unmet(ctx: Ctx, e: Expr): string | undefined {
             );
       }
       case "kimNachricht": {
-        // Regelwerk 6.1: auf dem KIM-Fachdienst liegt eine Nachricht eines anderen Absenders (#256)
-        return fremdeKim(ctx.topology, ctx.trigger, ctx.catalog)
+        // Regelwerk 6.1: auf dem KIM-Fachdienst liegt eine Nachricht für dieses System (#256, #639)
+        return mailFor(ctx.topology, ctx.trigger, ctx.catalog)
           ? undefined
           : "Keine KIM-Nachricht für dieses System auf dem KIM-Fachdienst.";
       }
+      case "zuweisung":
+        return rezeptFor(ctx.topology, ctx.trigger, ctx.catalog)
+          ? undefined
+          : "Kein zugewiesenes E-Rezept. Hole zuerst die KIM-Nachricht mit der Zuweisung ab.";
       case "pruefungsnachweis":
         return unmet(ctx, {
           all: [

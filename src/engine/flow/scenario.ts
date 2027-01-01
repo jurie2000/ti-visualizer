@@ -5,6 +5,7 @@ import {
   facilitiesOf,
   hasHelipad,
   houseAt,
+  houseName,
   housesOf,
 } from "../plan/houses";
 import { centerOf, holds } from "../plan/zones";
@@ -54,9 +55,9 @@ export function wards(
   });
 }
 
-/** Ort eines Kapitels: Raum und Gerät oder das Zimmer der Aufnahme, sonst leer. */
+/** Ort eines Kapitels: Raum und Gerät, dazu das Ziel, oder das Zimmer der Aufnahme, sonst leer. */
 export function chapterPlace(
-  { node, room: ward }: Chapter,
+  { node, target, room: ward }: Chapter,
   t: Pick<Topology, "nodes" | "zones">,
   nameOf: (id: string) => string,
   size: { width: number; height: number },
@@ -72,7 +73,11 @@ export function chapterPlace(
   const room = t.zones.find(
     (z) => z.kind === "raum" && holds(z.area, middle),
   )?.label;
-  return [room, nameOf(node)].filter(Boolean).join(", ");
+  const from = [room, nameOf(node)].filter(Boolean).join(", ");
+  if (!target) return from;
+  return t.nodes.some((n) => n.id === target)
+    ? `${from}, an ${houseName(target, t, size) ?? nameOf(target)}`
+    : `${from}, Ziel fehlt`;
 }
 
 /**
@@ -83,7 +88,9 @@ export function chapterReady(
   chapter: Chapter,
   topology: Topology,
   catalog: Parameters<typeof availableActions>[2],
-): { ok: true; terminal?: string } | { ok: false; reason: string } {
+):
+  | { ok: true; terminal?: string; target?: string }
+  | { ok: false; reason: string } {
   const node = topology.nodes.find((n) => n.id === chapter.node);
   if (!node) return { ok: false, reason: "Das Gerät dieses Kapitels fehlt." };
   const state = availableActions(node, topology, catalog).find(
@@ -91,13 +98,20 @@ export function chapterReady(
   );
   if (!state)
     return { ok: false, reason: "Dieses Gerät bietet die Aktion nicht an." };
+  const { target } = chapter;
+  if (target && !state.targets?.includes(target))
+    return { ok: false, reason: "Das Ziel dieses Kapitels fehlt." };
   if (!state.enabled)
     return {
       ok: false,
       reason: state.disabledReason ?? "Die Aktion ist nicht möglich.",
     };
   const terminal = state.terminal ?? state.chooseTerminal?.[0];
-  return { ok: true, ...(terminal && { terminal }) };
+  return {
+    ok: true,
+    ...(terminal && { terminal }),
+    ...(target && { target }),
+  };
 }
 
 /** Ein Ablauf, den die Ansicht anbietet (H-3). */

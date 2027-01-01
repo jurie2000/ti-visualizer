@@ -59,6 +59,19 @@ export function centreOf(
   return zone && middleOf(zone.area);
 }
 
+/** Name des Gebäudes um ein Gerät, ohne Gebäude der seiner Zone ohne Art. */
+export function houseName(
+  id: string,
+  t: Pick<Topology, "nodes" | "zones">,
+  size: { width: number; height: number },
+): string | undefined {
+  const middle = centreOf(id, t, size);
+  const around = t.zones.filter((z) => middle && holds(z.area, middle));
+  return (
+    around.find((z) => z.kind === "gebaeude") ?? around.find((z) => !z.kind)
+  )?.label;
+}
+
 const WORDS: [RegExp, Facility][] = [
   [/rechenzentrum|datacenter/gi, "rechenzentrum"],
   [

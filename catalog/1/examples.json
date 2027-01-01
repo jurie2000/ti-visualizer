@@ -85,7 +85,8 @@
     "actions": [
       "eau-epa-hochladen",
       "befund-epa-hochladen",
-      "epa-medikationsliste-einsehen"
+      "epa-medikationsliste-einsehen",
+      "epa-dokumente-einsehen"
     ],
     "connections": [
       ["pvs", "pc"],
@@ -192,7 +193,8 @@
     "actions": [
       "erezept-einloesen-code",
       "erezept-quittung-abrufen",
-      "erezept-zurueckgeben"
+      "erezept-zurueckgeben",
+      "erezept-zugewiesen-einloesen"
     ],
     "connections": [
       ["avs", "pc"],
@@ -368,6 +370,25 @@
     "cards": {
       "gateway": ["hsmb"],
       "kt": ["egk"]
+    }
+  },
+  {
+    "actions": ["erezept-zuweisen"],
+    "connections": [
+      ["kimcm", "pvs"],
+      ["pvs", "pc"],
+      ["pc", "switch"],
+      ["kt", "switch"],
+      ["switch", "kon"],
+      ["kon", "vpn"],
+      ["vpn", "kim"],
+      ["vpn", "zentral"],
+      ["zentral", "vzd"],
+      ["vpn", "idp"],
+      ["vpn", "erp"]
+    ],
+    "cards": {
+      "kt": ["hba", "smcb"]
     }
   }
 ]

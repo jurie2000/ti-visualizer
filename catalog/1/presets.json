@@ -6992,5 +6992,3162 @@
     },
     "source": ["editor"],
     "status": "Vereinfachung"
+  },
+  {
+    "id": "zwei-kliniken",
+    "mode": "advanced",
+    "topology": {
+      "name": "Zwei Kliniken im Austausch",
+      "description": "Zwei Krankenhäuser mit eigenem KIS und eigenem TI-Gateway. Sie tauschen sich über KIM und TI-Messenger aus und nutzen dieselbe elektronische Patientenakte.",
+      "simDate": "2026-11-01",
+      "nodes": [
+        {
+          "id": "pc1",
+          "type": "pc",
+          "position": {
+            "x": 213,
+            "y": 600
+          },
+          "fault": false,
+          "config": {
+            "workplace": "AP-1"
+          },
+          "label": "Arbeitsplatz-PC AP-1"
+        },
+        {
+          "id": "kt1",
+          "type": "kt",
+          "position": {
+            "x": 623,
+            "y": 580
+          },
+          "fault": false,
+          "cards": [
+            {
+              "kind": "egk",
+              "id": "kt1-egk",
+              "expires": "2029-12-31",
+              "pinActive": true
+            },
+            {
+              "kind": "smcb",
+              "institution": "oid_krankenhaus",
+              "id": "kt1-smcb",
+              "expires": "2030-06-30",
+              "unlocked": true
+            },
+            {
+              "kind": "hba",
+              "id": "kt1-hba",
+              "expires": "2031-03-31",
+              "unlocked": true
+            }
+          ],
+          "label": "eHealth-Kartenterminal AP-1",
+          "config": {
+            "workplace": "AP-1"
+          }
+        },
+        {
+          "id": "pc2",
+          "type": "pc",
+          "position": {
+            "x": 213,
+            "y": 150
+          },
+          "fault": false,
+          "config": {
+            "workplace": "AP-2"
+          },
+          "label": "Arbeitsplatz-PC AP-2"
+        },
+        {
+          "id": "kt2",
+          "type": "kt",
+          "position": {
+            "x": 623,
+            "y": 130
+          },
+          "fault": false,
+          "cards": [
+            {
+              "kind": "hba",
+              "id": "kt2-hba",
+              "expires": "2031-03-31",
+              "unlocked": true
+            },
+            {
+              "kind": "egk",
+              "id": "kt2-egk",
+              "expires": "2029-12-31",
+              "pinActive": true
+            },
+            {
+              "kind": "smcb",
+              "institution": "oid_krankenhaus",
+              "id": "kt2-smcb",
+              "expires": "2030-06-30",
+              "unlocked": true
+            }
+          ],
+          "label": "eHealth-Kartenterminal AP-2",
+          "config": {
+            "workplace": "AP-2"
+          }
+        },
+        {
+          "id": "sw1",
+          "type": "switch",
+          "position": {
+            "x": 1062,
+            "y": 600
+          },
+          "fault": false
+        },
+        {
+          "id": "rt1",
+          "type": "router",
+          "position": {
+            "x": 1267,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "sw2",
+          "type": "switch",
+          "position": {
+            "x": 857,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "kis1",
+          "type": "kis",
+          "position": {
+            "x": 418,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "timc1",
+          "type": "timc",
+          "position": {
+            "x": 1062,
+            "y": 150
+          },
+          "fault": false
+        },
+        {
+          "id": "srv1",
+          "type": "server",
+          "position": {
+            "x": 213,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "kimcm1",
+          "type": "kimcm",
+          "position": {
+            "x": 623,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "a_pc1",
+          "type": "pc",
+          "position": {
+            "x": 3967,
+            "y": 600
+          },
+          "fault": false,
+          "config": {
+            "workplace": "AP-3"
+          },
+          "label": "Arbeitsplatz-PC AP-3"
+        },
+        {
+          "id": "a_kt1",
+          "type": "kt",
+          "position": {
+            "x": 3557,
+            "y": 580
+          },
+          "fault": false,
+          "cards": [
+            {
+              "kind": "egk",
+              "id": "a_kt1-egk",
+              "expires": "2029-12-31",
+              "pinActive": true
+            },
+            {
+              "kind": "smcb",
+              "institution": "oid_krankenhaus",
+              "id": "a_kt1-smcb",
+              "expires": "2030-06-30",
+              "unlocked": true
+            },
+            {
+              "kind": "hba",
+              "id": "a_kt1-hba",
+              "expires": "2031-03-31",
+              "unlocked": true
+            }
+          ],
+          "label": "eHealth-Kartenterminal AP-3",
+          "config": {
+            "workplace": "AP-3"
+          }
+        },
+        {
+          "id": "a_pc2",
+          "type": "pc",
+          "position": {
+            "x": 3967,
+            "y": 150
+          },
+          "fault": false,
+          "config": {
+            "workplace": "AP-4"
+          },
+          "label": "Arbeitsplatz-PC AP-4"
+        },
+        {
+          "id": "a_kt2",
+          "type": "kt",
+          "position": {
+            "x": 3557,
+            "y": 130
+          },
+          "fault": false,
+          "cards": [
+            {
+              "kind": "hba",
+              "id": "a_kt2-hba",
+              "expires": "2031-03-31",
+              "unlocked": true
+            },
+            {
+              "kind": "egk",
+              "id": "a_kt2-egk",
+              "expires": "2029-12-31",
+              "pinActive": true
+            },
+            {
+              "kind": "smcb",
+              "institution": "oid_krankenhaus",
+              "id": "a_kt2-smcb",
+              "expires": "2030-06-30",
+              "unlocked": true
+            }
+          ],
+          "label": "eHealth-Kartenterminal AP-4",
+          "config": {
+            "workplace": "AP-4"
+          }
+        },
+        {
+          "id": "a_sw1",
+          "type": "switch",
+          "position": {
+            "x": 3118,
+            "y": 600
+          },
+          "fault": false
+        },
+        {
+          "id": "a_rt1",
+          "type": "router",
+          "position": {
+            "x": 2913,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "a_sw2",
+          "type": "switch",
+          "position": {
+            "x": 3323,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "a_kis1",
+          "type": "kis",
+          "position": {
+            "x": 3762,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "a_timc1",
+          "type": "timc",
+          "position": {
+            "x": 3118,
+            "y": 150
+          },
+          "fault": false
+        },
+        {
+          "id": "a_srv1",
+          "type": "server",
+          "position": {
+            "x": 3967,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "a_kimcm1",
+          "type": "kimcm",
+          "position": {
+            "x": 3557,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "tim1",
+          "type": "tim",
+          "position": {
+            "x": 2120,
+            "y": 110
+          },
+          "fault": false
+        },
+        {
+          "id": "kk1",
+          "type": "kk",
+          "position": {
+            "x": 2120,
+            "y": 267
+          },
+          "fault": false
+        },
+        {
+          "id": "kim1",
+          "type": "kim",
+          "position": {
+            "x": 2120,
+            "y": 424
+          },
+          "fault": false
+        },
+        {
+          "id": "idp1",
+          "type": "idp",
+          "position": {
+            "x": 2120,
+            "y": 581
+          },
+          "fault": false
+        },
+        {
+          "id": "epa1",
+          "type": "epa",
+          "position": {
+            "x": 2120,
+            "y": 738
+          },
+          "fault": false
+        },
+        {
+          "id": "erp1",
+          "type": "erp",
+          "position": {
+            "x": 2120,
+            "y": 895
+          },
+          "fault": false
+        },
+        {
+          "id": "vsdm1",
+          "type": "vsdm",
+          "position": {
+            "x": 2120,
+            "y": 1052
+          },
+          "fault": false
+        },
+        {
+          "id": "zentral1",
+          "type": "zentral",
+          "position": {
+            "x": 2120,
+            "y": 1209
+          },
+          "fault": false
+        },
+        {
+          "id": "vzd1",
+          "type": "vzd",
+          "position": {
+            "x": 2120,
+            "y": 1366
+          },
+          "fault": false
+        },
+        {
+          "id": "gw1",
+          "type": "gateway",
+          "position": {
+            "x": 1780,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "a_gw1",
+          "type": "gateway",
+          "position": {
+            "x": 2460,
+            "y": 1050
+          },
+          "fault": false
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-pc1-sw1",
+          "ends": [
+            {
+              "node": "pc1",
+              "port": "eth0"
+            },
+            {
+              "node": "sw1",
+              "port": "p1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kt1-sw1",
+          "ends": [
+            {
+              "node": "kt1",
+              "port": "lan0"
+            },
+            {
+              "node": "sw1",
+              "port": "p2"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-pc2-sw1",
+          "ends": [
+            {
+              "node": "pc2",
+              "port": "eth0"
+            },
+            {
+              "node": "sw1",
+              "port": "p3"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kt2-sw1",
+          "ends": [
+            {
+              "node": "kt2",
+              "port": "lan0"
+            },
+            {
+              "node": "sw1",
+              "port": "p4"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-sw1-sw2",
+          "ends": [
+            {
+              "node": "sw1",
+              "port": "p5"
+            },
+            {
+              "node": "sw2",
+              "port": "p1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-sw2-srv1",
+          "ends": [
+            {
+              "node": "sw2",
+              "port": "p2"
+            },
+            {
+              "node": "srv1",
+              "port": "eth0"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-sw2-rt1",
+          "ends": [
+            {
+              "node": "sw2",
+              "port": "p3"
+            },
+            {
+              "node": "rt1",
+              "port": "lan2"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kis1-srv1",
+          "ends": [
+            {
+              "node": "kis1",
+              "port": "host"
+            },
+            {
+              "node": "srv1",
+              "port": "soft"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kimcm1-kis1",
+          "ends": [
+            {
+              "node": "kimcm1",
+              "port": "lan0"
+            },
+            {
+              "node": "kis1",
+              "port": "app"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-pc1-sw1",
+          "ends": [
+            {
+              "node": "a_pc1",
+              "port": "eth0"
+            },
+            {
+              "node": "a_sw1",
+              "port": "p1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-kt1-sw1",
+          "ends": [
+            {
+              "node": "a_kt1",
+              "port": "lan0"
+            },
+            {
+              "node": "a_sw1",
+              "port": "p2"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-pc2-sw1",
+          "ends": [
+            {
+              "node": "a_pc2",
+              "port": "eth0"
+            },
+            {
+              "node": "a_sw1",
+              "port": "p3"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-kt2-sw1",
+          "ends": [
+            {
+              "node": "a_kt2",
+              "port": "lan0"
+            },
+            {
+              "node": "a_sw1",
+              "port": "p4"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-sw1-sw2",
+          "ends": [
+            {
+              "node": "a_sw1",
+              "port": "p5"
+            },
+            {
+              "node": "a_sw2",
+              "port": "p1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-sw2-srv1",
+          "ends": [
+            {
+              "node": "a_sw2",
+              "port": "p2"
+            },
+            {
+              "node": "a_srv1",
+              "port": "eth0"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-sw2-rt1",
+          "ends": [
+            {
+              "node": "a_sw2",
+              "port": "p3"
+            },
+            {
+              "node": "a_rt1",
+              "port": "lan2"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-kis1-srv1",
+          "ends": [
+            {
+              "node": "a_kis1",
+              "port": "host"
+            },
+            {
+              "node": "a_srv1",
+              "port": "soft"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-kimcm1-kis1",
+          "ends": [
+            {
+              "node": "a_kimcm1",
+              "port": "lan0"
+            },
+            {
+              "node": "a_kis1",
+              "port": "app"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gw1",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "lan"
+            },
+            {
+              "node": "rt1",
+              "port": "lan1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-gw1",
+          "ends": [
+            {
+              "node": "a_gw1",
+              "port": "lan"
+            },
+            {
+              "node": "a_rt1",
+              "port": "lan1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-vsdm",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "vsdm1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-erp",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "erp1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-kim",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "kim1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-epa",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "epa1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-idp",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "idp1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-zentral",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "zentral1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_gw1-vsdm",
+          "ends": [
+            {
+              "node": "a_gw1",
+              "port": "ti"
+            },
+            {
+              "node": "vsdm1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_gw1-erp",
+          "ends": [
+            {
+              "node": "a_gw1",
+              "port": "ti"
+            },
+            {
+              "node": "erp1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_gw1-kim",
+          "ends": [
+            {
+              "node": "a_gw1",
+              "port": "ti"
+            },
+            {
+              "node": "kim1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_gw1-epa",
+          "ends": [
+            {
+              "node": "a_gw1",
+              "port": "ti"
+            },
+            {
+              "node": "epa1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_gw1-idp",
+          "ends": [
+            {
+              "node": "a_gw1",
+              "port": "ti"
+            },
+            {
+              "node": "idp1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_gw1-zentral",
+          "ends": [
+            {
+              "node": "a_gw1",
+              "port": "ti"
+            },
+            {
+              "node": "zentral1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-vzd",
+          "ends": [
+            {
+              "node": "zentral1",
+              "port": "netz"
+            },
+            {
+              "node": "vzd1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kk",
+          "ends": [
+            {
+              "node": "kim1",
+              "port": "ti"
+            },
+            {
+              "node": "kk1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-tim",
+          "ends": [
+            {
+              "node": "timc1",
+              "port": "wan"
+            },
+            {
+              "node": "tim1",
+              "port": "net"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_e-tim",
+          "ends": [
+            {
+              "node": "a_timc1",
+              "port": "wan"
+            },
+            {
+              "node": "tim1",
+              "port": "net"
+            }
+          ],
+          "fault": false
+        }
+      ],
+      "zones": [
+        {
+          "id": "g-nord",
+          "label": "Kreiskrankenhaus Nord",
+          "area": {
+            "x": 80,
+            "y": 0,
+            "w": 1600,
+            "h": 1380
+          },
+          "tone": "neutral",
+          "kind": "gebaeude",
+          "facility": "klinik",
+          "withContents": true
+        },
+        {
+          "id": "g-anna",
+          "label": "Klinikum St. Anna",
+          "area": {
+            "x": 2760,
+            "y": 0,
+            "w": 1600,
+            "h": 1380
+          },
+          "tone": "neutral",
+          "kind": "gebaeude",
+          "facility": "klinik",
+          "withContents": true
+        },
+        {
+          "id": "z-og1",
+          "label": "1. OG",
+          "area": {
+            "x": 160,
+            "y": 40,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 1,
+          "withContents": true
+        },
+        {
+          "id": "z-dienst",
+          "label": "Dienstzimmer",
+          "area": {
+            "x": 180,
+            "y": 60,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "accent",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-vw",
+          "label": "Verwaltung",
+          "area": {
+            "x": 824,
+            "y": 60,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-eg",
+          "label": "EG",
+          "area": {
+            "x": 160,
+            "y": 490,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 0,
+          "withContents": true
+        },
+        {
+          "id": "z-na",
+          "label": "Notaufnahme",
+          "area": {
+            "x": 180,
+            "y": 510,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "sage",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-ev",
+          "label": "Etagenverteiler",
+          "area": {
+            "x": 824,
+            "y": 510,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-ug",
+          "label": "UG",
+          "area": {
+            "x": 160,
+            "y": 940,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": -1,
+          "withContents": true
+        },
+        {
+          "id": "z-srv",
+          "label": "Serverraum",
+          "area": {
+            "x": 180,
+            "y": 960,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-netz",
+          "label": "Netzwerkraum",
+          "area": {
+            "x": 824,
+            "y": 960,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "a_z-og1",
+          "label": "1. OG",
+          "area": {
+            "x": 2840,
+            "y": 40,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 1,
+          "withContents": true
+        },
+        {
+          "id": "a_z-dienst",
+          "label": "Station Kardiologie",
+          "area": {
+            "x": 3524,
+            "y": 60,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "accent",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "a_z-vw",
+          "label": "Verwaltung",
+          "area": {
+            "x": 2860,
+            "y": 60,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "a_z-eg",
+          "label": "EG",
+          "area": {
+            "x": 2840,
+            "y": 490,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 0,
+          "withContents": true
+        },
+        {
+          "id": "a_z-na",
+          "label": "Aufnahme",
+          "area": {
+            "x": 3524,
+            "y": 510,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "sage",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "a_z-ev",
+          "label": "Etagenverteiler",
+          "area": {
+            "x": 2860,
+            "y": 510,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "a_z-ug",
+          "label": "UG",
+          "area": {
+            "x": 2840,
+            "y": 940,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": -1,
+          "withContents": true
+        },
+        {
+          "id": "a_z-srv",
+          "label": "Serverraum",
+          "area": {
+            "x": 3524,
+            "y": 960,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "a_z-netz",
+          "label": "Netzwerkraum",
+          "area": {
+            "x": 2860,
+            "y": 960,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "verlegung",
+          "name": "Verlegung",
+          "chapters": [
+            {
+              "id": "ankunft",
+              "kind": "rettungswagen",
+              "text": "Der Rettungswagen bringt einen Patienten mit Brustschmerzen ins Kreiskrankenhaus Nord."
+            },
+            {
+              "id": "versicherung",
+              "kind": "aktion",
+              "text": "In der Notaufnahme wird seine Gesundheitskarte eingelesen. Damit darf das Haus auf seine Akte zugreifen.",
+              "node": "pc1",
+              "action": "vsdm-pruefen",
+              "along": true
+            },
+            {
+              "id": "anfrage",
+              "kind": "aktion",
+              "text": "Er braucht eine Herzkatheter-Untersuchung, die es hier nicht gibt. Die Ärztin fragt im Klinikum St. Anna nach einem Platz.",
+              "node": "timc1",
+              "action": "tim-senden",
+              "target": "a_timc1"
+            },
+            {
+              "id": "befund",
+              "kind": "aktion",
+              "text": "Das EKG kommt in die elektronische Patientenakte. So kann es jede Einrichtung sehen, die ihn behandelt.",
+              "node": "pc1",
+              "action": "befund-epa-hochladen",
+              "along": true
+            },
+            {
+              "id": "brief",
+              "kind": "aktion",
+              "text": "Der Arztbrief geht verschlüsselt an das Klinikum St. Anna.",
+              "node": "pc1",
+              "action": "earztbrief-kim",
+              "target": "a_kis1",
+              "along": true
+            },
+            {
+              "id": "verlegung",
+              "kind": "rettungswagen",
+              "text": "Der Rettungswagen bringt den Patienten ins Klinikum St. Anna."
+            },
+            {
+              "id": "aufnahme",
+              "kind": "aktion",
+              "text": "Auch das Klinikum liest die Karte ein. Ohne diesen Schritt hätte es keinen Zugriff auf die Akte.",
+              "node": "a_pc1",
+              "action": "vsdm-pruefen",
+              "along": true
+            },
+            {
+              "id": "abholen",
+              "kind": "aktion",
+              "text": "Der Arztbrief aus dem Kreiskrankenhaus liegt schon bereit.",
+              "node": "a_pc1",
+              "action": "kim-abholen"
+            },
+            {
+              "id": "einsehen",
+              "kind": "aktion",
+              "text": "Auf der Station sieht sich der Kardiologe das EKG in der Akte an.",
+              "node": "a_pc2",
+              "action": "epa-dokumente-einsehen",
+              "along": true
+            },
+            {
+              "id": "zimmer",
+              "kind": "stationaer",
+              "text": "Der Patient bleibt zur Beobachtung im Klinikum.",
+              "room": "a_z-dienst"
+            }
+          ]
+        }
+      ]
+    },
+    "source": ["editor"],
+    "status": "Vereinfachung"
+  },
+  {
+    "id": "klinik-campus",
+    "mode": "advanced",
+    "topology": {
+      "name": "Klinik mit Diagnostikzentrum",
+      "description": "Radiologie und Labor arbeiten in einem eigenen Gebäude. Beide Häuser teilen sich Netz, KIS und TI-Gateway.",
+      "simDate": "2026-11-01",
+      "nodes": [
+        {
+          "id": "pc1",
+          "type": "pc",
+          "position": {
+            "x": 213,
+            "y": 600
+          },
+          "fault": false,
+          "config": {
+            "workplace": "AP-1"
+          },
+          "label": "Arbeitsplatz-PC AP-1"
+        },
+        {
+          "id": "kt1",
+          "type": "kt",
+          "position": {
+            "x": 623,
+            "y": 580
+          },
+          "fault": false,
+          "cards": [
+            {
+              "kind": "egk",
+              "id": "kt1-egk",
+              "expires": "2029-12-31",
+              "pinActive": true
+            },
+            {
+              "kind": "smcb",
+              "institution": "oid_krankenhaus",
+              "id": "kt1-smcb",
+              "expires": "2030-06-30",
+              "unlocked": true
+            },
+            {
+              "kind": "hba",
+              "id": "kt1-hba",
+              "expires": "2031-03-31",
+              "unlocked": true
+            }
+          ],
+          "label": "eHealth-Kartenterminal AP-1",
+          "config": {
+            "workplace": "AP-1"
+          }
+        },
+        {
+          "id": "pc2",
+          "type": "pc",
+          "position": {
+            "x": 213,
+            "y": 150
+          },
+          "fault": false,
+          "config": {
+            "workplace": "AP-2"
+          },
+          "label": "Arbeitsplatz-PC AP-2"
+        },
+        {
+          "id": "kt2",
+          "type": "kt",
+          "position": {
+            "x": 623,
+            "y": 130
+          },
+          "fault": false,
+          "cards": [
+            {
+              "kind": "hba",
+              "id": "kt2-hba",
+              "expires": "2031-03-31",
+              "unlocked": true
+            },
+            {
+              "kind": "egk",
+              "id": "kt2-egk",
+              "expires": "2029-12-31",
+              "pinActive": true
+            },
+            {
+              "kind": "smcb",
+              "institution": "oid_krankenhaus",
+              "id": "kt2-smcb",
+              "expires": "2030-06-30",
+              "unlocked": true
+            }
+          ],
+          "label": "eHealth-Kartenterminal AP-2",
+          "config": {
+            "workplace": "AP-2"
+          }
+        },
+        {
+          "id": "sw1",
+          "type": "switch",
+          "position": {
+            "x": 1062,
+            "y": 600
+          },
+          "fault": false
+        },
+        {
+          "id": "rt1",
+          "type": "router",
+          "position": {
+            "x": 1267,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "sw2",
+          "type": "switch",
+          "position": {
+            "x": 857,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "kis1",
+          "type": "kis",
+          "position": {
+            "x": 418,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "timc1",
+          "type": "timc",
+          "position": {
+            "x": 1062,
+            "y": 150
+          },
+          "fault": false
+        },
+        {
+          "id": "srv1",
+          "type": "server",
+          "position": {
+            "x": 213,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "kimcm1",
+          "type": "kimcm",
+          "position": {
+            "x": 623,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "rad_pc",
+          "type": "pc",
+          "position": {
+            "x": 1953,
+            "y": 660
+          },
+          "fault": false,
+          "label": "Arbeitsplatz-PC AP-3",
+          "config": {
+            "workplace": "AP-3"
+          }
+        },
+        {
+          "id": "rad_srv",
+          "type": "server",
+          "position": {
+            "x": 1953,
+            "y": 550
+          },
+          "fault": false
+        },
+        {
+          "id": "rad_kt",
+          "type": "kt",
+          "position": {
+            "x": 2363,
+            "y": 640
+          },
+          "fault": false,
+          "label": "eHealth-Kartenterminal AP-3",
+          "config": {
+            "workplace": "AP-3"
+          },
+          "cards": [
+            {
+              "kind": "egk",
+              "id": "rad_kt-egk",
+              "expires": "2029-12-31",
+              "pinActive": true
+            },
+            {
+              "kind": "hba",
+              "id": "rad_kt-hba",
+              "expires": "2031-03-31",
+              "unlocked": true
+            },
+            {
+              "kind": "smcb",
+              "institution": "oid_krankenhaus",
+              "id": "rad_kt-smcb",
+              "expires": "2030-06-30",
+              "unlocked": true
+            }
+          ]
+        },
+        {
+          "id": "rad_ris",
+          "type": "ris",
+          "position": {
+            "x": 2158,
+            "y": 550
+          },
+          "fault": false
+        },
+        {
+          "id": "rad_sw",
+          "type": "switch",
+          "position": {
+            "x": 2802,
+            "y": 610
+          },
+          "fault": false
+        },
+        {
+          "id": "lab_pc",
+          "type": "pc",
+          "position": {
+            "x": 1953,
+            "y": 210
+          },
+          "fault": false,
+          "label": "Arbeitsplatz-PC AP-4",
+          "config": {
+            "workplace": "AP-4"
+          }
+        },
+        {
+          "id": "lab_srv",
+          "type": "server",
+          "position": {
+            "x": 1953,
+            "y": 100
+          },
+          "fault": false
+        },
+        {
+          "id": "lab_kt",
+          "type": "kt",
+          "position": {
+            "x": 2363,
+            "y": 190
+          },
+          "fault": false,
+          "label": "eHealth-Kartenterminal AP-4",
+          "config": {
+            "workplace": "AP-4"
+          },
+          "cards": [
+            {
+              "kind": "egk",
+              "id": "lab_kt-egk",
+              "expires": "2029-12-31",
+              "pinActive": true
+            },
+            {
+              "kind": "hba",
+              "id": "lab_kt-hba",
+              "expires": "2031-03-31",
+              "unlocked": true
+            },
+            {
+              "kind": "smcb",
+              "institution": "oid_krankenhaus",
+              "id": "lab_kt-smcb",
+              "expires": "2030-06-30",
+              "unlocked": true
+            }
+          ]
+        },
+        {
+          "id": "lab_lis",
+          "type": "lis",
+          "position": {
+            "x": 2158,
+            "y": 100
+          },
+          "fault": false
+        },
+        {
+          "id": "lab_sw",
+          "type": "switch",
+          "position": {
+            "x": 2802,
+            "y": 160
+          },
+          "fault": false
+        },
+        {
+          "id": "b_timc",
+          "type": "timc",
+          "position": {
+            "x": 3007,
+            "y": 610
+          },
+          "fault": false
+        },
+        {
+          "id": "gw1",
+          "type": "gateway",
+          "position": {
+            "x": 3520,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "tim1",
+          "type": "tim",
+          "position": {
+            "x": 3860,
+            "y": 110
+          },
+          "fault": false
+        },
+        {
+          "id": "kk1",
+          "type": "kk",
+          "position": {
+            "x": 3860,
+            "y": 267
+          },
+          "fault": false
+        },
+        {
+          "id": "kim1",
+          "type": "kim",
+          "position": {
+            "x": 3860,
+            "y": 424
+          },
+          "fault": false
+        },
+        {
+          "id": "idp1",
+          "type": "idp",
+          "position": {
+            "x": 3860,
+            "y": 581
+          },
+          "fault": false
+        },
+        {
+          "id": "epa1",
+          "type": "epa",
+          "position": {
+            "x": 3860,
+            "y": 738
+          },
+          "fault": false
+        },
+        {
+          "id": "erp1",
+          "type": "erp",
+          "position": {
+            "x": 3860,
+            "y": 895
+          },
+          "fault": false
+        },
+        {
+          "id": "vsdm1",
+          "type": "vsdm",
+          "position": {
+            "x": 3860,
+            "y": 1052
+          },
+          "fault": false
+        },
+        {
+          "id": "zentral1",
+          "type": "zentral",
+          "position": {
+            "x": 3860,
+            "y": 1209
+          },
+          "fault": false
+        },
+        {
+          "id": "vzd1",
+          "type": "vzd",
+          "position": {
+            "x": 3860,
+            "y": 1366
+          },
+          "fault": false
+        }
+      ],
+      "edges": [
+        {
+          "id": "e-pc1-sw1",
+          "ends": [
+            {
+              "node": "pc1",
+              "port": "eth0"
+            },
+            {
+              "node": "sw1",
+              "port": "p1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kt1-sw1",
+          "ends": [
+            {
+              "node": "kt1",
+              "port": "lan0"
+            },
+            {
+              "node": "sw1",
+              "port": "p2"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-pc2-sw1",
+          "ends": [
+            {
+              "node": "pc2",
+              "port": "eth0"
+            },
+            {
+              "node": "sw1",
+              "port": "p3"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kt2-sw1",
+          "ends": [
+            {
+              "node": "kt2",
+              "port": "lan0"
+            },
+            {
+              "node": "sw1",
+              "port": "p4"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-sw1-sw2",
+          "ends": [
+            {
+              "node": "sw1",
+              "port": "p5"
+            },
+            {
+              "node": "sw2",
+              "port": "p1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-sw2-srv1",
+          "ends": [
+            {
+              "node": "sw2",
+              "port": "p2"
+            },
+            {
+              "node": "srv1",
+              "port": "eth0"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-sw2-rt1",
+          "ends": [
+            {
+              "node": "sw2",
+              "port": "p3"
+            },
+            {
+              "node": "rt1",
+              "port": "lan2"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kis1-srv1",
+          "ends": [
+            {
+              "node": "kis1",
+              "port": "host"
+            },
+            {
+              "node": "srv1",
+              "port": "soft"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kimcm1-kis1",
+          "ends": [
+            {
+              "node": "kimcm1",
+              "port": "lan0"
+            },
+            {
+              "node": "kis1",
+              "port": "app"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "rad-1",
+          "ends": [
+            {
+              "node": "rad_pc",
+              "port": "eth0"
+            },
+            {
+              "node": "rad_sw",
+              "port": "p1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "rad-2",
+          "ends": [
+            {
+              "node": "rad_srv",
+              "port": "eth0"
+            },
+            {
+              "node": "rad_sw",
+              "port": "p2"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "rad-3",
+          "ends": [
+            {
+              "node": "rad_kt",
+              "port": "lan0"
+            },
+            {
+              "node": "rad_sw",
+              "port": "p3"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "rad-4",
+          "ends": [
+            {
+              "node": "rad_ris",
+              "port": "host"
+            },
+            {
+              "node": "rad_srv",
+              "port": "soft"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "rad-5",
+          "ends": [
+            {
+              "node": "rad_ris",
+              "port": "app"
+            },
+            {
+              "node": "kis1",
+              "port": "app"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "lab-1",
+          "ends": [
+            {
+              "node": "lab_pc",
+              "port": "eth0"
+            },
+            {
+              "node": "lab_sw",
+              "port": "p1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "lab-2",
+          "ends": [
+            {
+              "node": "lab_srv",
+              "port": "eth0"
+            },
+            {
+              "node": "lab_sw",
+              "port": "p2"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "lab-3",
+          "ends": [
+            {
+              "node": "lab_kt",
+              "port": "lan0"
+            },
+            {
+              "node": "lab_sw",
+              "port": "p3"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "lab-4",
+          "ends": [
+            {
+              "node": "lab_lis",
+              "port": "host"
+            },
+            {
+              "node": "lab_srv",
+              "port": "soft"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "lab-5",
+          "ends": [
+            {
+              "node": "lab_lis",
+              "port": "app"
+            },
+            {
+              "node": "kis1",
+              "port": "app"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "b-1",
+          "ends": [
+            {
+              "node": "rad_sw",
+              "port": "p8"
+            },
+            {
+              "node": "sw2",
+              "port": "p4"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "b-2",
+          "ends": [
+            {
+              "node": "lab_sw",
+              "port": "p8"
+            },
+            {
+              "node": "sw2",
+              "port": "p5"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-gw1",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "lan"
+            },
+            {
+              "node": "rt1",
+              "port": "lan1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-tim",
+          "ends": [
+            {
+              "node": "timc1",
+              "port": "wan"
+            },
+            {
+              "node": "tim1",
+              "port": "net"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "b-tim",
+          "ends": [
+            {
+              "node": "b_timc",
+              "port": "wan"
+            },
+            {
+              "node": "tim1",
+              "port": "net"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-vsdm",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "vsdm1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-erp",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "erp1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-kim",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "kim1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-epa",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "epa1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-idp",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "idp1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "gw1-zentral",
+          "ends": [
+            {
+              "node": "gw1",
+              "port": "ti"
+            },
+            {
+              "node": "zentral1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-vzd",
+          "ends": [
+            {
+              "node": "zentral1",
+              "port": "netz"
+            },
+            {
+              "node": "vzd1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-kk",
+          "ends": [
+            {
+              "node": "kim1",
+              "port": "ti"
+            },
+            {
+              "node": "kk1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        }
+      ],
+      "zones": [
+        {
+          "id": "g-haupt",
+          "label": "Haupthaus",
+          "area": {
+            "x": 80,
+            "y": 0,
+            "w": 1600,
+            "h": 1380
+          },
+          "tone": "neutral",
+          "kind": "gebaeude",
+          "facility": "klinik",
+          "withContents": true
+        },
+        {
+          "id": "g-diag",
+          "label": "Diagnostikzentrum",
+          "area": {
+            "x": 1820,
+            "y": 0,
+            "w": 1600,
+            "h": 930
+          },
+          "tone": "neutral",
+          "kind": "gebaeude",
+          "facility": "klinik",
+          "withContents": true
+        },
+        {
+          "id": "z-og1",
+          "label": "1. OG",
+          "area": {
+            "x": 160,
+            "y": 40,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 1,
+          "withContents": true
+        },
+        {
+          "id": "z-dienst",
+          "label": "Station Innere",
+          "area": {
+            "x": 180,
+            "y": 60,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "accent",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-vw",
+          "label": "Verwaltung",
+          "area": {
+            "x": 824,
+            "y": 60,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-eg",
+          "label": "EG",
+          "area": {
+            "x": 160,
+            "y": 490,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 0,
+          "withContents": true
+        },
+        {
+          "id": "z-na",
+          "label": "Notaufnahme",
+          "area": {
+            "x": 180,
+            "y": 510,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "sage",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-ev",
+          "label": "Etagenverteiler",
+          "area": {
+            "x": 824,
+            "y": 510,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-ug",
+          "label": "UG",
+          "area": {
+            "x": 160,
+            "y": 940,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": -1,
+          "withContents": true
+        },
+        {
+          "id": "z-srv",
+          "label": "Serverraum",
+          "area": {
+            "x": 180,
+            "y": 960,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "z-netz",
+          "label": "Netzwerkraum",
+          "area": {
+            "x": 824,
+            "y": 960,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "lab-f",
+          "label": "1. OG",
+          "area": {
+            "x": 1900,
+            "y": 40,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 1,
+          "withContents": true
+        },
+        {
+          "id": "lab-r",
+          "label": "Labor",
+          "area": {
+            "x": 1920,
+            "y": 60,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "lab-v",
+          "label": "Etagenverteiler",
+          "area": {
+            "x": 2564,
+            "y": 60,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "rad-f",
+          "label": "EG",
+          "area": {
+            "x": 1900,
+            "y": 490,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 0,
+          "withContents": true
+        },
+        {
+          "id": "rad-r",
+          "label": "Radiologie",
+          "area": {
+            "x": 1920,
+            "y": 510,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "sage",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "rad-v",
+          "label": "Etagenverteiler",
+          "area": {
+            "x": 2564,
+            "y": 510,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "untersuchung",
+          "name": "Untersuchung im Nachbarhaus",
+          "chapters": [
+            {
+              "id": "ankunft",
+              "kind": "zufuss",
+              "text": "Eine Patientin kommt mit Husten und Fieber in die Notaufnahme im Haupthaus."
+            },
+            {
+              "id": "versicherung",
+              "kind": "aktion",
+              "text": "Ihre Gesundheitskarte wird eingelesen. Damit darf die Klinik auf ihre Akte zugreifen.",
+              "node": "pc1",
+              "action": "vsdm-pruefen",
+              "along": true
+            },
+            {
+              "id": "anfrage",
+              "kind": "aktion",
+              "text": "Die Notaufnahme kündigt die Patientin im Diagnostikzentrum an.",
+              "node": "timc1",
+              "action": "tim-senden",
+              "target": "b_timc"
+            },
+            {
+              "id": "roentgen",
+              "kind": "aktion",
+              "text": "Sie geht hinüber zum Röntgen. Der Befund kommt in ihre elektronische Patientenakte.",
+              "node": "rad_pc",
+              "action": "befund-epa-hochladen",
+              "along": true
+            },
+            {
+              "id": "labor",
+              "kind": "aktion",
+              "text": "Ein Stockwerk höher wird Blut abgenommen. Auch das Ergebnis kommt in die Akte.",
+              "node": "lab_pc",
+              "action": "befund-epa-hochladen",
+              "along": true
+            },
+            {
+              "id": "einsehen",
+              "kind": "aktion",
+              "text": "Zurück im Haupthaus sieht sich die Ärztin auf der Station die Befunde an.",
+              "node": "pc2",
+              "action": "epa-dokumente-einsehen",
+              "along": true
+            },
+            {
+              "id": "rezept",
+              "kind": "aktion",
+              "text": "Es ist eine Bronchitis. Die Patientin bekommt ein Rezept.",
+              "node": "pc2",
+              "action": "erezept-ausstellen",
+              "along": true
+            },
+            {
+              "id": "heimweg",
+              "kind": "heimweg",
+              "text": "Sie darf nach Hause."
+            }
+          ]
+        }
+      ]
+    },
+    "source": ["editor"],
+    "status": "Vereinfachung"
+  },
+  {
+    "id": "onkologie-apotheke",
+    "mode": "advanced",
+    "topology": {
+      "name": "Onkologische Praxis und Apotheke",
+      "description": "Die Praxis weist ein E-Rezept für eine Infusion direkt der Apotheke zu. Beide haben einen eigenen Konnektor und nutzen KIM.",
+      "simDate": "2026-11-01",
+      "nodes": [
+        {
+          "id": "p_pc1",
+          "type": "pc",
+          "position": {
+            "x": 213,
+            "y": 150
+          },
+          "fault": false,
+          "label": "Arbeitsplatz-PC AP-1",
+          "config": {
+            "workplace": "AP-1"
+          }
+        },
+        {
+          "id": "p_pvs",
+          "type": "pvs",
+          "position": {
+            "x": 213,
+            "y": 270
+          },
+          "fault": false
+        },
+        {
+          "id": "p_kimcm1",
+          "type": "kimcm",
+          "position": {
+            "x": 418,
+            "y": 270
+          },
+          "fault": false
+        },
+        {
+          "id": "p_kt1",
+          "type": "kt",
+          "position": {
+            "x": 623,
+            "y": 130
+          },
+          "fault": false,
+          "label": "eHealth-Kartenterminal AP-1",
+          "config": {
+            "workplace": "AP-1"
+          },
+          "cards": [
+            {
+              "kind": "egk",
+              "id": "p_kt1-egk",
+              "expires": "2029-12-31",
+              "pinActive": true
+            },
+            {
+              "kind": "hba",
+              "id": "p_kt1-hba",
+              "expires": "2031-03-31",
+              "unlocked": true
+            },
+            {
+              "kind": "smcb",
+              "institution": "oid_praxis_arzt",
+              "id": "p_kt1-smcb",
+              "expires": "2030-06-30",
+              "unlocked": true
+            }
+          ]
+        },
+        {
+          "id": "p_sw1",
+          "type": "switch",
+          "position": {
+            "x": 857,
+            "y": 150
+          },
+          "fault": false
+        },
+        {
+          "id": "p_rt1",
+          "type": "router",
+          "position": {
+            "x": 1062,
+            "y": 270
+          },
+          "fault": false
+        },
+        {
+          "id": "p_kon1",
+          "type": "kon",
+          "position": {
+            "x": 1267,
+            "y": 150
+          },
+          "fault": false
+        },
+        {
+          "id": "a_pc1",
+          "type": "pc",
+          "position": {
+            "x": 3967,
+            "y": 150
+          },
+          "fault": false,
+          "label": "Arbeitsplatz-PC AP-2",
+          "config": {
+            "workplace": "AP-2"
+          }
+        },
+        {
+          "id": "a_avs",
+          "type": "avs",
+          "position": {
+            "x": 3967,
+            "y": 270
+          },
+          "fault": false
+        },
+        {
+          "id": "a_kimcm1",
+          "type": "kimcm",
+          "position": {
+            "x": 3762,
+            "y": 270
+          },
+          "fault": false
+        },
+        {
+          "id": "a_kt1",
+          "type": "kt",
+          "position": {
+            "x": 3557,
+            "y": 130
+          },
+          "fault": false,
+          "label": "eHealth-Kartenterminal AP-2",
+          "config": {
+            "workplace": "AP-2"
+          },
+          "cards": [
+            {
+              "kind": "smcb",
+              "institution": "oid_oeffentliche_apotheke",
+              "id": "a_kt1-smcb",
+              "expires": "2030-06-30",
+              "unlocked": true
+            }
+          ]
+        },
+        {
+          "id": "a_sw1",
+          "type": "switch",
+          "position": {
+            "x": 3323,
+            "y": 150
+          },
+          "fault": false
+        },
+        {
+          "id": "a_rt1",
+          "type": "router",
+          "position": {
+            "x": 3118,
+            "y": 270
+          },
+          "fault": false
+        },
+        {
+          "id": "a_kon1",
+          "type": "kon",
+          "position": {
+            "x": 2913,
+            "y": 150
+          },
+          "fault": false
+        },
+        {
+          "id": "vpn1",
+          "type": "vpn",
+          "position": {
+            "x": 2120,
+            "y": 150
+          },
+          "fault": false
+        },
+        {
+          "id": "erp1",
+          "type": "erp",
+          "position": {
+            "x": 1880,
+            "y": 560
+          },
+          "fault": false
+        },
+        {
+          "id": "idp1",
+          "type": "idp",
+          "position": {
+            "x": 2120,
+            "y": 560
+          },
+          "fault": false
+        },
+        {
+          "id": "kim1",
+          "type": "kim",
+          "position": {
+            "x": 2360,
+            "y": 560
+          },
+          "fault": false
+        },
+        {
+          "id": "vsdm1",
+          "type": "vsdm",
+          "position": {
+            "x": 1760,
+            "y": 720
+          },
+          "fault": false
+        },
+        {
+          "id": "epa1",
+          "type": "epa",
+          "position": {
+            "x": 2240,
+            "y": 720
+          },
+          "fault": false
+        },
+        {
+          "id": "zentral1",
+          "type": "zentral",
+          "position": {
+            "x": 2480,
+            "y": 720
+          },
+          "fault": false
+        },
+        {
+          "id": "vzd1",
+          "type": "vzd",
+          "position": {
+            "x": 2480,
+            "y": 880
+          },
+          "fault": false
+        }
+      ],
+      "edges": [
+        {
+          "id": "p_1",
+          "ends": [
+            {
+              "node": "p_pc1",
+              "port": "eth0"
+            },
+            {
+              "node": "p_sw1",
+              "port": "p1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "p_2",
+          "ends": [
+            {
+              "node": "p_kt1",
+              "port": "lan0"
+            },
+            {
+              "node": "p_sw1",
+              "port": "p2"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "p_3",
+          "ends": [
+            {
+              "node": "p_sw1",
+              "port": "p3"
+            },
+            {
+              "node": "p_kon1",
+              "port": "lan"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "p_4",
+          "ends": [
+            {
+              "node": "p_kon1",
+              "port": "wan"
+            },
+            {
+              "node": "p_rt1",
+              "port": "lan1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "p_5",
+          "ends": [
+            {
+              "node": "p_pvs",
+              "port": "host"
+            },
+            {
+              "node": "p_pc1",
+              "port": "soft"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "p_6",
+          "ends": [
+            {
+              "node": "p_kimcm1",
+              "port": "lan0"
+            },
+            {
+              "node": "p_pvs",
+              "port": "app"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "p_7",
+          "ends": [
+            {
+              "node": "p_kon1",
+              "port": "vpn"
+            },
+            {
+              "node": "vpn1",
+              "port": "zugang"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_1",
+          "ends": [
+            {
+              "node": "a_pc1",
+              "port": "eth0"
+            },
+            {
+              "node": "a_sw1",
+              "port": "p1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_2",
+          "ends": [
+            {
+              "node": "a_kt1",
+              "port": "lan0"
+            },
+            {
+              "node": "a_sw1",
+              "port": "p2"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_3",
+          "ends": [
+            {
+              "node": "a_sw1",
+              "port": "p3"
+            },
+            {
+              "node": "a_kon1",
+              "port": "lan"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_4",
+          "ends": [
+            {
+              "node": "a_kon1",
+              "port": "wan"
+            },
+            {
+              "node": "a_rt1",
+              "port": "lan1"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_5",
+          "ends": [
+            {
+              "node": "a_avs",
+              "port": "host"
+            },
+            {
+              "node": "a_pc1",
+              "port": "soft"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_6",
+          "ends": [
+            {
+              "node": "a_kimcm1",
+              "port": "lan0"
+            },
+            {
+              "node": "a_avs",
+              "port": "app"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "a_7",
+          "ends": [
+            {
+              "node": "a_kon1",
+              "port": "vpn"
+            },
+            {
+              "node": "vpn1",
+              "port": "zugang"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "vpn1-vsdm",
+          "ends": [
+            {
+              "node": "vpn1",
+              "port": "zentral"
+            },
+            {
+              "node": "vsdm1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "vpn1-erp",
+          "ends": [
+            {
+              "node": "vpn1",
+              "port": "zentral"
+            },
+            {
+              "node": "erp1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "vpn1-kim",
+          "ends": [
+            {
+              "node": "vpn1",
+              "port": "zentral"
+            },
+            {
+              "node": "kim1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "vpn1-epa",
+          "ends": [
+            {
+              "node": "vpn1",
+              "port": "zentral"
+            },
+            {
+              "node": "epa1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "vpn1-idp",
+          "ends": [
+            {
+              "node": "vpn1",
+              "port": "zentral"
+            },
+            {
+              "node": "idp1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "vpn1-zentral",
+          "ends": [
+            {
+              "node": "vpn1",
+              "port": "zentral"
+            },
+            {
+              "node": "zentral1",
+              "port": "netz"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-vzd",
+          "ends": [
+            {
+              "node": "zentral1",
+              "port": "netz"
+            },
+            {
+              "node": "vzd1",
+              "port": "ti"
+            }
+          ],
+          "fault": false
+        }
+      ],
+      "zones": [
+        {
+          "id": "g-praxis",
+          "label": "Onkologische Praxis",
+          "area": {
+            "x": 80,
+            "y": 0,
+            "w": 1600,
+            "h": 480
+          },
+          "tone": "neutral",
+          "kind": "gebaeude",
+          "facility": "praxis",
+          "withContents": true
+        },
+        {
+          "id": "g-apo",
+          "label": "Apotheke am Markt",
+          "area": {
+            "x": 2760,
+            "y": 0,
+            "w": 1600,
+            "h": 480
+          },
+          "tone": "neutral",
+          "kind": "gebaeude",
+          "facility": "praxis",
+          "withContents": true
+        },
+        {
+          "id": "p_z-eg",
+          "label": "EG",
+          "area": {
+            "x": 160,
+            "y": 40,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 0,
+          "withContents": true
+        },
+        {
+          "id": "p_z-1",
+          "label": "Sprechzimmer",
+          "area": {
+            "x": 180,
+            "y": 60,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "sage",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "p_z-2",
+          "label": "Technik",
+          "area": {
+            "x": 824,
+            "y": 60,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "a_z-eg",
+          "label": "EG",
+          "area": {
+            "x": 2840,
+            "y": 40,
+            "w": 1421,
+            "h": 400
+          },
+          "tone": "neutral",
+          "kind": "stockwerk",
+          "level": 0,
+          "withContents": true
+        },
+        {
+          "id": "a_z-1",
+          "label": "Offizin",
+          "area": {
+            "x": 3524,
+            "y": 60,
+            "w": 624,
+            "h": 310
+          },
+          "tone": "sage",
+          "kind": "raum",
+          "withContents": true
+        },
+        {
+          "id": "a_z-2",
+          "label": "Technik",
+          "area": {
+            "x": 2860,
+            "y": 60,
+            "w": 644,
+            "h": 310
+          },
+          "tone": "neutral",
+          "kind": "raum",
+          "withContents": true
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "zytostatika",
+          "name": "Infusion aus der Apotheke",
+          "chapters": [
+            {
+              "id": "ankunft",
+              "kind": "zufuss",
+              "text": "Eine Patientin kommt zur Besprechung ihrer Chemotherapie in die onkologische Praxis."
+            },
+            {
+              "id": "versicherung",
+              "kind": "aktion",
+              "text": "Am Empfang wird ihre Gesundheitskarte eingelesen.",
+              "node": "p_pc1",
+              "action": "vsdm-pruefen",
+              "along": true
+            },
+            {
+              "id": "zuweisung",
+              "kind": "aktion",
+              "text": "Die Infusion stellt die Apotheke frisch her. Nur in solchen Fällen darf die Praxis das Rezept selbst an eine Apotheke schicken.",
+              "node": "p_pc1",
+              "action": "erezept-zuweisen",
+              "target": "a_avs",
+              "along": true
+            },
+            {
+              "id": "abholen",
+              "kind": "aktion",
+              "text": "In der Apotheke kommt die Zuweisung als KIM-Nachricht an.",
+              "node": "a_pc1",
+              "action": "kim-abholen"
+            },
+            {
+              "id": "einloesen",
+              "kind": "aktion",
+              "text": "Mit den Angaben aus der Nachricht ruft die Apotheke das Rezept ab und stellt die Infusion her.",
+              "node": "a_pc1",
+              "action": "erezept-zugewiesen-einloesen"
+            },
+            {
+              "id": "heimweg",
+              "kind": "heimweg",
+              "text": "Ein Bote bringt die Infusion in die Praxis. Die Patientin kommt dafür morgen wieder."
+            }
+          ]
+        }
+      ]
+    },
+    "source": ["editor"],
+    "status": "Vereinfachung"
   }
 ]

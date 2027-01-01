@@ -77,6 +77,7 @@ const bind = (flow: string, trigger: string, t = build()) =>
 
 const TRIGGER: Record<string, string> = {
   tim: "timc",
+  erezeptEinloesenZugewiesen: "avs",
   erezeptEinloesen: "avs",
   erezeptEinloesenCode: "avs",
   erezeptEinloesenPopp: "avs",
@@ -101,11 +102,11 @@ const NO_PATH = new Set([
 ]);
 
 describe("bindFlow (Regelwerk 7, FR-8)", () => {
-  // `zetaHsmb` und `epaGateway` brauchen ein TI-Gateway mit HSM-B, hier gibt es nur den Konnektor: Tests in mobil.test.ts
+  // `zetaHsmb` und `epaGateway` brauchen ein TI-Gateway mit HSM-B, hier gibt es nur den Konnektor: Tests in mobil.test.ts. `timZiel` braucht zwei TI-Messenger: austausch.test.ts
   it.each(
     catalog.flows
       .map((f) => f.id)
-      .filter((id) => !["zetaHsmb", "epaGateway"].includes(id)),
+      .filter((id) => !["zetaHsmb", "epaGateway", "timZiel"].includes(id)),
   )("Ablauf %s: Schrittfolge und Enden entsprechen dem Katalog", (id) => {
     const flow = catalog.flows.find((f) => f.id === id);
     const trigger = TRIGGER[id] ?? "pvs";

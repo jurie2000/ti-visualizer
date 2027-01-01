@@ -74,6 +74,9 @@ const FAULTS: Record<string, ((t: Topology) => Topology)[]> = {
   "reha-klinik": [ziehe("kt1", "hba"), ausfall("vsdm1")],
   uniklinik: [ausfall("gw1")],
   "apotheke-popp": [ausfall("zeta1")],
+  "zwei-kliniken": [ausfall("a_gw1")],
+  "klinik-campus": [ausfall("gw1")],
+  "onkologie-apotheke": [ausfall("kim1")],
 };
 
 /** Spielt die Aktion am ersten Gerät, das sie ohne Problem ausführt. */
@@ -87,7 +90,7 @@ function play(t: Topology, id: string): Topology {
     if (bindFlow(flow, n, t, catalog, a.terminal).some((s) => s.problem))
       continue;
     return action.issues
-      ? issueToken(action.issues, n, t, catalog, a.terminal)
+      ? issueToken(action.issues, n, t, catalog, a.terminal, a.targets?.[0])
       : t;
   }
   throw new Error(`${id} läuft an keinem Gerät ohne Problem`);

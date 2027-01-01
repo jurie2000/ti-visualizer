@@ -33,7 +33,7 @@ export default function ActionsPanel({
   const aim = useUi((s) => s.aim);
   const setAim = useUi((s) => s.setAim);
   const [search, setSearch] = useState({ menu: ALL, text: "" });
-  const { nameOf, start, dialog } = useStartAction();
+  const { nameOf, start, expanded, choice } = useStartAction(onStarted);
 
   const states = useMemo(
     () =>
@@ -65,9 +65,8 @@ export default function ActionsPanel({
     (node: string, action: ActionState) => {
       setAim(undefined);
       start(node, action);
-      onStarted();
     },
-    [setAim, start, onStarted],
+    [setAim, start],
   );
   // Wartet eine Aktion auf ihr Gerät, spielt der Klick darauf sie ab
   useEffect(
@@ -196,6 +195,9 @@ export default function ActionsPanel({
                           className="tiv-actions__item"
                           disabled={locked}
                           aria-pressed={now && aim.waiting}
+                          aria-expanded={
+                            pickedId ? expanded(pickedId, a) : undefined
+                          }
                           onPointerEnter={() => {
                             if (!aim?.waiting) point(a.id, false);
                           }}
@@ -209,6 +211,7 @@ export default function ActionsPanel({
                           <Play size={12} aria-hidden="true" />
                           {a.name}
                         </button>
+                        {pickedId && !locked && choice(pickedId, a)}
                         {now && aim.waiting && (
                           <p role="status">
                             {`An ${String(count)} Geräten möglich. Klicke eines in der Szene an.`}
@@ -221,7 +224,6 @@ export default function ActionsPanel({
                 <BlockedActions actions={blocked} />
               </div>
             </div>
-            {dialog}
           </>
         );
       }}

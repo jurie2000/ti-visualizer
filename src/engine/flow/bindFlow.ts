@@ -169,6 +169,7 @@ function roleBinder(
   catalog: Cat,
   terminal: string | undefined,
   flowId: string,
+  target: string | undefined,
 ): (role: string) => string | undefined {
   const own = capsOf(trigger.type, catalog);
   const choice = terminalFor(topology, trigger.id, catalog);
@@ -225,6 +226,8 @@ function roleBinder(
         return term;
       case "K":
         return k;
+      case "Z":
+        return target;
       default: {
         if (trigger.type === role) return trigger.id;
         const same = topology.nodes.filter((n) => n.type === role);
@@ -256,7 +259,7 @@ function senderOn(
  * Rollen folgen dem Pfad vom Auslöser (Regelwerk 7 „Rollenbindung“); was kein
  * Pfad erreicht, bleibt ohne Knoten. Passen mehrere Terminals, bindet erst die
  * Wahl der Nutzer (`terminal`) T, außer die Karte des Schritts (`card`) steckt
- * nur in einem davon. K folgt dem Terminal, sonst dem Pfad.
+ * nur in einem davon. K folgt dem Terminal, sonst dem Pfad. Z ist das Ziel.
  */
 export function bindFlow(
   flow: Flow,
@@ -264,8 +267,16 @@ export function bindFlow(
   topology: Topology,
   catalog: Cat,
   terminal?: string,
+  target?: string,
 ): BoundStep[] {
-  const bind = roleBinder(trigger, topology, catalog, terminal, flow.id);
+  const bind = roleBinder(
+    trigger,
+    topology,
+    catalog,
+    terminal,
+    flow.id,
+    target,
+  );
   const choice = terminalFor(topology, trigger.id, catalog);
   const choosing = !terminal && choice.status === "choose";
   const p = bind("P");

@@ -1,5 +1,8 @@
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { shortName } from "../engine/network/names";
 import { chapterPlace, chapterTitle } from "../engine/flow/scenario";
+import { targetsOf } from "../engine/flow/tokens";
+import { houseName } from "../engine/plan/houses";
 import { NODE_SIZE } from "../engine/plan/sizes";
 import type { Chapter } from "../schema";
 import {
@@ -34,6 +37,14 @@ export function ChapterRow({
   const catalog = useCatalog((s) => s.catalog);
   const title = chapterTitle(chapter, catalog);
   const at = chapterPlace(chapter, topology, currentName, NODE_SIZE);
+  const { target } = chapter;
+  const node = topology.nodes.find((n) => n.id === chapter.node);
+  const action = catalog.actions.find((a) => a.id === chapter.action);
+  const targets = new Set(
+    open && node && action ? targetsOf(action, node, topology, catalog) : [],
+  );
+  // Ein gelöschtes Ziel bleibt wählbar, sonst zeigte das Feld „Ohne Ziel“
+  if (open && target) targets.add(target);
   return (
     <li>
       <div className="tiv-scenario__row">
@@ -87,6 +98,32 @@ export function ChapterRow({
             multiline
             onCommit={(text) => onChange({ text })}
           />
+          {targets.size > 0 && (
+            <div className="tiv-config__field">
+              <label htmlFor="chapter-target">Ziel</label>
+              <select
+                id="chapter-target"
+                value={target ?? ""}
+                onChange={(e) => {
+                  onChange({ target: e.target.value || undefined });
+                }}
+              >
+                <option value="">Ohne Ziel</option>
+                {[...targets].map((id) => (
+                  <option key={id} value={id}>
+                    {topology.nodes.some((n) => n.id === id)
+                      ? [
+                          houseName(id, topology, NODE_SIZE),
+                          shortName(topology, catalog, id),
+                        ]
+                          .filter(Boolean)
+                          .join(", ")
+                      : "Ziel fehlt"}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {chapter.kind === "aktion" && (
             <div className="tiv-config__field">
               <label>

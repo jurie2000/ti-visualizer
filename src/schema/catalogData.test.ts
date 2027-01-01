@@ -288,7 +288,7 @@ describe("Echter Katalog: Nachbesserung T-401", () => {
         !f.id.startsWith("app") &&
         f.steps.some((s) => s.from === "P" && ["erp", "epa"].includes(s.to)),
     );
-    expect(abläufe).toHaveLength(9);
+    expect(abläufe).toHaveLength(11);
     for (const f of abläufe) {
       const wege = f.steps.map((s) => `${s.from}>${s.to}`);
       const i = wege.indexOf("P>idp");

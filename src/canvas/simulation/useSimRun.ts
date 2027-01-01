@@ -1,9 +1,12 @@
 import { useEffect, useRef } from "react";
-import { issueToken } from "../../engine/flow/tokens";
+import { issueToken, partnerOf } from "../../engine/flow/tokens";
+import { houseName } from "../../engine/plan/houses";
+import { NODE_SIZE } from "../../engine/plan/sizes";
 import { bindFlow } from "../../engine/flow/bindFlow";
 import { stepDelayMs } from "../../engine/flow/player";
 import type { Catalog, Node } from "../../schema";
 import {
+  currentName,
   useCatalog,
   useSettings,
   useSim,
@@ -28,6 +31,7 @@ export function useSimRun() {
     issues: Issues;
     node: Node;
     terminal: string | undefined;
+    target: string | undefined;
   }>(undefined);
   const issuing = useRef(false);
 
@@ -37,15 +41,20 @@ export function useSimRun() {
     useUi.getState().startAction(undefined);
     const node = topology.nodes.find((n) => n.id === pending.nodeId);
     const action = catalog.actions.find((a) => a.id === pending.actionId);
-    const flow = catalog.flows.find((f) => f.id === action?.flow);
+    const { terminal, target } = pending;
+    const flowId = (target && action?.target?.flow) || action?.flow;
+    const flow = catalog.flows.find((f) => f.id === flowId);
     if (!node || !action || !flow) return;
     run.current = action.issues
-      ? { issues: action.issues, node, terminal: pending.terminal }
+      ? { issues: action.issues, node, terminal, target }
       : undefined;
+    const partner = partnerOf(action.issues, node, topology, catalog, target);
     begin(
-      action.name,
+      partner
+        ? `${action.name}, ${partner.word} ${houseName(partner.id, topology, NODE_SIZE) ?? currentName(partner.id)}`
+        : action.name,
       node.id,
-      bindFlow(flow, node, topology, catalog, pending.terminal),
+      bindFlow(flow, node, topology, catalog, terminal, target),
     );
   }, [pending, topology, catalog, begin]);
 
@@ -90,7 +99,7 @@ export function useSimRun() {
       useSim.subscribe((s, prev) => {
         if (s.sim.status !== "done" || prev.sim.status === "done") return;
         if (!run.current || s.steps.some((b) => b.problem)) return;
-        const { issues, node, terminal } = run.current;
+        const { issues, node, terminal, target } = run.current;
         run.current = undefined; // einmal je Lauf, auch nach „Zurück“ und „Weiter“
         const t = useTopology.getState();
         issuing.current = true;
@@ -102,6 +111,7 @@ export function useSimRun() {
               t.topology,
               useCatalog.getState().catalog,
               terminal,
+              target,
             ),
           );
         } finally {

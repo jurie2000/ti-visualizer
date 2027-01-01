@@ -20,6 +20,13 @@ const ERWARTET: Record<string, [string[], string | null, string[]]> = {
   "reha-klinik": [["1.0"], "TI-Gateway", ["Vorsorge und Rehabilitation"]],
   uniklinik: [["1.0"], "TI-Gateway", ["Krankenhaus"]],
   "apotheke-popp": [["1.0", "2.0"], "TI-Gateway", ["Öffentliche Apotheke"]],
+  "zwei-kliniken": [["1.0"], "TI-Gateway", ["Krankenhaus"]],
+  "klinik-campus": [["1.0"], "TI-Gateway", ["Krankenhaus"]],
+  "onkologie-apotheke": [
+    ["1.0"],
+    "Konnektor",
+    ["Arztpraxis", "Öffentliche Apotheke"],
+  ],
 };
 
 describe("presetMarks (#378)", () => {

@@ -1156,7 +1156,13 @@ lokale und entfernte Kartenterminals bildet die App nicht ab. Status: bestätigt
 die fehlende Trennung ist eine Vereinfachung.
 
 Das TI-Gateway nutzt die KonnektorConfig. Felder,
-die für sie nicht gelten (z. B. `sis`), bleiben leer.
+die für sie nicht gelten (`mode`, `sis`, `certExpires`), bleiben leer und erscheinen
+nicht im Formular.
+
+Auslegung (2027-01-01, Issue #643): Das TI-Gateway steht beim Anbieter und schützt das
+lokale Netz nicht (gemF_TI-Gateway Kap. 2). P-19 meldet deshalb jedes lokale Netz mit
+Router ohne Firewall, unabhängig von `mode`. Ein mobiles Gerät ohne eigenen Router zählt
+nicht.
 
 Entschieden (2026-12-30, Issue #550): IP-Einstellungen gibt es nicht mehr. Entfallen
 sind IP-Adresse, Netzmaske, Gateway, DNS, DHCP-Client, DHCP-Server und die Route in
@@ -1230,7 +1236,7 @@ Standardwert (Regelwerk 8), nicht als Verstoß.
 | P-16 | Kritisches Update nicht eingespielt, deshalb kein VPN-Tunnel | `updateOk` | Fehler | bestätigt | Arch, gemSpec_Kon |
 | P-17 | Zeitabweichung des Zugangs über 3600 s (NTP_MAX_TIMEDIFFERENCE) führt zum Fehlerzustand | `timeOffset` | Fehler | bestätigt | gemSpec_Kon |
 | P-17a | Keine Zeitsynchronisation seit 30 Tagen (Warnung) bzw. 50 Tagen (Fehler) | `lastTimeSync`, `simDate` | Warnung / Fehler | bestätigt | gemSpec_Kon |
-| P-19 | Parallelbetrieb ohne Firewall. Der Zugang schützt das LAN dann nicht vor dem Internet | `mode`, Firewall-Knoten | Warnung | bestätigt | Betriebsarten |
+| P-19 | Lokales Netz ohne Firewall: Konnektor im Parallelbetrieb, oder TI-Gateway bei einem lokalen Netz mit Router. Der Zugang schützt das LAN dann nicht vor dem Internet | `mode`, Router-Knoten, Firewall-Knoten | Warnung | bestätigt | Betriebsarten, gemF_TI-Gateway (Kap. 2) |
 | P-20 | Parallelbetrieb ohne Router | `mode`, Router-Knoten | Fehler | bestätigt | Betriebsarten |
 | P-21 | Router-Firewall blockiert IPsec (UDP 500, UDP 4500, ESP), deshalb kein VPN-Tunnel (nicht für das TI-Gateway, Auslegung 2026-11-23, #241) | `ipsecAllowed` | Fehler | bestätigt | gemSpec_VPN_ZugD |
 | P-24 | Gerät in anderem VLAN als der Zugang (braucht eine Route) | `vlan` | Hinweis | Vereinfachung | DVO, gemSpec_Kon |

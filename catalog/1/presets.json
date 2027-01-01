@@ -1022,6 +1022,15 @@
             "y": 267
           },
           "fault": false
+        },
+        {
+          "id": "fw1",
+          "type": "fw",
+          "position": {
+            "x": 1062,
+            "y": 1050
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -1115,6 +1124,20 @@
             {
               "node": "sw2",
               "port": "p3"
+            },
+            {
+              "node": "fw1",
+              "port": "lan"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-fw1-rt1",
+          "ends": [
+            {
+              "node": "fw1",
+              "port": "wan"
             },
             {
               "node": "rt1",
@@ -1988,6 +2011,15 @@
             "y": 717
           },
           "fault": false
+        },
+        {
+          "id": "fw1",
+          "type": "fw",
+          "position": {
+            "x": 1369,
+            "y": 1500
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -2291,6 +2323,20 @@
             {
               "node": "core",
               "port": "p7"
+            },
+            {
+              "node": "fw1",
+              "port": "lan"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-fw1-rt1",
+          "ends": [
+            {
+              "node": "fw1",
+              "port": "wan"
             },
             {
               "node": "rt1",
@@ -2997,6 +3043,15 @@
             "y": 460
           },
           "fault": false
+        },
+        {
+          "id": "fw1",
+          "type": "fw",
+          "position": {
+            "x": 628,
+            "y": 939
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -3037,10 +3092,24 @@
               "port": "p3"
             },
             {
+              "node": "fw1",
+              "port": "lan"
+            }
+          ]
+        },
+        {
+          "id": "e-fw1-router-1",
+          "ends": [
+            {
+              "node": "fw1",
+              "port": "wan"
+            },
+            {
               "node": "router-1",
               "port": "lan1"
             }
-          ]
+          ],
+          "fault": false
         },
         {
           "id": "e-4",
@@ -4053,6 +4122,15 @@
             "y": 240
           },
           "fault": false
+        },
+        {
+          "id": "fw1",
+          "type": "fw",
+          "position": {
+            "x": 680,
+            "y": 870
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -4163,10 +4241,24 @@
               "port": "p4"
             },
             {
+              "node": "fw1",
+              "port": "lan"
+            }
+          ]
+        },
+        {
+          "id": "e-fw1-router-1",
+          "ends": [
+            {
+              "node": "fw1",
+              "port": "wan"
+            },
+            {
               "node": "router-1",
               "port": "lan2"
             }
-          ]
+          ],
+          "fault": false
         },
         {
           "id": "e-10",
@@ -4565,6 +4657,24 @@
             "y": 230
           },
           "fault": false
+        },
+        {
+          "id": "fw1",
+          "type": "fw",
+          "position": {
+            "x": 285,
+            "y": 1000
+          },
+          "fault": false
+        },
+        {
+          "id": "fw2",
+          "type": "fw",
+          "position": {
+            "x": 765,
+            "y": 1910
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -4602,6 +4712,20 @@
             {
               "node": "sw1",
               "port": "p3"
+            },
+            {
+              "node": "fw1",
+              "port": "lan"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-fw1-rt1",
+          "ends": [
+            {
+              "node": "fw1",
+              "port": "wan"
             },
             {
               "node": "rt1",
@@ -4658,6 +4782,20 @@
             {
               "node": "sw2",
               "port": "p3"
+            },
+            {
+              "node": "fw2",
+              "port": "lan"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-fw2-rt2",
+          "ends": [
+            {
+              "node": "fw2",
+              "port": "wan"
             },
             {
               "node": "rt2",
@@ -5313,6 +5451,15 @@
             "y": 600
           },
           "fault": false
+        },
+        {
+          "id": "fw1",
+          "type": "fw",
+          "position": {
+            "x": 705,
+            "y": 360
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -5378,6 +5525,20 @@
             {
               "node": "sw1",
               "port": "p3"
+            },
+            {
+              "node": "fw1",
+              "port": "lan"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-fw1-rt1",
+          "ends": [
+            {
+              "node": "fw1",
+              "port": "wan"
             },
             {
               "node": "rt1",
@@ -6779,6 +6940,15 @@
             "y": 520
           },
           "fault": false
+        },
+        {
+          "id": "fw1",
+          "type": "fw",
+          "position": {
+            "x": 705,
+            "y": 360
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -6844,6 +7014,20 @@
             {
               "node": "sw1",
               "port": "p3"
+            },
+            {
+              "node": "fw1",
+              "port": "lan"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-fw1-rt1",
+          "ends": [
+            {
+              "node": "fw1",
+              "port": "wan"
             },
             {
               "node": "rt1",
@@ -7413,6 +7597,24 @@
             "y": 1050
           },
           "fault": false
+        },
+        {
+          "id": "fw1",
+          "type": "fw",
+          "position": {
+            "x": 1062,
+            "y": 1050
+          },
+          "fault": false
+        },
+        {
+          "id": "fw2",
+          "type": "fw",
+          "position": {
+            "x": 3118,
+            "y": 1050
+          },
+          "fault": false
         }
       ],
       "edges": [
@@ -7506,6 +7708,20 @@
             {
               "node": "sw2",
               "port": "p3"
+            },
+            {
+              "node": "fw1",
+              "port": "lan"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-fw1-rt1",
+          "ends": [
+            {
+              "node": "fw1",
+              "port": "wan"
             },
             {
               "node": "rt1",
@@ -7632,6 +7848,20 @@
             {
               "node": "a_sw2",
               "port": "p3"
+            },
+            {
+              "node": "fw2",
+              "port": "lan"
+            }
+          ],
+          "fault": false
+        },
+        {
+          "id": "e-fw2-a_rt1",
+          "ends": [
+            {
+              "node": "fw2",
+              "port": "wan"
             },
             {
               "node": "a_rt1",

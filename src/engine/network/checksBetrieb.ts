@@ -1,5 +1,5 @@
 import type { Catalog, Node, Topology } from "../../schema";
-import { workplacesOf } from "./config";
+import { HIDDEN_FIELDS, workplacesOf } from "./config";
 import { hasCapability, type DeviceCatalog } from "./devices";
 
 // Prüfregeln des Regelwerks 9, Teil Betrieb. Die Prädikate
@@ -25,7 +25,10 @@ const NTP_WARN_PERIOD = 30;
 const NTP_GRACE_PERIOD = 50;
 const CERT_WARN_DAYS = 180;
 
-const mode = (z: Node) => z.config?.mode ?? "reihe";
+// Ohne Betriebsart steht der Zugang außerhalb des lokalen Netzes (#643).
+const ausserHaus = (z: Node) =>
+  HIDDEN_FIELDS[z.type]?.includes("mode") ?? false;
+const parallel = (z: Node) => !ausserHaus(z) && z.config?.mode === "parallel";
 export const sorted = (xs: Iterable<string>) =>
   [...xs].sort((a, b) => a.localeCompare(b));
 const standard = (c: Catalog, field: string) =>
@@ -125,18 +128,21 @@ export const BETRIEB: Record<string, Rule> = {
         }),
       })),
 
-  "P-19": ({ t, zugaenge }) =>
-    t.nodes.some((n) => n.type === "fw")
+  // Steht der Zugang außer Haus, schützt nichts das lokale Netz hinter dem Router.
+  "P-19": ({ t, zugaenge }) => {
+    const has = (type: string) => t.nodes.some((n) => n.type === type);
+    return has("fw")
       ? []
       : zugaenge
-          .filter((z) => mode(z) === "parallel")
-          .map((z) => ({ subject: z.id, nodes: [z.id] })),
+          .filter((z) => parallel(z) || (ausserHaus(z) && has("router")))
+          .map((z) => ({ subject: z.id, nodes: [z.id] }));
+  },
 
   "P-20": ({ t, zugaenge }) =>
     t.nodes.some((n) => n.type === "router")
       ? []
       : zugaenge
-          .filter((z) => mode(z) === "parallel")
+          .filter(parallel)
           .map((z) => ({ subject: z.id, nodes: [z.id] })),
 
   "P-21": ({ t, c, zugaenge }) => {

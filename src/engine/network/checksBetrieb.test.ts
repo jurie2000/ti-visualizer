@@ -154,6 +154,22 @@ describe("P-16 bis P-17a Zugang", () => {
 });
 
 describe("P-19, P-20 Betriebsart", () => {
+  const gateway = (): Topology => {
+    const t = praxis();
+    t.nodes = t.nodes.map((n) => (n.id === "kon" ? node("kon", "gateway") : n));
+    return t;
+  };
+
+  it("[P-19] TI-Gateway: lokales Netz mit Router braucht eine Firewall, ohne lokales Netz nicht", () => {
+    expect(hits(gateway(), "P-19")).toHaveLength(1);
+    expect(hits(withNode(gateway(), node("fw", "fw")), "P-19")).toEqual([]);
+    const mobil = gateway();
+    mobil.nodes = mobil.nodes.filter((n) => n.id !== "rt");
+    mobil.edges = mobil.edges.filter((e) => !e.id.includes("rt"));
+    expect(hits(mobil, "P-19")).toEqual([]);
+    expect(hits(mobil, "P-20")).toEqual([]);
+  });
+
   it("[P-19] positiv: Parallel ohne Firewall; negativ: mit Firewall oder in Reihe", () => {
     expect(hits(parallel(), "P-19")).toHaveLength(1);
     expect(hits(withNode(parallel(), node("fw", "fw")), "P-19")).toEqual([]);

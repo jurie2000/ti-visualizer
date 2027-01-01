@@ -4,6 +4,7 @@ import { availableActions } from "./actions";
 import { issueToken } from "./tokens";
 import { plugCard } from "../network/cards";
 import { runChecks } from "../network/checks";
+import { resolvePath } from "../network/paths";
 import { autoPorts, validateConnection } from "../network/rules";
 import { tileSize } from "../plan/layout";
 import { bindFlow } from "./bindFlow";
@@ -35,14 +36,7 @@ describe("Presets (Regelwerk 13)", () => {
     expect(catalog.presets.filter((p) => p.mode === "advanced")).toEqual(built);
   });
 
-  it.each([
-    "krankenhaus",
-    "klinikum",
-    "uniklinik",
-    "zwei-kliniken",
-    "klinik-campus",
-    "onkologie-apotheke",
-  ])(
+  it.each(["krankenhaus", "klinikum", "zwei-kliniken", "onkologie-apotheke"])(
     "[B-1, B-4] %s: Räume lassen Flur und Schacht frei, Kacheln liegen einzeln in ihrem Raum",
     (id) => {
       const t = catalog.presets.find((p) => p.id === id)?.topology;
@@ -87,17 +81,15 @@ describe("Presets (Regelwerk 13)", () => {
       "krankenhaus",
       "klinikum",
       "praxis-parallel",
-      "hebamme-mobil",
       "pflege-mobil",
       "kim-hebamme-krankenhaus",
       "mvz-cloud",
       "pflegeheim",
-      "reha-klinik",
-      "uniklinik",
       "apotheke-popp",
       "zwei-kliniken",
-      "klinik-campus",
       "onkologie-apotheke",
+      "praxis-tiaas",
+      "krankenhaus-cloud",
     ]);
     for (const { id, topology } of catalog.presets) {
       expect(topology.simDate, id).toBe("2026-11-01");
@@ -193,12 +185,6 @@ describe("Presets (Regelwerk 13)", () => {
       ["erezept-ausstellen", "eau-senden", ...kim, epa],
     ],
     ["pflegeheim", ["pc1"], ["kim-senden", "epa-dokument-pflege"]],
-    ["reha-klinik", ["pc1"], [...kim, epa, "vsdm-pruefen"]],
-    [
-      "uniklinik",
-      ["pc1", "pc2"],
-      ["erezept-ausstellen", "eau-senden", ...kim, epa],
-    ],
     // Reihenfolge zählt: jede Aktion stellt den Token für die nächste aus
     [
       "apotheke-popp",
@@ -370,5 +356,32 @@ describe("Presets (Regelwerk 13)", () => {
           if (res.ok) built = res.topology;
         }
     }
+  });
+});
+
+describe("Cloud-PVS: Kartenterminal per VPN am TI-Gateway (#644)", () => {
+  const mvz = () =>
+    structuredClone(
+      catalog.presets.find((p) => p.id === "mvz-cloud")?.topology as Topology,
+    );
+
+  it("[gemF_TI-Gateway 5.2, A_26391] der Weg des Terminals führt nicht über den Cloud-Server", () => {
+    const hin = resolvePath(mvz(), "kt1", "gw1", catalog);
+    expect(hin.ok && hin.nodes).toEqual(
+      expect.arrayContaining(["rt1", "net1", "gw1"]),
+    );
+    expect(hin.ok && hin.nodes).not.toContain("cloud1");
+    const zurueck = resolvePath(mvz(), "pc1", "kt1", catalog, "local");
+    // Der PC nutzt den Cloud-Server, ab dem Gateway geht es direkt zum Terminal.
+    expect(
+      zurueck.ok && zurueck.nodes.slice(zurueck.nodes.indexOf("gw1")),
+    ).toEqual(["gw1", "net1", "rt1", "fw1", "sw1", "kt1"]);
+  });
+
+  it("[#221] ohne WAN-Anschluss des Gateways bleibt der Weg über den Cloud-Server", () => {
+    const t = mvz();
+    t.edges = t.edges.filter((e) => e.id !== "e-gw1-net1");
+    const hin = resolvePath(t, "kt1", "gw1", catalog);
+    expect(hin.ok && hin.nodes).toContain("cloud1");
   });
 });

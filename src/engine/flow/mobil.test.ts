@@ -7,11 +7,11 @@ import { runChecks } from "../network/checks";
 import { resolvePath } from "../network/paths";
 import { validateConnection } from "../network/rules";
 import { bindFlow } from "./bindFlow";
+import hebamme from "./fixtures/hebamme-mobil.json";
 
 // Hebamme mit Dienst-Smartphone, HSM-B im TI-Gateway (Issue #254)
 const catalog = loadCatalog();
-const preset = catalog.presets.find((p) => p.id === "hebamme-mobil")
-  ?.topology as Topology;
+const preset = hebamme as unknown as Topology;
 const node = (t: Topology, id: string) =>
   t.nodes.find((n) => n.id === id) as Node;
 const run = (t: Topology, id: string) => {

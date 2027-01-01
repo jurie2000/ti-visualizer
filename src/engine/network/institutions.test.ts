@@ -54,8 +54,8 @@ describe("Einrichtungsart (K-14, #375)", () => {
       "epa-dokument-pflege",
       ALLE.filter((a) => a !== "oid_krankenhausapotheke"),
     ],
-    ["reha-klinik", "pc1", "vsdm-pruefen", ALLE],
-    ["reha-klinik", "pc1", "kim-senden", ALLE],
+    ["praxis", "pc1", "vsdm-pruefen", ALLE],
+    ["praxis", "pc1", "kim-senden", ALLE],
   ])("%s, %s: %s", (preset, node, id, allowed) => {
     expect(aktion(mit(preset), node, id)?.enabled).toBe(true);
     expect(
@@ -78,12 +78,12 @@ describe("Einrichtungsart (K-14, #375)", () => {
 
   it("gilt auch für das HSM-B der eigenen Software", () => {
     const grund = (art: Institution) =>
-      aktion(mit("hebamme-mobil", art), "mobil-1", "epa-gateway")
+      aktion(mit("pflege-mobil", art), "mobil-1", "epa-gateway")
         ?.disabledReason;
     expect(grund("oid_krankenhausapotheke")).toContain(
       "HSM-B „Krankenhausapotheke“",
     );
-    expect(grund("oid_institution-geburtshilfe")).toContain("PoPP-Token");
+    expect(grund("oid_institution-pflege")).toContain("PoPP-Token");
   });
 
   it("ohne gesteckte SMC-B bleibt es bei der üblichen Begründung", () => {

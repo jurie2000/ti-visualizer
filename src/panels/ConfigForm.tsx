@@ -5,7 +5,12 @@ import {
   type Catalog,
   type Node,
 } from "../schema";
-import { apNumber, isTerminal, workplacesOf } from "../engine/network/config";
+import {
+  apNumber,
+  HIDDEN_FIELDS,
+  isTerminal,
+  workplacesOf,
+} from "../engine/network/config";
 import { deviceName } from "../engine/network/names";
 import { simLocked, useCatalog, useSim, useTopology } from "../store";
 import { deviceOf, hasCapability } from "../engine/network/devices";
@@ -277,7 +282,9 @@ export function ConfigForm({ node }: { node: Node }) {
   const terminal = isTerminal(node.type, catalog);
   const hasWorkplace = hasCapability(node.type, catalog, "workplace");
   const fields = Object.keys(configVariants[variant].shape).filter(
-    (f) => f !== "workplace" || terminal || hasWorkplace,
+    (f) =>
+      !HIDDEN_FIELDS[node.type]?.includes(f) &&
+      (f !== "workplace" || terminal || hasWorkplace),
   );
   const zugaenge = topology.nodes.filter((n) =>
     hasCapability(n.type, catalog, "zugang"),

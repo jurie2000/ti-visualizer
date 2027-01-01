@@ -139,10 +139,10 @@
   },
   {
     "id": "P-19",
-    "name": "Parallelbetrieb ohne Firewall",
+    "name": "Lokales Netz ohne Firewall",
     "severity": "Warnung",
-    "explanation": "Im Parallelbetrieb schützt der Zugang (Konnektor oder TI-Gateway) das lokale Netz nicht vor dem Internet. Setze eine Firewall zwischen lokales Netz und Router.",
-    "source": ["Betriebsarten"],
+    "explanation": "Ein Konnektor im Parallelbetrieb und ein TI-Gateway schützen das lokale Netz nicht vor dem Internet. Setze eine Firewall zwischen lokales Netz und Router.",
+    "source": ["Betriebsarten", "gemF_TI-Gateway"],
     "status": "bestätigt"
   },
   {

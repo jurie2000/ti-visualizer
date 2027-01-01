@@ -792,6 +792,36 @@
     "status": "bestätigt"
   },
   {
+    "id": "konrz",
+    "abbr": "Konnektor (RZ)",
+    "name": "Einbox-Konnektor im Rechenzentrum (TIaaS)",
+    "description": "Ein Konnektor, den ein Anbieter in seinem Rechenzentrum für die Einrichtung betreibt. Der Router der Einrichtung verbindet sich per VPN mit seinem LAN. Die Kartenterminals bleiben vor Ort.",
+    "category": "network",
+    "icon": "router",
+    "placeable": true,
+    "capabilities": ["netConfig:konnektor", "zugang"],
+    "ports": [
+      {
+        "id": "lan",
+        "name": "LAN",
+        "kind": "eth",
+        "multi": true,
+        "source": ["gemSpec_Kon"],
+        "status": "Vereinfachung"
+      },
+      {
+        "id": "vpn",
+        "name": "VPN",
+        "kind": "tun",
+        "multi": false,
+        "source": ["gemSpec_Kon"],
+        "status": "Vereinfachung"
+      }
+    ],
+    "source": ["gemSpec_Kon"],
+    "status": "plausibel"
+  },
+  {
     "id": "gateway",
     "abbr": "TI-Gateway",
     "name": "TI-Gateway (Zugangsmodul + HSK-Instanz)",

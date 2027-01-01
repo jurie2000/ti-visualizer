@@ -27,6 +27,55 @@
     "status": "Vereinfachung"
   },
   {
+    "preset": "praxis-tiaas",
+    "focus": "Der Konnektor steht beim Anbieter, die Praxis erreicht sein LAN über ein VPN. Beim Umstieg auf das TI-Gateway bleiben Kartenterminals, SMC-B und HBA in der Praxis, der Konnektor entfällt.",
+    "devices": ["kon1", "rt1", "kt1", "kt2"],
+    "tasks": [
+      {
+        "text": "Stelle am PC ein E-Rezept aus. Der Weg führt über den Router in das Rechenzentrum zum Konnektor.",
+        "done": {
+          "played": "erezept-ausstellen"
+        }
+      },
+      {
+        "text": "Entferne den Konnektor im Rechenzentrum. Vorher meldet ihn der Anbieter beim VPN-Zugangsdienst ab.",
+        "done": {
+          "removed": "kon1"
+        }
+      },
+      {
+        "text": "Setze ein TI-Gateway. Verbinde den Router mit seinem LAN und seinen TI-Anschluss mit dem Zentralen Netz.",
+        "done": {
+          "linked": ["router", "gateway"]
+        }
+      },
+      {
+        "text": "Wähle in beiden Kartenterminals das TI-Gateway als gepairten Zugang.",
+        "done": {
+          "paired": ["kt1", "kt2"],
+          "with": "gateway"
+        }
+      },
+      {
+        "text": "Stelle noch einmal ein E-Rezept aus, jetzt über das TI-Gateway. Die Firewall der Praxis bleibt nötig.",
+        "done": {
+          "played": "erezept-ausstellen",
+          "via": "gateway"
+        }
+      }
+    ],
+    "faults": [
+      {
+        "text": "Entferne die Firewall. Was meldet „Sicherheit prüfen“?",
+        "done": {
+          "reported": "P-19"
+        }
+      }
+    ],
+    "source": ["gemF_TI-Gateway", "gemSpec_Kon"],
+    "status": "Vereinfachung"
+  },
+  {
     "preset": "apotheke",
     "focus": "Eine Apotheke kann ein E-Rezept auf mehreren Wegen abrufen, zum Beispiel mit der eGK oder mit dem Rezeptcode. Beim Weg mit der eGK braucht sie zuerst einen Prüfungsnachweis vom VSDM-Fachdienst.",
     "devices": ["pc1", "kt1", "kon1", "vsdm1", "erp1"],
@@ -67,6 +116,40 @@
       {
         "text": "Simuliere einen Ausfall des Kartenterminals an AP-1. Kann AP-2 weiter E-Rezepte ausstellen?",
         "done": { "locked": "erezept-ausstellen", "node": "pc1" }
+      },
+      {
+        "text": "Simuliere jetzt einen Ausfall des TI-Gateways. Wer ist diesmal betroffen?",
+        "done": { "locked": "erezept-ausstellen", "node": "pc2" }
+      }
+    ],
+    "source": ["gemILF_PS_eRp", "KH"],
+    "status": "Vereinfachung"
+  },
+  {
+    "preset": "krankenhaus-cloud",
+    "focus": "KIS und TI-Gateway stehen bei Anbietern, im Haus bleiben Arbeitsplätze, Kartenterminals und Netz. Damit hängt das ganze Haus an seiner Internetverbindung.",
+    "devices": ["pc1", "pc2", "cloud1", "kis1", "gw1"],
+    "tasks": [
+      {
+        "text": "Stelle an einem der beiden PCs ein E-Rezept aus und verfolge den Weg ins Rechenzentrum.",
+        "done": {
+          "played": "erezept-ausstellen"
+        }
+      },
+      {
+        "text": "Sende eine eAU per KIM an die Krankenkasse.",
+        "done": {
+          "played": "eau-senden"
+        }
+      }
+    ],
+    "faults": [
+      {
+        "text": "Simuliere einen Ausfall des Kartenterminals an AP-1. Kann AP-2 weiter E-Rezepte ausstellen?",
+        "done": {
+          "locked": "erezept-ausstellen",
+          "node": "pc1"
+        }
       },
       {
         "text": "Simuliere jetzt einen Ausfall des TI-Gateways. Wer ist diesmal betroffen?",
@@ -124,33 +207,6 @@
       }
     ],
     "source": ["gemSysL_VSDM", "gemSpec_VSDM_2"],
-    "status": "Vereinfachung"
-  },
-  {
-    "preset": "hebamme-mobil",
-    "focus": "Die Hebamme greift unterwegs auf die ePA zu, ohne Konnektor. Ihre Praxis weist sich mit dem HSM-B im TI-Gateway aus, der PoPP-Token belegt, dass die versicherte Person da ist.",
-    "devices": ["mobil-1", "gateway-1", "zeta-1", "popp-1", "epa-1"],
-    "tasks": [
-      {
-        "text": "Starte am Smartphone die „ZETA-Anmeldung (HSM-B)“. Fast alle anderen Aktionen sind noch gesperrt.",
-        "done": { "played": "zeta-anmelden-hsmb" }
-      },
-      {
-        "text": "Beantrage danach den PoPP-Token mit der eGK.",
-        "done": { "played": "popp-token-beantragen" }
-      },
-      {
-        "text": "Öffne mit dem Token die ePA: „ePA-Zugriff über TI-Gateway (PoPP)“.",
-        "done": { "played": "epa-gateway" }
-      }
-    ],
-    "faults": [
-      {
-        "text": "Tausche das HSM-B im TI-Gateway gegen ein gesperrtes. Warum scheitert schon die Anmeldung?",
-        "done": { "locked": "zeta-anmelden-hsmb", "node": "mobil-1" }
-      }
-    ],
-    "source": ["gemSpec_PoPP_Service", "gemILF_PS_ePA"],
     "status": "Vereinfachung"
   },
   {
@@ -262,61 +318,6 @@
     "status": "Vereinfachung"
   },
   {
-    "preset": "reha-klinik",
-    "focus": "Welche Dienste eine Einrichtung nutzen darf, hängt auch von ihrer Art ab. VSDM 2.0 ist für Reha nicht zugelassen (A_26743). Bei VSDM 1.0 widersprechen sich die Quellen: Die gematik nennt VSDM als wichtige Anwendung für Reha, in der Rollenliste der Spezifikation (Tab_SST_VSDM_65) fehlt sie.",
-    "devices": ["pc1", "kt1", "gw1", "vsdm1", "kim1"],
-    "tasks": [
-      {
-        "text": "Starte am PC „VSDM-Prüfung anstoßen“. Das ist VSDM 1.0.",
-        "done": { "played": "vsdm-pruefen" }
-      },
-      {
-        "text": "Sende einen eArztbrief per KIM.",
-        "done": { "played": "earztbrief-kim" }
-      }
-    ],
-    "faults": [
-      {
-        "text": "Zieh den HBA aus dem Kartenterminal. Warum geht der eArztbrief nicht mehr, eine einfache KIM-Nachricht aber schon?",
-        "done": { "locked": "earztbrief-kim", "node": "pc1" }
-      },
-      {
-        "text": "Simuliere einen Ausfall des VSDM-Fachdienstes. Warum kann die Reha-Klinik nicht auf VSDM 2.0 ausweichen?",
-        "done": { "locked": "vsdm-pruefen", "node": "pc1" }
-      }
-    ],
-    "source": [
-      "gemSpec_VSDM_2",
-      "gemSpec_SST_VSDM",
-      "gematik_Reha",
-      "gemSpec_CM_KOMLE"
-    ],
-    "status": "Vereinfachung"
-  },
-  {
-    "preset": "uniklinik",
-    "focus": "Das Universitätsklinikum betreibt den Highspeed-Konnektor selbst. Ambulanz und Station teilen sich diesen einen Weg in die TI.",
-    "devices": ["pc1", "pc2", "srv1", "kis1", "gw1"],
-    "tasks": [
-      {
-        "text": "Stelle in der Ambulanz oder auf Station ein E-Rezept aus.",
-        "done": { "played": "erezept-ausstellen" }
-      },
-      {
-        "text": "Lade einen Befund in die ePA hoch.",
-        "done": { "played": "befund-epa-hochladen" }
-      }
-    ],
-    "faults": [
-      {
-        "text": "Simuliere einen Ausfall des Highspeed-Konnektors. Welche Stockwerke sind betroffen, und was würde dagegen helfen?",
-        "done": { "locked": "erezept-ausstellen", "node": "pc1" }
-      }
-    ],
-    "source": ["gemF_Highspeed-Konnektor", "gemILF_PS_eRp"],
-    "status": "Vereinfachung"
-  },
-  {
     "preset": "apotheke-popp",
     "focus": "Statt des Prüfungsnachweises zeigt hier ein PoPP-Token, dass die eGK vorliegt. Die eGK steckt im Standardkartenleser, die SMC-B im Kartenterminal.",
     "devices": ["pc1", "leser1", "kt1", "zeta1", "popp1"],
@@ -368,29 +369,6 @@
       }
     ],
     "source": ["gemSpec_CM_KOMLE", "gemSpec_TI-M_Basis"],
-    "status": "Vereinfachung"
-  },
-  {
-    "preset": "klinik-campus",
-    "focus": "Radiologie und Labor stehen in einem eigenen Haus, hängen aber am selben Netz. KIS und TI-Gateway gibt es nur einmal.",
-    "devices": ["kis1", "gw1", "rad_ris", "lab_lis"],
-    "tasks": [
-      {
-        "text": "Lade im Diagnostikzentrum einen Befund in die ePA hoch.",
-        "done": { "played": "befund-epa-hochladen" }
-      },
-      {
-        "text": "Sieh dir den Befund im Haupthaus in der ePA an.",
-        "done": { "played": "epa-dokumente-einsehen" }
-      }
-    ],
-    "faults": [
-      {
-        "text": "Simuliere einen Ausfall des TI-Gateways. Warum sind jetzt beide Häuser betroffen?",
-        "done": { "locked": "befund-epa-hochladen", "node": "rad_pc" }
-      }
-    ],
-    "source": ["gemILF_PS_ePA"],
     "status": "Vereinfachung"
   },
   {

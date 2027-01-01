@@ -313,3 +313,18 @@ describe("T-502b Formular Geräteeinstellungen (Regelwerk 8)", () => {
     expect(nodeOf("kon-1")?.config?.mode).toBe("parallel");
   });
 });
+
+describe("Einstellungen des TI-Gateway (#643)", () => {
+  it("[Regelwerk 8] kein Betriebsart, SIS oder gSMC-K-Zertifikat", () => {
+    useTopology.getState().reset({
+      ...useTopology.getState().topology,
+      nodes: [ADD("gateway", "gw-1")],
+    });
+    render(<DetailPanel />);
+    open("gw-1");
+    expect(screen.getByText("Geräteeinstellungen")).toBeVisible();
+    expect(screen.queryByText("Betriebsart")).toBeNull();
+    expect(screen.queryByText("SIS")).toBeNull();
+    expect(screen.queryByText("Zertifikat gSMC-K")).toBeNull();
+  });
+});

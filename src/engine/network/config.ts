@@ -9,8 +9,12 @@ import { deviceOf, hasCapability } from "./devices";
 
 type Config = NonNullable<Node["config"]>;
 
-// Regelwerk 8: das TI-Gateway hat kein SIS.
-const WITHOUT_SIS = new Set(["gateway"]);
+// Regelwerk 8: beim TI-Gateway betreibt der Anbieter Betriebsart, SIS und Zertifikate (#643).
+export const HIDDEN_FIELDS: Record<string, readonly string[]> = {
+  gateway: ["mode", "sis", "certExpires"],
+  // Einbox-Konnektor beim Anbieter (#645): eigenes Gerät mit gSMC-K, aber außer Haus.
+  konrz: ["mode", "sis"],
+};
 
 /** Kartenterminal mit Arbeitsplatzwahl (nicht CardLink, nicht mobiles KT). */
 export const isTerminal = (type: string, catalog: Catalog) =>
@@ -61,10 +65,14 @@ export function defaultConfig(
 
   const fields = Object.keys(configVariants[variant].shape);
   const config: Record<string, string | number | boolean> = {};
+  const hidden = HIDDEN_FIELDS[type] ?? [];
   for (const d of catalog.configDefaults)
-    if (fields.includes(d.field) && d.default !== null)
+    if (
+      fields.includes(d.field) &&
+      !hidden.includes(d.field) &&
+      d.default !== null
+    )
       config[d.field] = d.default;
-  if (WITHOUT_SIS.has(type)) delete config["sis"];
 
   if (fields.includes("lastTimeSync"))
     config["lastTimeSync"] = topology.simDate;

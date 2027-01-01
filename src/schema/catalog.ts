@@ -319,6 +319,15 @@ const presets = z.array(
     id: Id,
     /** Modus, in dem das Preset öffnet (Regelwerk 13). */
     mode: z.enum(["simple", "advanced"]),
+    /** Gruppe in der Bibliothek: Art der Einrichtung oder Szenario zwischen Einrichtungen (#649). */
+    group: z.enum([
+      "praxis",
+      "apotheke",
+      "pflege",
+      "krankenhaus",
+      "klinikum",
+      "szenario",
+    ]),
     topology: Topology,
     ...sourced,
   }),
@@ -329,13 +338,19 @@ const GuideTask = z.strictObject({
   text: Text,
   done: z.union([
     /** Aktion lief ohne Problem durch. */
-    z.strictObject({ played: Id }),
+    z.strictObject({ played: Id, via: Id.optional() }),
     /** Aktion ist am Gerät `node` gesperrt. */
     z.strictObject({ locked: Id, node: Id }),
     /** Prüfregel schlägt an. */
     z.strictObject({ reported: Id }),
     /** Prüfregel schlägt nicht mehr an. */
     z.strictObject({ fixed: Id }),
+    /** Gerät `removed` ist nicht mehr da. */
+    z.strictObject({ removed: Id }),
+    /** Zwischen zwei Geräten dieser Typen liegt eine Verbindung. */
+    z.strictObject({ linked: z.tuple([Id, Id]) }),
+    /** Jedes dieser Terminals ist mit einem Zugang des Typs `with` gepairt. */
+    z.strictObject({ paired: z.array(Id).min(1), with: Id }),
   ]),
 });
 

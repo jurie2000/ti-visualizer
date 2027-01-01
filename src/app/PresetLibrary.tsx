@@ -9,12 +9,12 @@ export const PRESETS_HASH = "#/presets";
 const STUFEN = ["1.0", "2.0"] as const;
 const ZUGAENGE = ["Konnektor", "TI-Gateway"] as const;
 const GROUPS = [
-  ["simple", "Einfach", "Kleine Einrichtungen für den Einstieg."],
-  [
-    "advanced",
-    "Erweitert",
-    "Gebäude mit Räumen und Stockwerken, auch an mehreren Standorten.",
-  ],
+  ["praxis", "Praxis"],
+  ["apotheke", "Apotheke"],
+  ["pflege", "Pflege"],
+  ["krankenhaus", "Krankenhaus"],
+  ["klinikum", "Klinikum"],
+  ["szenario", "Szenarien"],
 ] as const;
 
 /** Ein Filter: erneutes Anklicken des gewählten Werts hebt ihn auf. */
@@ -80,8 +80,8 @@ export function PresetLibrary() {
       <h2 id="tiv-presets-h">Preset-Bibliothek</h2>
       <p className="tiv-start__lead">
         Alle fertigen Einrichtungen auf einen Blick. Wähle eine aus und sieh dir
-        an, wie die Geräte zusammenhängen. Sie öffnet im Modus ihrer Gruppe, du
-        kannst ihn jederzeit wechseln.
+        an, wie die Geräte zusammenhängen. Einrichtungen mit Gebäuden und Räumen
+        öffnen im Modus Erweitert, du kannst ihn jederzeit wechseln.
       </p>
       <p>
         <a href="#/">Zur Startansicht</a>
@@ -124,15 +124,14 @@ export function PresetLibrary() {
           ? "Kein Preset passt. Ändere die Suche oder nimm einen Filter heraus."
           : `${String(shown.length)} von ${String(presets.length)} Presets`}
       </p>
-      {GROUPS.map(([mode, name, text]) => {
-        const group = shown.filter(({ p }) => p.mode === mode);
+      {GROUPS.map(([id, name]) => {
+        const group = shown.filter(({ p }) => p.group === id);
         return (
           group.length > 0 && (
-            <section key={mode} aria-labelledby={`tiv-presets-${mode}`}>
-              <h3 id={`tiv-presets-${mode}`} className="tiv-start__group">
+            <section key={id} aria-labelledby={`tiv-presets-${id}`}>
+              <h3 id={`tiv-presets-${id}`} className="tiv-start__group">
                 {name}
               </h3>
-              <p>{text}</p>
               <ul className="tiv-start__list tiv-start__list--library">
                 {group.map(({ p, marks }) => (
                   <PresetCard

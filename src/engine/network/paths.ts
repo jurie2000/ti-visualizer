@@ -93,6 +93,12 @@ function search(
     ? zugangOf(topology, terminal.id, catalog)
     : undefined;
   if (terminal && fixedZugang === undefined) return undefined;
+  // Hängt der Zugang selbst am Internet, erreicht ihn das Terminal per VPN ohne Cloud-Server (#644).
+  const direktWan = topology.edges.some(({ ends: [a, b] }) => {
+    const other =
+      a.node === fixedZugang ? b.node : b.node === fixedZugang ? a.node : "";
+    return byId.get(other)?.type === "internet";
+  });
   // Ein Zugang als Auslöser steht schon hinter dem LAN.
   const startPhase =
     kind === "ti" && roleOf(start, catalog) === "zugang" ? POST : LAN;
@@ -120,7 +126,8 @@ function search(
       case "cloud":
         // Cloud-Server im Rechenzentrum: ab hier LAN-Seite des TI-Gateways (#221).
         // Das Kartenterminal und der Rückweg zu ihm nutzen den Cloud-Server statt Gateway-WAN.
-        if (phase === POST) return kind === "local" ? POST : -1;
+        if (phase === POST) return kind === "local" && !direktWan ? POST : -1;
+        if (direktWan && hasSlots(start)) return -1;
         // LAN-Weg aus der Cloud: ohne Gateway über das Internet zum Router der eigenen Praxis (ZETA, PoPP).
         if (kind === "lan") return phase === LAN ? INET : -1;
         return phase === LAN ||
@@ -247,7 +254,12 @@ function search(
       const other = a.node === id ? b.node : b.node === id ? a.node : undefined;
       const n = other === undefined ? undefined : byId.get(other);
       if (!n || (n.fault && !ignoreFaults)) continue;
-      if (isWan(id, n.id) || isWan(n.id, id)) continue;
+      // Cloud-Software erreicht das Gateway über den Cloud-Server (A_26391), nur das Terminal über dessen WAN.
+      if (
+        (isWan(id, n.id) || isWan(n.id, id)) &&
+        !(direktWan && (phase === POST || hasSlots(start)))
+      )
+        continue;
       const p = next(phase, n, id === trigger, byId.get(id) as Node);
       if (p < 0 || prev.has(key(n.id, p))) continue;
       prev.set(key(n.id, p), { from: key(id, phase), edge: e.id });

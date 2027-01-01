@@ -125,8 +125,8 @@ describe("Echter Katalog: Geräte, Anschlüsse, Quellen (T-103)", () => {
     ]);
     expect(owners("egkReader")).toEqual(["leser"]);
     expect(owners("hsmSlot")).toEqual(["gateway"]);
-    expect(owners("zugang")).toEqual(["gateway", "kon"]);
-    expect(owners("netConfig:konnektor")).toEqual(["gateway", "kon"]);
+    expect(owners("zugang")).toEqual(["gateway", "kon", "konrz"]);
+    expect(owners("netConfig:konnektor")).toEqual(["gateway", "kon", "konrz"]);
     expect(owners("netConfig:terminal")).toEqual(["cardlink", "kt"]);
     expect(owners("netConfig:router")).toEqual(["router"]);
     expect(owners("netConfig:infra")).toEqual(["ap", "fw", "switch"]);
@@ -220,7 +220,7 @@ describe("Echter Katalog: Verbindungsregeln und Protokolle (T-104)", () => {
 
   it("[X-1] schließt Konnektor und TI-Gateway gegeneinander aus", () => {
     const [a, b] = catalog.exclusionRules[0]?.exclusive ?? [];
-    expect([...members(a as Selector)].sort()).toEqual(["kon"]);
+    expect([...members(a as Selector)].sort()).toEqual(["kon", "konrz"]);
     expect([...members(b as Selector)]).toEqual(["gateway"]);
   });
 

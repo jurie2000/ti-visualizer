@@ -18,7 +18,7 @@ export interface Requirement {
 }
 
 const NEEDS: Record<Need, Option[]> = {
-  zugang: [{ types: ["kon", "gateway"] }],
+  zugang: [{ types: ["kon", "konrz", "gateway"] }],
   ti: [{ types: ["vpn"], note: "nur mit Konnektor, nicht mit TI-Gateway" }],
   pruefungsnachweis: [
     { types: ["vsdm"], note: "liefert mit eGK und SMC-B den Prüfungsnachweis" },

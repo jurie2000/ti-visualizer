@@ -26,10 +26,10 @@ export function presetMarks(
   return {
     arten: types.filter((a) => used.has(a.id)).map((a) => a.name),
     stufen: [
-      ...(hat(t, "kon", "kt", "kimcm") ? (["1.0"] as const) : []),
+      ...(hat(t, "kon", "konrz", "kt", "kimcm") ? (["1.0"] as const) : []),
       ...(hat(t, "zeta", "popp", "vsdm2") ? (["2.0"] as const) : []),
     ],
-    zugang: hat(t, "kon")
+    zugang: hat(t, "kon", "konrz")
       ? "Konnektor"
       : hat(t, "gateway")
         ? "TI-Gateway"

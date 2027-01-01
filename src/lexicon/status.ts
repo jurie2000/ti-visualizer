@@ -11,14 +11,20 @@ export interface Status {
   wires: State[];
 }
 
-const cardsOf = (e: Expr): Extract<Expr, { card: unknown }>[] =>
-  "card" in e
-    ? [e]
-    : "any" in e
-      ? e.any.flatMap(cardsOf)
-      : "all" in e
-        ? e.all.flatMap(cardsOf)
-        : [];
+/** Karten, an denen die Bedingung scheitert; eine erfüllte Alternative zählt als Ganzes. */
+const failing = (
+  e: Expr,
+  own: Comparison,
+): Extract<Expr, { card: unknown }>[] =>
+  !own.reasonFor(e)
+    ? []
+    : "card" in e
+      ? [e]
+      : "any" in e
+        ? e.any.flatMap((x) => failing(x, own))
+        : "all" in e
+          ? e.all.flatMap((x) => failing(x, own))
+          : [];
 
 /** Zustand jedes Teils im Schaubild, gemessen am eigenen Aufbau (#657). */
 export function diagramStatus(
@@ -44,8 +50,7 @@ export function diagramStatus(
       },
     ]),
   );
-  for (const e of cardsOf(action.requires)) {
-    if (!own.reasonFor(e)) continue;
+  for (const e of failing(action.requires, own)) {
     const somewhere = topology.nodes.some((n) =>
       n.cards?.some((c) => c.kind === e.card),
     );

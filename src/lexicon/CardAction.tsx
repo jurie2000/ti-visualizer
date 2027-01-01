@@ -43,8 +43,10 @@ export function CardAction({
     [action, base, topology, catalog],
   );
   const status = own && diagramStatus(action, own, topology, catalog);
-  // Bis zum Ausfall läuft nur, was ihn auch durchläuft (#652)
-  const outage = offers.find(([, state]) => state.outage)?.[1].outage;
+  // Bis zum Ausfall läuft nur, was ihn auch durchläuft (#652), je Gerät
+  const outage = offers.every(([, state]) => state.outage)
+    ? offers[0]?.[1].outage
+    : undefined;
   const nameOf = (id: string) => deviceName(topology, catalog, id);
   const run = (node: string, state: ActionState) => {
     useUi.getState().select({ kind: "node", id: node });
@@ -52,11 +54,12 @@ export function CardAction({
   };
   const [only, more] = offers;
   const tone = !only ? "missing" : outage ? "fault" : "ok";
-  const label = recording
-    ? "Ins Szenario aufnehmen"
-    : outage
-      ? "Bis zum Ausfall ausführen"
-      : "Im Canvas ausführen";
+  const labelOf = (state: ActionState) =>
+    recording
+      ? "Ins Szenario aufnehmen"
+      : state.outage
+        ? "Bis zum Ausfall ausführen"
+        : "Im Canvas ausführen";
 
   return (
     <>
@@ -90,7 +93,7 @@ export function CardAction({
                 }}
               >
                 <Icon size={14} aria-hidden="true" />
-                {more ? `${label} an ${nameOf(node)}` : label}
+                {more ? `${labelOf(state)} an ${nameOf(node)}` : labelOf(state)}
               </Button>
               {!locked && choice(node, state)}
             </div>

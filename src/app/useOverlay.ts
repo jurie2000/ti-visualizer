@@ -62,7 +62,7 @@ export function useOverlay({
     });
     // Die Lexikon-Karte läge sonst unter der Überlagerung (#656)
     const offLexicon = useLexicon.subscribe((s, prev) => {
-      if (s.view === "open" && (prev.view !== "open" || s.entry !== prev.entry))
+      if (s.view === "open" && (prev.view !== "open" || s.shown !== prev.shown))
         setOverlay(null);
     });
     return () => {

@@ -10,6 +10,8 @@ export const useLexicon = create<{
   /** Gezeigte Komponente oder Aktion, leer zeigt die Liste. */
   entry: string;
   query: string;
+  /** Zählt die Aufrufe von `show`, auch wenn sich sonst nichts ändert. */
+  shown: number;
   show: (tab: LexiconTab, entry?: string) => void;
   patch: (p: {
     view?: "closed" | "open" | "mini";
@@ -24,8 +26,9 @@ export const useLexicon = create<{
       tab: "komponenten",
       entry: "",
       query: "",
+      shown: 0,
       show: (tab, entry = "") => {
-        set({ view: "open", tab, entry });
+        set((s) => ({ view: "open", tab, entry, shown: s.shown + 1 }));
       },
       patch: set,
     }),

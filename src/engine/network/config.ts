@@ -12,6 +12,8 @@ type Config = NonNullable<Node["config"]>;
 // Regelwerk 8: beim TI-Gateway betreibt der Anbieter Betriebsart, SIS und Zertifikate (#643).
 export const HIDDEN_FIELDS: Record<string, readonly string[]> = {
   gateway: ["mode", "sis", "certExpires"],
+  // Einbox-Konnektor beim Anbieter (#645): eigenes Gerät mit gSMC-K, aber außer Haus.
+  konrz: ["mode", "sis"],
 };
 
 /** Kartenterminal mit Arbeitsplatzwahl (nicht CardLink, nicht mobiles KT). */

@@ -115,7 +115,8 @@ export interface Service {
 /** Zentrales Netz, Zugang zur TI, Fachdienste und Krankenkasse; `undefined` für Geräte vor Ort. */
 export function serviceOf(type: string, category: string): Service | undefined {
   if (type === "zentral") return { form: "tower", height: 62 };
-  if (type === "gateway" || type === "vpn") return { form: "gate", height: 74 };
+  if (type === "gateway" || type === "konrz" || type === "vpn")
+    return { form: "gate", height: 74 };
   if (type === "kk") return { form: "office", height: 150 };
   if (category === "service") return { form: "office", height: 112 };
   return category === "zentral" || category === "ti2"

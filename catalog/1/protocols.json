@@ -155,7 +155,7 @@
         "types": ["switch", "router"]
       },
       "b": {
-        "types": ["gateway"]
+        "types": ["gateway", "konrz"]
       },
       "label": "VPN",
       "protocol": "VPN der Praxis zum TI-Gateway (IPsec, TLS oder WireGuard)",

@@ -181,14 +181,14 @@ Regel-Engine und das Dateischema prüfen dagegen.
 | `cardSlots` | nimmt gesteckte Karten auf | `kt`, `mkt` |
 | `nfcCard` | liest die eGK kontaktlos | `cardlink`, `erpapp`, `epaapp`, `mobil` |
 | `egkReader` | liest die eGK am Rechner, nur für den PoPP-Token (K-13) | `leser` |
-| `netConfig:konnektor` | Einstellungen als KonnektorConfig | `kon`, `gateway` |
+| `netConfig:konnektor` | Einstellungen als KonnektorConfig | `kon`, `konrz`, `gateway` |
 | `netConfig:terminal` | Einstellungen als TerminalConfig | `kt`, `cardlink` |
 | `netConfig:client` | Einstellungen als ClientConfig (IP, Gateway, Route, VLAN gehören dem Rechner, nicht der Software) | `pc`, `server`, `tab`, `kimcm` |
 | `workplace` | hat einen Arbeitsplatz im Sinne von P-29 und bietet die Aktionen der Software an | `pc`, `tab` |
 | `trigger` | startet die Aktionen der Software, die auf ihm läuft (der Cloud-Server hat sie nicht) | `pc`, `server`, `tab`, `mobil` |
 | `netConfig:router` | Einstellungen als RouterConfig | `router` |
 | `netConfig:infra` | Einstellungen als InfraConfig (nur Grundfelder) | `switch`, `ap`, `fw` |
-| `zugang` | gehört zur Gruppe „Zugang“ in Abschnitt 4 und 6 | `kon`, `gateway` |
+| `zugang` | gehört zur Gruppe „Zugang“ in Abschnitt 4 und 6 | `kon`, `konrz`, `gateway` |
 
 ### 1.10 TI 2.0 (neu)
 
@@ -252,6 +252,7 @@ Abschnitt 5.
 | Access Point | LAN (PoE), WLAN (mehrfach) | Mockup, plausibel | DVO |
 | Firewall | LAN, WAN | plausibel | Betriebsarten |
 | Konnektor, TI-Gateway | LAN (mehrfach), WAN, VPN (`tun`, logisch); das TI-Gateway zusätzlich TI (`ti`, mehrfach, zum Zentralen Netz und zu den Diensten, Issue #241) | Vereinfachung: physisch hat der Konnektor einen LAN-Anschluss hinter einem Switch. Im Modell trägt er mehrere, damit im Modus Einfach Primärsystem, Kartenterminal und KIM-Clientmodul direkt daran hängen können | gemSpec_Kon, Betriebsarten |
+| Einbox-Konnektor im Rechenzentrum | LAN (mehrfach), VPN (`tun`, logisch) | Vereinfachung: sein LAN ist per VPN mit dem Router der Einrichtung verbunden | gemSpec_Kon (TIP1-A_4724) |
 | VPN-Zugangsdienst | Zugangspunkt (`tun`, mehrfach), Zentrales Netz (`ti`, mehrfach), Internet (`net`) | bestätigt | Arch |
 | Internet | Netz (`net`, mehrfach) | Vereinfachung | Arch |
 | Zentrales Netz | Netz (`ti`, mehrfach) | Vereinfachung | Arch |
@@ -303,6 +304,8 @@ eigene Regel-ID):
 1. über `wifi` (A-4): `wlan`
 2. beide Enden `tun`: `vpn`
 2a. Switch oder Router ↔ TI-Gateway: `vpn` (Auslegung 2026-11-19, Issue #211 und 2026-11-23, Issue #241, unten)
+   Das gilt auch für Switch oder Router ↔ Einbox-Konnektor im Rechenzentrum
+   (`konrz`, Issue #645).
 2b. TI-Gateway (`ti`) ↔ Gerät mit `ti`-Anschluss (Fachdienst), außer Zentrales Netz: `vpn` (Auslegung 2026-11-26, Issue #254, unten)
 2c. Internet ↔ TI-Gateway (WAN): `vpn` (Auslegung 2026-11-26, Issue #256, unten)
 3. ein Ende `net`: `inet`
@@ -532,7 +535,7 @@ und K-6 in Abschnitt 5.
 
 | ID | Regel | Status | Quelle |
 |---|---|---|---|
-| X-1 | Konnektor und TI-Gateway nicht im selben System. Ein System bildet eine Einrichtung mit einem Zugangsweg ab. Mehrere Einrichtungen mit unterschiedlichem Zugang stehen in getrennten Systemen auf derselben Canvas | Vereinfachung: die gematik beschreibt das TI-Gateway als Alternative zum Konnektor, ein Verbot beider nebeneinander steht dort nicht | FP Konnektor/TI-Gateway, gemF_TI-Gateway |
+| X-1 | Konnektor (`kon`, `konrz`) und TI-Gateway nicht im selben System. Ein System bildet eine Einrichtung mit einem Zugangsweg ab. Mehrere Einrichtungen mit unterschiedlichem Zugang stehen in getrennten Systemen auf derselben Canvas | Vereinfachung: die gematik beschreibt das TI-Gateway als Alternative zum Konnektor, ein Verbot beider nebeneinander steht dort nicht | FP Konnektor/TI-Gateway, gemF_TI-Gateway |
 
 **Auslegung (2026-11-21, Issue #229):** Ein System umfasst alle Geräte, die über Kanten zusammenhängen. Es trennt sich an Internet, VPN-Zugangsdienst, Zentralem Netz und ZETA Guard (Begründung der Trennung am VPN: Abschnitt 4.2, Zugang ↔ VPN-Zugangsdienst ist eine Vereinfachung). X-1 gilt je System, nicht je Canvas: Praxis mit Konnektor und Rechenzentrum mit TI-Gateway lassen sich am selben Internet und VPN verbinden. V-10 und V-17 verbieten nur die direkte Kante, unabhängig vom System. Zwei Konnektoren im selben System bleiben erlaubt. P-32 meldet einen Befund je System. `web`- und `host`-Kanten vereinigen die Systeme: Ein Praxis-PC mit Internet-Zugriff am Cloud-Server mit Gateway bildet mit dem Konnektor ein System (X-1); wer getrennte Systeme will, verbindet über Router und Internet. Kartenterminals (Rolle end) vermitteln im Check P-32 keine Systemgrenze, beim Verbinden zählen sie als Brücke (Vereinfachung, konservativ). Status: Vereinfachung.
 
@@ -1165,6 +1168,13 @@ die fehlende Trennung ist eine Vereinfachung.
 Das TI-Gateway nutzt die KonnektorConfig. Felder,
 die für sie nicht gelten (`mode`, `sis`, `certExpires`), bleiben leer und erscheinen
 nicht im Formular.
+
+Auslegung (2027-01-01, Issue #645): Der Einbox-Konnektor im Rechenzentrum
+(`konrz`, klassisches TI as a Service) verhält sich wie der Konnektor. Der Router der
+Einrichtung verbindet sich per VPN mit seinem LAN (gemSpec_Kon TIP1-A_4724).
+Betriebsart und SIS stellt die Einrichtung nicht ein. Seine gSMC-K läuft ab wie beim
+Konnektor vor Ort. P-19 gilt wie beim TI-Gateway. Einbox-Konnektoren sind höchstens
+bis Ende 2030 nutzbar (gematik, 2025-06-26). Status: plausibel.
 
 Auslegung (2027-01-01, Issue #643): Das TI-Gateway steht beim Anbieter und schützt das
 lokale Netz nicht (gemF_TI-Gateway Kap. 2). P-19 meldet deshalb jedes lokale Netz mit

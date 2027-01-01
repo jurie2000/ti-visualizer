@@ -321,6 +321,19 @@
     "status": "plausibel"
   },
   {
+    "id": "konrz",
+    "short": "Der eigene Konnektor, betrieben im Rechenzentrum eines Anbieters.",
+    "purpose": "TI as a Service im klassischen Sinn: Der Anbieter stellt den Einbox-Konnektor in sein Rechenzentrum und betreibt ihn. Aufgaben und Karten bleiben wie beim Konnektor vor Ort, auch die gSMC-K. Kartenterminals und Primärsystem erreichen ihn über ein VPN.",
+    "where": "Im Rechenzentrum des Anbieters.",
+    "connected": "Router der Einrichtung (VPN in sein LAN) und VPN-Zugangsdienst.",
+    "fault": "Die Einrichtung erreicht das Rechenzentrum nicht, oder der Konnektor erreicht die TI nicht.",
+    "confusion": "TI-Gateway (Zugangsmodul und Highspeed-Konnektor, eine gematik-Zulassung) und Konnektor vor Ort.",
+    "model": "Der Router der Einrichtung hängt per VPN-Kante am LAN des Konnektors. Einbox-Konnektoren sind höchstens bis Ende 2030 nutzbar, danach bleibt das TI-Gateway.",
+    "related": ["kon", "gateway"],
+    "source": ["gemSpec_Kon"],
+    "status": "plausibel"
+  },
+  {
     "id": "gateway",
     "short": "Der Zugang zur TI aus dem Rechenzentrum.",
     "purpose": "Es übernimmt die Aufgaben des Konnektors, ohne dass ein Gerät in der Einrichtung steht. Die Einrichtung verbindet sich per VPN mit dem Zugangsmodul des Anbieters. Dahinter arbeitet ein Highspeed-Konnektor (HSK), der direkt an der TI hängt, ohne VPN-Zugangsdienst.",

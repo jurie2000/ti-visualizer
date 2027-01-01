@@ -75,10 +75,12 @@ export function describeEdge(
         ? "wlan"
         : both("tun")
           ? "vpn"
-          : types.includes("gateway") &&
-              (types.includes("switch") ||
-                (types.includes("router") &&
-                  ends.find((e) => e.type === "gateway")?.kind !== "wan"))
+          : ends.some(
+                (e) =>
+                  (e.type === "gateway" && e.kind !== "wan") ||
+                  e.type === "konrz",
+              ) &&
+              (types.includes("switch") || types.includes("router"))
             ? "vpn" // Regelwerk 3, Regel 2a (Protokoll prot-switch-gateway); WAN-Kante alter Dateien bleibt Kabel
             : types.includes("gateway") &&
                 both("ti") &&

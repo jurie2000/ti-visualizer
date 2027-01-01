@@ -624,13 +624,13 @@
       "types": ["router"]
     },
     "b": {
-      "types": ["gateway"]
+      "types": ["gateway", "konrz"]
     },
     "kinds": {
       "a": ["eth"],
       "b": ["eth"]
     },
-    "source": ["gemF_TI-Gateway"],
+    "source": ["gemF_TI-Gateway", "gemSpec_Kon"],
     "status": "Vereinfachung",
     "refs": [
       {

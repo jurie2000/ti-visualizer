@@ -29,7 +29,8 @@ export function AppHeader({
 }) {
   // Auf dem Handy liegen die Knöpfe der Kopfzeile in einem Menü (M-11)
   const [more, setMore] = useState(false);
-  const { view, tab, entry, patch } = useLexicon();
+  const { tab, entry, pinned, mini } = useLexicon();
+  const pinOpen = started && pinned !== "" && !mini;
   useEffect(() => {
     if (!more) return;
     const onClick = (e: MouseEvent) => {
@@ -105,21 +106,17 @@ export function AppHeader({
             <ArrowLeft size={16} aria-hidden="true" />
             {started ? "Zurück zum Canvas" : "Zurück zur Startansicht"}
           </a>
-        ) : started ? (
-          // Auf der Arbeitsfläche öffnet das Lexikon als Karte (#656)
-          <Button
-            className={view === "open" ? "tiv-btn--primary" : "tiv-btn--ghost"}
-            data-lexicon
-            aria-expanded={view === "open"}
-            onClick={() => {
-              patch({ view: view === "open" ? "closed" : "open" });
-            }}
-          >
-            <BookOpen size={16} aria-hidden="true" />
-            Lexikon
-          </Button>
         ) : (
-          <a className="tiv-btn tiv-btn--ghost" href={lexiconHref(tab, entry)}>
+          // Auf das angepinnte Fenster zeigt der Knopf mit dessen Spitze
+          <a
+            className={`tiv-btn tiv-btn--${pinOpen ? "primary" : "ghost"}`}
+            href={
+              started && pinned
+                ? lexiconHref("aktion", pinned)
+                : lexiconHref(tab, entry)
+            }
+            data-lexicon
+          >
             <BookOpen size={16} aria-hidden="true" />
             Lexikon
           </a>

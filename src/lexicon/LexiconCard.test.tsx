@@ -1,12 +1,19 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { exampleTopology } from "../engine/flow/examples";
 import { loadCatalog } from "../schema";
-import { useLexicon, useTopology, useUi } from "../store";
+import {
+  openTopology,
+  useFile,
+  useLexicon,
+  useTopology,
+  useUi,
+} from "../store";
 import { emptyTopology } from "../store/topologyStore";
 import { LexiconCard } from "./LexiconCard";
 import { BuildHint } from "./BuildHint";
+import { LexiconPage } from "./LexiconPage";
 
 const catalog = loadCatalog();
 const action = "erezept-ausstellen";
@@ -17,16 +24,11 @@ const full = exampleTopology(base, catalog);
 const load = (topology = full) => {
   useTopology.setState({ topology });
 };
-const card = () => screen.getByRole("region", { name: "Lexikon" });
+const card = () => screen.getByRole("region", { name: "Angepinnte Aktion" });
 const graph = () => within(card()).getByRole("img", { name: /^Schaubild/ });
 
 beforeEach(() => {
-  useLexicon.setState({
-    view: "closed",
-    tab: "komponenten",
-    entry: "",
-    query: "",
-  });
+  useLexicon.setState({ pinned: "", mini: false });
 });
 afterEach(() => {
   load(emptyTopology());
@@ -34,34 +36,42 @@ afterEach(() => {
 });
 
 describe("Lexikon-Karte (#656, #657)", () => {
-  it("[M-22] Suche und Eintrag bleiben über Schließen und Neuladen gemerkt", async () => {
+  it("[M-22] angepinnt bleibt gespeichert, Lösen entfernt das Fenster", async () => {
     const user = userEvent.setup();
-    useLexicon.getState().show("aktion");
+    useLexicon.getState().patch({ pinned: action });
     render(<LexiconCard />);
-    await user.type(screen.getByRole("searchbox"), "E-Rezept ausstellen");
-    await user.click(
-      within(card()).getByRole("button", { name: /E-Rezept ausstellen/ }),
-    );
-    await user.click(screen.getByRole("button", { name: "Lexikon schließen" }));
     expect(
       JSON.parse(localStorage.getItem("tiv-lexikon") ?? "{}"),
-    ).toMatchObject({
-      state: { tab: "aktion", entry: action, query: "E-Rezept ausstellen" },
-    });
-    act(() => {
-      useLexicon.getState().patch({ view: "open" });
-    });
-    expect(
-      screen.getByRole("heading", { name: "E-Rezept ausstellen" }),
-    ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Alle Aktionen" }));
-    expect(screen.getByRole("searchbox")).toHaveValue("E-Rezept ausstellen");
+    ).toMatchObject({ state: { pinned: action, mini: false } });
+    await user.click(screen.getByRole("button", { name: "Aktion lösen" }));
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(useLexicon.getState().pinned).toBe("");
+  });
+
+  it("[M-22] eine neu geöffnete Fläche hat nichts angepinnt", () => {
+    useFile.getState().markSaved(useTopology.getState().topology, null, null);
+    useLexicon.getState().patch({ pinned: action });
+    openTopology(emptyTopology());
+    expect(useLexicon.getState().pinned).toBe("");
+  });
+
+  it("[M-22] Anpinnen auf der Aktionsseite führt zurück zum Canvas", async () => {
+    const user = userEvent.setup();
+    location.hash = `#/lexikon/aktion/${action}`;
+    render(<LexiconPage entry={`aktion/${action}`} canPin />);
+    await user.click(
+      screen.getByRole("button", { name: "Im Canvas anpinnen" }),
+    );
+    expect(useLexicon.getState().pinned).toBe(action);
+    expect(location.hash).toBe("");
+    await user.click(screen.getByRole("button", { name: /wieder lösen/ }));
+    expect(useLexicon.getState().pinned).toBe("");
   });
 
   it("[M-23] startet die Aktion aus der Karte und klappt ein", async () => {
     const user = userEvent.setup();
     load();
-    useLexicon.getState().show("aktion", action);
+    useLexicon.setState({ pinned: action });
     render(<LexiconCard />);
     expect(graph()).toHaveAccessibleName(/Konnektor vorhanden/);
     await user.click(
@@ -69,7 +79,7 @@ describe("Lexikon-Karte (#656, #657)", () => {
     );
     expect(useUi.getState().pendingAction?.actionId).toBe(action);
     expect(
-      screen.getByRole("button", { name: /^Lexikon · E-Rezept ausstellen/ }),
+      screen.getByRole("button", { name: /^E-Rezept ausstellen/ }),
     ).toBeVisible();
   });
 
@@ -81,7 +91,7 @@ describe("Lexikon-Karte (#656, #657)", () => {
         ...(n.cards && { cards: n.cards.filter((c) => c.kind !== "hba") }),
       })),
     });
-    useLexicon.getState().show("aktion", action);
+    useLexicon.setState({ pinned: action });
     render(<LexiconCard />);
     expect(graph()).toHaveAccessibleName(/eHealth-KT fehlt/);
     expect(within(card()).getByText("HBA fehlt")).toBeInTheDocument();
@@ -95,7 +105,7 @@ describe("Lexikon-Karte (#656, #657)", () => {
       nodes: full.nodes.filter((n) => n.id !== kon),
       edges: full.edges.filter((e) => e.ends.every((x) => x.node !== kon)),
     });
-    useLexicon.getState().show("aktion", action);
+    useLexicon.setState({ pinned: action });
     render(<LexiconCard />);
     expect(graph()).toHaveAccessibleName(/Konnektor fehlt/);
     expect(graph()).toHaveAccessibleName(/eHealth-KT vorhanden/);
@@ -108,7 +118,7 @@ describe("Lexikon-Karte (#656, #657)", () => {
         n.type === "kon" ? { ...n, fault: true } : n,
       ),
     });
-    useLexicon.getState().show("aktion", action);
+    useLexicon.setState({ pinned: action });
     render(<LexiconCard />);
     expect(graph()).toHaveAccessibleName(/Konnektor Ausfall/);
     expect(
@@ -120,9 +130,7 @@ describe("Lexikon-Karte (#656, #657)", () => {
     const user = userEvent.setup();
     render(<BuildHint />);
     await user.click(screen.getByRole("button", { name: "Aktionen ansehen" }));
-    expect(useLexicon.getState()).toMatchObject({
-      view: "open",
-      tab: "aktion",
-    });
+    expect(location.hash).toBe("#/lexikon/aktion");
+    location.hash = "";
   });
 });

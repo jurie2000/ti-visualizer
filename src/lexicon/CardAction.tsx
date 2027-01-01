@@ -32,7 +32,7 @@ export function CardAction({
   // Im Szenario-Editor nimmt der Knopf auf, die Karte bleibt dann offen
   const recording = useScenario((s) => s.record !== undefined);
   const { start, choice, Icon } = useStartAction(() => {
-    if (!recording) useLexicon.getState().patch({ view: "mini" });
+    if (!recording) useLexicon.getState().patch({ mini: true });
   });
   const base = catalog.examples.find((x) => x.actions.includes(action.id));
   const own = useMemo(

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { OPEN_MS, usePressed } from "../panels/SidePanel";
-import { simLocked, useLexicon, useSim, useUi, type Selection } from "../store";
+import { simLocked, useSim, useUi, type Selection } from "../store";
 import { isNarrow } from "../ui/narrow";
 
 /** Menüs der rechten Leiste (M-2). */
@@ -60,13 +60,7 @@ export function useOverlay({
       const name = DETAIL_MENUS.find((m) => m === menu?.name);
       if (name && menu !== prev.menu && isNarrow()) setOverlay(name);
     });
-    // Die Lexikon-Karte läge sonst unter der Überlagerung (#656)
-    const offLexicon = useLexicon.subscribe((s, prev) => {
-      if (s.view === "open" && (prev.view !== "open" || s.shown !== prev.shown))
-        setOverlay(null);
-    });
     return () => {
-      offLexicon();
       offSim();
       offConnect();
       offMenu();

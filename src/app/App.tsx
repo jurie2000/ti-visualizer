@@ -167,7 +167,12 @@ export function App() {
           Der Baukasten ist für größere Bildschirme gedacht. Presets und Dateien
           lassen sich trotzdem ansehen und abspielen.
         </p>
-        {lexicon && <LexiconPage entry={hash.slice(LEXICON_HASH.length + 1)} />}
+        {lexicon && (
+          <LexiconPage
+            entry={hash.slice(LEXICON_HASH.length + 1)}
+            canPin={started}
+          />
+        )}
         <div className="tiv-view" hidden={lexicon}>
           <ReactFlowProvider>
             {!started ? (

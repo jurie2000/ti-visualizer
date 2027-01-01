@@ -755,6 +755,13 @@
 }
 
 /* Abgleich mit dem eigenen Aufbau (#504) */
+.tiv-lex__pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
 .tiv-lex__verdict {
   padding: 14px 18px;
   border: 1px solid var(--lex-fault-bd);

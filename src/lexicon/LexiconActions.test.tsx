@@ -21,7 +21,7 @@ const region = (name: string) => screen.getByRole("region", { name });
 
 afterEach(() => {
   location.hash = "";
-  useLexicon.setState({ query: "", entry: "", tab: "komponenten" });
+  useLexicon.setState(useLexicon.getInitialState());
 });
 
 describe("Aktionen im Lexikon (#502)", () => {

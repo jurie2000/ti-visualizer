@@ -28,6 +28,10 @@
 .tiv-actions small {
   display: block;
 }
+/* Hinweis auf den Ausfall unter dem Aktionsknopf (#652) */
+.tiv-actions li > small {
+  padding: 0 12px 8px 34px;
+}
 .tiv-actions li > a {
   font-size: 0.8125rem;
 }

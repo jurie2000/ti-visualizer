@@ -805,6 +805,14 @@ Ohne eGK am CardLink lautet der Grund „Keine eGK am CardLink.“
 Gerät fehlt oder ausgefallen ist, das ihr Ablauf braucht. „Gerät vorhanden“
 verlangt deshalb ein Gerät ohne Störung.
 
+**Auslegung (2027-01-01, #652, ändert #496):** Ein simulierter Ausfall (Gerät
+ausgefallen, Verbindung getrennt) sperrt nicht, wenn die Aktion ohne ihn
+möglich wäre und ihr Ablauf das ausgefallene Element berührt. Sie läuft bis zum
+ersten Schritt, den der Ausfall trifft, und bleibt dort stehen. Fehlendes und
+nicht Verbundenes sperrt weiter, ebenso ein ausgefallener Auslöser. Trifft der
+Ausfall nur eine Voraussetzung abseits des Ablaufs, bleibt die Aktion mit Grund
+gesperrt.
+
 **Auslegung (2026-12-26, #500, ersetzt (a)):** Eine Aktion ist auch gesperrt,
 solange ein Schritt ihres Ablaufs keinen Weg hat. Bei „Gerät vorhanden“
 entscheidet das der Ablauf (Abschnitt 7), weil die Quellen keine feste
@@ -1065,6 +1073,8 @@ anzeigen.
 **Simulation und Bearbeitung:** Während eine Simulation läuft oder
 pausiert, ist die Topologie gesperrt. Öffnen einer Datei, Moduswechsel,
 Störungen und jede Änderung der Topologie brechen die Simulation ab.
+Läuft ein Ablauf in einen Ausfall, endet die Simulation an diesem Schritt als
+„Gestört“; die späteren Schritte bleiben offen (#652).
 
 Auslegung (2026-11-29, Issue #260): Die Timeline im Player zeigt je Schritt
 einen Knoten. Ein Klick darauf springt zu diesem Schritt: Läuft der Ablauf,
@@ -1390,6 +1400,9 @@ Auslegung (2026-12-24, #405), Modus: Jedes Preset gehört zu einem Modus
 dieser Modus, danach lässt er sich frei wechseln. Erweitert ist ein Preset mit
 Stockwerken, Räumen oder Gebäuden (B-16). Alle anderen sind Einfach (Issue #551).
 
+Auslegung (2027-01-01, Issue #651), Modus: Jede Preset-Karte in Startansicht und
+Bibliothek nennt ihren Modus, die Bibliothek filtert auch danach.
+
 Auslegung (2027-01-01, Issue #649): Die Bibliothek ordnet nach `group` in
 `presets.json`: Praxis, Apotheke, Pflege, Krankenhaus, Klinikum und Szenarien
 zwischen Einrichtungen. Klinik-Campus, Uniklinik, Hebamme mobil und Reha-Klinik
@@ -1551,7 +1564,7 @@ Neu 2026-12-25. Ein Szenario verbindet Aktionen zu einer Geschichte.
 | S-1 | Ein Szenario hat einen Namen und Kapitel. Ein Kapitel ist eine Ankunft (Rettungswagen, Hubschrauber oder zu Fuß), eine Aktion an einem Arbeitsplatz oder ein Ende (Weg nach Hause oder stationäre Aufnahme), jeweils mit kurzem Text. Szenarien stehen in der Datei der Topologie, Änderungen lassen sich rückgängig machen. Höchstens 20 Szenarien mit je 30 Kapiteln. |
 | S-2 | Beim Abspielen folgt je Kapitel auf den Weg die Aktion im Player (Abschnitt 7). Danach beginnt das nächste Kapitel. Anhalten, zum nächsten Kapitel gehen, ein Kapitel direkt wählen und beenden ist jederzeit möglich. Alles läuft auch im Plan. |
 | S-3 | Vor jeder Aktion gelten die Voraussetzungen aus Abschnitt 6. Ist die Aktion nicht möglich, fehlt das Gerät oder kommt ein Schritt nicht weiter, hält das Szenario an und nennt den Grund. Passen mehrere Kartenterminals, gilt das erste. |
-| S-4 | Im Editor schlägt ein auf der Fläche oder in der Liste gewählter Arbeitsplatz seine Aktionen vor. Auch eine zurzeit nicht mögliche Aktion lässt sich aufnehmen, so lassen sich Störungen zeigen. Während einer Simulation ist der Editor gesperrt. Nur ein leeres Szenario fragt nach der Ankunft. Danach bietet der Editor Aktionen an und „Beenden“ mit „Zu Fuß nach Hause“ oder „Stationär aufnehmen“. Hat das Szenario ein Ende, entfällt „Beenden“, neue Aktionen kommen davor. |
+| S-4 | Im Editor schlägt ein auf der Fläche oder in der Liste gewählter Arbeitsplatz seine Aktionen vor. Auch eine zurzeit nicht mögliche Aktion lässt sich aufnehmen, so lassen sich Störungen zeigen. Während einer Simulation ist der Editor gesperrt. Solange der Editor offen ist, nimmt auch ein Klick auf eine Aktion in der Liste „Aktionen“ sie als Kapitel auf und startet nichts. Fehlt die Ankunft, fragt der Editor danach und setzt sie an den Anfang. Nach dem ersten Kapitel bietet der Editor Aktionen an und „Beenden“ mit „Zu Fuß nach Hause“ oder „Stationär aufnehmen“. Hat das Szenario ein Ende, entfällt „Beenden“, neue Aktionen kommen davor. |
 | S-5 | Szenarien gibt es nur im Modus Erweitert. In Einfach bleiben sie in der Datei. |
 | S-6 | Der Hubschrauber landet auf dem Dach der Klinik, in der der Patient behandelt wird, sonst auf der ersten Klinik mit Landeplatz. Einen Landeplatz hat eine große Klinik mit mindestens drei Stockwerken ab dem Erdgeschoss. Ohne ihn ist die Ankunft im Editor gesperrt, beim Abspielen hält das Szenario an, beides nennt den Grund. In 3D bleibt das Haus bis nach dem Abflug geschlossen (R-15). Die Trage geht zum Aufzug auf dem Dach und kommt im nächsten Kapitel auf der Station aus dem Aufzug. Der Hubschrauber blinkt nicht. |
 | S-7 | Im Modus Erweitert steht im Plan neben dem Logo der Knopf „Szenario“, er öffnet die Karte. Auf dem Handy öffnet sie der Eintrag in der Leiste (M-2), in der 3D-Ansicht der Knopf unten. |
@@ -1591,6 +1604,8 @@ Neu 2026-12-27. Links und rechts steht je eine Leiste mit Symbolen und ihren Nam
 | M-19 | Über 1100 Pixel Breite bleiben „Zone zeichnen“, der Knopf mit den Befunden und die Stockwerkleiste stehen, wenn eine Karte öffnet. Sie weichen nur aus, wenn die Karte bis zu ihnen hinaufreicht, die Stockwerkleiste nur so weit wie nötig. „Zone zeichnen“ klappt per Klick auf und wie jedes Menü mit einem zweiten Klick, Escape oder einem Klick auf die Fläche zu. Rechts schließt dabei eine nicht angeheftete Karte. |
 | M-20 | Über 1100 Pixel Breite sind alle Leisten eingeklappt je eine kleine runde Insel mit einem Symbol: links die Palette im Plan und „Aktionen“ in der 3D-Ansicht, rechts Auswahl und Ansicht. Mauszeiger, Antippen, Enter oder Leertaste klappen die Insel nach oben und unten zur Leiste aus, der Name steht rechts neben dem Symbol. Sie klappt ein, sobald der Mauszeiger oder der Fokus sie verlässt, nach dem Antippen nach 3 Sekunden ohne Berührung, außerdem mit Escape oder einem Klick auf die Fläche. Solange ein über sie geöffnetes Menü offen ist, bleibt sie ausgeklappt, links auch mit angeheftetem Menü. Öffnet eine Auswahl oder der Knopf mit den Befunden das Menü oder ist es rechts angeheftet, steht es neben der eingeklappten Insel. Während der Simulation ist die Insel „Aktionen“ grau und klappt nicht aus. Beim Ziehen eines Geräts gibt sie mit der Karte die Fläche frei. |
 | M-21 | Im Lexikon stehen Komponenten und Aktionen als Kacheln im Raster, unter „Alle“ nach Kategorie in einklappbaren Gruppen. Über 1100 Pixel Breite bleibt die Erklärung beim Scrollen im Bild und rollt in sich. Steht sie unter der Liste, führt ein Klick auf eine Kachel zu ihr. |
+| M-22 | Auf der Arbeitsfläche öffnet „Lexikon“ in der Kopfzeile keine neue Seite, sondern eine Karte rechts mit Komponenten, Aktionen und Suche. Der Knopf ist dabei hervorgehoben, eine Spitze der Karte zeigt auf ihn. Die Karte lässt sich einklappen, schließen und als ganze Seite öffnen, vom Eintrag führt das Lexikon-Symbol neben dem Titel zur Liste. Reiter, Suche und Eintrag bleiben gespeichert. Auf der leeren Fläche führt „Möchtest du etwas bauen?“ zu den Aktionen. „Was brauche ich dafür?“ und „Im Lexikon nachlesen“ öffnen die Karte. |
+| M-23 | Bei einer Aktion zeigt die Lexikon-Karte das Schaubild des Beispielaufbaus von oben nach unten, gemessen am eigenen Aufbau: Vorhandenes grün mit ✓, Fehlendes rot und gestrichelt mit ✗, Ausgefallenes gelb mit ⚡. Startet die Aktion, steht „Im Canvas ausführen“ da, bei mehreren Geräten je Gerät ein Knopf. Läuft sie nur bis zu einem Ausfall (#652), heißt er „Bis zum Ausfall ausführen“. Ohne Geräte bleibt das Schaubild neutral. |
 
 Auslegung (2026-12-30, Issue #596): Die 3 Sekunden gelten nur für den Finger. Die Maus kann die Leiste
 verlassen, dann klappt sie gleich ein.

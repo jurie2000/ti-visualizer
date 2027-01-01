@@ -80,6 +80,21 @@ describe("PresetLibrary (#378)", () => {
     expect(screen.queryByRole("region", { name: "Praxis" })).toBeNull();
   });
 
+  it("zeigt den Modus je Preset und filtert danach", async () => {
+    const user = userEvent.setup();
+    render(<PresetLibrary />);
+    const card = (name: RegExp) => within(screen.getByRole("button", { name }));
+    expect(card(/^Arztpraxis Dr/).getByText("Einfach")).toBeInTheDocument();
+    expect(card(/^Klinikum St/).getByText("Erweitert")).toBeInTheDocument();
+    const count = (mode: "simple" | "advanced") =>
+      useCatalog.getState().catalog.presets.filter((p) => p.mode === mode)
+        .length;
+    await user.click(screen.getByRole("button", { name: "Erweitert" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(count("advanced"));
+    await user.click(screen.getByRole("button", { name: "Einfach" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(count("simple"));
+  });
+
   it("ein Preset öffnet in seinem Modus (#405)", async () => {
     const user = userEvent.setup();
     useSettings.setState({ mode: "simple" });

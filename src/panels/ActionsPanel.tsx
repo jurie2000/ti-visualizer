@@ -9,6 +9,7 @@ import { simLocked, useCatalog, useSim, useTopology, useUi } from "../store";
 import {
   ActionTopics,
   BlockedActions,
+  Outage,
   TOPIC_ICON,
   byTopic,
 } from "./ActionList";
@@ -33,7 +34,7 @@ export default function ActionsPanel({
   const aim = useUi((s) => s.aim);
   const setAim = useUi((s) => s.setAim);
   const [search, setSearch] = useState({ menu: ALL, text: "" });
-  const { nameOf, start, expanded, choice } = useStartAction(onStarted);
+  const { nameOf, Icon, start, expanded, choice } = useStartAction(onStarted);
 
   const states = useMemo(
     () =>
@@ -208,9 +209,20 @@ export default function ActionsPanel({
                             click(a);
                           }}
                         >
-                          <Play size={12} aria-hidden="true" />
+                          <Icon size={12} aria-hidden="true" />
                           {a.name}
                         </button>
+                        <Outage
+                          at={
+                            // Ohne Auswahl nur, wenn es an keinem Gerät durchläuft
+                            pickedId ||
+                            [...(offers.get(a.id)?.at.values() ?? [])].every(
+                              (x) => x.outage,
+                            )
+                              ? a.outage
+                              : undefined
+                          }
+                        />
                         {pickedId && !locked && choice(pickedId, a)}
                         {now && aim.waiting && (
                           <p role="status">

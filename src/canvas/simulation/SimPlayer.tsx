@@ -8,6 +8,7 @@ import {
   useScenario,
   useSim,
   useTopology,
+  haltAt,
 } from "../../store";
 import { Button } from "../../ui/Button";
 import { deviceName } from "../../engine/network/names";
@@ -58,6 +59,8 @@ export function SimPlayer() {
   };
 
   const step = steps[sim.step];
+  const halt = haltAt(steps);
+  const halted = halt !== undefined && sim.step >= halt;
   const failed = step?.problem?.kind === "ausgefallen";
   // Zustand steht als Text und Icon im Badge, die Farbe kommt dazu (D10)
   const badge =
@@ -124,7 +127,9 @@ export function SimPlayer() {
                 type="button"
                 className="tiv-sim__dot"
                 aria-label={`Zu Schritt ${String(i + 1)}`}
-                disabled={sim.status === "cancelled"}
+                disabled={
+                  sim.status === "cancelled" || (halt !== undefined && i > halt)
+                }
                 onClick={() => {
                   send({ goto: i });
                 }}
@@ -170,7 +175,7 @@ export function SimPlayer() {
             onClick={() => {
               send("next");
             }}
-            disabled={!locked}
+            disabled={!locked || halted}
           >
             <SkipForward size={17} aria-hidden="true" />
           </Button>

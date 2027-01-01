@@ -98,6 +98,9 @@ describe("Lexikon-Karte (#656, #657)", () => {
     useLexicon.getState().show("aktion", action);
     render(<LexiconCard />);
     expect(graph()).toHaveAccessibleName(/Konnektor Ausfall/);
+    expect(
+      screen.getByRole("button", { name: /^Bis zum Ausfall ausführen/ }),
+    ).toBeEnabled();
   });
 
   it("[M-22] der Hinweis auf der leeren Fläche öffnet die Aktionen", async () => {

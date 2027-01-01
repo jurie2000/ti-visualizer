@@ -6,6 +6,7 @@ import { presetMarks } from "../engine/flow/presetMarks";
 /** Adresse der Preset-Bibliothek (#225): zeigt alle Presets des Katalogs. */
 export const PRESETS_HASH = "#/presets";
 
+const MODI = ["simple", "advanced"] as const;
 const STUFEN = ["1.0", "2.0"] as const;
 const ZUGAENGE = ["Konnektor", "TI-Gateway"] as const;
 const GROUPS = [
@@ -54,6 +55,7 @@ export function PresetLibrary() {
   const presets = useCatalog((s) => s.catalog.presets);
   const types = useCatalog((s) => s.catalog.institutions.types);
   const [query, setQuery] = useState("");
+  const [mode, setMode] = useState<(typeof MODI)[number] | null>(null);
   const [stufe, setStufe] = useState<(typeof STUFEN)[number] | null>(null);
   const [art, setArt] = useState<string | null>(null);
   const [zugang, setZugang] = useState<(typeof ZUGAENGE)[number] | null>(null);
@@ -67,6 +69,7 @@ export function PresetLibrary() {
   const q = query.trim().toLocaleLowerCase("de");
   const shown = all.filter(
     ({ p, marks }) =>
+      (!mode || p.mode === mode) &&
       (!art || marks.arten.includes(art)) &&
       (!stufe || marks.stufen.includes(stufe)) &&
       (!zugang || marks.zugang === zugang) &&
@@ -118,6 +121,13 @@ export function PresetLibrary() {
           text={(o) => `TI ${o}`}
           onChange={setStufe}
         />
+        <Filter
+          label="Modus"
+          options={MODI}
+          value={mode}
+          text={(o) => (o === "advanced" ? "Erweitert" : "Einfach")}
+          onChange={setMode}
+        />
       </div>
       <p role="status" className="tiv-filters__count">
         {shown.length === 0
@@ -137,6 +147,7 @@ export function PresetLibrary() {
                   <PresetCard
                     key={p.id}
                     topology={p.topology}
+                    mode={p.mode}
                     marks={marks}
                     onOpen={() => {
                       openTopology(p.topology, p.id);

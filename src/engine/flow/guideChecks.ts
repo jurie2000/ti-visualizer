@@ -38,7 +38,8 @@ export function taskDone({ done }: GuideTask, ctx: GuideCtx): boolean {
     return (
       !!node &&
       availableActions(node, topology, catalog).some(
-        (a) => a.id === done.locked && !a.enabled,
+        // Ein Ausfall sperrt nicht, der Ablauf scheitert dann unterwegs (#652)
+        (a) => a.id === done.locked && (!a.enabled || a.outage !== undefined),
       )
     );
   }

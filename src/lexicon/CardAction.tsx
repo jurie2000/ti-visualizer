@@ -1,11 +1,17 @@
-import { Play } from "lucide-react";
 import { useMemo } from "react";
 import { useStartAction } from "../ui/useStartAction";
 import type { ActionState } from "../engine/flow/actions";
 import { compareAction } from "../engine/flow/compare";
 import { deviceName } from "../engine/network/names";
 import type { Catalog } from "../schema";
-import { simLocked, useLexicon, useSim, useTopology, useUi } from "../store";
+import {
+  simLocked,
+  useLexicon,
+  useScenario,
+  useSim,
+  useTopology,
+  useUi,
+} from "../store";
 import { Button } from "../ui/Button";
 import { CardGraph } from "./CardGraph";
 import { diagramStatus } from "./status";
@@ -23,8 +29,10 @@ export function CardAction({
 }) {
   const topology = useTopology((s) => s.topology);
   const locked = useSim((s) => simLocked(s.sim));
-  const { start, choice } = useStartAction(() => {
-    useLexicon.getState().patch({ view: "mini" });
+  // Im Szenario-Editor nimmt der Knopf auf, die Karte bleibt dann offen
+  const recording = useScenario((s) => s.record !== undefined);
+  const { start, choice, Icon } = useStartAction(() => {
+    if (!recording) useLexicon.getState().patch({ view: "mini" });
   });
   const base = catalog.examples.find((x) => x.actions.includes(action.id));
   const own = useMemo(
@@ -35,18 +43,20 @@ export function CardAction({
     [action, base, topology, catalog],
   );
   const status = own && diagramStatus(action, own, topology, catalog);
-  const faulty =
-    status !== undefined &&
-    (status.wires.includes("fault") ||
-      [...status.nodes.values()].some((n) => n.state === "fault"));
+  // Bis zum Ausfall läuft nur, was ihn auch durchläuft (#652)
+  const outage = offers.find(([, state]) => state.outage)?.[1].outage;
   const nameOf = (id: string) => deviceName(topology, catalog, id);
   const run = (node: string, state: ActionState) => {
     useUi.getState().select({ kind: "node", id: node });
     start(node, state);
   };
   const [only, more] = offers;
-  const tone = !only ? "missing" : faulty ? "fault" : "ok";
-  const label = faulty ? "Bis zum Ausfall ausführen" : "Im Canvas ausführen";
+  const tone = !only ? "missing" : outage ? "fault" : "ok";
+  const label = recording
+    ? "Ins Szenario aufnehmen"
+    : outage
+      ? "Bis zum Ausfall ausführen"
+      : "Im Canvas ausführen";
 
   return (
     <>
@@ -56,7 +66,7 @@ export function CardAction({
           <strong>
             {!only
               ? "In deinem Aufbau fehlt noch etwas."
-              : faulty
+              : outage
                 ? "Aufbau vollständig, mit Ausfall."
                 : "Dein Aufbau erfüllt alles."}
           </strong>
@@ -64,8 +74,8 @@ export function CardAction({
             {!only
               ? (own.state?.disabledReason ??
                 "Es gibt kein Gerät, das diese Aktion anbietet.")
-              : faulty
-                ? "Die Aktion läuft bis zum simulierten Ausfall."
+              : outage
+                ? `Die Aktion läuft bis zum Ausfall: ${outage}.`
                 : more
                   ? `Die Aktion ist an ${String(offers.length)} Geräten möglich.`
                   : `Die Aktion startet an: ${nameOf(only[0])}.`}
@@ -79,7 +89,7 @@ export function CardAction({
                   run(node, state);
                 }}
               >
-                <Play size={14} aria-hidden="true" />
+                <Icon size={14} aria-hidden="true" />
                 {more ? `${label} an ${nameOf(node)}` : label}
               </Button>
               {!locked && choice(node, state)}

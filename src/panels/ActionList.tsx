@@ -63,6 +63,10 @@ export function ActionTopics({
   });
 }
 
+/** Hinweis unter einer startbaren Aktion, die in einen Ausfall läuft (#652). */
+export const Outage = ({ at }: { at: string | undefined }) =>
+  at ? <small>{`Läuft bis zum Ausfall: ${at}`}</small> : null;
+
 /** Gesperrte Aktionen mit Grund, eingeklappt. */
 export function BlockedActions({
   actions,

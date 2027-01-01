@@ -111,9 +111,7 @@ describe("Dienst-Smartphone (#254)", () => {
         n.id === "gateway-1" ? { ...n, fault: true } : n,
       ),
     };
-    expect(run(faulty, "zeta-anmelden-hsmb").disabledReason).toContain(
-      "ausgefallen",
-    );
+    expect(run(faulty, "zeta-anmelden-hsmb").outage).toBeDefined();
     const bereit: Topology = {
       ...preset,
       tokens: { zeta: preset.simDate, popp: ["egk-1"] },
@@ -250,7 +248,6 @@ describe("Dienst-Smartphone (#254)", () => {
         hsmbEdit((c) => ({ kind: "hsmb", expires: c.expires })),
         "Das HSM-B ist keiner Software dieses Geräts zugeordnet.",
       ],
-      ["Gateway ausgefallen", faulty, "ist ausgefallen."],
       ["IDP fehlt", without(basis, "idp-1"), "fehlt in der Topologie."],
       ["ePA fehlt", without(basis, "epa-1"), "fehlt in der Topologie."],
       [
@@ -259,6 +256,7 @@ describe("Dienst-Smartphone (#254)", () => {
         "Das TI-Gateway mit HSM-B ist nicht erreichbar.",
       ],
     ];
+    expect(run(faulty, "epa-gateway").outage).toBeDefined();
     for (const [name, t, grund] of faelle) {
       const a = run(t, "epa-gateway");
       expect(a.enabled, name).toBe(false);

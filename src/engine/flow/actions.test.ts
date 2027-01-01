@@ -4,7 +4,7 @@ import { loadCatalog } from "../../schema/loadCatalog";
 import { availableActions } from "./actions";
 import { issueToken } from "./tokens";
 import { MESSAGES } from "../network/cards";
-import { bindFlow } from "./bindFlow";
+import { bindFlow, bindRun } from "./bindFlow";
 
 const catalog = loadCatalog();
 
@@ -200,7 +200,7 @@ const cases: [
       ),
     "HBA ist nicht freigeschaltet. Stecke die Karte neu und wähle „per PIN freigeschaltet“.",
   ],
-  ["kim-senden", "pflege", (t) => faulty(t, "kim"), /ist ausgefallen/],
+  ["kim-senden", "pflege", (t) => without(t, "kim"), /fehlt in der Topologie/],
   [
     "erezept-quittung-abrufen",
     "avs",
@@ -264,7 +264,12 @@ const cases: [
     (t) => drop(t, "kt", "hba", "smcb"),
     / Oder: /,
   ],
-  ["notfalldaten-lesen", "pvs", (t) => faulty(t, "kon"), /ist ausgefallen/],
+  [
+    "notfalldaten-lesen",
+    "pvs",
+    (t) => without(t, "kon"),
+    /Konnektor oder TI-Gateway/,
+  ],
   [
     "medikationsplan-schreiben",
     "pvs",
@@ -285,7 +290,12 @@ const cases: [
       cards(t, "kt", (c) => c.map((x) => (x.kind === "egk" ? egk(false) : x))),
     MESSAGES.emp,
   ],
-  ["vsdm-pruefen", "pvs", (t) => faulty(t, "vpn"), /ist ausgefallen/],
+  [
+    "vsdm-pruefen",
+    "pvs",
+    (t) => without(t, "vpn"),
+    "Kein VPN-Zugangsdienst im Netz.",
+  ],
   [
     "erezept-einloesen-egk",
     "avs",
@@ -326,7 +336,7 @@ const cases: [
     (t) => drop(t, "kt", "smcb"),
     "Keine SMC-B gesteckt.",
   ],
-  ["tim-senden", "timc", (t) => faulty(t, "tim"), /ist ausgefallen/],
+  ["tim-senden", "timc", (t) => without(t, "tim"), /fehlt in der Topologie/],
   [
     "erezept-app-abrufen",
     "erpapp",
@@ -463,8 +473,8 @@ describe("T-402 Pfad, Karten, Terminal", () => {
       e.id === "net-vpn" ? { ...e, fault: true } : e,
     );
     expect(state(t, "pvs", "vsdm-pruefen")).toMatchObject({
-      enabled: false,
-      disabledReason: "Verbindung ist ausgefallen.",
+      enabled: true,
+      outage: "Verbindung",
     });
   });
 
@@ -638,8 +648,8 @@ describe("T-402 Pfad, Karten, Terminal", () => {
     expect(ids(mitHost(full()), "pc")).not.toContain("erezept-einloesen-code");
     expect(ids(mitHost(full()), "pvs")).toEqual([]);
     expect(ids(full(), "tab")).toContain("erezept-ausstellen");
-    // Ein ausgefallenes PVS nimmt dem PC die Aktionen.
-    expect(ids(faulty(mitHost(full()), "pvs"), "pc")).not.toContain(
+    // Ein ausgefallenes PVS lässt die Aktionen bis zu ihm laufen (#652).
+    expect(ids(faulty(mitHost(full()), "pvs"), "pc")).toContain(
       "erezept-ausstellen",
     );
     expect(ids(without(mitHost(full()), "pvs", "kis", "avs"), "pc")).toEqual(
@@ -745,13 +755,18 @@ describe("TI-2.0-Aktionen (#204)", () => {
       });
   });
 
-  it("Konnektor ausgefallen: Aktionen mit Karte im Terminal gesperrt (#274)", () => {
+  it("Konnektor ausgefallen: Aktionen mit Karte im Terminal laufen in den Ausfall (#274, #652)", () => {
     const t = faulty(routerAmSwitch(ready()), "kon");
+    // Der Ablauf von VSDM 2.0 führt nicht über den Konnektor: dort bleibt die Sperre mit Grund.
     for (const id of [...TI2, "vsdm-pruefen"])
-      expect(state(t, "pvs", id), id).toMatchObject({
-        enabled: false,
-        disabledReason: expect.stringContaining("ausgefallen") as string,
-      });
+      expect(state(t, "pvs", id), id).toMatchObject(
+        id === "vsdm2-pruefen"
+          ? {
+              enabled: false,
+              disabledReason: expect.stringContaining("ausgefallen") as string,
+            }
+          : { enabled: true, outage: expect.any(String) as string },
+      );
   });
 
   it("der Weg zu ZETA Guard und PoPP-Service braucht kein VPN (#274)", () => {
@@ -865,10 +880,11 @@ describe("TI-2.0-Aktionen (#204)", () => {
     });
   });
 
-  it("Router ausgefallen oder fehlt: TI 2.0 gesperrt (#215)", () => {
-    for (const t of [faulty(ready(), "rt"), without(ready(), "rt")])
-      for (const id of ["zeta-anmelden", "popp-token-beantragen"])
-        expect(state(t, "pvs", id)?.enabled, id).toBe(false);
+  it("Router fehlt: TI 2.0 gesperrt, Router ausgefallen: läuft hinein (#215, #652)", () => {
+    for (const id of ["zeta-anmelden", "popp-token-beantragen"]) {
+      expect(state(without(ready(), "rt"), "pvs", id)?.enabled, id).toBe(false);
+      expect(state(faulty(ready(), "rt"), "pvs", id)?.outage, id).toBeDefined();
+    }
   });
 
   it("Konnektor ausgefallen: ein TI-1.0-Ablauf meldet weiter das Problem (#215)", () => {
@@ -914,8 +930,8 @@ describe("TI-2.0-Aktionen (#204)", () => {
     ).toContain("fehlt in der Topologie");
     // Verbindung unterbrochen: ZETA Guard ausgefallen
     expect(state(faulty(t, "zeta"), "pvs", "vsdm2-pruefen")).toMatchObject({
-      enabled: false,
-      disabledReason: expect.stringContaining("ausgefallen") as string,
+      enabled: true,
+      outage: expect.any(String) as string,
     });
     // Tageswechsel: wieder eine ZETA-Anmeldung nötig
     expect(
@@ -1144,7 +1160,7 @@ describe("Aktive Aktionen scheitern nicht im Ablauf (#496, #500)", () => {
     actions: catalog.actions.filter((a) => a.id === id),
   });
   const aktiv = (n: Node, t: Topology, id: string) =>
-    availableActions(n, t, nur(id)).some((a) => a.enabled);
+    availableActions(n, t, nur(id)).some((a) => a.enabled && !a.outage);
   const ausloeser = (t: Topology, id: string) =>
     t.nodes.find((n) => aktiv(n, t, id))?.id;
   const mitTokens = (start: Topology): Topology =>
@@ -1263,5 +1279,47 @@ describe("[#508] eGK am CardLink", () => {
       enabled: false,
       disabledReason: "Keine eGK am CardLink.",
     });
+  });
+});
+
+describe("simulierter Ausfall (#652)", () => {
+  it("die Aktion bleibt startbar und nennt das ausgefallene Gerät", () => {
+    expect(state(faulty(full(), "kim"), "pflege", "kim-senden")).toMatchObject({
+      enabled: true,
+      outage: expect.any(String) as string,
+    });
+  });
+
+  it("der Ablauf trägt die Störung am ersten Schritt, der das Gerät braucht", () => {
+    const t = faulty(full(), "kim");
+    const node = t.nodes.find((n) => n.id === "pflege") as Node;
+    const flow = catalog.flows.find((f) => f.id === "kim") as NonNullable<
+      (typeof catalog.flows)[number]
+    >;
+    const { steps, fault } = bindRun(flow, node, t, catalog);
+    const at = steps.findIndex((s) => s.problem);
+    expect(fault).toBe("kim");
+    expect(at).toBeGreaterThan(0);
+    expect(steps[at]?.problem).toMatchObject({
+      kind: "ausgefallen",
+      at: "kim",
+    });
+    expect(steps.slice(at + 1).some((s) => s.problem)).toBe(false);
+  });
+
+  it("fehlt zusätzlich ein Gerät, bleibt die Aktion gesperrt", () => {
+    const t = without(faulty(full(), "kim"), "kimcm");
+    expect(state(t, "pflege", "kim-senden")?.enabled).toBe(false);
+  });
+
+  it("ist der Auslöser selbst ausgefallen, bleibt die Aktion gesperrt", () => {
+    const t = faulty(full(), "pflege");
+    expect(state(t, "pflege", "kim-senden")?.enabled ?? false).toBe(false);
+  });
+
+  it("ein Ausfall abseits des Wegs markiert nichts", () => {
+    expect(
+      state(faulty(full(), "tim"), "pflege", "kim-senden")?.outage,
+    ).toBeUndefined();
   });
 });

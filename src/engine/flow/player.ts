@@ -36,8 +36,16 @@ export function travelTimes(lengths: readonly number[], tempo: Tempo) {
 /** Verweildauer je Schritt beim Abspielen. */
 export const stepDelayMs = (tempo: Tempo) => 2000 / tempo;
 
-/** `idle → running(n) ⇄ paused → done | cancelled`; Abbrechen gilt aus jedem Zustand. */
-export function simStep(sim: Sim, ev: SimEvent, total: number): Sim {
+/**
+ * `idle → running(n) ⇄ paused → done | cancelled`; Abbrechen gilt aus jedem Zustand.
+ * `halt` ist der Schritt mit dem Ausfall, dahinter geht es nicht weiter (#652).
+ */
+export function simStep(
+  sim: Sim,
+  ev: SimEvent,
+  total: number,
+  halt?: number,
+): Sim {
   const { status } = sim;
   if (typeof ev === "object") {
     if ("tempo" in ev) return { ...sim, tempo: ev.tempo };
@@ -47,7 +55,7 @@ export function simStep(sim: Sim, ev: SimEvent, total: number): Sim {
     return {
       ...sim,
       status: status === "done" ? "paused" : status,
-      step: Math.min(Math.max(0, ev.goto), total - 1),
+      step: Math.min(Math.max(0, ev.goto), halt ?? total - 1),
     };
   }
   if (ev === "cancel") return { ...sim, status: "cancelled" };
@@ -63,6 +71,8 @@ export function simStep(sim: Sim, ev: SimEvent, total: number): Sim {
       return status === "paused" ? { ...sim, status: "running" } : sim;
     case "next":
       if (status !== "running" && status !== "paused") return sim;
+      if (halt !== undefined && sim.step >= halt)
+        return status === "running" ? { ...sim, status: "paused" } : sim;
       return sim.step + 1 >= total
         ? { ...sim, status: "done", step: total - 1 }
         : { ...sim, step: sim.step + 1 };

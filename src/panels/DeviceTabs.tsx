@@ -1,10 +1,9 @@
-import { Play } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useStartAction } from "../ui/useStartAction";
 import type { ActionState } from "../engine/flow/actions";
 import { simLocked, useSim } from "../store";
 import { Toggle } from "../ui/Toggle";
-import { ActionTopics, BlockedActions } from "./ActionList";
+import { ActionTopics, BlockedActions, Outage } from "./ActionList";
 
 /** Der Wert sagt, ob „Details“ offen ist. */
 const TABS: [boolean, string][] = [
@@ -24,7 +23,7 @@ export function DeviceTabs({
 }) {
   const [details, setDetails] = useState(false);
   const locked = useSim((s) => simLocked(s.sim));
-  const { start, expanded, choice } = useStartAction();
+  const { Icon, start, expanded, choice } = useStartAction();
   const enabled = actions.filter((a) => a.enabled);
   return (
     <>
@@ -58,9 +57,10 @@ export function DeviceTabs({
                     start(nodeId, a);
                   }}
                 >
-                  <Play size={12} aria-hidden="true" />
+                  <Icon size={12} aria-hidden="true" />
                   {a.name}
                 </button>
+                <Outage at={a.outage} />
                 {!locked && choice(nodeId, a)}
               </>
             )}

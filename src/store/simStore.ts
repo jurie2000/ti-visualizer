@@ -10,6 +10,12 @@ import { useUi } from "./uiStore";
 export const simLocked = (sim: Sim) =>
   sim.status === "running" || sim.status === "paused";
 
+/** Schritt, an dem die Simulation wegen eines Ausfalls stehen bleibt (#652). */
+export const haltAt = (steps: BoundStep[]) => {
+  const i = steps.findIndex((s) => s.problem?.kind === "ausgefallen");
+  return i < 0 ? undefined : i;
+};
+
 /** Flüchtiger Zustand der Simulation (nicht gespeichert, nicht im Verlauf). */
 export const useSim = create<{
   sim: Sim;
@@ -41,7 +47,9 @@ export const useSim = create<{
     });
   },
   send: (ev) => {
-    set((s) => ({ sim: simStep(s.sim, ev, s.steps.length) }));
+    set((s) => ({
+      sim: simStep(s.sim, ev, s.steps.length, haltAt(s.steps)),
+    }));
   },
   close: () => {
     set({ sim: { ...IDLE, tempo: get().sim.tempo }, steps: [] });

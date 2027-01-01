@@ -1,10 +1,4 @@
-import {
-  Building2,
-  CreditCard,
-  Globe,
-  Play,
-  type LucideIcon,
-} from "lucide-react";
+import { Building2, CreditCard, Globe, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 
 export interface Choice {
@@ -18,6 +12,8 @@ interface Props {
   /** Ziele (#631) und Terminals (Regelwerk 6.0), soweit es etwas zu wählen gibt. */
   targets: Choice[];
   terminals: Choice[];
+  /** Zeichen an jeder Wahl. */
+  go: LucideIcon;
   onStart: (choice: {
     target?: string | undefined;
     terminal?: string | undefined;
@@ -29,7 +25,7 @@ const reveal = (el: HTMLElement | null) => {
 };
 
 /** Klappt unter einer Aktion auf: Der Klick auf Ziel oder Terminal startet sie. */
-export function StartChoice({ targets, terminals, onStart }: Props) {
+export function StartChoice({ targets, terminals, go, onStart }: Props) {
   const [terminal, setTerminal] = useState(terminals[0]?.id);
   const aim = targets.length > 0;
   return (
@@ -56,6 +52,7 @@ export function StartChoice({ targets, terminals, onStart }: Props) {
         legend={aim ? "An wen?" : "Über welches Kartenterminal?"}
         options={aim ? targets : terminals}
         icon={aim ? Building2 : CreditCard}
+        go={go}
         onPick={(id) => {
           onStart(aim ? { target: id, terminal } : { terminal: id });
         }}
@@ -68,11 +65,13 @@ function Starts({
   legend,
   options,
   icon,
+  go: Go,
   onPick,
 }: {
   legend: string;
   options: Choice[];
   icon: LucideIcon;
+  go: LucideIcon;
   onPick: (id: string) => void;
 }) {
   return (
@@ -93,7 +92,7 @@ function Starts({
               <strong>{name}</strong>
               {note && <small>{note}</small>}
             </span>
-            <Play size={12} aria-hidden="true" />
+            <Go size={12} aria-hidden="true" />
           </button>
         );
       })}

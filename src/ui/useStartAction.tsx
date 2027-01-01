@@ -1,12 +1,11 @@
+import { Play, Plus } from "lucide-react";
 import { useState } from "react";
 import type { ActionState } from "../engine/flow/actions";
 import { houseName } from "../engine/plan/houses";
 import { NODE_SIZE } from "../engine/plan/sizes";
-import { useCatalog, useTopology, useUi } from "../store";
+import { useCatalog, useScenario, useTopology, useUi } from "../store";
 import { deviceName, shortName } from "../engine/network/names";
 import { StartChoice } from "./StartChoice";
-
-const asks = (a: ActionState) => Boolean(a.chooseTerminal ?? a.targets);
 
 /** Startet eine Aktion. Gibt es Ziel (#631) oder Terminal (Regelwerk 6.0) zu wählen, klappt vorher die Auswahl auf. */
 export function useStartAction(onStarted?: () => void) {
@@ -16,6 +15,10 @@ export function useStartAction(onStarted?: () => void) {
   const selected = useUi((s) =>
     s.selection?.kind === "node" ? s.selection.id : undefined,
   );
+  const record = useScenario((s) => s.record);
+  // Ein Kapitel nennt kein Terminal, beim Abspielen gilt das erste (S-3)
+  const asks = (a: ActionState) =>
+    Boolean(a.targets ?? (record ? undefined : a.chooseTerminal));
   const [choosing, setChoosing] = useState<{ node: string; action: string }>();
   // Ein anderes Gerät beginnt wieder mit eingeklappter Auswahl
   if (choosing && choosing.node !== selected) setChoosing(undefined);
@@ -33,12 +36,21 @@ export function useStartAction(onStarted?: () => void) {
     }: { terminal?: string | undefined; target?: string | undefined },
   ) => {
     setChoosing(undefined);
-    useUi.getState().startAction({
-      nodeId,
-      actionId: id,
-      ...(terminal && { terminal }),
-      ...(target && { target }),
-    });
+    if (record)
+      record({
+        kind: "aktion",
+        node: nodeId,
+        action: id,
+        along: true,
+        ...(target && { target }),
+      });
+    else
+      useUi.getState().startAction({
+        nodeId,
+        actionId: id,
+        ...(terminal && { terminal }),
+        ...(target && { target }),
+      });
     onStarted?.();
   };
 
@@ -62,8 +74,11 @@ export function useStartAction(onStarted?: () => void) {
     ];
   };
 
+  const Icon = record ? Plus : Play;
   return {
     nameOf,
+    /** Zeichen am Knopf: abspielen oder ins Szenario aufnehmen. */
+    Icon,
     start: (node: string, action: ActionState) => {
       if (!asks(action)) run(node, action, action);
       else
@@ -78,10 +93,10 @@ export function useStartAction(onStarted?: () => void) {
       isOpen(node, action) && (
         <StartChoice
           targets={targetsOf(action)}
-          terminals={(action.chooseTerminal ?? []).map((id) => ({
-            id,
-            name: nameOf(id),
-          }))}
+          terminals={(record ? [] : (action.chooseTerminal ?? [])).map(
+            (id) => ({ id, name: nameOf(id) }),
+          )}
+          go={Icon}
           onStart={({ target, terminal = action.terminal }) => {
             run(node, action, { target, terminal });
           }}

@@ -1031,7 +1031,7 @@
           "type": "fw",
           "position": {
             "x": 1062,
-            "y": 1050
+            "y": 1150
           },
           "fault": false
         }
@@ -4424,7 +4424,7 @@
           "type": "fw",
           "position": {
             "x": 285,
-            "y": 1000
+            "y": 870
           },
           "fault": false
         },
@@ -4433,7 +4433,7 @@
           "type": "fw",
           "position": {
             "x": 765,
-            "y": 1910
+            "y": 1790
           },
           "fault": false
         }
@@ -6252,7 +6252,7 @@
           "type": "fw",
           "position": {
             "x": 1062,
-            "y": 1050
+            "y": 1150
           },
           "fault": false
         },
@@ -6261,7 +6261,7 @@
           "type": "fw",
           "position": {
             "x": 3118,
-            "y": 1050
+            "y": 1150
           },
           "fault": false
         }
@@ -8633,7 +8633,7 @@
           "type": "fw",
           "position": {
             "x": 1062,
-            "y": 1050
+            "y": 1150
           },
           "fault": false
         },
@@ -8650,8 +8650,8 @@
           "id": "net1",
           "type": "internet",
           "position": {
-            "x": 1500,
-            "y": 1350
+            "x": 1450,
+            "y": 1450
           },
           "fault": false
         }
@@ -8919,34 +8919,6 @@
             {
               "node": "cloud1",
               "port": "soft"
-            }
-          ],
-          "fault": false
-        },
-        {
-          "id": "e-pc1-cloud1",
-          "ends": [
-            {
-              "node": "pc1",
-              "port": "web"
-            },
-            {
-              "node": "cloud1",
-              "port": "web"
-            }
-          ],
-          "fault": false
-        },
-        {
-          "id": "e-pc2-cloud1",
-          "ends": [
-            {
-              "node": "pc2",
-              "port": "web"
-            },
-            {
-              "node": "cloud1",
-              "port": "web"
             }
           ],
           "fault": false

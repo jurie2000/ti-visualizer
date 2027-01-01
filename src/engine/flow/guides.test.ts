@@ -64,7 +64,7 @@ const FAULTS: Record<string, ((t: Topology) => Topology)[]> = {
   ],
   apotheke: [ausfall("vsdm1")],
   krankenhaus: [ausfall("kt1"), ausfall("gw1")],
-  "krankenhaus-cloud": [ausfall("kt1"), ausfall("rt1")],
+  "krankenhaus-cloud": [ausfall("kt1"), ausfall("gw1")],
   "praxis-parallel": [
     ausfall("vsdm-1"),
     (t) =>

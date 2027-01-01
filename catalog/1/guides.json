@@ -152,11 +152,8 @@
         }
       },
       {
-        "text": "Simuliere jetzt einen Ausfall des Routers. Wer ist diesmal betroffen?",
-        "done": {
-          "locked": "erezept-ausstellen",
-          "node": "pc2"
-        }
+        "text": "Simuliere jetzt einen Ausfall des TI-Gateways. Wer ist diesmal betroffen?",
+        "done": { "locked": "erezept-ausstellen", "node": "pc2" }
       }
     ],
     "source": ["gemILF_PS_eRp", "KH"],

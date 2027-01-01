@@ -24,7 +24,7 @@ export function DeviceTabs({
 }) {
   const [details, setDetails] = useState(false);
   const locked = useSim((s) => simLocked(s.sim));
-  const { start, dialog } = useStartAction();
+  const { start, expanded, choice } = useStartAction();
   const enabled = actions.filter((a) => a.enabled);
   return (
     <>
@@ -48,23 +48,26 @@ export function DeviceTabs({
           </p>
           <ActionTopics heading="h4" actions={enabled}>
             {(a) => (
-              <button
-                type="button"
-                className="tiv-actions__item"
-                disabled={locked}
-                onClick={() => {
-                  start(nodeId, a);
-                }}
-              >
-                <Play size={12} aria-hidden="true" />
-                {a.name}
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="tiv-actions__item"
+                  disabled={locked}
+                  aria-expanded={expanded(nodeId, a)}
+                  onClick={() => {
+                    start(nodeId, a);
+                  }}
+                >
+                  <Play size={12} aria-hidden="true" />
+                  {a.name}
+                </button>
+                {!locked && choice(nodeId, a)}
+              </>
             )}
           </ActionTopics>
           <BlockedActions actions={actions.filter((a) => !a.enabled)} />
         </div>
       )}
-      {dialog}
     </>
   );
 }

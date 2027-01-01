@@ -1096,10 +1096,11 @@ E-Rezept (Issue #635) und der letzte Befund in der ePA (Issue #634).
 
 **Auslegung (2027-01-01, Issues #631 bis #635 und #639), Austausch zwischen Einrichtungen:**
 
-- Aktionen mit Ziel fragen vor dem Start, an welches System im Plan es geht. „Ohne
-  Ziel“ ist vorgewählt. Steht kein passendes System im Plan, entfällt die Frage.
-  Eigene Software ist kein Ziel. Passen auch mehrere Kartenterminals, fragt
-  dasselbe Fenster danach.
+- Aktionen mit Ziel fragen vor dem Start, an welches System im Plan es geht. Die
+  Ziele klappen unter der Aktion in der Liste auf, zuletzt steht „Ohne Ziel“. Ein
+  Klick auf ein Ziel startet. Steht kein passendes System im Plan, entfällt die
+  Frage. Eigene Software ist kein Ziel. Passen mehrere Kartenterminals, stehen sie
+  an derselben Stelle zur Wahl.
 - KIM: Eine Nachricht mit Ziel holt nur dieses System ab, und zwar vor Nachrichten
   ohne Ziel. Eine Nachricht ohne Ziel kann jedes andere System abholen. Auch der
   eArztbrief liegt nach dem Senden auf dem Fachdienst. RIS und LIS senden, sind aber

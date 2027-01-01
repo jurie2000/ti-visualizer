@@ -2,7 +2,6 @@
 // Nur canvas/space/space.css lädt mit der 3D-Ansicht nach.
 import "@xyflow/react/dist/style.css";
 import "../dialogs/portPicker.css";
-import "../dialogs/choice.css";
 import "../dialogs/window.css";
 import "../canvas/zones/zone.css";
 import "../learn/tutorial.css";

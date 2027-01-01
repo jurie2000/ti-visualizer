@@ -76,6 +76,22 @@ describe("[R-20] Leiste „Aktionen“ (#493)", () => {
     expect(item("Aktionen")).toBeEnabled();
   });
 
+  it("fragt nach dem Klick auf das Gerät erst nach dem Ziel (#631)", () => {
+    open("zwei-kliniken");
+    fireEvent.click(item("Aktionen"));
+    fireEvent.click(item("KIM"));
+    fireEvent.click(item("KIM-Nachricht senden"));
+    select("pc1");
+    expect(useUi.getState().pendingAction).toBeUndefined();
+    expect(onStarted).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^Klinikum St. Anna/ }));
+    expect(useUi.getState().pendingAction).toMatchObject({
+      nodeId: "pc1",
+      target: "a_kis1",
+    });
+    expect(onStarted).toHaveBeenCalledOnce();
+  });
+
   it("[M-1] öffnet erst auf Klick", () => {
     open("klinikum");
     expect(side()).toHaveAttribute("data-open", "false");

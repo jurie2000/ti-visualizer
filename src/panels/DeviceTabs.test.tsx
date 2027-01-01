@@ -43,7 +43,7 @@ describe("[M-8] Aktionen und Details im Menü „Auswahl“ (#527)", () => {
   });
 
   describe("Ziel im Plan (#631)", () => {
-    const open = async () => {
+    const open = async (id = "pc1") => {
       const preset = useCatalog
         .getState()
         .catalog.presets.find((p) => p.id === "zwei-kliniken");
@@ -51,33 +51,50 @@ describe("[M-8] Aktionen und Details im Menü „Auswahl“ (#527)", () => {
       act(() => {
         useTopology.getState().reset(preset.topology);
       });
-      show("pc1");
+      show(id);
       await userEvent.click(
         screen.getByRole("button", { name: "KIM-Nachricht senden" }),
       );
-      expect(
-        screen.getByRole("dialog", { name: "Ziel wählen" }),
-      ).toBeInTheDocument();
     };
-    const start = () =>
-      userEvent.click(screen.getByRole("button", { name: "Starten" }));
 
-    it("startet ohne Ziel, wenn man nichts wählt", async () => {
+    it("klappt die Ziele auf, ohne zu starten, und wieder zu", async () => {
       await open();
-      expect(screen.getByRole("radio", { name: /^Ohne Ziel/ })).toBeChecked();
-      await start();
+      expect(screen.getByRole("group", { name: "An wen?" })).toBeVisible();
+      expect(useUi.getState().pendingAction).toBeUndefined();
+      await userEvent.click(
+        screen.getByRole("button", { name: "KIM-Nachricht senden" }),
+      );
+      expect(screen.queryByRole("group", { name: "An wen?" })).toBeNull();
+    });
+
+    it("startet ohne Ziel", async () => {
+      await open();
+      await userEvent.click(screen.getByRole("button", { name: /^Ohne Ziel/ }));
       const { pendingAction } = useUi.getState();
       expect(pendingAction).toMatchObject({ actionId: "kim-senden" });
       expect(pendingAction).not.toHaveProperty("target");
     });
 
-    it("nennt das Haus und startet mit dem gewählten Ziel", async () => {
+    it("nennt das Haus und startet mit dem Klick darauf", async () => {
       await open();
       await userEvent.click(
-        screen.getByRole("radio", { name: /^Klinikum St. Anna.*KIS 2/ }),
+        screen.getByRole("button", { name: /^Klinikum St. Anna.*KIS 2/ }),
       );
-      await start();
       expect(useUi.getState().pendingAction).toMatchObject({
+        target: "a_kis1",
+      });
+      expect(screen.queryByRole("group", { name: "An wen?" })).toBeNull();
+    });
+
+    it("fragt am Server nach Terminal und Ziel zusammen", async () => {
+      await open("srv1");
+      await userEvent.click(screen.getByRole("radio", { name: /AP-2/ }));
+      await userEvent.click(
+        screen.getByRole("button", { name: /^Klinikum St. Anna/ }),
+      );
+      expect(useUi.getState().pendingAction).toMatchObject({
+        nodeId: "srv1",
+        terminal: "kt2",
         target: "a_kis1",
       });
     });
@@ -111,26 +128,26 @@ describe("[M-8] Aktionen und Details im Menü „Auswahl“ (#527)", () => {
         screen.getByRole("button", { name: "E-Rezept ausstellen" }),
       );
     });
-    const dialog = () =>
-      screen.queryByRole("dialog", { name: "Welches Kartenterminal?" });
+    const group = () =>
+      screen.queryByRole("group", { name: "Über welches Kartenterminal?" });
 
-    it("fragt erst und startet dann über das gewählte Terminal", async () => {
-      expect(dialog()).toBeInTheDocument();
+    it("fragt erst und startet dann mit dem Klick auf das Terminal", async () => {
+      expect(group()).toBeVisible();
       expect(useUi.getState().pendingAction).toBeUndefined();
-      await userEvent.click(screen.getByRole("radio", { name: /Zweites/ }));
-      await userEvent.click(screen.getByRole("button", { name: "Starten" }));
+      await userEvent.click(screen.getByRole("button", { name: /Zweites/ }));
       expect(useUi.getState().pendingAction).toMatchObject({
         nodeId: "pc1",
         actionId: "erezept-ausstellen",
         terminal: "kt9",
       });
-      expect(dialog()).toBeNull();
+      expect(group()).toBeNull();
     });
 
-    it("startet beim Schließen des Dialogs nichts", async () => {
-      expect(dialog()).toBeInTheDocument();
-      await userEvent.keyboard("{Escape}");
-      expect(dialog()).toBeNull();
+    it("startet nichts, wenn man ein anderes Gerät wählt", () => {
+      expect(group()).toBeVisible();
+      show("kon1");
+      show("pc1");
+      expect(group()).toBeNull();
       expect(useUi.getState().pendingAction).toBeUndefined();
     });
   });

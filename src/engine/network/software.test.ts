@@ -651,12 +651,12 @@ describe("#221 Cloud-Dienst im Rechenzentrum", () => {
       ).toBe(true);
   });
 
-  it("#226: TI-1.0-Verkehr zum Terminal läuft über den Cloud-Server, auch wenn das Gateway mit dem WAN am Internet hängt", () => {
+  it("#644: hängt das Gateway mit dem WAN am Internet, läuft TI-1.0-Verkehr zum Terminal ohne Cloud-Server", () => {
     const t = rz();
     t.edges.push(link("gw1", "wan", "net", "netz"));
     const step = flowSteps(t, "vsdm", "pc1")[1];
     expect(step?.problem).toBeUndefined();
-    expect(step?.nodes).toEqual(["gw1", "cloud1", "net", "rt1", "sw1", "kt1"]);
+    expect(step?.nodes).toEqual(["gw1", "net", "rt1", "sw1", "kt1"]);
   });
 
   const withPraxisB = (t: Topology): Topology => {

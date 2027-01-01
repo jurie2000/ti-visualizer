@@ -722,6 +722,13 @@ Rechner, der die Aktion auslöst), nicht die der Cloud-Software, die mehrere
 Praxen bedient. Fremde Praxen am selben Internet bleiben außen vor.
 Status: Vereinfachung.
 
+Auslegung (2027-01-01, Issue #644, ersetzt für diesen Fall #221 und #226):
+Hängt das TI-Gateway mit seinem WAN am Internet, erreicht das Kartenterminal es
+über den Router der Praxis per VPN, nicht über den Cloud-Server
+(gemF_TI-Gateway Kap. 5.1 und 5.2). Der Cloud-Server behält seinen eigenen
+Zugang zum Gateway (Kap. 5.3.1, A_26391). Ohne WAN-Kante bleibt der Weg über
+den Cloud-Server. Status: plausibel.
+
 ### 6.1 Bausteine der Voraussetzungen
 
 | Baustein | Bedingung | Quelle |

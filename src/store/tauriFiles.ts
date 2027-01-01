@@ -35,7 +35,7 @@ function handleFor(path: string): OpenHandle {
 /**
  * Stellt `showSaveFilePicker` und `showOpenFilePicker` mit den Systemdialogen
  * von Tauri bereit. `fileStore` und `openFile` brauchen dann keinen eigenen
- * Zweig: Strg+S schreibt wie in Chrome in dieselbe Datei zurück.
+ * Zweig: Strg+S schreibt in dieselbe Datei zurück.
  */
 export function installTauriFilePickers() {
   const w = window as {

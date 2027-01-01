@@ -3,6 +3,7 @@ import { serialize, toFileSettings } from "../persistence";
 import type { Topology } from "../schema";
 import { useCatalog } from "./catalogStore";
 import { useSettings } from "./settingsStore";
+import { inTauri } from "./tauriFiles";
 import { useTopology } from "./topologyStore";
 
 /** Der benutzte Ausschnitt der File System Access API (nicht in der DOM-Typbibliothek). */
@@ -25,7 +26,7 @@ export const FILE_EXTENSION = ".tiv.json";
 interface FileState {
   /** Name der zuletzt gespeicherten oder geöffneten Datei, sonst `null`. */
   fileName: string | null;
-  /** File-System-Access-Handle (nur Chrome/Edge): Strg+S überschreibt dann ohne Dialog. */
+  /** Datei-Handle: In der Desktop-App überschreibt Strg+S diese Datei ohne Dialog. */
   handle: FileSystemFileHandleLike | null;
   /** Topologie-Objekt, das dem Stand der Datei entspricht (Referenzvergleich). */
   baseline: Topology;
@@ -97,9 +98,9 @@ export function download(content: Blob, fileName: string) {
 }
 
 /**
- * Speichert die aktuelle Topologie als `.tiv.json`. Chrome/Edge: Dateidialog
- * beim ersten Mal, danach überschreibt es dieselbe Datei. Firefox/Safari:
- * Download. Die Einstellungen kommen nur mit, wenn
+ * Speichert die aktuelle Topologie als `.tiv.json`. Im Browser immer als neuer
+ * Download (#669), in der Desktop-App über den Dateidialog beim ersten Mal,
+ * danach in dieselbe Datei. Die Einstellungen kommen nur mit, wenn
  * `useSettings.saveSettingsWithFile` gesetzt ist.
  *
  * @returns `true` = gespeichert, `false` = Benutzer hat den Dialog abgebrochen.
@@ -113,8 +114,9 @@ export async function saveToFile(): Promise<boolean> {
       settings: toFileSettings(settings),
     }),
   });
-  const picker = (window as { showSaveFilePicker?: SavePicker })
-    .showSaveFilePicker;
+  const picker = inTauri()
+    ? (window as { showSaveFilePicker?: SavePicker }).showSaveFilePicker
+    : undefined;
   if (!picker) {
     const name = suggestFileName(topology);
     download(new Blob([text], { type: "application/json" }), name);

@@ -28,6 +28,7 @@ function mockHandle(name = "a.tiv.json") {
 }
 
 beforeEach(() => {
+  w["__TAURI_INTERNALS__"] = {};
   useTopology.getState().reset(emptyTopology());
   useTopology.getState().addNode("switch", { x: 0, y: 0 });
   useFile.getState().markSaved(emptyTopology(), null);
@@ -35,11 +36,30 @@ beforeEach(() => {
 });
 afterEach(() => {
   delete w["showSaveFilePicker"];
+  delete w["__TAURI_INTERNALS__"];
   vi.restoreAllMocks();
 });
 
 describe("saveToFile", () => {
-  it("schreibt über den Dateidialog, merkt das Handle und überschreibt beim zweiten Mal ohne Dialog", async () => {
+  it("[H-5] lädt im Browser jedes Mal neu herunter, auch mit Dateidialog und gemerkter Datei (#669)", async () => {
+    delete w["__TAURI_INTERNALS__"];
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => undefined);
+    const { handle, writes } = mockHandle();
+    const picker = vi.fn(() => Promise.resolve(handle));
+    w["showSaveFilePicker"] = picker;
+    useFile.getState().markSaved(emptyTopology(), "a.tiv.json", handle);
+    await saveToFile();
+    await saveToFile();
+    expect(click).toHaveBeenCalledTimes(2);
+    expect(picker).not.toHaveBeenCalled();
+    expect(writes).toHaveLength(0);
+  });
+
+  it("Desktop-App: schreibt über den Dateidialog, merkt das Handle und überschreibt beim zweiten Mal ohne Dialog", async () => {
     const { handle, writes } = mockHandle();
     const picker = vi.fn(() => Promise.resolve(handle));
     w["showSaveFilePicker"] = picker;
@@ -83,6 +103,7 @@ describe("saveToFile", () => {
   });
 
   it("lädt ohne File System Access API per Download herunter", async () => {
+    delete w["__TAURI_INTERNALS__"];
     URL.createObjectURL = vi.fn(() => "blob:x");
     URL.revokeObjectURL = vi.fn();
     const click = vi

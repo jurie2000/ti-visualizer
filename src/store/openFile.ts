@@ -181,8 +181,8 @@ type OpenPicker = (options: {
 }) => Promise<OpenHandle[]>;
 
 /**
- * Dateiauswahl über die File System Access API (Chrome/Edge), damit Strg+S
- * zurückschreibt. Sonst `"nicht-verfuegbar"`: der Aufrufer nimmt `<input type=file>`.
+ * Dateiauswahl über die File System Access API (Chrome/Edge und Desktop-App,
+ * dort schreibt Strg+S zurück). Sonst `"nicht-verfuegbar"`: der Aufrufer nimmt `<input type=file>`.
  */
 export async function pickFileWithHandle(): Promise<
   { file: File; handle: OpenHandle } | "abbruch" | "nicht-verfuegbar"
@@ -207,7 +207,7 @@ export async function pickFileWithHandle(): Promise<
   }
 }
 
-/** Datei von der Canvas: Handle (nur Chrome/Edge) mitnehmen, damit Strg+S zurückschreibt. */
+/** Datei von der Canvas: Handle (nur Chrome/Edge) mitnehmen. */
 export async function openDropped(
   item: DataTransferItem | undefined,
   file: File,

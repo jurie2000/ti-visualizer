@@ -1400,6 +1400,9 @@ Auslegung (2026-12-24, #405), Modus: Jedes Preset gehört zu einem Modus
 dieser Modus, danach lässt er sich frei wechseln. Erweitert ist ein Preset mit
 Stockwerken, Räumen oder Gebäuden (B-16). Alle anderen sind Einfach (Issue #551).
 
+Auslegung (2027-01-01, Issue #651), Modus: Jede Preset-Karte in Startansicht und
+Bibliothek nennt ihren Modus, die Bibliothek filtert auch danach.
+
 Auslegung (2027-01-01, Issue #649): Die Bibliothek ordnet nach `group` in
 `presets.json`: Praxis, Apotheke, Pflege, Krankenhaus, Klinikum und Szenarien
 zwischen Einrichtungen. Klinik-Campus, Uniklinik, Hebamme mobil und Reha-Klinik

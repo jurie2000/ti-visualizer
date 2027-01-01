@@ -90,6 +90,8 @@ describe("App-Shell", () => {
     const user = userEvent.setup();
     render(<App />);
     expect(screen.getAllByRole("listitem")).toHaveLength(5);
+    // #651: die drei Presets nennen ihren Modus, „Leer starten“ nicht
+    expect(screen.getAllByText(/^(Einfach|Erweitert)$/)).toHaveLength(3);
     await user.click(screen.getByRole("button", { name: /^Arztpraxis Dr/ }));
     expect(useTopology.getState().topology.nodes.length).toBeGreaterThan(0);
     expect(screen.getByLabelText("Canvas")).toBeInTheDocument();

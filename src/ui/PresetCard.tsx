@@ -47,10 +47,13 @@ function Sketch({ topology }: { topology: Topology }) {
 
 export function PresetCard({
   topology,
+  mode,
   marks,
   onOpen,
 }: {
   topology: Topology;
+  /** Modus, in dem das Preset öffnet; „Leer starten“ hat keinen. */
+  mode?: "simple" | "advanced";
   marks?: PresetMarks;
   onOpen: () => void;
 }) {
@@ -84,9 +87,12 @@ export function PresetCard({
         <span id={descId} className="tiv-preset__desc">
           {topology.description}
         </span>
-        {marks && (
+        {mode && (
           <span className="tiv-preset__marks">
-            {marks.stufen.map((s) => (
+            <span className={`tiv-preset__mark tiv-preset__mark--${mode}`}>
+              {mode === "advanced" ? "Erweitert" : "Einfach"}
+            </span>
+            {marks?.stufen.map((s) => (
               <span
                 key={s}
                 className={`tiv-preset__mark${s === "2.0" ? " tiv-preset__mark--neu" : ""}`}
@@ -94,12 +100,12 @@ export function PresetCard({
                 TI {s}
               </span>
             ))}
-            {marks.arten.map((a) => (
+            {marks?.arten.map((a) => (
               <span key={a} className="tiv-preset__mark">
                 {a}
               </span>
             ))}
-            {marks.zugang && (
+            {marks?.zugang && (
               <span className="tiv-preset__mark">{marks.zugang}</span>
             )}
           </span>

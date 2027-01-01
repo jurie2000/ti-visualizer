@@ -179,6 +179,15 @@
   border: 1px solid var(--color-neutral-400);
   border-radius: 999px;
 }
+.tiv-preset__mark--simple {
+  background: var(--color-neutral-200);
+  border-color: var(--color-neutral-200);
+}
+.tiv-preset__mark--advanced {
+  color: var(--color-bg);
+  background: var(--color-neutral-800);
+  border-color: var(--color-neutral-800);
+}
 .tiv-preset__mark--neu {
   color: var(--color-accent-800);
   background: var(--color-accent-100);

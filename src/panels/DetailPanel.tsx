@@ -21,14 +21,9 @@ import { containedNodes, KIND_NAME, zoneName } from "../engine/plan/zones";
 import { availableActions } from "../engine/flow/actions";
 import { runChecks } from "../engine/network/checks";
 import type { Catalog, Node, Topology, Zone } from "../schema";
-import {
-  useCatalog,
-  useLexicon,
-  useTopology,
-  useUi,
-  type Selection,
-} from "../store";
+import { useCatalog, useTopology, useUi, type Selection } from "../store";
 import { Button } from "../ui/Button";
+import { lexiconHref } from "../ui/lexiconHash";
 import { Actions, ZoneActions } from "./Actions";
 import { CardSlots } from "./CardSlots";
 import { ConfigForm } from "./ConfigForm";
@@ -122,9 +117,8 @@ function DeviceDetail({
       {type && (
         <div className="tiv-dactions">
           <Button
-            className="tiv-btn--ghost"
             onClick={() => {
-              useLexicon.getState().show("komponenten", type.id);
+              location.hash = lexiconHref("komponenten", type.id);
             }}
           >
             <BookOpen size={18} aria-hidden="true" />

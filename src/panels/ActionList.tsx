@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useLexicon } from "../store";
+import { lexiconHref } from "../ui/lexiconHash";
 import { Button } from "../ui/Button";
 import type { ActionState } from "../engine/flow/actions";
 
@@ -88,7 +88,7 @@ export function BlockedActions({
             <Button
               aria-label={`Was brauche ich für „${a.name}“?`}
               onClick={() => {
-                useLexicon.getState().show("aktion", a.id);
+                location.hash = lexiconHref("aktion", a.id);
               }}
             >
               Was brauche ich dafür?

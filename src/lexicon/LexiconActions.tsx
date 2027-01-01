@@ -1,7 +1,9 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { Pin } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
 import { compareAction, type Comparison } from "../engine/flow/compare";
 import type { Catalog } from "../schema";
-import { useTopology } from "../store";
+import { useLexicon, useTopology } from "../store";
+import { Button } from "../ui/Button";
 import { ExampleDiagram } from "./ExampleDiagram";
 import { ACTION_HASH } from "../ui/lexiconHash";
 import { deviceName } from "../engine/network/names";
@@ -19,14 +21,19 @@ export function LexiconActions({
   query,
   tabs,
   dotOf,
+  canPin,
 }: {
   catalog: Catalog;
   entry: string;
   query: string;
   tabs: ReactNode;
   dotOf: (category: string) => string;
+  canPin: boolean;
 }) {
-  const [cat, setCat] = useState<string>();
+  const cat = useLexicon((s) => s.actionCat);
+  const setCat = (actionCat: string | undefined) => {
+    useLexicon.getState().patch({ actionCat });
+  };
   const needle = query.trim().toLowerCase();
   const hits = catalog.actions.filter((a) =>
     `${a.name} ${a.category}`.toLowerCase().includes(needle),
@@ -134,6 +141,7 @@ export function LexiconActions({
                 <h3>{sel.name}</h3>
                 <p>Das brauchst du auf dem Canvas, damit die Aktion startet.</p>
               </div>
+              {canPin && <PinButton action={sel.id} />}
               {own && <Verdict catalog={catalog} own={own} />}
               <div className="tiv-lex__example">
                 <h4>Beispielaufbau</h4>
@@ -156,6 +164,27 @@ export function LexiconActions({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Pinnt die Aktion neben den Canvas, eine zur Zeit (M-22). */
+function PinButton({ action }: { action: string }) {
+  const pinned = useLexicon((s) => s.pinned === action);
+  return (
+    <Button
+      className={`tiv-lex__pin${pinned ? "" : " tiv-btn--primary"}`}
+      onClick={() => {
+        const { patch } = useLexicon.getState();
+        if (pinned) patch({ pinned: "" });
+        else {
+          patch({ pinned: action, mini: false });
+          location.hash = "";
+        }
+      }}
+    >
+      <Pin size={16} aria-hidden="true" />
+      {pinned ? "Angepinnt · wieder lösen" : "Im Canvas anpinnen"}
+    </Button>
   );
 }
 

@@ -8,6 +8,7 @@ import {
 } from "../persistence";
 import type { Settings, Topology } from "../schema";
 import { useCatalog } from "./catalogStore";
+import { useLexicon } from "./lexiconStore";
 import {
   FILE_EXTENSION,
   hasUnsaved,
@@ -91,6 +92,8 @@ export function install(
   useFile
     .getState()
     .markSaved(useTopology.getState().topology, fileName, handle);
+  // Angepinnt gilt nur für die Fläche, auf der es geschah (M-22)
+  useLexicon.getState().patch({ pinned: "" });
   useOpen.setState((s) => ({ opened: s.opened + 1, imported: undefined }));
 }
 

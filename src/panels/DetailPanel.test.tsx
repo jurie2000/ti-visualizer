@@ -12,7 +12,6 @@ import {
   useTopology,
   useUi,
   DEFAULT_VIEW,
-  useLexicon,
 } from "../store";
 import { ToastProvider } from "../ui/Toast";
 import { DetailPanel as Panel } from "./DetailPanel";
@@ -128,11 +127,8 @@ describe("T-406 Detailpanel (FR-11)", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Im Lexikon nachlesen" }),
     );
-    expect(useLexicon.getState()).toMatchObject({
-      view: "open",
-      tab: "komponenten",
-      entry: "kon",
-    });
+    expect(location.hash).toBe("#/lexikon/kon");
+    location.hash = "";
     expect(screen.getByRole("list", { name: "Quellen" })).toBeInTheDocument();
     select("edge", "e2");
     expect(

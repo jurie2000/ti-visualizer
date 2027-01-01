@@ -1,8 +1,8 @@
 import { Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useCatalog, useLexicon } from "../store";
 import { LexiconActions } from "./LexiconActions";
-import { ACTION_HASH, LEXICON_HASH } from "../ui/lexiconHash";
+import { ACTION_HASH, LEXICON_HASH, lexiconHref } from "../ui/lexiconHash";
 import { LexiconDot } from "./LexiconDot";
 import { LexiconEntry } from "./LexiconEntry";
 import { LexiconGroup } from "./LexiconGroup";
@@ -30,7 +30,14 @@ const pick = (id: string) => {
 };
 
 /** Lexikon (#188) nach dem Mockup: Suche, Kategorien, Begriffsliste, Detailkarte, Glossar. */
-export function LexiconPage({ entry }: { entry?: string }) {
+export function LexiconPage({
+  entry,
+  canPin = false,
+}: {
+  entry?: string;
+  /** Es gibt eine Arbeitsfläche zum Anpinnen. */
+  canPin?: boolean;
+}) {
   const catalog = useCatalog((s) => s.catalog);
   const ref = useRef<HTMLElement>(null);
   // Suche und Stand teilt die Seite mit der Karte (#656)
@@ -39,11 +46,30 @@ export function LexiconPage({ entry }: { entry?: string }) {
   const setQ = (query: string) => {
     patch({ query });
   };
-  const [cat, setCat] = useState("all");
+  const cat = useLexicon((s) => s.cat);
+  const setCat = (cat: string) => {
+    patch({ cat });
+  };
   // Fokus auf die neue Seite, damit Screenreader den Wechsel bemerken (D10)
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
   }, []);
+  // Wieder an dieselbe Stelle, sofern derselbe Eintrag geöffnet wird (M-22)
+  const opened = useRef(entry);
+  useLayoutEffect(() => {
+    const page = ref.current;
+    if (!page) return;
+    const here = () => {
+      const { tab, entry } = useLexicon.getState();
+      return lexiconHref(tab, entry);
+    };
+    const { scroll } = useLexicon.getState();
+    const at = [LEXICON_HASH, opened.current].filter(Boolean).join("/");
+    if (scroll.at === at) page.scrollTop = scroll.top;
+    return () => {
+      patch({ scroll: { at: here(), top: page.scrollTop } });
+    };
+  }, [patch]);
   useEffect(() => {
     const [first = "", action = ""] = (entry ?? "").split("/");
     patch(
@@ -169,6 +195,7 @@ export function LexiconPage({ entry }: { entry?: string }) {
           query={q}
           tabs={tabs}
           dotOf={dotOf}
+          canPin={canPin}
         />
       ) : (
         <div className="tiv-lex__layout">

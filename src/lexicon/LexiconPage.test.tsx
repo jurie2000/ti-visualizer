@@ -21,10 +21,26 @@ const open = async (hash = "#/lexikon") => {
 
 afterEach(() => {
   location.hash = "";
-  useLexicon.setState({ query: "", entry: "", tab: "komponenten" });
+  useLexicon.setState(useLexicon.getInitialState());
 });
 
 describe("Lexikon-Seite (#188)", () => {
+  it("[M-22] „Lexikon“ führt zurück an die letzte Stelle, angepinnt zum Pin", async () => {
+    useLexicon.getState().patch({ tab: "komponenten", entry: "switch" });
+    const user = userEvent.setup();
+    render(<App />);
+    const link = () => screen.getByRole("link", { name: "Lexikon" });
+    expect(link()).toHaveAttribute("href", "#/lexikon/switch");
+    await user.click(screen.getByRole("button", { name: /Leer starten/ }));
+    act(() => {
+      useLexicon.getState().patch({ pinned: "erezept-ausstellen" });
+    });
+    expect(link()).toHaveAttribute(
+      "href",
+      "#/lexikon/aktion/erezept-ausstellen",
+    );
+  });
+
   it("der Link in der Kopfleiste führt zur Seite, Konnektor ist vorgewählt", async () => {
     render(<App />);
     expect(screen.getByRole("link", { name: "Lexikon" })).toHaveAttribute(
